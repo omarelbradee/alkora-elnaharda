@@ -396,7 +396,8 @@ footer .fb-btn{margin:0 0 14px}
 .dr-ladderline{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:16px 0 20px}
 .dr-ladderline span{background:rgba(255,255,255,.06);border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800;color:var(--muted)}
 .dr-ladderline b{color:var(--gold)}
-.gq-answerbig{font-size:1.9rem;font-weight:900;color:var(--green2);text-align:center;margin:8px 0 4px;line-height:1.5}
+.gq-answerbig{font-size:2.15rem;font-weight:900;color:var(--green2);text-align:center;margin:10px 0 6px;line-height:1.5;overflow-wrap:anywhere}
+.gq-correct-answer{display:block;font-size:1.9rem;font-weight:900;color:var(--green2);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
 .gq-feedback{font-size:1.25rem;margin:6px 0}
 .gq-rank{gap:8px;margin:16px 0}
 .gq-row{border:0;background:rgba(255,255,255,.05);border-radius:14px;padding:12px 14px}
@@ -1671,7 +1672,8 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
     const fb = $("gqFeedback");
     if(fb){
       fb.className = "gq-feedback " + (correct ? "good" : "bad");
-      fb.textContent = correct ? `✅ صح! +${points}` : picked === -1 ? "⏰ الوقت خلص" : "❌ غلط";
+      fb.innerHTML = (correct ? `✅ صح! +${points}` : picked === -1 ? "⏰ الوقت خلص" : "❌ غلط")
+        + `<span class="gq-correct-answer">الإجابة الصح: ${esc(item.opts[item.correct])}</span>`;
     }
     const board = gqBody().querySelector(".mini-board");
     if(board) board.outerHTML = gqBoard();
@@ -1681,7 +1683,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
       G.turn++;
       if(G.turn < G.players.length) gqPass();
       else gqEnd();
-    }, 1900);
+    }, 2600);
   }
   function gqEnd(){
     gqClearTimers();
@@ -3282,9 +3284,13 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       drBody().querySelectorAll(".gq-opt").forEach(b => b.onclick = () => submit(Number(b.dataset.opt)));
     }
   }
+  function drCorrectAnswer(q){
+    return q.t === "n" ? `${q.a} ${esc(q.u)}` : `${esc(q.o[q.a])}`;
+  }
   function drAfterMain(){
     drClearTimers();
     D.guesses = D.flow.guesses;
+    D.lastAnswer = {q: D.question, options: D.options, correctIdx: D.correctIdx, guesses: D.guesses};
     const all = D.players.map((p, i) => i);
     D.segments = draftSplitSegments(all, D.guesses, D.question, D.correctIdx)
       .map(players => ({players: players, asked: 0}));
@@ -3300,11 +3306,16 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const tieOrder = drMainOrderOf(seg.players);
     const names = tieOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" و");
     const orderNames = tieOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" ← ");
+    const last = D.lastAnswer || {q: D.question, options: D.options, correctIdx: D.correctIdx, guesses: D.guesses};
+    const tiedRows = drAnswerRows(last.guesses, last.q, last.options, last.correctIdx, tieOrder)
+      .map(r => `<div class="gq-mini">${drAvatar(r.idx)} ${esc(D.players[r.idx].name)}: ${r.shown}</div>`).join("");
     drBody().innerHTML = `
       <div class="gq-card gq-pass">
         <div class="gq-big">⚖️</div>
         <h3>تعادل!</h3>
-        <div class="gq-mini" style="margin-bottom:18px">${names} • سؤال فايصل عن ${esc(D.star[0])}</div>
+        <div class="gq-answerbig">الإجابة الصح: ${drCorrectAnswer(last.q)}</div>
+        ${tiedRows}
+        <div class="gq-mini" style="margin:14px 0 18px">${names} • سؤال فايصل عن ${esc(D.star[0])}</div>
         <button class="gq-main" id="drTieGo">▶️ السؤال الفايصل</button>
       </div>`;
     $("drTieGo").onclick = () => {
@@ -3371,9 +3382,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
           <span class="gq-rmeta"><b style="color:var(--text);font-size:.95rem">${r.shown}</b> ${r.meta}</span>
         </div>`).join("");
     const stillTied = newSegments.some(s => s.players.length > 1);
-    const answerLine = q.t === "n"
-      ? `${q.a} ${esc(q.u)}`
-      : `${esc(q.o[q.a])}`;
+    D.lastAnswer = {q: q, options: D.flow.options, correctIdx: D.flow.correctIdx, guesses: D.flow.guesses};
+    const answerLine = drCorrectAnswer(q);
     const msg = capped
       ? "⏱️ الأسرع اتقدم"
       : stillTied
@@ -3388,7 +3398,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const R = D.reveal;
     drBody().innerHTML = `
       <div class="gq-card" style="text-align:center">
-        <div class="gq-answerbig">${R.tieAnswer}</div>
+        <div class="gq-answerbig">الإجابة الصح: ${R.tieAnswer}</div>
         <div class="gq-feedback good">${R.tieMsg}</div>
         <div class="gq-rank">${R.tieRows}</div>
         <button class="gq-main" id="drTieNext">${R.moreTies ? "⚖️ سؤال فايصل كمان" : "▶️ توزيع الكروت"}</button>
@@ -3426,9 +3436,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const headline = exact
       ? `🎯 ${esc(D.players[winnerIdx].name)} جابها بالظبط!`
       : `🏆 ${esc(D.players[winnerIdx].name)} خد ${esc(D.star[0])}`;
-    const answerLine = q.t === "n"
-      ? `${q.a} ${esc(q.u)}`
-      : `${esc(q.o[q.a])}`;
+    const answerLine = drCorrectAnswer(q);
     D.reveal = {headline: headline, answerLine: answerLine, rows: rows,
                 winnerIdx: winnerIdx, fact: q.f};
     drRevealRender();
@@ -3440,7 +3448,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       <div class="gq-card" style="text-align:center">
         <div class="gq-mini">الجولة ${D.round + 1}/${D.teamSize} • ${pos.icon} ${pos.label}</div>
         <div class="gq-feedback good">${R.headline}</div>
-        <div class="gq-answerbig">${R.answerLine}</div>
+        <div class="gq-answerbig">الإجابة الصح: ${R.answerLine}</div>
         <div class="gq-rank">${R.rows}</div>
         <button class="gq-main" id="drNext">${last
           ? "🏆 النتيجة النهائية"
