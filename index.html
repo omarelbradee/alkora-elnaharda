@@ -4045,25 +4045,29 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       }
     }, 5000);
   }
-  /* رسائل متكاشة على topic: بنستخدمها لاكتشاف حضور مضيف حي */
+  /* رسائل متكاشة على topic: اكتشاف اختياري بس — أي فشل هنا ما يوقفش
+     إنشاء الأوضة ولا الدخول، الأساس هو SSE + POST. طلب بسيط من غير
+     هيدرز مخصوصة عشان ما يحصلش CORS preflight. */
   async function onNtfyPoll(topic){
-    const res = await fetch(DRAFT_ONLINE_RELAY + "/" + topic +
-      "/json?poll=1&since=35s", {headers: {"Accept": "application/x-ndjson"}});
-    if(!res.ok) throw new Error("relay-" + res.status);
-    const text = await res.text();
-    const out = [];
-    text.split("\n").forEach(line => {
-      line = line.trim();
-      if(!line) return;
-      try {
-        const evt = JSON.parse(line);
-        if(evt.event === "message" && evt.message){
-          const data = JSON.parse(evt.message);
-          if(data && typeof data === "object") out.push(data);
-        }
-      } catch(e){}
-    });
-    return out;
+    try {
+      const res = await fetch(DRAFT_ONLINE_RELAY + "/" + topic +
+        "/json?poll=1&since=1m");
+      if(!res.ok) return [];
+      const text = await res.text();
+      const out = [];
+      text.split("\n").forEach(line => {
+        line = line.trim();
+        if(!line) return;
+        try {
+          const evt = JSON.parse(line);
+          if(evt.event === "message" && evt.message){
+            const data = JSON.parse(evt.message);
+            if(data && typeof data === "object") out.push(data);
+          }
+        } catch(e){}
+      });
+      return out;
+    } catch(e){ return []; }
   }
   function onNtfyMessage(topic, data){
     if(!ON.topics || !data || typeof data !== "object") return;
@@ -4194,22 +4198,17 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       onSetup();
       onSetStatus(msg, true);
     };
-    let presence = null;
-    try {
-      const cached = await onNtfyPoll(ON.topics.host);
-      if(gen !== ON.gen) return;
-      presence = cached.filter(d => draftOnlinePresenceFresh(d)).pop() || null;
-    } catch(e){
-      fail("مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.");
-      return;
+    /* الاكتشاف بالكاش اختياري: لو فشل أو مفيش حضور متكاش، بنكمّل
+       اشتراك SSE + hello عادي، و"الأوضة مش موجودة" تتقال بس بعد
+       مهلة الترحيب لو ما وصلش أي حضور من المضيف. */
+    const cached = await onNtfyPoll(ON.topics.host);
+    if(gen !== ON.gen) return;
+    const presence = cached.filter(d => draftOnlinePresenceFresh(d)).pop() || null;
+    if(presence){
+      ON.presenceSeen = true;
+      ON.lastHostSeen = Date.now();
+      if(presence.name) ON.oppName = String(presence.name).slice(0, 20);
     }
-    if(!presence){
-      fail("مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.");
-      return;
-    }
-    ON.presenceSeen = true;
-    ON.lastHostSeen = Date.now();
-    if(presence.name) ON.oppName = String(presence.name).slice(0, 20);
     try {
       await onNtfySubscribe(ON.topics.host, gen);
     } catch(e){
@@ -4240,6 +4239,10 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     if(ON.joinOutcome === "busy"){
       ON.joinOutcome = "";
       fail("الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.");
+      return;
+    }
+    if(!ON.presenceSeen){
+      fail("مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.");
       return;
     }
     fail("الأوضة موجودة بس صاحبك ما ردش — خليه يفضل فاتح الأوضة وجرّب تاني.");
