@@ -454,6 +454,73 @@ footer .fb-btn{margin:0 0 14px}
 .dr-chat-row input{flex:1;min-width:0;background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text);font-family:inherit;font-size:1rem;outline:none}
 .dr-chat-row input:focus{border-color:var(--green)}
 .dr-chat-row button{background:var(--green);color:#04150a;border:0;border-radius:12px;padding:0 18px;font-family:inherit;font-weight:900;cursor:pointer}
+.game-card.team{background:linear-gradient(160deg,#06392b,var(--card));border-color:rgba(0,200,83,.5)}
+.game-card.team .gc-play{background:linear-gradient(135deg,var(--green),#009688);color:#04150a}
+@media(min-width:900px){.games-grid{grid-template-columns:1fr 1fr 1fr}}
+.tm-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tm-box{border:1px solid var(--gold);border-radius:16px;padding:14px 10px;text-align:center;background:rgba(255,193,7,.07);min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.tm-box.attr{border-color:var(--green);background:rgba(0,200,83,.08)}
+.tm-box .tm-k{font-size:.68rem;color:var(--muted);font-weight:800}
+.tm-box .tm-v{font-size:1.18rem;font-weight:900;line-height:1.55}
+.tm-pitch{background:linear-gradient(180deg,#0b5d3b,#084a2f);border:2px solid rgba(255,215,0,.55);border-radius:18px;padding:12px 8px;margin:14px 0;position:relative;overflow:hidden}
+.tm-pitch:before{content:"";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(255,255,255,.35)}
+.tm-prow{display:flex;justify-content:center;gap:8px;margin:8px 0;position:relative;z-index:1;flex-wrap:wrap}
+.tm-slot{width:64px;text-align:center}
+.tm-slot .tm-dot{width:34px;height:34px;margin:auto;border-radius:50%;border:2px solid rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-weight:900;background:rgba(0,0,0,.25);color:#fff;font-size:.85rem}
+.tm-slot.filled .tm-dot{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.tm-slot.now .tm-dot{box-shadow:0 0 0 3px var(--green2)}
+.tm-slot .tm-sname{font-size:.62rem;font-weight:800;color:#fff;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+.tm-input{width:100%;background:var(--navy2);border:2px solid var(--border);border-radius:16px;padding:17px;color:var(--text);font-family:inherit;font-size:1.25rem;font-weight:800;text-align:center;outline:none;box-sizing:border-box}
+.tm-input:focus{border-color:var(--green)}
+.tm-sugs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.tm-sug{background:var(--navy2);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:12px 14px;font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;text-align:start}
+.tm-sug small{display:block;color:var(--muted);font-size:.72rem;font-weight:700;margin-top:2px}
+.tm-sug:hover,.tm-sug.sel{border-color:var(--green)}
+.tm-err{min-height:1.7em;text-align:center;color:#ff8a90;font-weight:900;margin:8px 0}
+.tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:13px 14px;margin-bottom:14px;font-weight:900}
+.tm-toggle small{display:block;color:var(--muted);font-size:.72rem;font-weight:700;line-height:1.7}
+.tm-switch{flex:0 0 58px;height:32px;border-radius:999px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer}
+.tm-switch:after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tm-switch.on{background:var(--green)}
+.tm-switch.on:after{transform:translateX(-26px)}
+
+/* ---------- انتش واجري: legendary gold/green identity ---------- */
+#teamOverlay{background:radial-gradient(800px 340px at 85% -80px,rgba(255,193,7,.22),transparent),radial-gradient(700px 320px at 10% 0,rgba(0,200,83,.28),transparent),linear-gradient(180deg,#071a2e,#030d18)}
+#teamOverlay .gq-title{font-size:1.7rem;color:#fff;text-align:center}
+#teamOverlay .gq-title span{color:var(--gold)}
+#teamOverlay .gq-card{background:linear-gradient(155deg,rgba(6,57,43,.92),rgba(7,26,46,.98) 55%);border:1px solid rgba(0,230,118,.45);box-shadow:0 22px 55px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);border-radius:34px 14px 34px 14px}
+#teamOverlay .gq-step h3{color:#fff}
+#teamOverlay .gq-step .gq-stepno{background:linear-gradient(135deg,#ffe082,var(--gold));color:#2a1a00;box-shadow:0 0 16px rgba(255,193,7,.45)}
+#teamOverlay .gq-seg button{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:16px}
+#teamOverlay .gq-seg button.active{background:linear-gradient(160deg,#ffe082,#ffb300);color:#2a1a00;border-color:#ffe082;box-shadow:0 0 22px rgba(255,193,7,.45)}
+#teamOverlay .gq-main{background:linear-gradient(135deg,#ffe082,#ffb300);color:#2a1a00;box-shadow:0 14px 34px rgba(255,193,7,.35);font-size:1.3rem}
+#teamOverlay .gq-name input{background:rgba(0,0,0,.28);border-color:rgba(255,193,7,.35)}
+#teamOverlay .gq-name input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,193,7,.18)}
+.tm-stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 16px}
+.tm-stepper button{width:52px;height:52px;border-radius:16px;border:1px solid rgba(255,193,7,.6);background:rgba(255,193,7,.08);color:var(--gold);font-size:1.7rem;font-weight:900;cursor:pointer}
+.tm-stepper b{font-size:2.4rem;color:var(--gold);min-width:56px;text-align:center}
+.tm-challenge{border:1px solid rgba(255,193,7,.45);border-radius:20px;padding:14px;background:radial-gradient(300px 120px at 50% 0,rgba(255,193,7,.14),transparent),rgba(255,255,255,.03);margin-bottom:8px}
+#teamOverlay .tm-box{border-radius:22px 8px 22px 8px;border:1.5px solid var(--gold);background:linear-gradient(160deg,rgba(255,193,7,.14),rgba(0,0,0,.22));box-shadow:0 0 20px rgba(255,193,7,.18);border-radius:18px}
+#teamOverlay .tm-box.attr{border-color:var(--green2);background:linear-gradient(160deg,rgba(0,230,118,.16),rgba(0,0,0,.22));box-shadow:0 0 20px rgba(0,200,83,.22)}
+#teamOverlay .tm-box .tm-v{color:#fff;font-size:1.28rem}
+#teamOverlay .tm-pitch{background:repeating-linear-gradient(115deg,#0d6b41 0 46px,#0a5c37 46px 92px);border:2px solid rgba(0,230,118,.75);box-shadow:0 0 28px rgba(0,200,83,.30),inset 0 0 45px rgba(0,0,0,.35);border-radius:36px 14px 36px 14px;padding:18px 8px}
+#teamOverlay .tm-pitch:after{content:"";position:absolute;left:50%;top:50%;width:92px;height:92px;border:1.5px solid rgba(255,255,255,.4);border-radius:50%;transform:translate(-50%,-50%)}
+#teamOverlay .tm-slot .tm-dot{width:40px;height:40px;border-color:rgba(255,215,0,.9);background:rgba(3,20,12,.72);box-shadow:0 0 14px rgba(0,0,0,.35);font-size:.95rem}
+#teamOverlay .tm-slot.filled .tm-dot{background:linear-gradient(160deg,#ffe082,#ffb300);color:#2a1a00;box-shadow:0 0 20px rgba(255,193,7,.65)}
+#teamOverlay .tm-slot.now .tm-dot{box-shadow:0 0 0 3px var(--green2),0 0 24px rgba(0,230,118,.8);animation:tmPulse 1.1s ease-in-out infinite}
+@keyframes tmPulse{50%{transform:scale(1.12)}}
+#teamOverlay .tm-input{background:rgba(0,0,0,.32);border-color:rgba(255,193,7,.55);color:#fff}
+#teamOverlay .tm-input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,193,7,.18)}
+#teamOverlay .tm-sug{background:rgba(255,255,255,.05);border-color:rgba(255,193,7,.28)}
+#teamOverlay .tm-sug:hover,#teamOverlay .tm-sug.sel{border-color:var(--gold);background:rgba(255,193,7,.12)}
+#teamOverlay .mini-board{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,193,7,.3)}
+#teamOverlay .mini-board span{font-size:.92rem;padding:7px 16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#fff}
+#teamOverlay .mini-board span.cur{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(255,193,7,.3)}
+#teamOverlay .mini-board b{color:var(--gold);font-size:1.05rem}
+#teamOverlay .gq-turnline{color:var(--gold);text-shadow:0 0 22px rgba(255,193,7,.35)}
+#teamOverlay .gq-question{color:#fff}
+#teamOverlay .gq-row.first{border:1px solid var(--gold);background:linear-gradient(160deg,rgba(255,193,7,.18),rgba(255,255,255,.04));box-shadow:0 0 24px rgba(255,193,7,.3)}
+#teamOverlay .tm-toggle{border:1px solid rgba(255,193,7,.35);background:rgba(255,255,255,.03)}
 </style>
 </head>
 <body>
@@ -492,6 +559,13 @@ footer .fb-btn{margin:0 0 14px}
         <p>الأقرب للإجابة ياخد النجم.</p>
         <div class="gc-chips"><span class="gc-chip">👥 2-4 / 🤖</span><span class="gc-chip">🌐 أونلاين</span><span class="gc-chip">👕 فريق 5-11</span></div>
         <button class="gc-play" id="draftBtn">▶️ العب</button>
+      </div>
+      <div class="game-card team">
+        <div class="gc-icon">⚽</div>
+        <h3>انتش واجري</h3>
+        <p>شرط بيتغير كل مركز، وصفة مقارنة ثابتة. مين يعرف لاعيبة أكتر؟</p>
+        <div class="gc-chips"><span class="gc-chip">👥 2-4 / 🤖</span><span class="gc-chip">🧪 تجريبي</span><span class="gc-chip">👕 فريق 5-11</span></div>
+        <button class="gc-play" id="teamBtn">▶️ العب</button>
       </div>
     </div>
   </section>
@@ -571,6 +645,16 @@ footer .fb-btn{margin:0 0 14px}
       <input id="drChatInput" maxlength="300" placeholder="اكتب رسالة لصاحبك…" autocomplete="off">
       <button id="drChatSend">ابعت</button>
     </div>
+  </div>
+</div>
+
+<div class="gq-overlay" id="teamOverlay" hidden>
+  <div class="gq-shell" role="dialog" aria-modal="true" aria-label="انتش واجري">
+    <div class="gq-head">
+      <div class="gq-title">🏃 انتش <span>واجري</span></div>
+      <button class="gq-close" id="teamClose" aria-label="اقفل اللعبة">✕</button>
+    </div>
+    <div id="teamBody"></div>
   </div>
 </div>
 
@@ -5328,6 +5412,777 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   } catch(e){ /* لينك غلط ما يكسرش الصفحة */ }
 }
 /* DRAFT-GAME-END */
+
+/* TEAM-GAME-START ---------- انتش واجري: شرط بيتغير وصفة مقارنة ثابتة ---------- */
+/* نسخة تجريبية: 2-4 على نفس الموبايل أو ضد الروبوت. صفة المقارنة ثابتة طول
+   الماتش (سرعة/تسديد/تمرير...)، وكل مركز له شرط مختلف (دوري/نادي/جنسية/
+   معتزل...). كل لاعب يكتب اسم لاعب يحقق المركز والشرط، وأعلى قيمة في
+   الصفة تكسب نقطة المركز. التعادل في أعلى قيمة = كل المتعادلين ياخدوا نقطة. */
+const TEAM_ATTRS = [
+  {key: "speed", label: "السرعة", icon: "⚡"},
+  {key: "shooting", label: "التسديد", icon: "🎯"},
+  {key: "passing", label: "التمرير", icon: "🎩"},
+  {key: "dribbling", label: "المراوغة", icon: "🌀"},
+  {key: "defense", label: "الدفاع", icon: "🧱"},
+  {key: "physical", label: "القوة البدنية", icon: "💪"},
+  {key: "freeKick", label: "الضربات الحرة", icon: "🏆"},
+  {key: "heading", label: "ضربات الرأس", icon: "🦁"}
+];
+const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
+  ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي"};
+const TEAM_POS_LABEL = {gk: "حارس مرمى", def: "مدافع", mid: "لاعب وسط",
+  cam: "صانع ألعاب", fwd: "مهاجم"};
+/* [عربي, Latin, مركز, جنسية, دوري رئيسي, أندية لعب لها, معتزل, قدم, أبطال, كأس عالم, تقييم] */
+const TEAM_PLAYERS_RAW = [
+["أليسون بيكر","Alisson Becker","gk","البرازيل","eng","ليفربول|روما",0,"R",1,0,89],
+["إيدرسون","Ederson","gk","البرازيل","eng","مانشستر سيتي|بنفيكا",0,"L",1,0,88],
+["ديفيد رايا","David Raya","gk","إسبانيا","eng","أرسنال|برينتفورد",0,"R",0,0,86],
+["إيميليانو مارتينيز","Emiliano Martinez","gk","الأرجنتين","eng","أستون فيلا|أرسنال",0,"R",0,1,87],
+["جوردان بيكفورد","Jordan Pickford","gk","إنجلترا","eng","إيفرتون|سندرلاند",0,"L",0,0,84],
+["أندريه أونانا","Andre Onana","gk","الكاميرون","eng","مانشستر يونايتد|إنتر|أياكس",0,"R",0,0,83],
+["بيتر شمايكل","Peter Schmeichel","gk","الدنمارك","eng","مانشستر يونايتد|مانشستر سيتي",1,"R",1,0,89],
+["تيبو كورتوا","Thibaut Courtois","gk","بلجيكا","esp","ريال مدريد|أتلتيكو مدريد|تشيلسي",0,"L",1,0,90],
+["مارك أندريه تير شتيجن","Marc-Andre ter Stegen","gk","ألمانيا","esp","برشلونة|بوروسيا مونشنجلادباخ",0,"R",1,0,89],
+["يان أوبلاك","Jan Oblak","gk","سلوفينيا","esp","أتلتيكو مدريد|بنفيكا",0,"R",0,0,88],
+["أوناي سيمون","Unai Simon","gk","إسبانيا","esp","أتلتيك بيلباو",0,"R",0,0,85],
+["إيكر كاسياس","Iker Casillas","gk","إسبانيا","esp","ريال مدريد|بورتو",1,"R",1,1,90],
+["فيكتور فالديز","Victor Valdes","gk","إسبانيا","esp","برشلونة|مانشستر يونايتد",1,"R",1,1,87],
+["مايك ماينان","Mike Maignan","gk","فرنسا","ita","ميلان|ليل",0,"R",0,0,87],
+["يان سومر","Yann Sommer","gk","سويسرا","ita","إنتر|بايرن ميونخ|بوروسيا مونشنجلادباخ",0,"R",0,0,86],
+["أليكس ميريت","Alex Meret","gk","إيطاليا","ita","نابولي|أودينيزي",0,"R",0,0,83],
+["ميكيلي دي غريغوريو","Michele Di Gregorio","gk","إيطاليا","ita","يوفنتوس|مونزا",0,"R",0,0,84],
+["جيجي بوفون","Gianluigi Buffon","gk","إيطاليا","ita","يوفنتوس|بارما|باريس سان جيرمان",1,"R",0,1,91],
+["ديدا","Dida","gk","البرازيل","ita","ميلان|كورينثيانز",1,"R",1,1,87],
+["مانويل نوير","Manuel Neuer","gk","ألمانيا","ger","بايرن ميونخ|شالكه",0,"R",1,1,90],
+["جريجور كوبل","Gregor Kobel","gk","سويسرا","ger","بوروسيا دورتموند|شتوتجارت",0,"R",0,0,86],
+["أوليفر باومان","Oliver Baumann","gk","ألمانيا","ger","هوفنهايم|فرايبورج",0,"R",0,0,83],
+["بيتر جولاتشي","Peter Gulacsi","gk","المجر","ger","لايبزيج|ليفربول",0,"R",0,0,84],
+["مارك فليكن","Mark Flekken","gk","هولندا","ger","باير ليفركوزن|برينتفورد|فرايبورج",0,"R",0,0,82],
+["أوليفر كان","Oliver Kahn","gk","ألمانيا","ger","بايرن ميونخ|كارلسروه",1,"R",1,0,90],
+["جيانلويجي دوناروما","Gianluigi Donnarumma","gk","إيطاليا","fra","باريس سان جيرمان|ميلان|مانشستر سيتي",0,"R",1,0,89],
+["لوكاس شوفالييه","Lucas Chevalier","gk","فرنسا","fra","باريس سان جيرمان|ليل",0,"R",0,0,84],
+["خيرونيمو رولي","Geronimo Rulli","gk","الأرجنتين","fra","مارسيليا|فياريال|أياكس",0,"R",0,1,83],
+["فابيان بارتيز","Fabien Barthez","gk","فرنسا","fra","مارسيليا|موناكو|مانشستر يونايتد",1,"R",1,1,87],
+["ستيف مانداندا","Steve Mandanda","gk","فرنسا","fra","مارسيليا|رين",1,"R",0,1,85],
+["محمد الشناوي","Mohamed El Shenawy","gk","مصر","other","الأهلي",0,"R",0,0,82],
+["ياسين بونو","Yassine Bounou","gk","المغرب","other","الهلال|إشبيلية",0,"R",0,0,86],
+["ليف ياشين","Lev Yashin","gk","الاتحاد السوفيتي","other","دينامو موسكو",1,"R",0,0,91],
+["رينيه هيجيتا","Rene Higuita","gk","كولومبيا","other","أتلتيكو ناسيونال",1,"R",0,0,85],
+["خورخي كامبوس","Jorge Campos","gk","المكسيك","other","بوماس|لوس أنجلوس جالاكسي",1,"R",0,0,85],
+["إدوين فان دير سار","Edwin van der Sar","gk","هولندا","other","أياكس|مانشستر يونايتد|فولهام",1,"R",1,0,89],
+["فيرجيل فان دايك","Virgil van Dijk","def","هولندا","eng","ليفربول|ساوثهامبتون|سيلتيك",0,"R",1,0,90],
+["ويليام ساليبا","William Saliba","def","فرنسا","eng","أرسنال|مارسيليا",0,"R",0,0,87],
+["جابرييل ماجالايس","Gabriel Magalhaes","def","البرازيل","eng","أرسنال|ليل",0,"L",0,0,87],
+["روبن دياز","Ruben Dias","def","البرتغال","eng","مانشستر سيتي|بنفيكا",0,"R",1,0,88],
+["جون ستونز","John Stones","def","إنجلترا","eng","مانشستر سيتي|إيفرتون",0,"R",1,0,85],
+["ترينت ألكسندر أرنولد","Trent Alexander-Arnold","def/mid","إنجلترا","eng","ليفربول|ريال مدريد",0,"R",1,0,87],
+["أندرو روبرتسون","Andrew Robertson","def","اسكتلندا","eng","ليفربول|هال سيتي",0,"L",1,0,85],
+["يوشكو جفارديول","Josko Gvardiol","def","كرواتيا","eng","مانشستر سيتي|لايبزيج",0,"L",1,0,87],
+["ريو فرديناند","Rio Ferdinand","def","إنجلترا","eng","مانشستر يونايتد|ليدز يونايتد|وست هام",1,"R",1,0,89],
+["جون تيري","John Terry","def","إنجلترا","eng","تشيلسي|أستون فيلا",1,"R",1,0,89],
+["أشلي كول","Ashley Cole","def","إنجلترا","eng","تشيلسي|أرسنال|روما",1,"L",1,0,88],
+["داني كارفاخال","Dani Carvajal","def","إسبانيا","esp","ريال مدريد|باير ليفركوزن",0,"R",1,0,86],
+["أنطونيو روديجر","Antonio Rudiger","def","ألمانيا","esp","ريال مدريد|تشيلسي|روما",0,"R",1,0,86],
+["إيدير ميليتاو","Eder Militao","def","البرازيل","esp","ريال مدريد|بورتو",0,"R",1,0,86],
+["باو كوبارسي","Pau Cubarsi","def","إسبانيا","esp","برشلونة",0,"R",0,0,83],
+["جول كوندي","Jules Kounde","def","فرنسا","esp","برشلونة|إشبيلية",0,"R",0,0,86],
+["رونالد أراوخو","Ronald Araujo","def","أوروجواي","esp","برشلونة",0,"R",0,0,85],
+["روبن لو نورماند","Robin Le Normand","def","إسبانيا","esp","أتلتيكو مدريد|ريال سوسيداد",0,"R",0,0,84],
+["سيرجيو راموس","Sergio Ramos","def","إسبانيا","esp","ريال مدريد|باريس سان جيرمان|إشبيلية|مونتيري",0,"R",1,1,90],
+["جيرارد بيكيه","Gerard Pique","def","إسبانيا","esp","برشلونة|مانشستر يونايتد",1,"R",1,1,88],
+["كارليس بويول","Carles Puyol","def","إسبانيا","esp","برشلونة",1,"R",1,1,89],
+["أليساندرو باستوني","Alessandro Bastoni","def","إيطاليا","ita","إنتر|أتالانتا",0,"L",0,0,87],
+["فيديريكو ديماركو","Federico Dimarco","def/mid","إيطاليا","ita","إنتر|بارما",0,"L",0,0,85],
+["دينزل دومفريس","Denzel Dumfries","def/mid","هولندا","ita","إنتر|آيندهوفن",0,"R",0,0,85],
+["جليسون بريمر","Gleison Bremer","def","البرازيل","ita","يوفنتوس|تورينو",0,"R",0,0,86],
+["أمير رحماني","Amir Rrahmani","def","كوسوفو","ita","نابولي|هيلاس فيرونا",0,"R",0,0,83],
+["فيكايو توموري","Fikayo Tomori","def","إنجلترا","ita","ميلان|تشيلسي",0,"R",0,0,84],
+["ثيو هيرنانديز","Theo Hernandez","def","فرنسا","ita","ميلان|ريال مدريد|الهلال",0,"L",1,0,86],
+["باولو مالديني","Paolo Maldini","def","إيطاليا","ita","ميلان",1,"L",1,0,92],
+["أليساندرو نيستا","Alessandro Nesta","def","إيطاليا","ita","ميلان|لاتسيو",1,"R",1,1,90],
+["فابيو كانافارو","Fabio Cannavaro","def","إيطاليا","ita","يوفنتوس|إنتر|بارما|ريال مدريد",1,"R",0,1,89],
+["دايوت أوباميكانو","Dayot Upamecano","def","فرنسا","ger","بايرن ميونخ|لايبزيج",0,"R",0,0,85],
+["كيم مين جاي","Kim Min-jae","def","كوريا الجنوبية","ger","بايرن ميونخ|نابولي|فنربخشة",0,"R",0,0,86],
+["جوناثان تاه","Jonathan Tah","def","ألمانيا","ger","بايرن ميونخ|باير ليفركوزن",0,"R",0,0,85],
+["نيكو شلوتربيك","Nico Schlotterbeck","def","ألمانيا","ger","بوروسيا دورتموند|فرايبورج",0,"L",0,0,85],
+["فالديمار أنطون","Waldemar Anton","def","ألمانيا","ger","بوروسيا دورتموند|شتوتجارت",0,"R",0,0,83],
+["ألفونسو ديفيز","Alphonso Davies","def/mid","كندا","ger","بايرن ميونخ|فانكوفر وايتكابس",0,"L",1,0,86],
+["ماتس هوملز","Mats Hummels","def","ألمانيا","ger","بوروسيا دورتموند|بايرن ميونخ",1,"R",0,1,88],
+["فيليب لام","Philipp Lahm","def/mid","ألمانيا","ger","بايرن ميونخ",1,"R",1,1,89],
+["ماركينيوس","Marquinhos","def","البرازيل","fra","باريس سان جيرمان|روما",0,"R",1,0,87],
+["ويليان باتشو","Willian Pacho","def","الإكوادور","fra","باريس سان جيرمان|آينتراخت فرانكفورت",0,"L",1,0,85],
+["أشرف حكيمي","Achraf Hakimi","def/mid","المغرب","fra","باريس سان جيرمان|إنتر|بوروسيا دورتموند|ريال مدريد",0,"R",1,0,89],
+["نونو مينديز","Nuno Mendes","def","البرتغال","fra","باريس سان جيرمان|سبورتينج لشبونة",0,"L",1,0,88],
+["بنجامين بافار","Benjamin Pavard","def","فرنسا","fra","مارسيليا|إنتر|بايرن ميونخ",0,"R",1,1,84],
+["ليوناردو باليردي","Leonardo Balerdi","def","الأرجنتين","fra","مارسيليا|بوروسيا دورتموند",0,"R",0,0,83],
+["دانتي","Dante","def","البرازيل","fra","نيس|بايرن ميونخ|بوروسيا مونشنجلادباخ",0,"L",1,0,82],
+["ليليان تورام","Lilian Thuram","def","فرنسا","fra","موناكو|بارما|يوفنتوس|برشلونة",1,"R",0,1,89],
+["أحمد حجازي","Ahmed Hegazi","def","مصر","other","نيوم|اتحاد جدة|وست بروميتش|الأهلي",0,"R",0,0,80],
+["رومان سايس","Romain Saiss","def","المغرب","other","السد|وولفرهامبتون|بشكتاش",0,"L",0,0,81],
+["كافو","Cafu","def/mid","البرازيل","other","ساو باولو|روما|ميلان",1,"R",1,1,89],
+["كاليدو كوليبالي","Kalidou Koulibaly","def","السنغال","other","الهلال|تشيلسي|نابولي",0,"R",0,0,84],
+["بيبي","Pepe","def","البرتغال","other","بورتو|ريال مدريد|بشكتاش",1,"R",1,0,88],
+["رودري","Rodri","mid","إسبانيا","eng","مانشستر سيتي|أتلتيكو مدريد",0,"R",1,0,91],
+["ديكلان رايس","Declan Rice","mid","إنجلترا","eng","أرسنال|وست هام يونايتد",0,"R",0,0,88],
+["موسيس كايسيدو","Moises Caicedo","mid","الإكوادور","eng","تشيلسي|برايتون",0,"R",0,0,87],
+["رايان خرافينبرخ","Ryan Gravenberch","mid","هولندا","eng","ليفربول|بايرن ميونخ",0,"R",0,0,86],
+["برونو غيمارايش","Bruno Guimaraes","mid","البرازيل","eng","نيوكاسل يونايتد|ليون",0,"R",0,0,87],
+["ساندرو تونالي","Sandro Tonali","mid","إيطاليا","eng","نيوكاسل يونايتد|ميلان",0,"R",0,0,87],
+["أوريلين تشواميني","Aurelien Tchouameni","mid","فرنسا","esp","ريال مدريد|موناكو",0,"R",1,0,87],
+["إدواردو كامافينغا","Eduardo Camavinga","mid","فرنسا","esp","ريال مدريد|رين",0,"L",1,0,86],
+["فرينكي دي يونغ","Frenkie de Jong","mid","هولندا","esp","برشلونة|أياكس",0,"R",0,0,87],
+["بيدري","Pedri","mid","إسبانيا","esp","برشلونة|لاس بالماس",0,"R",0,0,89],
+["غافي","Gavi","mid","إسبانيا","esp","برشلونة",0,"R",0,0,85],
+["بابلو باريوس","Pablo Barrios","mid","إسبانيا","esp","أتلتيكو مدريد",0,"R",0,0,84],
+["سفيان أمرابط","Sofyan Amrabat","mid","المغرب","esp","ريال بيتيس|فيورنتينا",0,"R",0,0,82],
+["نيكولو باريلا","Nicolo Barella","mid","إيطاليا","ita","إنتر ميلان|كالياري",0,"R",0,0,89],
+["هاكان تشالهان أوغلو","Hakan Calhanoglu","mid","تركيا","ita","إنتر ميلان|ميلان",0,"R",0,0,87],
+["ستانيسلاف لوبوتكا","Stanislav Lobotka","mid","سلوفاكيا","ita","نابولي|سيلتا فيغو",0,"R",0,0,85],
+["مانويل لوكاتيلي","Manuel Locatelli","mid","إيطاليا","ita","يوفنتوس|ساسولو",0,"R",0,0,84],
+["خيفرين تورام","Khephren Thuram","mid","فرنسا","ita","يوفنتوس|نيس",0,"R",0,0,84],
+["لوكا مودريتش","Luka Modric","mid","كرواتيا","ita","ميلان|ريال مدريد",0,"R",1,0,86],
+["يوزوا كيميش","Joshua Kimmich","mid","ألمانيا","ger","بايرن ميونخ|لايبزيغ",0,"R",1,0,89],
+["ليون غوريتسكا","Leon Goretzka","mid","ألمانيا","ger","بايرن ميونخ|شالكه",0,"R",1,0,84],
+["أنغيلو شتيلر","Angelo Stiller","mid","ألمانيا","ger","شتوتغارت|هوفنهايم",0,"L",0,0,84],
+["روبرت أندريش","Robert Andrich","mid","ألمانيا","ger","باير ليفركوزن|يونيون برلين",0,"R",0,0,82],
+["إسيكييل بالاسيوس","Exequiel Palacios","mid","الأرجنتين","ger","باير ليفركوزن|ريفر بليت",0,"R",0,0,84],
+["باسكال غروس","Pascal Gross","mid","ألمانيا","ger","بوروسيا دورتموند|برايتون",0,"R",0,0,83],
+["فيتينيا","Vitinha","mid","البرتغال","fra","باريس سان جيرمان|بورتو",0,"R",1,0,90],
+["فابيان رويز","Fabian Ruiz","mid","إسبانيا","fra","باريس سان جيرمان|نابولي",0,"L",1,0,87],
+["جواو نيفيز","Joao Neves","mid","البرتغال","fra","باريس سان جيرمان|بنفيكا",0,"R",1,0,88],
+["بيير إميل هويبيرغ","Pierre-Emile Hojbjerg","mid","الدنمارك","fra","مارسيليا|توتنهام هوتسبير",0,"R",1,0,84],
+["كورنتان توليسو","Corentin Tolisso","mid","فرنسا","fra","ليون|بايرن ميونخ",0,"R",1,1,83],
+["دينيس زكريا","Denis Zakaria","mid","سويسرا","fra","موناكو|يوفنتوس",0,"R",0,0,84],
+["روبن نيفيز","Ruben Neves","mid","البرتغال","other","الهلال|وولفرهامبتون",0,"R",0,0,85],
+["محمد النني","Mohamed Elneny","mid","مصر","other","الجزيرة|أرسنال",0,"R",0,0,78],
+["أندريا بيرلو","Andrea Pirlo","mid","إيطاليا","ita","يوفنتوس|ميلان",1,"R",1,1,90],
+["تشافي هيرنانديز","Xavi Hernandez","mid","إسبانيا","esp","برشلونة|السد",1,"R",1,1,91],
+["أندريس إنييستا","Andres Iniesta","mid","إسبانيا","esp","برشلونة|فيسيل كوبي",1,"R",1,1,91],
+["سيرجيو بوسكيتس","Sergio Busquets","mid","إسبانيا","esp","برشلونة|إنتر ميامي",1,"R",1,1,89],
+["تشابي ألونسو","Xabi Alonso","mid","إسبانيا","esp","ريال مدريد|بايرن ميونخ",1,"R",1,1,89],
+["توني كروس","Toni Kroos","mid","ألمانيا","esp","ريال مدريد|بايرن ميونخ",1,"R",1,1,90],
+["ستيفن جيرارد","Steven Gerrard","mid","إنجلترا","eng","ليفربول|لوس أنجلوس غالاكسي",1,"R",1,0,90],
+["فرانك لامبارد","Frank Lampard","mid","إنجلترا","eng","تشيلسي|وست هام يونايتد",1,"R",1,0,89],
+["بول سكولز","Paul Scholes","mid","إنجلترا","eng","مانشستر يونايتد",1,"R",1,0,89],
+["كلود ماكيليلي","Claude Makelele","mid","فرنسا","eng","تشيلسي|ريال مدريد",1,"R",1,0,88],
+["باتريك فييرا","Patrick Vieira","mid","فرنسا","eng","أرسنال|يوفنتوس",1,"R",0,1,89],
+["كول بالمر","Cole Palmer","cam","إنجلترا","eng","تشيلسي|مانشستر سيتي",0,"L",0,0,89],
+["برونو فيرنانديز","Bruno Fernandes","cam","البرتغال","eng","مانشستر يونايتد|سبورتينغ لشبونة",0,"R",0,0,88],
+["مارتن أوديغارد","Martin Odegaard","cam","النرويج","eng","أرسنال|ريال مدريد",0,"L",0,0,89],
+["بوكايو ساكا","Bukayo Saka","cam","إنجلترا","eng","أرسنال",0,"L",0,0,89],
+["فيل فودين","Phil Foden","cam","إنجلترا","eng","مانشستر سيتي",0,"L",1,0,88],
+["محمد صلاح","Mohamed Salah","cam","مصر","eng","ليفربول|روما",0,"L",1,0,91],
+["جود بيلينغهام","Jude Bellingham","cam","إنجلترا","esp","ريال مدريد|بوروسيا دورتموند",0,"R",1,0,90],
+["أردا غولر","Arda Guler","cam","تركيا","esp","ريال مدريد|فنربخشة",0,"L",1,0,85],
+["لامين يامال","Lamine Yamal","cam","إسبانيا","esp","برشلونة",0,"L",0,0,92],
+["رافينيا","Raphinha","cam","البرازيل","esp","برشلونة|ليدز يونايتد",0,"L",0,0,90],
+["أليكس باينا","Alex Baena","cam","إسبانيا","esp","أتلتيكو مدريد|فياريال",0,"R",0,0,85],
+["إيسكو","Isco","cam","إسبانيا","esp","ريال بيتيس|ريال مدريد",0,"R",1,0,85],
+["كيفن دي بروين","Kevin De Bruyne","cam","بلجيكا","ita","نابولي|مانشستر سيتي",0,"R",1,0,88],
+["باولو ديبالا","Paulo Dybala","cam","الأرجنتين","ita","روما|يوفنتوس",0,"L",0,1,87],
+["كريستيان بوليسيتش","Christian Pulisic","cam","أمريكا","ita","ميلان|تشيلسي",0,"R",1,0,87],
+["رافاييل لياو","Rafael Leao","cam","البرتغال","ita","ميلان|ليل",0,"R",0,0,87],
+["نيكو باز","Nico Paz","cam","الأرجنتين","ita","كومو|ريال مدريد",0,"L",1,0,84],
+["شارل دي كيتيلاري","Charles De Ketelaere","cam","بلجيكا","ita","أتالانتا|ميلان",0,"L",0,0,84],
+["جمال موسيالا","Jamal Musiala","cam","ألمانيا","ger","بايرن ميونخ",0,"R",1,0,90],
+["مايكل أوليس","Michael Olise","cam","فرنسا","ger","بايرن ميونخ|كريستال بالاس",0,"L",0,0,88],
+["يوليان براندت","Julian Brandt","cam","ألمانيا","ger","بوروسيا دورتموند|باير ليفركوزن",0,"R",0,0,84],
+["سيرج غنابري","Serge Gnabry","cam","ألمانيا","ger","بايرن ميونخ|فيردر بريمن",0,"R",1,0,84],
+["كريستوف باومغارتنر","Christoph Baumgartner","cam","النمسا","ger","لايبزيغ|هوفنهايم",0,"R",0,0,83],
+["ماكسيميليان باير","Maximilian Beier","cam","ألمانيا","ger","بوروسيا دورتموند|هوفنهايم",0,"R",0,0,82],
+["عثمان ديمبيلي","Ousmane Dembele","cam","فرنسا","fra","باريس سان جيرمان|برشلونة",0,"R",1,1,91],
+["خفيتشا كفاراتسخيليا","Khvicha Kvaratskhelia","cam","جورجيا","fra","باريس سان جيرمان|نابولي",0,"R",1,0,89],
+["ديزيريه دوي","Desire Doue","cam","فرنسا","fra","باريس سان جيرمان|رين",0,"R",1,0,88],
+["مغناس أكليوش","Maghnes Akliouche","cam","فرنسا","fra","موناكو",0,"L",0,0,84],
+["ماسون غرينوود","Mason Greenwood","cam","إنجلترا","fra","مارسيليا|مانشستر يونايتد",0,"L",0,0,85],
+["فلوريان توفان","Florian Thauvin","cam","فرنسا","fra","لانس|مارسيليا",0,"L",0,1,82],
+["حكيم زياش","Hakim Ziyech","cam","المغرب","other","الوداد|تشيلسي",0,"L",1,0,82],
+["رياض محرز","Riyad Mahrez","cam","الجزائر","other","الأهلي السعودي|مانشستر سيتي",0,"L",1,0,84],
+["ديفيد بيكهام","David Beckham","cam","إنجلترا","eng","مانشستر يونايتد|ريال مدريد",1,"R",1,0,90],
+["زين الدين زيدان","Zinedine Zidane","cam","فرنسا","esp","ريال مدريد|يوفنتوس",1,"R",1,1,93],
+["رونالدينيو","Ronaldinho","cam","البرازيل","esp","برشلونة|ميلان",1,"R",1,1,93],
+["كاكا","Kaka","cam","البرازيل","ita","ميلان|ريال مدريد",1,"R",1,1,91],
+["مسعود أوزيل","Mesut Ozil","cam","ألمانيا","esp","ريال مدريد|أرسنال",1,"L",0,1,89],
+["ديفيد سيلفا","David Silva","cam","إسبانيا","eng","مانشستر سيتي|ريال سوسيداد",1,"L",0,1,89],
+["خوان رومان ريكيلمي","Juan Roman Riquelme","cam","الأرجنتين","esp","فياريال|بوكا جونيورز",1,"R",0,0,89],
+["فرانشيسكو توتي","Francesco Totti","cam","إيطاليا","ita","روما",1,"R",0,1,90],
+["سون هيونج مين","Son Heung-min","fwd/cam","كوريا الجنوبية","eng","توتنهام|باير ليفركوزن",0,"R",0,0,89],
+["إرلينغ هالاند","Erling Haaland","fwd","نرويجي","eng","مانشستر سيتي|بوروسيا دورتموند",0,"L",1,0,94],
+["فيكتور أوسيمين","Victor Osimhen","fwd","نيجيريا","ita","نابولي|جالاتا سراي",0,"R",0,0,90],
+["جونزالو راموس","Goncalo Ramos","fwd","البرتغال","fra","باريس سان جيرمان|بنفيكا",0,"R",1,0,85],
+["ألكسندر إيزاك","Alexander Isak","fwd","سويدي","eng","ليفربول|نيوكاسل يونايتد",0,"R",0,0,88],
+["أولي واتكينز","Ollie Watkins","fwd","إنجليزي","eng","أستون فيلا|برينتفورد",0,"R",0,0,84],
+["كودي غاكبو","Cody Gakpo","fwd/cam","هولندي","eng","ليفربول|آيندهوفن",0,"R",0,0,85],
+["داروين نونيز","Darwin Nunez","fwd","أوروجواي","eng","ليفربول|بنفيكا",0,"R",0,0,84],
+["كيليان مبابي","Kylian Mbappe","fwd","فرنسي","esp","ريال مدريد|باريس سان جيرمان",0,"R",0,1,94],
+["فيكتور جيوكيريس","Viktor Gyokeres","fwd","السويد","eng","أرسنال|سبورتينج لشبونة",0,"R",0,0,88],
+["فينيسيوس جونيور","Vinicius Junior","fwd/cam","برازيلي","esp","ريال مدريد|فلامنغو",0,"R",1,0,91],
+["روبرت ليفاندوفسكي","Robert Lewandowski","fwd","بولندي","esp","برشلونة|بايرن ميونخ",0,"R",1,0,88],
+["بنيامين شيشكو","Benjamin Sesko","fwd","سلوفينيا","eng","مانشستر يونايتد|لايبزيج",0,"R",0,0,85],
+["أنطوان غريزمان","Antoine Griezmann","fwd","فرنسي","esp","أتلتيكو مدريد|برشلونة",0,"L",0,1,87],
+["خوليان ألفاريز","Julian Alvarez","fwd","أرجنتيني","esp","أتلتيكو مدريد|مانشستر سيتي",0,"R",1,1,88],
+["رودريغو","Rodrygo","fwd/cam","برازيلي","esp","ريال مدريد|سانتوس",0,"R",1,0,86],
+["لاوتارو مارتينيز","Lautaro Martinez","fwd","أرجنتيني","ita","إنتر|راسينغ كلوب",0,"R",0,1,89],
+["راندال كولو مواني","Randal Kolo Muani","fwd","فرنسا","ita","يوفنتوس|باريس سان جيرمان",0,"R",0,0,85],
+["ماركوس تورام","Marcus Thuram","fwd","فرنسي","ita","إنتر|بوروسيا مونشنغلادباخ",0,"R",0,0,85],
+["دوشان فلاهوفيتش","Dusan Vlahovic","fwd","صربي","ita","يوفنتوس|فيورنتينا",0,"L",0,0,84],
+["لويس أوبيندا","Lois Openda","fwd","بلجيكا","ger","لايبزيج|لانس",0,"R",0,0,85],
+["أديمولا لوكمان","Ademola Lookman","fwd/cam","نيجيري","ita","أتالانتا|ليستر سيتي",0,"R",0,0,84],
+["جوناثان ديفيد","Jonathan David","fwd","كندا","ita","يوفنتوس|ليل",0,"R",0,0,86],
+["مويس كين","Moise Kean","fwd","إيطالي","ita","فيورنتينا|يوفنتوس",0,"R",0,0,82],
+["هاري كين","Harry Kane","fwd","إنجليزي","ger","بايرن ميونخ|توتنهام هوتسبير",0,"R",0,0,92],
+["نيكو ويليامز","Nico Williams","fwd/cam","إسبانيا","esp","أتلتيك بلباو",0,"R",0,0,87],
+["أرتيم دوفبيك","Artem Dovbyk","fwd","أوكرانيا","ita","روما|جيرونا",0,"R",0,0,84],
+["سيرهو غيراسي","Serhou Guirassy","fwd","غيني","ger","بوروسيا دورتموند|شتوتغارت",0,"R",0,0,86],
+["كريم أديمي","Karim Adeyemi","fwd/cam","ألماني","ger","بوروسيا دورتموند|ريد بول سالزبورغ",0,"L",0,0,83],
+["باتريك شيك","Patrik Schick","fwd","تشيكي","ger","باير ليفركوزن|لايبزيغ",0,"L",0,0,83],
+["دينيز أونداف","Deniz Undav","fwd","ألماني","ger","شتوتغارت|برايتون",0,"R",0,0,82],
+["أنطونيو نوسا","Antonio Nusa","fwd/cam","نرويجي","ger","لايبزيغ|كلوب بروج",0,"R",0,0,80],
+["جارود بوين","Jarrod Bowen","fwd/cam","إنجلترا","eng","وست هام|هال سيتي",0,"L",0,0,85],
+["ماتيوس كونيا","Matheus Cunha","fwd/cam","البرازيل","eng","مانشستر يونايتد|وولفرهامبتون",0,"R",0,0,85],
+["إدين دجيكو","Edin Dzeko","fwd","البوسنة والهرسك","ita","إنتر ميلان|روما",0,"R",0,0,84],
+["برادلي باركولا","Bradley Barcola","fwd/cam","فرنسي","fra","باريس سان جيرمان|ليون",0,"R",1,0,85],
+["بيير إيميريك أوباميانغ","Pierre-Emerick Aubameyang","fwd","غابوني","fra","مارسيليا|أرسنال",0,"R",0,0,82],
+["ميكا بيريث","Mika Biereth","fwd","دنماركي","fra","موناكو|شتورم غراتس",0,"R",0,0,81],
+["حمزة إغامان","Hamza Igamane","fwd","مغربي","fra","ليل|رينجرز",0,"R",0,0,78],
+["أمين غويري","Amine Gouiri","fwd","جزائري","fra","مارسيليا|رين",0,"R",0,0,82],
+["رونالدو نازاريو","Ronaldo Nazario","fwd","برازيلي","esp","ريال مدريد|إنتر",1,"R",0,1,95],
+["بريان مبومو","Bryan Mbeumo","fwd/cam","الكاميرون","eng","مانشستر يونايتد|برينتفورد",0,"L",0,0,86],
+["تييري هنري","Thierry Henry","fwd","فرنسي","eng","أرسنال|برشلونة",1,"R",1,1,93],
+["ماركو فان باستن","Marco van Basten","fwd","هولندي","ita","ميلان|أياكس",1,"R",1,0,93],
+["روماريو","Romario","fwd","برازيلي","esp","برشلونة|آيندهوفن",1,"R",0,1,93],
+["جورج ويا","George Weah","fwd","ليبيري","ita","ميلان|باريس سان جيرمان",1,"R",1,0,90],
+["أليساندرو ديل بييرو","Alessandro Del Piero","fwd","إيطالي","ita","يوفنتوس",1,"R",1,1,91],
+["ميروسلاف كلوزه","Miroslav Klose","fwd","ألمانيا","ger","بايرن ميونيخ|لاتسيو",1,"R",0,1,89],
+["راؤول غونزاليس","Raul Gonzalez","fwd","إسباني","esp","ريال مدريد",1,"L",1,0,90],
+["واين روني","Wayne Rooney","fwd","إنجليزي","eng","مانشستر يونايتد|إيفرتون",1,"R",1,0,90],
+["صامويل إيتو","Samuel Eto'o","fwd","كاميروني","esp","برشلونة|إنتر",1,"R",1,0,90],
+["ديدييه دروغبا","Didier Drogba","fwd","إيفواري","eng","تشيلسي|مارسيليا",1,"R",1,0,89],
+["محمد أبو تريكة","Mohamed Aboutrika","fwd/cam","مصر","other","الأهلي|بني ياس",1,"R",0,0,86],
+["حسام حسن","Hossam Hassan","fwd","مصر","other","الأهلي|الزمالك",1,"R",0,0,85],
+["ريفالدو","Rivaldo","fwd/cam","برازيلي","esp","برشلونة|ميلان",1,"L",1,1,92],
+["دينيس بيركامب","Dennis Bergkamp","fwd/cam","هولندي","eng","أرسنال|إنتر",1,"R",0,0,90],
+["ليونيل ميسي","Lionel Messi","cam/fwd","الأرجنتين","esp","برشلونة|باريس سان جيرمان",0,"L",1,1,95],
+["كريستيانو رونالدو","Cristiano Ronaldo","fwd","البرتغال","esp","ريال مدريد|مانشستر يونايتد",0,"R",1,0,95],
+["دييجو مارادونا","Diego Maradona","cam","الأرجنتين","ita","نابولي|برشلونة",1,"L",0,1,95],
+["بيليه","Pele","fwd/cam","البرازيل","other","سانتوس|نيويورك كوزموس",1,"R",0,1,95],
+["نيمار","Neymar","fwd/cam","البرازيل","esp","برشلونة|باريس سان جيرمان",0,"R",1,0,90],
+];
+const TEAM_ATTR_OVERRIDES = {
+  "Kylian Mbappe": {speed: 97}, "Erling Haaland": {speed: 92, shooting: 95, physical: 96},
+  "Lionel Messi": {dribbling: 97, passing: 95, freeKick: 92, shooting: 92},
+  "Cristiano Ronaldo": {shooting: 96, heading: 95, speed: 90, freeKick: 88},
+  "David Beckham": {freeKick: 96, passing: 94},
+  "Mohamed Salah": {speed: 93, dribbling: 92},
+  "Vinicius Junior": {speed: 96, dribbling: 94},
+  "Alphonso Davies": {speed: 96}, "Kyle Walker": {speed: 94},
+  "Virgil van Dijk": {defense: 93, physical: 92, heading: 90},
+  "Manuel Neuer": {passing: 90}, "Ederson": {passing: 92},
+  "Kevin De Bruyne": {passing: 96, shooting: 88},
+  "Toni Kroos": {passing: 95}, "Andrea Pirlo": {passing: 95, freeKick: 90},
+  "Xavi Hernandez": {passing: 96}, "Andres Iniesta": {dribbling: 95, passing: 94},
+  "Ronaldinho": {dribbling: 97, freeKick: 92}, "Neymar": {dribbling: 96, speed: 92},
+  "Eden Hazard": {dribbling: 95}, "Gareth Bale": {speed: 95, shooting: 90},
+  "Harry Kane": {shooting: 94, passing: 88, heading: 88},
+  "Robert Lewandowski": {shooting: 95, heading: 88},
+  "Zlatan Ibrahimovic": {shooting: 93, physical: 92, heading: 90},
+  "Didier Drogba": {physical: 93, heading: 90},
+  "Sergio Ramos": {defense: 92, heading: 90},
+  "Paolo Maldini": {defense: 96}, "Roberto Carlos": {speed: 92, freeKick: 92},
+  "Lamine Yamal": {dribbling: 94, speed: 92},
+  "Jamal Musiala": {dribbling: 94}, "Romelu Lukaku": {physical: 94},
+  "Olivier Giroud": {heading: 90}, "Harry Maguire": {heading: 88},
+  "Marc-Andre ter Stegen": {passing: 88}, "Trent Alexander-Arnold": {passing: 92, freeKick: 88},
+  "Jude Bellingham": {physical: 88, dribbling: 90},
+  "Rodri": {passing: 90, defense: 88}, "N'Golo Kante": {defense: 90, speed: 84}
+};
+const TEAM_ATTR_OFFSETS = {
+  gk:  {speed: -25, shooting: -45, passing: -5, dribbling: -30, defense: 2, physical: 0, freeKick: -35, heading: -20},
+  def: {speed: -6, shooting: -18, passing: -4, dribbling: -12, defense: 4, physical: 3, freeKick: -10, heading: 3},
+  mid: {speed: -4, shooting: -6, passing: 4, dribbling: 1, defense: -2, physical: -2, freeKick: 0, heading: -6},
+  cam: {speed: -1, shooting: -2, passing: 4, dribbling: 4, defense: -18, physical: -8, freeKick: 3, heading: -12},
+  fwd: {speed: 3, shooting: 4, passing: -2, dribbling: 3, defense: -28, physical: -1, freeKick: 0, heading: 1}
+};
+function teamHash(s){
+  let h = 0;
+  for(let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+function teamBuildPlayers(raw){
+  return raw.map((r, idx) => {
+    const positions = r[2].split("/");
+    const primary = positions[0];
+    const attrs = {};
+    TEAM_ATTRS.forEach(a => {
+      const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
+      const variance = (teamHash(r[1] + ":" + a.key) % 7) - 3;
+      attrs[a.key] = Math.max(40, Math.min(99, r[10] + off + variance));
+    });
+    Object.assign(attrs, TEAM_ATTR_OVERRIDES[r[1]] || {});
+    return {id: idx, ar: r[0], latin: r[1], positions: positions, primary: primary,
+      nationality: r[3], league: r[4], clubs: r[5].split("|"),
+      retired: !!r[6], foot: r[7], ucl: !!r[8], wc: !!r[9], ovr: r[10], attrs: attrs};
+  });
+}
+const TEAM_PLAYERS = teamBuildPlayers(TEAM_PLAYERS_RAW);
+function teamNorm(s){
+  return String(s || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f\u064B-\u0652\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/[^a-z0-9\u0600-\u06FF ]/g, " ").replace(/\s+/g, " ").trim();
+}
+function teamCondTest(player, cond){
+  if(!cond) return true;
+  switch(cond.kind){
+    case "league": return player.league === cond.value;
+    case "club": return player.clubs.indexOf(cond.value) >= 0;
+    case "nat": return player.nationality === cond.value;
+    case "retired": return player.retired;
+    case "current": return !player.retired;
+    case "ucl": return player.ucl;
+    case "wc": return player.wc;
+    case "left": return player.foot === "L";
+    default: return true;
+  }
+}
+function teamFits(player, posKey, cond, taken){
+  return player.positions.indexOf(posKey) >= 0 &&
+    teamCondTest(player, cond) && !(taken && taken.has(player.id));
+}
+function teamFitting(posKey, cond, taken){
+  return TEAM_PLAYERS.filter(p => teamFits(p, posKey, cond, taken));
+}
+function teamConditionPool(posKey, taken){
+  const pool = [];
+  const add = (kind, value, label, icon) => {
+    const cond = {key: kind + ":" + value, kind: kind, value: value, label: label, icon: icon};
+    cond.fits = teamFitting(posKey, cond, taken).length;
+    if(cond.fits >= 4) pool.push(cond);
+  };
+  Object.keys(TEAM_LEAGUES).forEach(lg =>
+    add("league", lg, "لاعب من " + TEAM_LEAGUES[lg], "🏟️"));
+  const clubs = {}, nats = {};
+  TEAM_PLAYERS.forEach(p => {
+    if(p.positions.indexOf(posKey) < 0) return;
+    p.clubs.forEach(c => { clubs[c] = 1; });
+    nats[p.nationality] = 1;
+  });
+  Object.keys(clubs).forEach(c => add("club", c, "لعب في " + c, "👕"));
+  Object.keys(nats).forEach(n => add("nat", n, "جنسيته " + n, "🌍"));
+  add("retired", "1", "لاعب معتزل", "👴");
+  add("current", "1", "لاعب حالي", "🟢");
+  add("ucl", "1", "كسب دوري أبطال أوروبا", "⭐");
+  add("wc", "1", "كسب كأس العالم", "🏆");
+  add("left", "L", "أشول (قدمه الشمال)", "🦶");
+  return pool;
+}
+function teamPickCondition(posKey, taken, usedKeys, lastKind, rng){
+  let pool = teamConditionPool(posKey, taken);
+  if(!pool.length) return null;
+  let fresh = pool.filter(c => !(usedKeys && usedKeys.has(c.key)));
+  if(fresh.length) pool = fresh;
+  const notLast = pool.filter(c => c.kind !== lastKind);
+  if(notLast.length >= 3) pool = notLast;
+  return quizShuffle(pool, rng)[0];
+}
+function teamSearch(query, limit){
+  const q = teamNorm(query);
+  if(q.length < 2) return [];
+  return TEAM_PLAYERS.map(p => {
+      const ar = teamNorm(p.ar), la = teamNorm(p.latin);
+      let score = -1;
+      if(ar === q || la === q) score = 100;
+      else if(ar.startsWith(q) || la.startsWith(q)) score = 80;
+      else if(ar.split(" ").some(w => w.startsWith(q)) ||
+              la.split(" ").some(w => w.startsWith(q))) score = 60;
+      else if(ar.includes(q) || la.includes(q)) score = 40;
+      return {p: p, score: score};
+    }).filter(x => x.score >= 0)
+    .sort((a, b) => b.score - a.score || b.p.ovr - a.p.ovr)
+    .slice(0, limit || 6).map(x => x.p);
+}
+function teamFindExact(input){
+  const q = teamNorm(input);
+  if(!q) return null;
+  return TEAM_PLAYERS.find(p => teamNorm(p.ar) === q || teamNorm(p.latin) === q) || null;
+}
+function teamValidate(player, posKey, cond, taken){
+  if(!player) return {ok: false, reason: "مش لاقيين اللاعب ده في قاعدة اللعبة — اكتب الاسم كامل أو اختار من الاقتراحات."};
+  if(taken && taken.has(player.id))
+    return {ok: false, reason: player.ar + " اتاخد خلاص في الماتش ده، اختار غيره."};
+  if(player.positions.indexOf(posKey) < 0)
+    return {ok: false, reason: player.ar + " مش " + TEAM_POS_LABEL[posKey] + "، اختار لاعب في المركز ده."};
+  if(!teamCondTest(player, cond))
+    return {ok: false, reason: player.ar + " ما بيحققش الشرط: " + cond.label + "."};
+  return {ok: true, player: player};
+}
+function teamAiPick(posKey, cond, taken, attrKey, diff, rng){
+  const fits = teamFitting(posKey, cond, taken)
+    .sort((a, b) => b.attrs[attrKey] - a.attrs[attrKey]);
+  if(!fits.length) return null;
+  const rand = rng || Math.random;
+  if(diff === "easy") return fits[Math.floor(rand() * fits.length)];
+  if(diff === "hard"){
+    const top = fits.slice(0, Math.min(2, fits.length));
+    return rand() < 0.75 ? top[0] : top[top.length - 1];
+  }
+  const top = fits.slice(0, Math.max(2, Math.ceil(fits.length * 0.3)));
+  return top[Math.floor(rand() * top.length)];
+}
+function teamScoreRound(picks, attrKey){
+  const values = picks.map(pk => pk.player ? pk.player.attrs[attrKey] : 0);
+  const best = Math.max.apply(null, values.concat([0]));
+  const winners = best > 0
+    ? picks.filter((pk, i) => values[i] === best).map(pk => pk.playerIdx) : [];
+  return {values: values, best: best, winners: winners};
+}
+function teamFinalRank(players){
+  return players.map((p, i) => ({idx: i, name: p.name, points: p.points,
+      attrSum: p.attrSum, ai: !!p.ai}))
+    .sort((a, b) => b.points - a.points || b.attrSum - a.attrSum);
+}
+
+if(typeof document !== "undefined" && document.getElementById("teamBtn")){
+  const T = {
+    setupCount: 2, names: ["", "", "", ""], aiDiff: "mid",
+    setupSize: 6, setupTime: 30, suggestions: true, setupAttr: "random",
+    showRules: false, players: [], formation: [], round: 0, turnOrder: [],
+    turnPos: 0, attr: null, cond: null, usedConds: new Set(), lastKind: "",
+    taken: new Set(), picks: [], selectedId: null, error: "",
+    timerInt: null, aiTimeout: null, deadline: 0, reveal: null
+  };
+  const tmBody = () => $("teamBody");
+  const tmPos = () => T.formation[T.round];
+  const tmAvatar = i => (T.players[i] && T.players[i].ai) ? "🤖" : QUIZ_AVATARS[i];
+  function tmClearTimers(){
+    if(T.timerInt){ clearInterval(T.timerInt); T.timerInt = null; }
+    if(T.aiTimeout){ clearTimeout(T.aiTimeout); T.aiTimeout = null; }
+  }
+  function tmBoard(current){
+    return `<div class="mini-board">` + T.players.map((p, i) =>
+      `<span class="${i === current ? "cur" : ""}">${tmAvatar(i)} ${esc(p.name)} <b>${p.points}</b></span>`
+    ).join("") + `</div>`;
+  }
+  function tmPitch(playerIdx){
+    const p = T.players[playerIdx];
+    const lines = ["gk", "def", "mid", "cam", "fwd"];
+    const rows = lines.map(line => {
+      const slots = T.formation.map((pos, i) => ({pos: pos, i: i}))
+        .filter(x => x.pos.key === line);
+      if(!slots.length) return "";
+      return `<div class="tm-prow">` + slots.map(x => {
+        const pick = p ? p.team[x.i] : null;
+        const now = x.i === T.round;
+        return `<div class="tm-slot ${pick ? "filled" : ""} ${now ? "now" : ""}">
+          <div class="tm-dot">${pick ? pick.attrs[T.attr.key] : "+"}</div>
+          <div class="tm-sname">${pick ? esc(pick.ar) : esc(x.pos.label)}</div>
+        </div>`;
+      }).join("") + `</div>`;
+    }).join("");
+    return `<div class="tm-pitch">${rows}</div>`;
+  }
+  function tmBoxes(){
+    return `<div class="tm-boxes">
+      <div class="tm-box"><span class="tm-k">الشرط بيتغير كل مركز</span>
+        <span class="tm-v">${T.cond.icon} ${esc(T.cond.label)}</span></div>
+      <div class="tm-box attr"><span class="tm-k">صفة المقارنة ثابتة طول الماتش</span>
+        <span class="tm-v">${T.attr.icon} أحسن ${esc(T.attr.label)} يكسب</span></div>
+    </div>`;
+  }
+  function tmSetup(){
+    tmClearTimers();
+    const nameRows = Array.from({length: T.setupCount}, (_, i) =>
+      `<div class="gq-name"><span class="gq-avatar">${i === 0 || T.setupCount > 1 ? QUIZ_AVATARS[i] : "🤖"}</span>
+        <input id="tmName${i}" maxlength="20" placeholder="${T.setupCount === 1 ? "اسمك" : "اسم اللاعب " + (i + 1)}" value="${esc(T.names[i] || "")}" autocomplete="off">
+      </div>`).join("");
+    tmBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-mini">🧪 نسخة تجريبية — الأونلاين جاي بعد ما نجربها</div>
+        <div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعب إزاي؟</h3></div>
+        <div class="gq-seg" id="tmCountSeg">
+          <button data-count="1" class="${T.setupCount === 1 ? "active" : ""}">🤖 لوحدي ضد الكمبيوتر</button>
+          ${[2,3,4].map(n => `<button data-count="${n}" class="${T.setupCount === n ? "active" : ""}">👥 ${n} على نفس الموبايل</button>`).join("")}
+        </div>
+        ${T.setupCount === 1 ? `
+        <div class="gq-mini" style="margin-bottom:6px">مستوى الروبوت</div>
+        <div class="gq-seg" id="tmAiSeg">
+          ${[["easy","🟢 سهل"],["mid","🟡 متوسط"],["hard","🔴 صعب"]].map(x =>
+            `<button data-diff="${x[0]}" class="${T.aiDiff === x[0] ? "active" : ""}">${x[1]}</button>`).join("")}
+        </div>` : ""}
+        <div class="gq-step"><span class="gq-stepno">2</span><h3>التشكيلة ووقت كل دور</h3></div>
+        <div class="gq-mini" style="margin-bottom:6px">عدد لاعيبة الفريق</div>
+        <div class="tm-stepper">
+          <button id="tmSizePlus" aria-label="زوّد">+</button><b>${T.setupSize}</b>
+          <button id="tmSizeMinus" aria-label="قلّل">−</button>
+        </div>
+        <div class="gq-mini" style="margin-bottom:6px">وقت كل دور</div>
+        <div class="gq-seg" id="tmTimeSeg">
+          ${[[0,"بدون وقت"],[15,"15 ثانية"],[20,"20"],[30,"30"],[60,"60"],[90,"90"]].map(x =>
+            `<button data-time="${x[0]}" class="${T.setupTime === x[0] ? "active" : ""}">${x[1]}</button>`).join("")}
+        </div>
+        <div class="tm-toggle">
+          <span>اقتراحات أثناء الكتابة
+            <small>لما تكتب 3 حروف هنقترح أسماء لاعيبة — الإجابة برضه لازم تحقق الشرط والمركز.</small></span>
+          <button class="tm-switch ${T.suggestions ? "on" : ""}" id="tmSugToggle" aria-label="اقتراحات أثناء الكتابة"></button>
+        </div>
+        <div class="gq-step"><span class="gq-stepno">3</span><h3>التحدي (صفة المقارنة)</h3></div>
+        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش</div><div class="gq-seg" id="tmAttrSeg" style="margin-bottom:0">
+          <button data-attr="random" class="${T.setupAttr === "random" ? "active" : ""}">🎲 عشوائي</button>
+          ${TEAM_ATTRS.map(a =>
+            `<button data-attr="${a.key}" class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}</button>`).join("")}
+        </div></div>
+        <div class="gq-step"><span class="gq-stepno">4</span><h3>${T.setupCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
+        <div class="gq-names">${nameRows}</div>
+        <button class="gq-main" id="tmStart">⚽ اعمل الروم والعب</button>
+        <button class="gq-rules-toggle" id="tmRulesToggle">${T.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
+        ${T.showRules ? `<div class="dr-rules" style="margin-top:12px">
+          كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
+          👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي لعب فيه، جنسية، معتزل، أشول...<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة أو تسديد أو تمرير أو غيرها.<br>
+          كل واحد في دوره يكتب اسم لاعب في المركز وبيحقق الشرط، وأعلى قيمة في الصفة تكسب نقطة المركز. التعادل في الأعلى = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز.<br>
+          🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
+        </div>` : ""}
+      </div>`;
+    const save = () => {
+      for(let i = 0; i < T.setupCount; i++){
+        const el = $("tmName" + i);
+        if(el) T.names[i] = el.value;
+      }
+    };
+    const seg = (id, fn) => tmBody().querySelectorAll("#" + id + " button")
+      .forEach(b => b.onclick = () => { save(); fn(b); tmSetup(); });
+    seg("tmCountSeg", b => { T.setupCount = Number(b.dataset.count); });
+    seg("tmAiSeg", b => { T.aiDiff = b.dataset.diff; });
+    $("tmSizePlus").onclick = () => { save(); T.setupSize = Math.min(11, T.setupSize + 1); tmSetup(); };
+    $("tmSizeMinus").onclick = () => { save(); T.setupSize = Math.max(5, T.setupSize - 1); tmSetup(); };
+    seg("tmTimeSeg", b => { T.setupTime = Number(b.dataset.time); });
+    seg("tmAttrSeg", b => { T.setupAttr = b.dataset.attr; });
+    $("tmSugToggle").onclick = () => { save(); T.suggestions = !T.suggestions; tmSetup(); };
+    $("tmRulesToggle").onclick = () => { save(); T.showRules = !T.showRules; tmSetup(); };
+    $("tmStart").onclick = () => { save(); tmStartMatch(); };
+  }
+  function tmStartMatch(){
+    const solo = T.setupCount === 1;
+    T.formation = draftFormation(T.setupSize).slice().reverse();
+    T.attr = T.setupAttr === "random"
+      ? TEAM_ATTRS[Math.floor(Math.random() * TEAM_ATTRS.length)]
+      : TEAM_ATTRS.find(a => a.key === T.setupAttr);
+    const mk = (name, ai) => ({name: name, ai: !!ai, points: 0, attrSum: 0,
+      team: new Array(T.setupSize).fill(null)});
+    T.players = solo
+      ? [mk((T.names[0] || "").trim() || "أنا"), mk("الروبوت الكروي", true)]
+      : Array.from({length: T.setupCount}, (_, i) =>
+          mk((T.names[i] || "").trim() || ("لاعب " + (i + 1))));
+    T.taken = new Set(); T.usedConds = new Set(); T.lastKind = "";
+    T.round = 0;
+    tmStartRound();
+  }
+  function tmStartRound(){
+    const pos = tmPos();
+    T.cond = teamPickCondition(pos.key, T.taken, T.usedConds, T.lastKind);
+    T.usedConds.add(T.cond.key); T.lastKind = T.cond.kind;
+    T.picks = [];
+    const start = T.round % T.players.length;
+    T.turnOrder = T.players.map((_, i) => (start + i) % T.players.length);
+    T.turnPos = 0;
+    tmNextTurn();
+  }
+  function tmNextTurn(){
+    tmClearTimers();
+    if(T.turnPos >= T.turnOrder.length){ tmReveal(); return; }
+    const idx = T.turnOrder[T.turnPos];
+    if(T.players[idx].ai){ tmAiTurn(idx); return; }
+    if(T.players.length > 1 && !(T.players.length === 2 && T.players[1].ai && idx === 0 && T.round === 0 && T.turnPos === 0))
+      tmPass(idx);
+    else tmTurn(idx);
+  }
+  function tmPass(idx){
+    const p = T.players[idx], pos = tmPos();
+    tmBody().innerHTML = `
+      <div class="gq-card gq-pass">
+        <div class="gq-mini">المركز ${T.round + 1} من ${T.formation.length} • ${pos.icon} ${pos.label}</div>
+        <div class="gq-big">${tmAvatar(idx)}</div>
+        <h3>دور ${esc(p.name)}</h3>
+        <button class="gq-main" id="tmReady">▶️ أنا ${esc(p.name)}</button>
+        ${tmBoard(idx)}
+      </div>`;
+    $("tmReady").onclick = () => tmTurn(idx);
+  }
+  function tmTurn(idx){
+    const p = T.players[idx], pos = tmPos();
+    T.selectedId = null; T.error = "";
+    tmBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-progress"><span>المركز ${T.round + 1} من ${T.formation.length}</span>
+          ${T.setupTime ? `<span>⏱️ <span id="tmSecs">${T.setupTime}</span></span>` : ""}</div>
+        ${T.setupTime ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmBar"></div></div>` : ""}
+        <div class="gq-turnline">${tmAvatar(idx)} دور ${esc(p.name)}</div>
+        <div class="gq-question" style="margin-bottom:4px">${pos.icon} ${pos.label}</div>
+        ${tmBoxes()}
+        ${tmPitch(idx)}
+        <input class="tm-input" id="tmInput" placeholder="اكتب اسم اللاعب…" autocomplete="off">
+        <div class="tm-sugs" id="tmSugs"></div>
+        <div class="tm-err" id="tmErr"></div>
+        <button class="gq-main" id="tmConfirm">✅ أكّد اختيار ${esc(p.name)}</button>
+        <button class="gq-alt" id="tmSkip">مش عارف — عدّي الدور</button>
+        ${tmBoard(idx)}
+      </div>`;
+    const input = $("tmInput");
+    input.focus();
+    input.addEventListener("input", () => {
+      T.selectedId = null;
+      tmRenderSugs(input.value);
+    });
+    input.addEventListener("keydown", e => { if(e.key === "Enter") tmConfirm(idx); });
+    $("tmConfirm").onclick = () => tmConfirm(idx);
+    $("tmSkip").onclick = () => tmRecord(idx, null);
+    if(T.setupTime){
+      T.deadline = Date.now() + T.setupTime * 1000;
+      T.timerInt = setInterval(() => {
+        const left = T.deadline - Date.now();
+        const secs = $("tmSecs"), bar = $("tmBar");
+        if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
+        if(bar){
+          bar.style.width = Math.max(0, left / (T.setupTime * 1000) * 100) + "%";
+          bar.classList.toggle("low", left < 5000);
+        }
+        if(left <= 0) tmRecord(idx, null);
+      }, 100);
+    }
+  }
+  function tmRenderSugs(value){
+    const box = $("tmSugs");
+    if(!box) return;
+    if(!T.suggestions || teamNorm(value).length < 3){ box.innerHTML = ""; return; }
+    const results = teamSearch(value, 6);
+    box.innerHTML = results.map(p =>
+      `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
+        <small>${TEAM_POS_LABEL[p.primary]} • ${esc(p.nationality)} • ${esc(p.clubs[0])}${p.retired ? " • معتزل" : ""}</small>
+      </button>`).join("");
+    box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
+      const player = TEAM_PLAYERS[Number(b.dataset.id)];
+      T.selectedId = player.id;
+      $("tmInput").value = player.ar;
+      box.querySelectorAll(".tm-sug").forEach(x => x.classList.toggle("sel", x === b));
+    });
+  }
+  function tmConfirm(idx){
+    const input = $("tmInput");
+    const player = T.selectedId !== null
+      ? TEAM_PLAYERS[T.selectedId] : teamFindExact(input.value);
+    const check = teamValidate(player, tmPos().key, T.cond, T.taken);
+    if(!check.ok){
+      const err = $("tmErr");
+      if(err) err.textContent = check.reason;
+      return;
+    }
+    tmRecord(idx, player);
+  }
+  function tmAiTurn(idx){
+    const pos = tmPos();
+    tmBody().innerHTML = `
+      <div class="gq-card gq-pass">
+        <div class="gq-mini">المركز ${T.round + 1} من ${T.formation.length} • ${pos.icon} ${pos.label}</div>
+        <div class="gq-big">🤖</div>
+        <h3>الروبوت بيخمّن…</h3>
+        ${tmBoxes()}
+        ${tmBoard(idx)}
+      </div>`;
+    T.aiTimeout = setTimeout(() => {
+      const pick = teamAiPick(pos.key, T.cond, T.taken, T.attr.key, T.aiDiff);
+      tmRecord(idx, pick);
+    }, 1000 + Math.random() * 800);
+  }
+  function tmRecord(idx, player){
+    tmClearTimers();
+    if(player) T.taken.add(player.id);
+    T.picks.push({playerIdx: idx, player: player});
+    T.turnPos++;
+    tmNextTurn();
+  }
+  function tmReveal(){
+    tmClearTimers();
+    const pos = tmPos();
+    const scored = teamScoreRound(T.picks, T.attr.key);
+    T.reveal = scored;
+    T.picks.forEach((pk, i) => {
+      const p = T.players[pk.playerIdx];
+      p.team[T.round] = pk.player;
+      p.attrSum += scored.values[i];
+      if(scored.winners.indexOf(pk.playerIdx) >= 0) p.points++;
+    });
+    const rows = T.picks.map((pk, i) => {
+      const won = scored.winners.indexOf(pk.playerIdx) >= 0;
+      return `<div class="gq-row ${won ? "first" : ""}">
+        <span class="gq-medal">${won ? "🏆" : tmAvatar(pk.playerIdx)}</span>
+        <span class="gq-rname">${esc(T.players[pk.playerIdx].name)} — ${pk.player ? esc(pk.player.ar) : "من غير لاعب"}</span>
+        <span class="gq-rmeta">${T.attr.icon} ${T.attr.label}</span>
+        <span class="gq-rscore">${scored.values[i]}</span>
+      </div>`;
+    }).join("");
+    const last = T.round >= T.formation.length - 1;
+    tmBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(T.cond.label)}</div>
+        <div class="gq-answerbig">${T.attr.icon} أحسن ${esc(T.attr.label)}: ${scored.best || "—"}</div>
+        <div class="gq-rank">${rows}</div>
+        ${tmBoard(-1)}
+        <button class="gq-main" id="tmNext" style="margin-top:16px">${last ? "🏁 النتيجة النهائية" : "▶️ المركز اللي بعده"}</button>
+      </div>`;
+    $("tmNext").onclick = () => {
+      if(last) tmFinal();
+      else { T.round++; tmStartRound(); }
+    };
+  }
+  function tmFinal(){
+    tmClearTimers();
+    const rank = teamFinalRank(T.players);
+    const top = rank[0];
+    const tied = rank.filter(r => r.points === top.points && r.attrSum === top.attrSum);
+    const squads = T.players.map((p, i) => `
+      <div class="dr-squad"><h4>${tmAvatar(i)} ${esc(p.name)} — ${p.points} نقطة</h4>
+      ${tmPitch(i)}</div>`).join("");
+    tmBody().innerHTML = `
+      <div class="gq-card gq-winner">
+        <div class="gq-big">🏆</div>
+        <h3>${tied.length > 1
+          ? "تعادل بين " + tied.map(r => esc(r.name)).join(" و")
+          : esc(top.name) + " كسب!"}</h3>
+        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • النقط وبعدها مجموع الصفة</div>
+        <div class="gq-rank">${rank.map((r, i) => `
+          <div class="gq-row ${i === 0 ? "first" : ""}">
+            <span class="gq-medal">${["🥇","🥈","🥉","4️⃣"][i]}</span>
+            <span class="gq-rname">${esc(r.name)}</span>
+            <span class="gq-rmeta">مجموع ${esc(T.attr.label)}: ${r.attrSum}</span>
+            <span class="gq-rscore">${r.points}</span>
+          </div>`).join("")}</div>
+        <div class="dr-squads">${squads}</div>
+        <button class="gq-main" id="tmAgain" style="margin-top:16px">🔁 العب تاني</button>
+        <button class="gq-alt" id="tmNew">إعدادات جديدة</button>
+        <button class="gq-alt" id="tmDone">✕ اقفل</button>
+      </div>`;
+    $("tmAgain").onclick = tmStartMatch;
+    $("tmNew").onclick = tmSetup;
+    $("tmDone").onclick = tmClose;
+  }
+  function tmOpen(){
+    $("teamOverlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    tmSetup();
+  }
+  function tmClose(){
+    tmClearTimers();
+    $("teamOverlay").hidden = true;
+    document.body.style.overflow = "";
+  }
+  $("teamBtn").onclick = tmOpen;
+  $("teamClose").onclick = tmClose;
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && !$("teamOverlay").hidden) tmClose();
+  });
+}
+/* TEAM-GAME-END */
+
 
 </script>
 </body>
