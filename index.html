@@ -87,12 +87,16 @@ section>h2::after{content:"";flex:1;height:1px;background:var(--border)}
 .team{flex:1;text-align:center;min-width:0}
 .team img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .team .name{font-weight:800;font-size:.95rem;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.score{font-size:1.9rem;font-weight:900;letter-spacing:2px;direction:ltr}
+.score{font-size:1.9rem;font-weight:900;display:flex;align-items:center;gap:10px}
+.score .dash{color:var(--muted);font-size:1.3rem}
+.num,.clock{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .score small{display:block;font-size:.72rem;color:var(--muted);letter-spacing:0;font-weight:600}
 .vs{font-size:1.1rem;font-weight:900;color:var(--gold)}
 .kickoff{text-align:center;color:var(--gold);font-weight:700;font-size:.9rem;margin-top:10px}
 .scorers{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px;font-size:.85rem;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
 .scorers b{color:var(--text);font-weight:600}
+.scorer-head{font-weight:900;color:var(--green2);font-size:.8rem;margin-bottom:4px}
+.scorers .away-col{text-align:end}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;font-size:.92rem}
 th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)}
 th{background:var(--navy2);color:var(--muted);font-size:.8rem}
@@ -108,6 +112,7 @@ td.pts{font-weight:900;color:var(--gold)}
 .news-body{padding:14px}
 .news-body h3{font-size:1rem;line-height:1.5;direction:ltr;text-align:left}
 .news-meta{color:var(--muted);font-size:.8rem;margin-top:8px}
+.news-desc{color:var(--muted);font-size:.9rem;line-height:1.6;margin:.4rem 0;direction:ltr;text-align:left}
 .state{text-align:center;color:var(--muted);padding:36px 16px;background:var(--card);border:1px dashed var(--border);border-radius:var(--radius)}
 .spinner{width:38px;height:38px;border:4px solid var(--border);border-top-color:var(--green);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -198,6 +203,8 @@ let selected = "all";
 let query = "";
 let allEvents = [];   // [{league, event}]
 let refreshTimer = null;
+let loadSeq = 0;
+let lastLoadAt = 0;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -214,8 +221,13 @@ async function fetchJSON(url){
   } finally { clearTimeout(t); }
 }
 function ymd(d){
-  return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+  const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+  const get = t => parts.find(x => x.type === t).value;
+  return get("year") + get("month") + get("day");
 }
+const norm = s => String(s||"").toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g,"")
+  .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
 
 /* ---------- chips ---------- */
 function renderChips(){
@@ -231,7 +243,7 @@ function renderChips(){
 }
 
 /* ---------- matches ---------- */
-async function loadMatches(){
+async function loadMatches(seq){
   const leagues = selected === "all" ? LEAGUES : LEAGUES.filter(l => l.slug === selected);
   let results = [];
   if(selected === "all"){
@@ -254,6 +266,7 @@ async function loadMatches(){
     });
     if(!results.length && settled.every(s => s.status === "rejected")) throw new Error("all failed");
   }
+  if(seq !== loadSeq) return;
   results.sort((a,b) => new Date(a.event.date) - new Date(b.event.date));
   allEvents = results;
   renderMatches();
@@ -262,15 +275,21 @@ async function loadMatches(){
 function scorersHTML(comp, home, away){
   const goals = (comp.details||[]).filter(d => d.scoringPlay);
   if(!goals.length) return "";
+  // details.team = الفريق اللي الهدف اتحسب له (حتى في الهدف العكسي)
   const side = id => goals.filter(g => g.team && g.team.id === id)
     .map(g => {
-      const who = (g.athletesInvolved||[]).map(a => a.displayName).join("، ") || "هدف";
+      const who = (g.athletesInvolved||[])[0]?.displayName || "هدف";
       const tag = g.ownGoal ? " (عكسي)" : (g.penaltyKick ? " (بلنتي)" : "");
-      return `<div>⚽ <b>${esc(who)}</b>${tag} ${esc(g.clock && g.clock.displayValue || "")}</div>`;
+      const clock = g.clock && g.clock.displayValue;
+      return `<div>⚽ <b><bdi>${esc(who)}</bdi></b>${tag}${clock ? ` <span class="clock">${esc(clock)}</span>` : ""}</div>`;
     }).join("");
   const h = side(home.team.id), a = side(away.team.id);
   if(!h && !a) return "";
-  return `<div class="scorers"><div>${h}</div><div>${a}</div></div>`;
+  // RTL: العمود الأول (صاحب الأرض) على اليمين تحت فريقه، والتاني على الشمال
+  return `<div class="scorers">
+    <div><div class="scorer-head">${esc(teamName(home.team||{}))}</div>${h}</div>
+    <div class="away-col"><div class="scorer-head">${esc(teamName(away.team||{}))}</div>${a}</div>
+  </div>`;
 }
 
 function matchCard(league, e){
@@ -282,12 +301,21 @@ function matchCard(league, e){
   const state = st.state; // pre | in | post
   const date = new Date(e.date);
   let badge, center, kickoff = "";
-  if(state === "in"){
-    badge = `<span class="badge live"><span class="dot"></span>لايف ${esc(e.status.displayClock || "")}</span>`;
-    center = `<div class="score">${esc(home.score)} - ${esc(away.score)}</div>`;
+  // النتيجة Flex باتجاه الصفحة: رقم صاحب الأرض يمين جنب فريقه، ورقم الضيف شمال جنب فريقه
+  const scoreHTML = `<div class="score"><span>${esc(home.score ?? 0)}</span><span class="dash">-</span><span>${esc(away.score ?? 0)}</span></div>`;
+  if(/POSTPONED/.test(st.name||"")){
+    badge = `<span class="badge">تأجلت</span>`;
+    center = `<div class="vs">VS</div>`;
+    kickoff = `<div class="kickoff">🕐 ${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))} — الساعة ${esc(cairo(date,{hour:"numeric",minute:"2-digit"}))} بتوقيت القاهرة</div>`;
+  } else if(/CANCELED|CANCELLED/.test(st.name||"")){
+    badge = `<span class="badge">اتلغت</span>`;
+    center = `<div class="vs">—</div>`;
+  } else if(state === "in"){
+    badge = `<span class="badge live"><span class="dot"></span>لايف <span class="clock">${esc(e.status.displayClock || "")}</span></span>`;
+    center = scoreHTML;
   } else if(state === "post"){
     badge = `<span class="badge done">انتهت</span>`;
-    center = `<div class="score">${esc(home.score)} - ${esc(away.score)}</div>`;
+    center = scoreHTML;
     kickoff = `<div class="kickoff">${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))}</div>`;
   } else {
     badge = `<span class="badge">لسه ما بدأتش</span>`;
@@ -309,10 +337,10 @@ function matchCard(league, e){
 
 function matchesQuery(league, e){
   if(!query) return true;
-  const q = query.toLowerCase();
+  const q = norm(query);
   const names = ((e.competitions||[])[0]?.competitors||[])
-    .map(c => (c.team.displayName + " " + (TEAM_AR[c.team.displayName]||"")).toLowerCase()).join(" ");
-  return names.includes(q) || league.name.includes(query);
+    .map(c => norm(c.team.displayName + " " + (TEAM_AR[c.team.displayName]||""))).join(" ");
+  return names.includes(q) || norm(league.name).includes(q);
 }
 
 function renderMatches(){
@@ -323,14 +351,16 @@ function renderMatches(){
     `<div class="grid">${live.map(x => matchCard(x.league, x.event)).join("")}</div>`;
 
   const box = $("matches");
-  if(!items.length){
-    box.innerHTML = `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده" : "في الفترة دي"}… جرّب دوري تاني أو امسح البحث.</div>`;
+  const mainItems = live.length ? items.filter(x => x.event.status?.type?.state !== "in") : items;
+  if(!mainItems.length){
+    box.innerHTML = live.length ? "" :
+      `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده" : "في الفترة دي"}… جرّب دوري تاني أو امسح البحث.</div>`;
     return;
   }
   if(selected === "all"){
     $("matchesTitle").textContent = "📅 ماتشات الجولة الجاية واللايف";
     box.innerHTML = LEAGUES.map(l => {
-      const mine = items.filter(x => x.league.slug === l.slug);
+      const mine = mainItems.filter(x => x.league.slug === l.slug);
       if(!mine.length) return "";
       return `<div class="league-title">${l.flag} ${l.name}</div>
               <div class="grid">${mine.map(x => matchCard(l, x.event)).join("")}</div>`;
@@ -339,9 +369,8 @@ function renderMatches(){
     const l = LEAGUES.find(x => x.slug === selected);
     $("matchesTitle").textContent = `📅 ماتشات ${l.name}`;
     const groups = [
-      ["🔴 لايف دلوقتي", items.filter(x => x.event.status?.type?.state === "in")],
-      ["✅ نتائج آخر أيام", items.filter(x => x.event.status?.type?.state === "post").slice().reverse()],
-      ["🗓️ الماتشات الجاية", items.filter(x => x.event.status?.type?.state === "pre")]
+      ["✅ نتائج آخر أيام", mainItems.filter(x => x.event.status?.type?.state === "post").slice().reverse()],
+      ["🗓️ الماتشات الجاية", mainItems.filter(x => x.event.status?.type?.state !== "post")]
     ];
     box.innerHTML = groups.map(([title, list]) => list.length
       ? `<div class="league-title">${title}</div><div class="grid">${list.map(x => matchCard(l, x.event)).join("")}</div>`
@@ -350,11 +379,12 @@ function renderMatches(){
 }
 
 /* ---------- standings ---------- */
-async function loadStandings(){
+async function loadStandings(seq){
   const slug = selected === "all" ? "eng.1" : selected;
   const league = LEAGUES.find(l => l.slug === slug);
   $("standingsTitle").textContent = `🏆 ترتيب ${league.name}`;
   const data = await fetchJSON(API2 + slug + "/standings");
+  if(seq !== loadSeq) return;
   const groups = (data.children && data.children.length) ? data.children : [data];
   const stat = (e, name) => {
     const s = (e.stats||[]).find(s => s.name === name);
@@ -364,14 +394,14 @@ async function loadStandings(){
     const entries = (g.standings && g.standings.entries) || [];
     if(!entries.length) return "";
     const rows = entries.map((e,i) => `<tr>
-      <td>${i+1}</td>
+      <td><span class="num">${esc(stat(e,"rank") !== "-" && stat(e,"rank") !== "" ? stat(e,"rank") : i+1)}</span></td>
       <td class="team-cell">${e.team.logos?.[0]?.href ? `<img src="${esc(e.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))}</td>
-      <td>${esc(stat(e,"gamesPlayed"))}</td>
-      <td>${esc(stat(e,"wins"))}</td>
-      <td>${esc(stat(e,"ties"))}</td>
-      <td>${esc(stat(e,"losses"))}</td>
-      <td>${esc(stat(e,"pointDifferential"))}</td>
-      <td class="pts">${esc(stat(e,"points"))}</td>
+      <td><span class="num">${esc(stat(e,"gamesPlayed"))}</span></td>
+      <td><span class="num">${esc(stat(e,"wins"))}</span></td>
+      <td><span class="num">${esc(stat(e,"ties"))}</span></td>
+      <td><span class="num">${esc(stat(e,"losses"))}</span></td>
+      <td><span class="num">${esc(stat(e,"pointDifferential"))}</span></td>
+      <td class="pts"><span class="num">${esc(stat(e,"points"))}</span></td>
     </tr>`).join("");
     return `${groups.length > 1 && g.name ? `<div class="league-title">${esc(g.name)}</div>` : ""}
       <div style="overflow-x:auto"><table>
@@ -379,19 +409,23 @@ async function loadStandings(){
         <tbody>${rows}</tbody>
       </table></div>`;
   }).join("") || `<div class="state">الترتيب مش متاح دلوقتي.</div>`;
+  $("standings").dataset.loaded = "1";
 }
 
 /* ---------- news ---------- */
 function timeAgo(iso){
-  const mins = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+  const t = new Date(iso).getTime();
+  if(!isFinite(t)) return "";
+  const mins = Math.max(1, Math.round((Date.now() - t) / 60000));
   if(mins < 60) return `من ${mins} دقيقة`;
   const hrs = Math.round(mins/60);
   if(hrs < 24) return `من ${hrs} ساعة`;
   return `من ${Math.round(hrs/24)} يوم`;
 }
-async function loadNews(){
+async function loadNews(seq){
   const slugs = selected === "all" ? ["eng.1","uefa.champions"] : [selected];
   const settled = await Promise.allSettled(slugs.map(s => fetchJSON(API + s + "/news?limit=8")));
+  if(seq !== loadSeq) return;
   let articles = [];
   settled.forEach(s => { if(s.status === "fulfilled") articles = articles.concat(s.value.articles || []); });
   if(!articles.length) throw new Error("no news");
@@ -404,10 +438,11 @@ async function loadNews(){
     return `<article class="news-card">
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
       <div class="news-body"><h3>${esc(a.headline)}</h3>
-      ${a.description ? `<p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin:.4rem 0">${esc(a.description)}</p>` : ""}
+      ${a.description ? `<p class="news-desc">${esc(a.description)}</p>` : ""}
       <div class="news-meta">🕐 ${esc(timeAgo(a.published))}</div></div>
     </article>`;
   }).join("")}</div>`;
+  $("news").dataset.loaded = "1";
 }
 
 /* ---------- orchestration ---------- */
@@ -416,17 +451,20 @@ function errorBox(el, msg, retryFn){
   el.querySelector(".retry").onclick = retryFn;
 }
 async function loadAll(showLoading){
+  const seq = ++loadSeq;
+  lastLoadAt = Date.now();
   if(showLoading){
     $("matches").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الماتشات…</div>`;
     $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
     $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
   }
   const jobs = [
-    loadMatches().catch(() => errorBox($("matches"), "مش عارفين نجيب الماتشات دلوقتي، شكله النت مهنج.", () => loadAll(true))),
-    loadStandings().catch(() => errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadAll(true))),
-    loadNews().catch(() => errorBox($("news"), "الأخبار مش بتتحمّل دلوقتي.", () => loadAll(true)))
+    loadMatches(seq).catch(() => { if(seq === loadSeq && (showLoading || !allEvents.length)){ $("liveSection").hidden = true; errorBox($("matches"), "مش عارفين نجيب الماتشات دلوقتي، شكله النت مهنج.", () => loadAll(true)); } }),
+    loadStandings(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("standings").dataset.loaded)) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadAll(true)); }),
+    loadNews(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("news").dataset.loaded)) errorBox($("news"), "الأخبار مش بتتحمّل دلوقتي.", () => loadAll(true)); })
   ];
   await Promise.allSettled(jobs);
+  if(seq !== loadSeq) return;
   $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
     " بتوقيت القاهرة • بيتحدث لوحده كل دقيقة";
 }
@@ -434,7 +472,7 @@ $("search").addEventListener("input", e => { query = e.target.value.trim(); rend
 renderChips();
 loadAll(false);
 refreshTimer = setInterval(() => loadAll(false), 60000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden) loadAll(false); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - lastLoadAt > 30000) loadAll(false); });
 </script>
 </body>
 </html>
