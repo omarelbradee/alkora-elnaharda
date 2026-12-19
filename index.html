@@ -271,6 +271,9 @@ footer .fb-btn{margin:0 0 14px}
 .dr-passname{font-size:2.3rem !important;color:var(--gold);overflow-wrap:anywhere}
 .dr-firstline{text-align:center;background:rgba(255,193,7,.12);border:1px solid var(--gold);border-radius:14px;padding:12px;margin:12px 0;font-weight:900;font-size:1.1rem;line-height:1.8}
 .dr-firstline b{color:var(--gold);font-size:1.3rem}
+.dr-linehead{margin:10px 0 2px;font-weight:900;color:var(--green2);font-size:.88rem}
+.dr-linehead:first-of-type{margin-top:4px}
+#drSizeSeg button{min-width:52px;padding:12px 4px}
 </style>
 </head>
 <body>
@@ -1578,7 +1581,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
 /* QUIZ-GAME-END */
 
 /* DRAFT-GAME-START ---------- درافت الأساطير: النجم للي يعرفه أكتر ---------- */
-/* كل لاعب بيبني فريق 5: مهاجم، صانع ألعاب، وسط، مدافع، حارس (جولة لكل مركز).
+/* كل لاعب بيبني فريق من 5 لـ11 لاعب حسب اختياره (جولة لكل مركز في التشكيلة).
    سؤال واحد للكل في كل جولة عن النجم المعروض وحاجة مميزة فيه، وكل واحد بيجاوب
    في السر: الأقرب للإجابة الصح ياخد النجم، والباقيين ياخدوا كروت أضعف على حسب
    ترتيبهم وآخرهم لاعب عادي. لو اتعادل لاعبين في القرب (نفس الفرق أو الاتنين صح)،
@@ -1591,6 +1594,39 @@ const DRAFT_POSITIONS = [
   {key: "def", label: "مدافع", icon: "🧱"},
   {key: "gk",  label: "حارس مرمى", icon: "🧤"}
 ];
+/* تشكيلات حسب حجم الفريق (5-11): كل خانة [فئة الكروت, اسم المركز, أيقونة, الخط].
+   الأجنحة من بنك المهاجمين، الوسط الدفاعي من بنك الوسط، الأظهرة وقلوب الدفاع
+   من بنك المدافعين. الترتيب من الهجوم للحارس عشان النجوم تيجي الأول. */
+const DRAFT_SLOT = {
+  st:  ["fwd","مهاجم","🎯","⚔️ خط الهجوم"],
+  rw:  ["fwd","جناح أيمن","🏃","⚔️ خط الهجوم"],
+  lw:  ["fwd","جناح أيسر","🏃","⚔️ خط الهجوم"],
+  wg:  ["fwd","جناح","🏃","⚔️ خط الهجوم"],
+  cam: ["cam","صانع ألعاب","🪄","🪄 صناعة اللعب"],
+  mid: ["mid","لاعب وسط","⚙️","⚙️ خط الوسط"],
+  dm:  ["mid","وسط دفاعي","🛡️","⚙️ خط الوسط"],
+  rb:  ["def","ظهير أيمن","🧱","🧱 خط الدفاع"],
+  lb:  ["def","ظهير أيسر","🧱","🧱 خط الدفاع"],
+  cb:  ["def","قلب دفاع","🧱","🧱 خط الدفاع"],
+  def: ["def","مدافع","🧱","🧱 خط الدفاع"],
+  gk:  ["gk","حارس مرمى","🧤","🧤 حراسة المرمى"]
+};
+const DRAFT_FORMATIONS = {
+  5:  ["st","cam","mid","def","gk"],
+  6:  ["st","wg","cam","mid","def","gk"],
+  7:  ["st","wg","cam","mid","def","def","gk"],
+  8:  ["st","rw","lw","cam","mid","def","def","gk"],
+  9:  ["st","rw","lw","cam","mid","rb","cb","lb","gk"],
+  10: ["st","rw","lw","cam","mid","dm","rb","cb","lb","gk"],
+  11: ["st","rw","lw","cam","mid","dm","rb","cb","cb","lb","gk"]
+};
+function draftFormation(teamSize){
+  const slots = DRAFT_FORMATIONS[teamSize] || DRAFT_FORMATIONS[5];
+  return slots.map(id => {
+    const d = DRAFT_SLOT[id];
+    return {slot: id, key: d[0], label: d[1], icon: d[2], line: d[3]};
+  });
+}
 /* [الاسم, التقييم, الجنسية, النادي] — 26 لكل مركز: 18 نجم (88-97) + 8 أضعف (78-86) */
 const DRAFT_POOL = {
 fwd: [
@@ -1888,7 +1924,7 @@ function draftTieQuestion(star, posKey, idx, rng){
     o: opts, a: opts.indexOf(star[field]),
     f: star[0] + (field === 3 ? " ناديه المشهور " : " من ") + star[field] + "."};
 }
-function draftChemistry(teamCards){
+function draftChemistry(teamCards, teamSize){
   let chem = 0;
   for(let i = 0; i < teamCards.length; i++){
     for(let j = i + 1; j < teamCards.length; j++){
@@ -1896,12 +1932,14 @@ function draftChemistry(teamCards){
       if(teamCards[i][3] === teamCards[j][3]) chem++;
     }
   }
-  return Math.min(6, chem);
+  /* سقف الكيمياء بيكبر مع حجم الفريق: حجم الفريق + 1 (لحد +12) */
+  const cap = Math.min(12, (teamSize || teamCards.length) + 1);
+  return Math.min(cap, chem);
 }
 function draftFinalScore(player){
-  const cards = DRAFT_POSITIONS.map(p => player.team[p.key]).filter(Boolean);
+  const cards = (player.team || []).filter(Boolean);
   const ratings = cards.reduce((s, c) => s + c[1], 0);
-  const chem = draftChemistry(cards);
+  const chem = draftChemistry(cards, player.teamSize);
   const coinPts = Math.round(player.coins / 10);
   return {ratings: ratings, chem: chem, coinPts: coinPts, total: ratings + chem + coinPts};
 }
@@ -1972,42 +2010,49 @@ function draftAiAnswer(question, options, correctIdx, diff, rng){
 
 if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   const D = {
-    setupCount: 2, names: ["","","",""], players: [], round: 0,
+    setupCount: 2, setupTeamSize: 5, teamSize: 5, formation: draftFormation(5),
+    names: ["","","",""], players: [], round: 0,
     solo: false, aiDiff: "mid", aiTimeout: null,
     ladder: [], star: null, question: null, options: [], correctIdx: -1,
     guesses: [], segments: [], taken: new Set(), showSquads: false,
     flow: null, mainOrder: [], guessStart: 0, deadline: 0, timerInt: null, reveal: null
   };
   const drBody = () => $("draftBody");
-  const drPos = () => DRAFT_POSITIONS[D.round];
+  const drPos = () => D.formation[D.round];
   function drClearTimers(){
     if(D.timerInt){ clearInterval(D.timerInt); D.timerInt = null; }
     if(D.aiTimeout){ clearTimeout(D.aiTimeout); D.aiTimeout = null; }
   }
-  const drAvatar = i => (D.players[i] && D.players[i].ai) ? "🤖" : drAvatar(i);
+  const drAvatar = i => (D.players[i] && D.players[i].ai) ? "🤖" : QUIZ_AVATARS[i];
   function drBoard(current){
     return `<div class="gq-board">` + D.players.map((p, i) => {
-      const filled = DRAFT_POSITIONS.filter(pos => p.team[pos.key]).length;
-      const sum = DRAFT_POSITIONS.reduce((s, pos) => s + (p.team[pos.key] ? p.team[pos.key][1] : 0), 0);
+      const filled = p.team.filter(Boolean).length;
+      const sum = p.team.reduce((s, c) => s + (c ? c[1] : 0), 0);
       return `<div class="gq-chip ${i === current ? "current" : ""}">
         <div class="gq-pname">${drAvatar(i)} ${esc(p.name)}</div>
         <div class="gq-pscore">${sum}</div>
-        <div class="gq-turn">⚽ ${filled}/5 • 🪙 ${p.coins}</div>
+        <div class="gq-turn">⚽ ${filled}/${D.teamSize} • 🪙 ${p.coins}</div>
       </div>`;
     }).join("") + `</div>`;
   }
   function drSquads(){
-    return `<div class="dr-squads">` + D.players.map((p, i) =>
-      `<div class="dr-squad">
-        <h4>${drAvatar(i)} فريق ${esc(p.name)} <span class="dr-break">— 🪙 ${p.coins} عملة</span></h4>
-        ${DRAFT_POSITIONS.map(pos => {
-          const c = p.team[pos.key];
-          return `<div class="dr-slot ${c ? "" : "empty"}">
+    return `<div class="dr-squads">` + D.players.map((p, i) => {
+      let lastLine = "";
+      const slots = D.formation.map((pos, slotIdx) => {
+        const c = p.team[slotIdx];
+        const head = pos.line !== lastLine
+          ? `<div class="dr-linehead">${pos.line}</div>` : "";
+        lastLine = pos.line;
+        return head + `<div class="dr-slot ${c ? "" : "empty"}">
             <span class="dr-slotpos">${pos.icon} ${pos.label}</span>
             <span class="dr-slotname">${c ? esc(c[0]) + " <b>" + c[1] + "</b>" : "لسه فاضي…"}</span>
           </div>`;
-        }).join("")}
-      </div>`).join("") + `</div>`;
+      }).join("");
+      return `<div class="dr-squad">
+        <h4>${drAvatar(i)} فريق ${esc(p.name)} <span class="dr-break">— 🪙 ${p.coins} عملة</span></h4>
+        ${slots}
+      </div>`;
+    }).join("") + `</div>`;
   }
   function drSquadsToggle(){
     return `<button class="gq-alt" id="drToggleSquads">${D.showSquads ? "🙈 اخفي الفرق" : "👥 شوف الفرق لحد دلوقتي"}</button>` +
@@ -2045,13 +2090,13 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       <div class="gq-card">
         <h3>⚽ درافت الأساطير — النجم للي يعرفه أكتر!</h3>
         <div class="dr-rules">
-          كل لاعب بيبني فريق من 5: 🎯 مهاجم، 🪄 صانع ألعاب، ⚙️ وسط، 🧱 مدافع، 🧤 حارس — جولة لكل مركز.<br>
+          كل لاعب بيبني فريق من <b>5 لـ11 لاعب</b> على حسب ما تختاروا — جولة لكل مركز في التشكيلة، من المهاجم والأجنحة وصانع الألعاب والوسط والدفاع لحد الحارس.<br>
           ⭐ <b>سؤال واحد للكل</b> في كل جولة عن النجم المعروض وحاجة مميزة فيه، وكل واحد بيجاوب <b>في السر</b> وهو ماسك الموبايل. مفيش أسئلة لوحدك ومفيش حد بيقعد يتفرج!<br>
           🏆 <b>الأقرب للإجابة الصح ياخد النجم</b>، والباقيين ياخدوا لاعيبة على حسب ترتيبهم: التاني كارت أضعف شوية، والتالت أضعف، والأخير <b>لاعب عادي</b>. يعني ترتيبك في السؤال هو اللي بيحدد كارتك.<br>
           ⚖️ <b>لو اتعادلتوا</b> في القرب (نفس الرقم أو نفس الفرق، أو الاتنين صح في الاختيار)، <b>سؤال تاني عن نفس النجم</b> بين المتعادلين بس، لحد ما حد يبقى أقرب. لو فضلتوا متعادلين بعد ${DRAFT_TIE_MAX} أسئلة كسر تعادل، الأسرع في الإجابة يتقدم.<br>
           🔢 الإصابة المباشرة في السؤال الأساسي 🎯 <b>+10 عملات</b>، والأول +3 عملات، وفي الاختيار أسرع إجابة صح +5 عملات. عندك ${DRAFT_GUESS_SECS} ثانية في دورك.<br>
-          🧪 <b>كيمياء الفريق:</b> +1 على كل اتنين من نفس الجنسية و+1 على كل اتنين من نفس النادي (لحد +6).<br>
-          🏆 النتيجة = مجموع تقييمات الخمسة + الكيمياء + العملات÷10.<br>
+          🧪 <b>كيمياء الفريق:</b> +1 على كل اتنين من نفس الجنسية و+1 على كل اتنين من نفس النادي (لحد حجم الفريق +1، يعني فريق 11 ممكن يوصل +12).<br>
+          🏆 النتيجة = مجموع تقييمات فريقك كله + الكيمياء + العملات÷10.<br>
           🤖 <b>لوحدك؟</b> العب ضد <b>الروبوت الكروي</b> واختار مستواه: سهل أو متوسط أو صعب — هو بيخمّن زي البني آدمين، وممكن تكسبه لو تعرف النجوم أكتر منه!
         </div>
       </div>
@@ -2070,6 +2115,12 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <h3>✍️ اسمك</h3>` : `<h3>✍️ أسماء اللاعيبة</h3>`}
         <div class="gq-names">${nameRows}</div>
         ${D.setupCount === 1 ? `<p class="gq-sub" style="text-align:center">خصمك: 🤖 <b>الروبوت الكروي</b> (${DRAFT_AI_LEVELS[D.aiDiff].icon} ${DRAFT_AI_LEVELS[D.aiDiff].label})</p>` : ""}
+        <h3>⚽ عدد لاعيبة الفريق</h3>
+        <div class="gq-seg" id="drSizeSeg">
+          ${[5,6,7,8,9,10,11].map(n =>
+            `<button data-size="${n}" class="${D.setupTeamSize === n ? "active" : ""}">${n}</button>`).join("")}
+        </div>
+        <p class="gq-sub" style="text-align:center">تشكيلة فريق الـ${D.setupTeamSize}: ${draftFormation(D.setupTeamSize).map(pos => pos.icon + " " + pos.label).join("، ")}</p>
         <button class="gq-main" id="drStart">${D.setupCount === 1 ? "🚀 العب ضد الروبوت" : "🚀 ابدأ الدرافت"}</button>
       </div>`;
     const saveNames = () => {
@@ -2084,16 +2135,21 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     drBody().querySelectorAll("#drAiSeg button").forEach(b => b.onclick = () => {
       saveNames(); D.aiDiff = b.dataset.diff; drSetup();
     });
+    drBody().querySelectorAll("#drSizeSeg button").forEach(b => b.onclick = () => {
+      saveNames(); D.setupTeamSize = Number(b.dataset.size); drSetup();
+    });
     $("drStart").onclick = () => { saveNames(); drStartMatch(); };
   }
   function drStartMatch(){
     D.solo = D.setupCount === 1;
+    D.teamSize = D.setupTeamSize;
+    D.formation = draftFormation(D.teamSize);
     D.players = D.solo
-      ? [{name: (D.names[0] || "").trim() || "أنا", team: {}, coins: 0},
-         {name: "الروبوت الكروي", team: {}, coins: 0, ai: true}]
+      ? [{name: (D.names[0] || "").trim() || "أنا", team: [], coins: 0, teamSize: D.teamSize},
+         {name: "الروبوت الكروي", team: [], coins: 0, ai: true, teamSize: D.teamSize}]
       : Array.from({length: D.setupCount}, (_, i) => ({
           name: (D.names[i] || "").trim() || ("لاعب " + (i + 1)),
-          team: {}, coins: 0
+          team: [], coins: 0, teamSize: D.teamSize
         }));
     D.taken = new Set(); D.showSquads = false; D.round = 0;
     drStartRound();
@@ -2122,7 +2178,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const orderNames = D.mainOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" ← ");
     drBody().innerHTML = drBoard(-1) + `
       <div class="gq-card" style="text-align:center">
-        <div class="gq-progress"><span>الجولة ${D.round + 1} من 5 — ${pos.icon} ${pos.label}</span>
+        <div class="gq-progress"><span>الجولة ${D.round + 1} من ${D.teamSize} — ${pos.icon} ${pos.label}</span>
         <span>سؤال واحد للكل ⚖️</span></div>
         <h3>⭐ نجم الجولة</h3>
         ${drStarCard(D.star, pos)}
@@ -2381,7 +2437,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const gains = draftCoinGains(ranked, D.guesses, q, D.correctIdx);
     ranked.forEach((idx, rank) => {
       const card = D.ladder[rank];
-      D.players[idx].team[pos.key] = card;
+      D.players[idx].team[D.round] = card;
       D.taken.add(card[0]);
       D.players[idx].coins += gains[idx] || 0;
     });
@@ -2420,18 +2476,18 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   }
   function drRevealRender(){
     const pos = drPos(), R = D.reveal;
-    const last = D.round >= DRAFT_POSITIONS.length - 1;
+    const last = D.round >= D.formation.length - 1;
     drBody().innerHTML = drBoard(R.winnerIdx) + `
       <div class="gq-card" style="text-align:center">
         <div class="gq-progress"><span>خلصت جولة ${pos.icon} ${pos.label}</span>
-        <span>الجولة ${D.round + 1} من 5</span></div>
+        <span>الجولة ${D.round + 1} من ${D.teamSize}</span></div>
         ${drStarCard(D.star, pos)}
         <div class="gq-feedback good">${R.headline}</div>
         <p class="gq-sub" style="margin-top:10px">${R.answerLine}<br>💡 ${esc(R.fact)}</p>
         <div class="gq-rank">${R.rows}</div>
         <button class="gq-main" id="drNext">${last
           ? "🏆 شوف النتيجة النهائية"
-          : "➡️ جولة " + DRAFT_POSITIONS[D.round + 1].icon + " " + DRAFT_POSITIONS[D.round + 1].label}</button>
+          : "➡️ جولة " + D.formation[D.round + 1].icon + " " + D.formation[D.round + 1].label}</button>
         ${drSquadsToggle()}
       </div>`;
     $("drNext").onclick = () => {
