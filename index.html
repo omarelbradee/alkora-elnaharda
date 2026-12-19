@@ -117,6 +117,39 @@ td.pts{font-weight:900;color:var(--gold)}
 .spinner{width:38px;height:38px;border:4px solid var(--border);border-top-color:var(--green);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .retry{margin-top:12px;background:var(--green);color:#04150a;border:0;padding:9px 22px;border-radius:999px;font-family:inherit;font-weight:800;cursor:pointer}
+.match{cursor:pointer;transition:.2s}
+.match:hover{border-color:var(--green);transform:translateY(-2px)}
+.match-hint{text-align:center;color:var(--muted);font-size:.78rem;margin-top:10px}
+.modal-back{position:fixed;inset:0;background:rgba(2,10,20,.78);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal-back[hidden]{display:none}
+.modal{background:linear-gradient(180deg,var(--navy2),var(--navy));border:1px solid var(--border);border-radius:22px 22px 0 0;width:100%;max-width:860px;max-height:92vh;overflow-y:auto;padding:18px 18px 30px;animation:up .25s ease}
+@media(min-width:700px){.modal-back{align-items:center;padding:20px}.modal{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.modal-head h3{flex:1;font-size:1.15rem;font-weight:900;line-height:1.5}
+.modal-close{background:rgba(255,255,255,.1);color:var(--text);border:0;width:38px;height:38px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex:0 0 auto}
+.modal-score{text-align:center;font-size:1.6rem;font-weight:900;margin:8px 0 2px}
+.modal-sub{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:14px}
+.modal h4{font-size:1.05rem;font-weight:900;color:var(--green2);margin:20px 0 10px}
+.timeline{display:flex;flex-direction:column}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px dashed var(--border);font-size:.93rem}
+.ev:last-child{border-bottom:0}
+.ev .min{flex:0 0 52px;text-align:center;font-weight:900;color:var(--gold);direction:ltr;unicode-bidi:isolate}
+.ev .ico{flex:0 0 26px;text-align:center}
+.ev .who bdi{font-weight:700}
+.ev .team-tag{color:var(--muted);font-size:.82rem}
+.ev .assist{color:var(--muted);font-size:.85rem}
+.lineups{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.lineups{grid-template-columns:1fr}}
+.lineup{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.lineup h5{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px}
+.lineup h5 img{width:28px;height:28px;object-fit:contain}
+.formation{color:var(--gold);font-weight:800;font-size:.85rem;margin:4px 0 10px}
+.lineup .grp{color:var(--green2);font-weight:900;font-size:.85rem;margin:12px 0 6px}
+.player{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.92rem}
+.player:last-child{border-bottom:0}
+.player .no{flex:0 0 30px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,200,83,.14);color:var(--green2);border-radius:7px;font-weight:900;font-size:.8rem;direction:ltr}
+.player .pos{margin-inline-start:auto;color:var(--muted);font-size:.78rem;white-space:nowrap}
 footer{border-top:1px solid var(--border);padding:26px 16px 34px;text-align:center;color:var(--muted)}
 footer .fb-btn{margin:0 0 14px}
 .powered{font-weight:700;color:var(--text)}
@@ -166,6 +199,16 @@ footer .fb-btn{margin:0 0 14px}
     <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
   </section>
 </main>
+
+<div class="modal-back" id="matchModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">تفاصيل الماتش</h3>
+      <button class="modal-close" id="modalClose" aria-label="اقفل">✕</button>
+    </div>
+    <div id="modalBody"><div class="state"><div class="spinner"></div>بنحمّل التفاصيل…</div></div>
+  </div>
+</div>
 
 <footer>
   <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61597473552631" target="_blank" rel="noopener">👍 تابع «الكورة النهاردة» على فيسبوك</a>
@@ -399,11 +442,12 @@ function matchCard(league, e){
       ${c.team && c.team.logo ? `<img src="${esc(c.team.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
       <div class="name">${esc(teamName(c.team||{}))}</div>
     </div>`;
-  return `<article class="match ${state==='in'?'live':''}">
+  return `<article class="match ${state==='in'?'live':''}" data-league="${esc(league.slug)}" data-event="${esc(e.id)}" role="button" tabindex="0" title="اضغط عشان تشوف أحداث الماتش والتشكيلات">
     <div class="match-top"><span>${league.flag} ${league.name}</span>${badge}</div>
     <div class="teams">${teamHTML(home)}${center}${teamHTML(away)}</div>
     ${kickoff}
     ${state !== "pre" ? scorersHTML(comp, home, away) : ""}
+    <div class="match-hint">👆 اضغط على الماتش عشان تشوف الأحداث والتشكيلات</div>
   </article>`;
 }
 
@@ -449,6 +493,133 @@ function renderMatches(){
       : "").join("");
   }
 }
+
+/* ---------- match details: events + lineups ---------- */
+const POS_AR = {
+  "G":"حارس مرمى","GK":"حارس مرمى","CD":"قلب دفاع","CB":"قلب دفاع","LB":"ظهير أيسر","RB":"ظهير أيمن",
+  "LWB":"جناح خلفي أيسر","RWB":"جناح خلفي أيمن","DM":"وسط دفاعي","CM":"وسط","LM":"وسط أيسر","RM":"وسط أيمن",
+  "AM":"وسط مهاجم","LW":"جناح أيسر","RW":"جناح أيمن","LF":"مهاجم أيسر","RF":"مهاجم أيمن",
+  "F":"مهاجم","ST":"مهاجم صريح","CF":"مهاجم صريح","SUB":"بديل"
+};
+function posName(p){
+  const ab = ((p.position||{}).abbreviation || "").toUpperCase();
+  if(POS_AR[ab]) return POS_AR[ab];
+  const base = ab.replace(/-[LR]$/,"");
+  if(POS_AR[base]) return POS_AR[base] + (ab.endsWith("-L") ? " أيسر" : ab.endsWith("-R") ? " أيمن" : "");
+  return (p.position||{}).displayName || "";
+}
+function eventLabel(k){
+  const t = ((k.type||{}).type || "").toLowerCase();
+  if(k.scoringPlay && t.includes("penalty")) return ["⚽","هدف من بلنتي"];
+  if(k.scoringPlay && t.includes("own")) return ["⚽","هدف عكسي"];
+  if(k.scoringPlay || t === "goal") return ["⚽","هدف"];
+  if(t.includes("penalty") && (t.includes("miss") || t.includes("saved"))) return ["❌","بلنتي ضاعت"];
+  if(t.includes("red")) return ["🟥","كارت أحمر"];
+  if(t.includes("yellow")) return ["🟨","كارت أصفر"];
+  if(t.includes("substitution")) return ["🔁","تبديل"];
+  if(t.includes("halftime")) return ["⏸️","نهاية الشوط الأول"];
+  if(t.includes("start-2nd")) return ["▶️","بداية الشوط التاني"];
+  if(t.includes("end-regular") || t.includes("full-time") || t.includes("end-match")) return ["🏁","نهاية الماتش"];
+  if(t.includes("kickoff")) return ["▶️","بداية الماتش"];
+  if(t.includes("var")) return ["📺","فار"];
+  return null; // أحداث مش مهمة (تأخير/إصابة…) ما تظهرش
+}
+function eventsHTML(summary){
+  const rows = (summary.keyEvents||[]).map(k => {
+    const lab = eventLabel(k);
+    if(!lab) return "";
+    const [ico, label] = lab;
+    const people = (k.participants||[]).map(p => (p.athlete||{}).displayName).filter(Boolean);
+    const team = k.team ? (TEAM_AR[k.team.displayName] || k.team.displayName) : "";
+    const t = ((k.type||{}).type || "").toLowerCase();
+    let who = "";
+    if(t.includes("substitution") && people.length >= 2)
+      who = `<bdi>${esc(people[0])}</bdi> نزل مكان <bdi>${esc(people[1])}</bdi>`;
+    else if(people.length)
+      who = `<bdi>${esc(people[0])}</bdi>` +
+        (k.scoringPlay && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
+    const min = (k.clock||{}).displayValue || "";
+    return `<div class="ev"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
+      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}</span></div>`;
+  }).filter(Boolean);
+  return rows.length ? `<div class="timeline">${rows.join("")}</div>`
+    : `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
+}
+function lineupHTML(roster){
+  const team = roster.team || {};
+  const players = roster.roster || [];
+  const row = p => `<div class="player"><span class="no">${esc(p.jersey || "-")}</span>
+    <bdi>${esc((p.athlete||{}).displayName || "")}</bdi>
+    <span class="pos">${esc(posName(p))}</span></div>`;
+  const starters = players.filter(p => p.starter);
+  const subs = players.filter(p => !p.starter);
+  const logo = (team.logos||[])[0]?.href || team.logo || "";
+  return `<div class="lineup">
+    <h5>${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[team.displayName] || team.displayName || "")}</h5>
+    ${roster.formation ? `<div class="formation">التشكيل: <span class="num">${esc(roster.formation)}</span></div>` : ""}
+    ${starters.length ? `<div class="grp">التشكيلة الأساسية</div>${starters.map(row).join("")}` : ""}
+    ${subs.length ? `<div class="grp">البدلاء</div>${subs.map(row).join("")}` : ""}
+    ${!players.length ? `<div class="state">التشكيلة لسه ما اتعلنتش.</div>` : ""}
+  </div>`;
+}
+let openMatch = null; // {league, event}
+async function openMatchDetails(leagueSlug, eventId, silent){
+  openMatch = {league: leagueSlug, event: eventId};
+  const modal = $("matchModal");
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  const found = allEvents.find(x => x.league.slug === leagueSlug && String(x.event.id) === String(eventId));
+  let title = "تفاصيل الماتش", scoreLine = "", sub = "";
+  if(found){
+    const comp = (found.event.competitions||[])[0] || {};
+    const cs = comp.competitors || [];
+    const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+    const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+    const st = (found.event.status||{}).type || {};
+    title = `${teamName(home.team||{})} × ${teamName(away.team||{})}`;
+    if(st.state !== "pre")
+      scoreLine = `<div class="modal-score"><span class="num">${esc(home.score ?? 0)} - ${esc(away.score ?? 0)}</span></div>`;
+    sub = `<div class="modal-sub">${found.league.flag} ${found.league.name} • ${st.state === "in" ? "لايف " + esc((found.event.status||{}).displayClock || "") : st.state === "post" ? "انتهت" : "لسه ما بدأتش"} • ${esc(cairo(new Date(found.event.date),{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}))} بتوقيت القاهرة</div>`;
+  }
+  $("modalTitle").textContent = title;
+  if(!silent) $("modalBody").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأحداث والتشكيلات…</div>`;
+  try{
+    const summary = await fetchJSON(API + leagueSlug + "/summary?event=" + encodeURIComponent(eventId));
+    if(!openMatch || openMatch.event !== eventId) return; // اتقفل أو اتفتح ماتش تاني
+    const rosters = (summary.rosters||[]).slice();
+    if(found){
+      const cs = ((found.event.competitions||[])[0]||{}).competitors || [];
+      const homeId = (cs.find(c => c.homeAway === "home")||{}).team?.id;
+      rosters.sort((a,b) => ((b.team||{}).id === homeId) - ((a.team||{}).id === homeId));
+    }
+    $("modalBody").innerHTML = scoreLine + sub +
+      `<h4>📋 أحداث الماتش</h4>` + eventsHTML(summary) +
+      `<h4>👥 تشكيلات الفريقين</h4>` +
+      (rosters.length ? `<div class="lineups">${rosters.map(lineupHTML).join("")}</div>`
+                      : `<div class="state">التشكيلات لسه ما اتعلنتش.</div>`);
+  }catch(e){
+    if(!silent) $("modalBody").innerHTML = `<div class="state">⚠️ مش عارفين نجيب تفاصيل الماتش دلوقتي.<br>
+      <button class="retry" onclick="openMatchDetails('${esc(leagueSlug)}','${esc(eventId)}')">حاول تاني</button></div>`;
+  }
+}
+function closeMatchDetails(){
+  openMatch = null;
+  $("matchModal").hidden = true;
+  document.body.style.overflow = "";
+}
+document.addEventListener("click", e => {
+  const card = e.target.closest(".match[data-event]");
+  if(card){ openMatchDetails(card.dataset.league, card.dataset.event); return; }
+  if(e.target === $("matchModal")) closeMatchDetails();
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && openMatch) closeMatchDetails();
+  if((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("match")){
+    e.preventDefault();
+    openMatchDetails(e.target.dataset.league, e.target.dataset.event);
+  }
+});
+$("modalClose").onclick = closeMatchDetails;
 
 /* ---------- standings ---------- */
 async function loadStandings(seq){
@@ -633,6 +804,7 @@ async function loadAll(showLoading){
   if(seq !== loadSeq) return;
   $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
     " بتوقيت القاهرة • بيتحدث لوحده كل دقيقة";
+  if(openMatch) openMatchDetails(openMatch.league, openMatch.event, true);
 }
 $("search").addEventListener("input", e => { query = e.target.value.trim(); renderMatches(); });
 renderChips();
