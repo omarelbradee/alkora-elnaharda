@@ -1,5 +1,5 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v38";
+const CACHE = "alkora-v39";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./grinta-logo.png", "./grinta-wordmark.png"];
 
 self.addEventListener("install", e => {
