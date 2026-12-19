@@ -223,7 +223,7 @@ footer .fb-btn{margin:0 0 14px}
 
 <footer>
   <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61597473552631" target="_blank" rel="noopener">👍 تابع «الكورة النهاردة» على فيسبوك</a>
-  <div>البيانات بتتحدث تلقائيًا كل دقيقة • المواعيد بتوقيت القاهرة</div>
+  <div>النتائج اللايف بتتحدث كل 5 ثواني • المواعيد بتوقيت القاهرة</div>
   <div class="powered" style="margin-top:8px">Powered by Omar Elbradee</div>
 </footer>
 
@@ -437,7 +437,7 @@ function matchCard(league, e){
     badge = `<span class="badge">اتلغت</span>`;
     center = `<div class="vs">—</div>`;
   } else if(state === "in"){
-    badge = `<span class="badge live"><span class="dot"></span>لايف <span class="clock">${esc(e.status.displayClock || "")}</span></span>`;
+    badge = `<span class="badge live"><span class="dot"></span>لايف <span class="clock live-clock" data-clock="${esc(e.status.displayClock || "")}" data-at="${Date.now()}">${esc(e.status.displayClock || "")}</span></span>`;
     center = scoreHTML;
   } else if(state === "post"){
     badge = `<span class="badge done">انتهت</span>`;
@@ -793,6 +793,53 @@ async function loadNews(seq){
   $("news").dataset.loaded = "1";
   newsLoadedAt = Date.now();
 }
+/* ---------- live: second-by-second clock + fast score polling ---------- */
+function tickLiveClocks(){
+  document.querySelectorAll(".live-clock").forEach(el => {
+    const m = /^(\d+)(?:\+(\d+))?'?$/.exec(el.dataset.clock || "");
+    if(!m) return;
+    const base = parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) * 60 : 0);
+    const elapsed = Math.floor((Date.now() - Number(el.dataset.at || Date.now())) / 1000);
+    const total = base + elapsed;
+    el.textContent = Math.floor(total / 60) + ":" + String(total % 60).padStart(2, "0");
+  });
+}
+setInterval(tickLiveClocks, 1000);
+
+let liveSig = "";
+let lastDetailsAt = 0;
+async function pollLiveScores(){
+  if(document.hidden || !allEvents.length) return;
+  const leagues = selected === "all" ? LEAGUES : LEAGUES.filter(l => l.slug === selected);
+  const settled = await Promise.allSettled(leagues.map(l => fetchJSON(API + l.slug + "/scoreboard")));
+  let changed = false;
+  settled.forEach((s, i) => {
+    if(s.status !== "fulfilled") return;
+    (s.value.events || []).forEach(ev => {
+      const idx = allEvents.findIndex(x => x.league.slug === leagues[i].slug && String(x.event.id) === String(ev.id));
+      if(idx >= 0) allEvents[idx] = {league: leagues[i], event: ev};
+      else if(ev.status?.type?.state === "in"){ allEvents.push({league: leagues[i], event: ev}); }
+    });
+  });
+  const sig = allEvents.map(x => {
+    const cs = ((x.event.competitions || [])[0] || {}).competitors || [];
+    return x.event.id + ":" + (x.event.status?.type?.state || "") + ":" +
+      cs.map(c => c.score ?? "").join("-") + ":" + (x.event.status?.displayClock || "");
+  }).join("|");
+  if(sig !== liveSig){ liveSig = sig; changed = true; }
+  if(changed){
+    renderMatches();
+    tickLiveClocks();
+    $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
+      " بتوقيت القاهرة • النتائج اللايف بتتحدث كل 5 ثواني";
+    if(openMatch && Date.now() - lastDetailsAt > 15000){
+      lastDetailsAt = Date.now();
+      openMatchDetails(openMatch.league, openMatch.event, true);
+    }
+  }
+}
+setInterval(pollLiveScores, 5000);
+
 /* ---------- orchestration ---------- */
 function errorBox(el, msg, retryFn){
   el.innerHTML = `<div class="state">⚠️ ${msg}<br><button class="retry">حاول تاني</button></div>`;
@@ -814,7 +861,7 @@ async function loadAll(showLoading){
   await Promise.allSettled(jobs);
   if(seq !== loadSeq) return;
   $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
-    " بتوقيت القاهرة • بيتحدث لوحده كل دقيقة";
+    " بتوقيت القاهرة • النتائج اللايف بتتحدث كل 5 ثواني";
   if(openMatch) openMatchDetails(openMatch.league, openMatch.event, true);
 }
 $("search").addEventListener("input", e => { query = e.target.value.trim(); renderMatches(); });
