@@ -358,7 +358,7 @@ footer .fb-btn{margin:0 0 14px}
 
 /* ---------- in-game clarity overhaul v11 ---------- */
 .gq-shell{max-width:760px;padding:14px 14px 48px}
-.gq-head{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,rgba(5,18,34,.97),rgba(5,18,34,.88));backdrop-filter:blur(6px);padding:12px 2px;border-bottom:1px solid var(--border)}
+.gq-head{position:sticky;top:0;z-index:5;background:#051222;padding:12px 2px;border-bottom:1px solid var(--border)}
 .gq-title{font-size:1.55rem}
 .gq-close{width:46px;height:46px;font-size:1.2rem}
 .gq-card{border-radius:24px;padding:26px 22px;margin-top:16px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
@@ -418,7 +418,7 @@ footer .fb-btn{margin:0 0 14px}
 }
 
 /* ---------- minimal in-game screens v12: basics big, rest tiny/gone ---------- */
-@keyframes gqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gqIn{from{transform:translateY(8px)}to{transform:none}}
 .gq-shell{max-width:600px;padding:10px 14px 40px}
 .gq-head{border-bottom:0;padding:8px 2px}
 .gq-title{font-size:1.1rem;color:var(--muted)}
@@ -8484,6 +8484,78 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
 /* TEAM-GAME-END */
 
 
+</script>
+<script>
+/* حارس الشاشة السوداء في الألعاب:
+   لما اللاعب يختار اختيار وهو نازل لتحت في شاشة اللعبة، الشاشة اللي بعدها
+   بتترسم من فوق لكن سكرول الأوفرلاي بيفضل تحت، فبيشوف خلفية غامقة فاضية
+   (شاشة سوداء) خصوصًا على موبايلات أندرويد. الحارس ده بيتأكد بعد كل رسم
+   وكل اختيار إن كارت اللعبة باين قدام اللاعب، ولو جسم اللعبة فضي لأي سبب
+   بيظهر رسالة وزر قفل بدل الشاشة السوداء. */
+(function(){
+  "use strict";
+  var pairs = [
+    ["gameOverlay", "gameBody", "gameClose"],
+    ["draftOverlay", "draftBody", "draftClose"],
+    ["teamOverlay", "teamBody", "teamClose"]
+  ];
+  function fallback(ov, body, closeId){
+    body.innerHTML =
+      '<div class="gq-card" style="text-align:center">' +
+      '<div style="font-size:2.6rem">⚠️</div>' +
+      '<h3>حصلت مشكلة في الشاشة دي</h3>' +
+      '<p class="gq-sub">اقفل اللعبة وافتحها تاني، وهتكمل عادي.</p>' +
+      '<button class="gq-main" type="button">✕ اقفل اللعبة</button></div>';
+    ov.scrollTop = 0;
+    var btn = body.querySelector("button");
+    if(btn) btn.onclick = function(){
+      var closeBtn = document.getElementById(closeId);
+      if(closeBtn) closeBtn.click();
+      else { ov.hidden = true; document.body.style.overflow = ""; }
+    };
+  }
+  function fix(ov, body, closeId){
+    if(!ov || !body || ov.hidden) return;
+    if(!body.textContent.trim()){ fallback(ov, body, closeId); return; }
+    /* انتش واجري: الدور بيبدأ من الكلوهات وده متظبط لوحده */
+    if(body.querySelector("#tmClues")) return;
+    var card = body.querySelector(".gq-card") || body.firstElementChild;
+    if(!card) return;
+    var r = card.getBoundingClientRect();
+    var vh = ov.clientHeight || window.innerHeight || 0;
+    /* الكارت بره الشاشة خالص (فوق أو تحت) = اللاعب شايف سواد، رجّعه قدامه */
+    if(vh && (r.bottom < 90 || r.top > vh - 90)){
+      ov.scrollTop = Math.max(0, ov.scrollTop + r.top - 70);
+    }
+  }
+  pairs.forEach(function(p){
+    var ov = document.getElementById(p[0]);
+    var body = document.getElementById(p[1]);
+    if(!ov || !body) return;
+    var queued = false;
+    function schedule(){
+      if(queued) return;
+      queued = true;
+      requestAnimationFrame(function(){ queued = false; fix(ov, body, p[2]); });
+    }
+    new MutationObserver(schedule).observe(body, {childList: true});
+    /* بعد أي اختيار: الشاشة اللي جاية ممكن تيجي متأخرة (روبوت/كشف/سؤال بعده) */
+    ov.addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest(".gq-opt,.tm-sug,.gq-seg button,.gq-main")){
+        setTimeout(schedule, 350);
+        setTimeout(schedule, 1000);
+      }
+    }, true);
+  });
+  window.addEventListener("error", function(){
+    pairs.forEach(function(p){
+      var ov = document.getElementById(p[0]);
+      var body = document.getElementById(p[1]);
+      if(ov && body && !ov.hidden && !body.textContent.trim())
+        fallback(ov, body, p[2]);
+    });
+  });
+})();
 </script>
 </body>
 </html>
