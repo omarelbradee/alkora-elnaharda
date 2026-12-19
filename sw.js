@@ -1,5 +1,5 @@
 /* الكورة النهاردة — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v6";
+const CACHE = "alkora-v8";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

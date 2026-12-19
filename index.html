@@ -266,6 +266,11 @@ footer .fb-btn{margin:0 0 14px}
 .dr-guessinput:focus{border-color:var(--gold)}
 .dr-guessinput::placeholder{color:var(--muted);font-size:1rem}
 .dr-unit{color:var(--muted);font-weight:900;white-space:nowrap}
+.dr-turnbanner{text-align:center;background:linear-gradient(160deg,#3a2f05,var(--navy2));border:2px solid var(--gold);border-radius:16px;padding:14px 12px;margin-bottom:14px;font-size:1.9rem;font-weight:900;color:var(--gold);line-height:1.4;overflow-wrap:anywhere}
+.dr-turnbanner .dr-turnsub{display:block;font-size:.95rem;color:var(--text);font-weight:800;margin-top:4px}
+.dr-passname{font-size:2.3rem !important;color:var(--gold);overflow-wrap:anywhere}
+.dr-firstline{text-align:center;background:rgba(255,193,7,.12);border:1px solid var(--gold);border-radius:14px;padding:12px;margin:12px 0;font-weight:900;font-size:1.1rem;line-height:1.8}
+.dr-firstline b{color:var(--gold);font-size:1.3rem}
 </style>
 </head>
 <body>
@@ -287,7 +292,7 @@ footer .fb-btn{margin:0 0 14px}
     <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
     <button class="install-btn" id="installBtn" hidden>📱 ثبّت «الكورة النهاردة» كتطبيق على موبايلك</button>
     <button class="game-btn" id="gameBtn">🎮 تحدي الأصدقاء — مين فيكم ملك الكورة؟ العبوا من 2 لـ4 على نفس الموبايل</button>
-    <button class="draft-btn" id="draftBtn">⚽ درافت الأساطير — النجم للي يعرفه أكتر! كوّن فريقك بمعرفتك</button>
+    <button class="draft-btn" id="draftBtn">⚽ درافت الأساطير — النجم للي يعرفه أكتر! العب مع صحابك أو ضد الكمبيوتر</button>
   </div>
 
   <div class="controls">
@@ -1906,24 +1911,86 @@ function draftWinners(players){
   return players.filter((p, i) => scored[i] === top);
 }
 
+
+/* ---------- محاكاة إجابات الكمبيوتر (وضع اللعب الفردي) ---------- */
+const DRAFT_AI_LEVELS = {
+  easy: {label: "سهل", icon: "🟢", mcq: 0.50, exact: 0.06, rel: [0.20, 0.45],
+         small: [1, 3], year: [3, 14], height: [5, 15], rating: [2, 5],
+         minute: [8, 25], shirt: [3, 10], time: [6000, 18000]},
+  mid:  {label: "متوسط", icon: "🟡", mcq: 0.65, exact: 0.11, rel: [0.06, 0.25],
+         small: [0, 2], year: [1, 7], height: [3, 10], rating: [1, 3],
+         minute: [4, 16], shirt: [1, 6], time: [4000, 12000]},
+  hard: {label: "صعب", icon: "🔴", mcq: 0.82, exact: 0.18, rel: [0.00, 0.14],
+         small: [0, 2], year: [0, 5], height: [0, 6], rating: [0, 3],
+         minute: [0, 10], shirt: [0, 4], time: [2500, 8000]}
+};
+function draftAiAnswer(question, options, correctIdx, diff, rng){
+  const L = DRAFT_AI_LEVELS[diff] || DRAFT_AI_LEVELS.mid;
+  const rand = rng || Math.random;
+  const between = (lo, hi) => lo + rand() * (hi - lo);
+  const time = Math.round(between(L.time[0], L.time[1]));
+  if(question.t === "m"){
+    const n = (options && options.length) || (question.o || []).length || 4;
+    let value;
+    if(rand() < L.mcq) value = correctIdx;
+    else {
+      const wrong = [];
+      for(let i = 0; i < n; i++) if(i !== correctIdx) wrong.push(i);
+      value = wrong[Math.floor(rand() * wrong.length)];
+    }
+    return {value: value, time: time};
+  }
+  const a = question.a, u = question.u || "";
+  if(rand() < L.exact) return {value: a, time: time};
+  const sign = rand() < 0.5 ? -1 : 1;
+  let guess;
+  if(u === "سنة" && a >= 1000){ /* سؤال سنة */
+    guess = a + sign * Math.max(1, Math.round(between(L.year[0], L.year[1])));
+    guess = Math.min(2035, Math.max(1900, guess));
+  } else if(u === "سم"){ /* طول */
+    guess = a + sign * Math.max(1, Math.round(between(L.height[0], L.height[1])));
+    guess = Math.min(215, Math.max(150, guess));
+  } else if(u === "تقييم"){
+    guess = a + sign * Math.max(1, Math.round(between(L.rating[0], L.rating[1])));
+    guess = Math.min(99, Math.max(75, guess));
+  } else if(u === "دقيقة"){
+    guess = a + sign * Math.max(1, Math.round(between(L.minute[0], L.minute[1])));
+    guess = Math.min(120, Math.max(1, guess));
+  } else if(u === "رقم"){ /* رقم قميص */
+    guess = a + sign * Math.max(1, Math.round(between(L.shirt[0], L.shirt[1])));
+    guess = Math.min(99, Math.max(1, guess));
+  } else if(a <= 10){ /* أرقام صغيرة: خطأ مطلق معقول */
+    guess = a + sign * Math.max(1, Math.round(between(L.small[0], L.small[1])));
+    guess = Math.min(12, Math.max(0, guess));
+  } else { /* أجوال/فلوس/أرقام كبيرة: خطأ نسبي */
+    const err = Math.max(1, Math.round(a * between(L.rel[0], L.rel[1])));
+    guess = Math.max(0, a + sign * err);
+  }
+  if(guess === a) guess = a + 1; /* الإصابة المباشرة بس باحتمال exact */
+  return {value: guess, time: time};
+}
+
 if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   const D = {
     setupCount: 2, names: ["","","",""], players: [], round: 0,
+    solo: false, aiDiff: "mid", aiTimeout: null,
     ladder: [], star: null, question: null, options: [], correctIdx: -1,
     guesses: [], segments: [], taken: new Set(), showSquads: false,
-    flow: null, guessStart: 0, deadline: 0, timerInt: null, reveal: null
+    flow: null, mainOrder: [], guessStart: 0, deadline: 0, timerInt: null, reveal: null
   };
   const drBody = () => $("draftBody");
   const drPos = () => DRAFT_POSITIONS[D.round];
   function drClearTimers(){
     if(D.timerInt){ clearInterval(D.timerInt); D.timerInt = null; }
+    if(D.aiTimeout){ clearTimeout(D.aiTimeout); D.aiTimeout = null; }
   }
+  const drAvatar = i => (D.players[i] && D.players[i].ai) ? "🤖" : drAvatar(i);
   function drBoard(current){
     return `<div class="gq-board">` + D.players.map((p, i) => {
       const filled = DRAFT_POSITIONS.filter(pos => p.team[pos.key]).length;
       const sum = DRAFT_POSITIONS.reduce((s, pos) => s + (p.team[pos.key] ? p.team[pos.key][1] : 0), 0);
       return `<div class="gq-chip ${i === current ? "current" : ""}">
-        <div class="gq-pname">${QUIZ_AVATARS[i]} ${esc(p.name)}</div>
+        <div class="gq-pname">${drAvatar(i)} ${esc(p.name)}</div>
         <div class="gq-pscore">${sum}</div>
         <div class="gq-turn">⚽ ${filled}/5 • 🪙 ${p.coins}</div>
       </div>`;
@@ -1932,7 +1999,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   function drSquads(){
     return `<div class="dr-squads">` + D.players.map((p, i) =>
       `<div class="dr-squad">
-        <h4>${QUIZ_AVATARS[i]} فريق ${esc(p.name)} <span class="dr-break">— 🪙 ${p.coins} عملة</span></h4>
+        <h4>${drAvatar(i)} فريق ${esc(p.name)} <span class="dr-break">— 🪙 ${p.coins} عملة</span></h4>
         ${DRAFT_POSITIONS.map(pos => {
           const c = p.team[pos.key];
           return `<div class="dr-slot ${c ? "" : "empty"}">
@@ -1971,8 +2038,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   function drSetup(){
     drClearTimers();
     const nameRows = Array.from({length: D.setupCount}, (_, i) =>
-      `<div class="gq-name"><span class="gq-avatar">${QUIZ_AVATARS[i]}</span>
-         <input id="drName${i}" maxlength="20" placeholder="اسم اللاعب ${i + 1}" value="${esc(D.names[i] || "")}" autocomplete="off">
+      `<div class="gq-name"><span class="gq-avatar">${drAvatar(i)}</span>
+         <input id="drName${i}" maxlength="20" placeholder="${D.setupCount === 1 ? "اسمك (سيبه فاضي وهنسميك أنا)" : "اسم اللاعب " + (i + 1)}" value="${esc(D.names[i] || "")}" autocomplete="off">
        </div>`).join("");
     drBody().innerHTML = `
       <div class="gq-card">
@@ -1984,17 +2051,26 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
           ⚖️ <b>لو اتعادلتوا</b> في القرب (نفس الرقم أو نفس الفرق، أو الاتنين صح في الاختيار)، <b>سؤال تاني عن نفس النجم</b> بين المتعادلين بس، لحد ما حد يبقى أقرب. لو فضلتوا متعادلين بعد ${DRAFT_TIE_MAX} أسئلة كسر تعادل، الأسرع في الإجابة يتقدم.<br>
           🔢 الإصابة المباشرة في السؤال الأساسي 🎯 <b>+10 عملات</b>، والأول +3 عملات، وفي الاختيار أسرع إجابة صح +5 عملات. عندك ${DRAFT_GUESS_SECS} ثانية في دورك.<br>
           🧪 <b>كيمياء الفريق:</b> +1 على كل اتنين من نفس الجنسية و+1 على كل اتنين من نفس النادي (لحد +6).<br>
-          🏆 النتيجة = مجموع تقييمات الخمسة + الكيمياء + العملات÷10.
+          🏆 النتيجة = مجموع تقييمات الخمسة + الكيمياء + العملات÷10.<br>
+          🤖 <b>لوحدك؟</b> العب ضد <b>الروبوت الكروي</b> واختار مستواه: سهل أو متوسط أو صعب — هو بيخمّن زي البني آدمين، وممكن تكسبه لو تعرف النجوم أكتر منه!
         </div>
       </div>
       <div class="gq-card">
-        <h3>👥 كام لاعب هيلعب؟</h3>
+        <h3>👥 هتلعب إزاي؟</h3>
         <div class="gq-seg" id="drCountSeg">
+          <button data-count="1" class="${D.setupCount === 1 ? "active" : ""}">👤 لوحدي ضد الكمبيوتر</button>
           ${[2,3,4].map(n => `<button data-count="${n}" class="${D.setupCount === n ? "active" : ""}">${n} لاعيبة</button>`).join("")}
         </div>
-        <h3>✍️ أسماء اللاعيبة</h3>
+        ${D.setupCount === 1 ? `
+        <h3>🤖 مستوى الروبوت الكروي</h3>
+        <div class="gq-seg" id="drAiSeg">
+          ${Object.keys(DRAFT_AI_LEVELS).map(k =>
+            `<button data-diff="${k}" class="${D.aiDiff === k ? "active" : ""}">${DRAFT_AI_LEVELS[k].icon} ${DRAFT_AI_LEVELS[k].label}</button>`).join("")}
+        </div>
+        <h3>✍️ اسمك</h3>` : `<h3>✍️ أسماء اللاعيبة</h3>`}
         <div class="gq-names">${nameRows}</div>
-        <button class="gq-main" id="drStart">🚀 ابدأ الدرافت</button>
+        ${D.setupCount === 1 ? `<p class="gq-sub" style="text-align:center">خصمك: 🤖 <b>الروبوت الكروي</b> (${DRAFT_AI_LEVELS[D.aiDiff].icon} ${DRAFT_AI_LEVELS[D.aiDiff].label})</p>` : ""}
+        <button class="gq-main" id="drStart">${D.setupCount === 1 ? "🚀 العب ضد الروبوت" : "🚀 ابدأ الدرافت"}</button>
       </div>`;
     const saveNames = () => {
       for(let i = 0; i < D.setupCount; i++){
@@ -2005,13 +2081,20 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     drBody().querySelectorAll("#drCountSeg button").forEach(b => b.onclick = () => {
       saveNames(); D.setupCount = Number(b.dataset.count); drSetup();
     });
+    drBody().querySelectorAll("#drAiSeg button").forEach(b => b.onclick = () => {
+      saveNames(); D.aiDiff = b.dataset.diff; drSetup();
+    });
     $("drStart").onclick = () => { saveNames(); drStartMatch(); };
   }
   function drStartMatch(){
-    D.players = Array.from({length: D.setupCount}, (_, i) => ({
-      name: (D.names[i] || "").trim() || ("لاعب " + (i + 1)),
-      team: {}, coins: 0
-    }));
+    D.solo = D.setupCount === 1;
+    D.players = D.solo
+      ? [{name: (D.names[0] || "").trim() || "أنا", team: {}, coins: 0},
+         {name: "الروبوت الكروي", team: {}, coins: 0, ai: true}]
+      : Array.from({length: D.setupCount}, (_, i) => ({
+          name: (D.names[i] || "").trim() || ("لاعب " + (i + 1)),
+          team: {}, coins: 0
+        }));
     D.taken = new Set(); D.showSquads = false; D.round = 0;
     drStartRound();
   }
@@ -2031,6 +2114,12 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   function drStarReveal(){
     drClearTimers();
     const pos = drPos();
+    /* ترتيب الإجابة بيبدأ من لاعب مختلف كل جولة عشان العدالة — وبيتعلن بوضوح */
+    const allIdx = D.players.map((p, i) => i);
+    const startAt = D.solo ? 0 : D.round % allIdx.length;
+    D.mainOrder = allIdx.slice(startAt).concat(allIdx.slice(0, startAt));
+    const firstIdx = D.mainOrder[0];
+    const orderNames = D.mainOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" ← ");
     drBody().innerHTML = drBoard(-1) + `
       <div class="gq-card" style="text-align:center">
         <div class="gq-progress"><span>الجولة ${D.round + 1} من 5 — ${pos.icon} ${pos.label}</span>
@@ -2038,35 +2127,72 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <h3>⭐ نجم الجولة</h3>
         ${drStarCard(D.star, pos)}
         <div class="gq-question">${esc(D.question.q)}</div>
-        <p class="gq-sub">${D.question.t === "n"
-          ? "🔢 كل واحد هيكتب رقمه في السر… والأقرب ياخد النجم، والباقيين على حسب ترتيبهم!"
-          : "❓ كل واحد هيختار في السر… والصح قبل الغلط، والترتيب بيحدد الكارت!"}</p>
+        <p class="gq-sub">${D.solo
+          ? (D.question.t === "n"
+            ? "🔢 اكتب رقمك… وبعدك الروبوت هيخمّن، والأقرب فيكم ياخد النجم!"
+            : "❓ اختار إجابتك… وبعدك الروبوت هيختار، والصح ياخد النجم!")
+          : (D.question.t === "n"
+            ? "🔢 كل واحد هيكتب رقمه في السر… والأقرب ياخد النجم، والباقيين على حسب ترتيبهم!"
+            : "❓ كل واحد هيختار في السر… والصح قبل الغلط، والترتيب بيحدد الكارت!")}</p>
+        ${D.solo
+          ? `<div class="dr-firstline">✍️ انت هتجاوب الأول، وبعدك 🤖 الروبوت الكروي (${DRAFT_AI_LEVELS[D.aiDiff].icon} ${DRAFT_AI_LEVELS[D.aiDiff].label})</div>`
+          : `<div class="dr-firstline">✍️ <b>${drAvatar(firstIdx)} ${esc(D.players[firstIdx].name)}</b> هيبدأ الإجابة الجولة دي<br>
+        <span class="dr-break">ترتيب الإجابة: ${orderNames}</span></div>`}
         <p class="gq-sub">🪜 كروت الجولة على حسب الترتيب:</p>
         ${drLadderHtml()}
-        <button class="gq-main" id="drGo">🎯 يلا، كل واحد يجاوب في السر</button>
+        <button class="gq-main" id="drGo">${D.solo ? "🎯 يلا، جاوب وخد النجم من الروبوت" : "🎯 يلا، كل واحد يجاوب في السر"}</button>
         ${drSquadsToggle()}
       </div>`;
     $("drGo").onclick = () => {
-      /* ترتيب الإجابة بيبدأ من لاعب مختلف كل جولة عشان العدالة */
-      const all = D.players.map((p, i) => i);
-      const start = D.round % all.length;
       D.flow = {kind: "main", q: D.question, options: D.options, correctIdx: D.correctIdx,
-        order: all.slice(start).concat(all.slice(0, start)), pos: 0, guesses: []};
-      drPass();
+        order: D.mainOrder.slice(), pos: 0, guesses: []};
+      drNextTurn();
     };
     drBindSquadsToggle(drStarReveal);
+  }
+  /* ترتيب أي مجموعة (متعادلين مثلًا) = نفس ترتيب إجابتهم في السؤال الأساسي */
+  function drMainOrderOf(players){
+    const base = (D.mainOrder && D.mainOrder.length)
+      ? D.mainOrder : D.players.map((p, i) => i);
+    return base.filter(i => players.indexOf(i) >= 0);
+  }
+  /* مين دوره دلوقتي: الروبوت بيخمّن لوحده، وفي الفردي مفيش شاشة تمرير */
+  function drNextTurn(){
+    const idx = D.flow.order[D.flow.pos];
+    if(D.players[idx].ai) drAiThinking(idx);
+    else if(D.solo) drAnswer();
+    else drPass();
+  }
+  function drAiThinking(idx){
+    drClearTimers();
+    drBody().innerHTML = drBoard(idx) + `
+      <div class="gq-card gq-pass">
+        <div class="gq-big">🤖</div>
+        <h3 class="dr-passname">الروبوت الكروي بيخمّن…</h3>
+        <p class="gq-sub">${D.flow.kind === "tie" ? "⚖️ سؤال كسر تعادل" : "سؤال الجولة"} عن ${esc(D.star[0])} ⭐${D.star[1]}<br>
+        ${esc(D.flow.q.q)}</p>
+      </div>`;
+    D.aiTimeout = setTimeout(() => {
+      D.aiTimeout = null;
+      const ans = draftAiAnswer(D.flow.q, D.flow.options, D.flow.correctIdx, D.aiDiff);
+      D.flow.guesses.push({player: idx, value: ans.value, time: ans.time});
+      D.flow.pos++;
+      if(D.flow.pos < D.flow.order.length) drNextTurn();
+      else if(D.flow.kind === "main") drAfterMain();
+      else drAfterTie();
+    }, 800 + Math.random() * 700);
   }
   function drPass(){
     drClearTimers();
     const idx = D.flow.order[D.flow.pos], p = D.players[idx];
     drBody().innerHTML = drBoard(idx) + `
       <div class="gq-card gq-pass">
-        <div class="gq-big">${QUIZ_AVATARS[idx]}</div>
-        <h3>دورك يا ${esc(p.name)}!</h3>
+        <div class="gq-big">${drAvatar(idx)}</div>
+        <h3 class="dr-passname">دورك يا ${esc(p.name)}!</h3>
         <p class="gq-sub">خد الموبايل و${D.flow.q.t === "n" ? "اكتب رقمك" : "اختار إجابتك"} من غير ما حد يشوف 🤫<br>
         ${D.flow.kind === "tie" ? "ده سؤال كسر تعادل عن " + esc(D.star[0]) + " ⚖️<br>" : ""}
         عندك ${DRAFT_GUESS_SECS} ثانية بس!</p>
-        <button class="gq-main" id="drReady">🤫 أنا جاهز، محدش بيبص</button>
+        <button class="gq-main" id="drReady">🤫 أنا ${esc(p.name)}، جاهز ومحدش بيبص</button>
       </div>`;
     $("drReady").onclick = drAnswer;
   }
@@ -2080,12 +2206,15 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
              placeholder="اكتب رقمك هنا" autocomplete="off">
            <span class="dr-unit">${esc(q.u)}</span>
          </div>
-         <button class="gq-main" id="drConfirm">✅ أكّد الرقم في السر</button>`
+         <button class="gq-main" id="drConfirm">✅ أكّد إجابة ${esc(p.name)}</button>`
       : `<div class="gq-opts">${D.flow.options.map((o, i) =>
            `<button class="gq-opt" data-opt="${i}">${esc(o.text)}</button>`).join("")}</div>`;
     drBody().innerHTML = drBoard(idx) + `
       <div class="gq-card">
-        <div class="gq-progress"><span>${QUIZ_AVATARS[idx]} ${esc(p.name)} بيجاوب على سؤال ${esc(D.star[0])} ⭐${D.star[1]}${D.flow.kind === "tie" ? " ⚖️ كسر تعادل" : ""}</span>
+        <div class="dr-turnbanner">✍️ دور ${drAvatar(idx)} ${esc(p.name)}
+          <span class="dr-turnsub">${D.flow.kind === "tie" ? "⚖️ سؤال كسر تعادل" : "سؤال الجولة"} عن ${esc(D.star[0])} ⭐${D.star[1]} — الإجابة دي هتتسجل باسم ${esc(p.name)}</span>
+        </div>
+        <div class="gq-progress"><span>⏱️ الوقت اللي فاضل</span>
         <span id="drSecs">${DRAFT_GUESS_SECS}</span></div>
         <div class="gq-timerwrap"><div class="gq-timerbar" id="drTimerBar"></div></div>
         <div class="gq-question">${esc(q.q)}</div>
@@ -2098,7 +2227,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       drClearTimers();
       D.flow.guesses.push({player: idx, value: value, time: Date.now() - D.guessStart});
       D.flow.pos++;
-      if(D.flow.pos < D.flow.order.length) drPass();
+      if(D.flow.pos < D.flow.order.length) drNextTurn();
       else if(D.flow.kind === "main") drAfterMain();
       else drAfterTie();
     };
@@ -2140,7 +2269,9 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   }
   function drTieIntro(seg){
     drClearTimers();
-    const names = seg.players.map(i => QUIZ_AVATARS[i] + " " + esc(D.players[i].name)).join(" و");
+    const tieOrder = drMainOrderOf(seg.players);
+    const names = tieOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" و");
+    const orderNames = tieOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" ← ");
     drBody().innerHTML = drBoard(-1) + `
       <div class="gq-card" style="text-align:center">
         <div class="gq-big">⚖️</div>
@@ -2148,7 +2279,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <p class="gq-sub">جاوبوا بنفس القرب، فهنسألهم <b>سؤال تاني عن ${esc(D.star[0])} نفسه</b>
         (سؤال كسر تعادل رقم ${seg.asked + 1} من ${DRAFT_TIE_MAX})،
         وكل واحد يجاوب في السر… والأقرب يتقدم في الترتيب وياخد الكارت الأقوى.
-        اللي مش متعادلين ترتيبهم ثابت زي ما هو.</p>
+        اللي مش متعادلين ترتيبهم ثابت زي ما هو.<br>
+        <b>نفس ترتيب إجابتكم في السؤال الأساسي:</b> ${orderNames}</p>
         <button class="gq-main" id="drTieGo">⚖️ يلا سؤال كسر التعادل</button>
         ${drSquadsToggle()}
       </div>`;
@@ -2160,9 +2292,10 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         options = q.o.map((text, i) => ({text: text, correct: i === q.a}));
         correctIdx = q.a;
       }
+      /* كسر التعادل بنفس ترتيب الإجابة في السؤال الأساسي، مش الأسرع الأول */
       D.flow = {kind: "tie", q: q, options: options, correctIdx: correctIdx,
-        order: seg.players.slice(), pos: 0, guesses: [], segment: seg};
-      drPass();
+        order: drMainOrderOf(seg.players), pos: 0, guesses: [], segment: seg};
+      drNextTurn();
     };
     drBindSquadsToggle(() => drTieIntro(seg));
   }
@@ -2210,7 +2343,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const rows = drAnswerRows(D.flow.guesses, q, D.flow.options, D.flow.correctIdx, rankedHere)
       .map(r => `<div class="gq-row">
           <span class="gq-medal">⚖️</span>
-          <span class="gq-rname">${QUIZ_AVATARS[r.idx]} ${esc(D.players[r.idx].name)}</span>
+          <span class="gq-rname">${drAvatar(r.idx)} ${esc(D.players[r.idx].name)}</span>
           <span class="gq-rmeta">${r.shown} ${r.meta}</span>
         </div>`).join("");
     const stillTied = newSegments.some(s => s.players.length > 1);
@@ -2259,7 +2392,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         const coinTxt = gains[r.idx] ? " • 🪙 +" + gains[r.idx] : "";
         return `<div class="gq-row ${rank === 0 ? "first" : ""}">
           <span class="gq-medal">${medals[rank]}</span>
-          <span class="gq-rname">${QUIZ_AVATARS[r.idx]} ${esc(D.players[r.idx].name)}<br>
+          <span class="gq-rname">${drAvatar(r.idx)} ${esc(D.players[r.idx].name)}<br>
             <span class="dr-break">${r.shown} ${r.meta}${coinTxt}</span></span>
           <span class="gq-rmeta">${esc(card[0])}${card[1] <= 86 ? " (عادي)" : ""}</span>
           <span class="gq-rscore">⭐${card[1]}</span>
@@ -2267,9 +2400,17 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       }).join("");
     const winnerIdx = ranked[0];
     const exact = q.t === "n" && D.guesses.some(g => g.player === winnerIdx && g.value === q.a);
-    const headline = exact
-      ? `🎯 إصابة مباشرة! ${esc(D.players[winnerIdx].name)} جابها بالظبط وخد ${esc(D.star[0])}!`
-      : `🏆 ${esc(D.players[winnerIdx].name)} كان الأقرب وخد ${esc(D.star[0])}، والباقيين خدوا على حسب ترتيبهم!`;
+    const headline = D.solo
+      ? (winnerIdx === 0
+        ? (exact
+          ? `🎯 إصابة مباشرة! جبتها بالظبط وخدت ${esc(D.star[0])} من الروبوت!`
+          : `🏆 انت كنت الأقرب وخدت ${esc(D.star[0])}، والروبوت خد اللاعب العادي!`)
+        : (exact
+          ? `🤖 الروبوت جابها بالظبط وخد ${esc(D.star[0])}… الجولة الجاية بتاعتك!`
+          : `🤖 الروبوت كان الأقرب وخد ${esc(D.star[0])}، وانت خدت اللاعب العادي.`))
+      : exact
+        ? `🎯 إصابة مباشرة! ${esc(D.players[winnerIdx].name)} جابها بالظبط وخد ${esc(D.star[0])}!`
+        : `🏆 ${esc(D.players[winnerIdx].name)} كان الأقرب وخد ${esc(D.star[0])}، والباقيين خدوا على حسب ترتيبهم!`;
     const answerLine = q.t === "n"
       ? `الإجابة الصح: <b>${q.a} ${esc(q.u)}</b>`
       : `الإجابة الصح: <b>${esc(q.o[q.a])}</b>`;
@@ -2305,23 +2446,33 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     const ranked = D.players.map((p, i) => ({p: p, idx: i, score: draftFinalScore(p)}))
       .sort((a, b) => b.score.total - a.score.total);
     const medals = ["🥇","🥈","🥉","4️⃣"];
+    const soloTitle = winners.length > 1
+      ? "🤝 تعادل مع الروبوت!"
+      : winners[0].ai ? "🤖 الروبوت كسب المرة دي"
+      : "🏆 كسبت الكمبيوتر!";
     drBody().innerHTML = `
       <div class="gq-card gq-winner">
-        <div class="gq-big">🏆</div>
-        <h3>${winners.length > 1
+        <div class="gq-big">${D.solo && winners.length === 1 && winners[0].ai ? "🤖" : "🏆"}</div>
+        <h3>${D.solo ? soloTitle : (winners.length > 1
           ? "🤝 تعادل بين " + winners.map(w => esc(w.name)).join(" و") + "!"
-          : esc(winners[0].name) + " كسب الدرافت!"}</h3>
-        <p class="gq-sub">أقوى فريق اتبنى بالمعرفة مش بالحظ 👑</p>
+          : esc(winners[0].name) + " كسب الدرافت!")}</h3>
+        <p class="gq-sub">${D.solo
+          ? (winners.length > 1 ? "نفس القوة بالظبط… ماتش تاني يحسمها؟ ⚖️"
+             : winners[0].ai ? "الروبوت عرف النجوم أكتر منك المرة دي… خد بتارك في درافت جديد! 🔥"
+             : "فريقك اتبنى بالمعرفة وهزم الروبوت 👑")
+          : "أقوى فريق اتبنى بالمعرفة مش بالحظ 👑"}</p>
         <div class="gq-rank">${ranked.map((r, k) =>
           `<div class="gq-row ${k === 0 ? "first" : ""}">
              <span class="gq-medal">${medals[k]}</span>
-             <span class="gq-rname">${QUIZ_AVATARS[r.idx]} ${esc(r.p.name)}</span>
+             <span class="gq-rname">${drAvatar(r.idx)} ${esc(r.p.name)}</span>
              <span class="gq-rmeta">⭐${r.score.ratings} + كيمياء ${r.score.chem} + عملات ${r.score.coinPts}</span>
              <span class="gq-rscore">${r.score.total}</span>
            </div>`).join("")}</div>
         ${drSquads()}
-        <button class="gq-main" id="drAgain" style="margin-top:16px">🔁 درافت جديد بنفس اللاعيبة</button>
-        <button class="gq-alt" id="drNew">👥 تحدي جديد بلاعيبة تانية</button>
+        <button class="gq-main" id="drAgain" style="margin-top:16px">${D.solo
+          ? "🔁 العب ضد الروبوت تاني (نفس المستوى)" : "🔁 درافت جديد بنفس اللاعيبة"}</button>
+        <button class="gq-alt" id="drNew">${D.solo
+          ? "🤖 غيّر مستوى الروبوت أو العب مع صحابك" : "👥 تحدي جديد بلاعيبة تانية"}</button>
         <button class="gq-alt" id="drDone">✕ اقفل وارجع للسايت</button>
       </div>`;
     $("drAgain").onclick = drStartMatch;
