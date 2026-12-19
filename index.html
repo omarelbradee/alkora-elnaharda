@@ -608,7 +608,7 @@ footer .fb-btn{margin:0 0 14px}
         <div class="gc-icon">⚽</div>
         <h3>انتش واجري</h3>
         <p>شرط بيتغير كل مركز، وصفة مقارنة ثابتة. مين يعرف لاعيبة أكتر؟</p>
-        <div class="gc-chips"><span class="gc-chip">👥 2-4 / 🤖</span><span class="gc-chip">🧪 تجريبي</span><span class="gc-chip">👕 فريق 5-11</span></div>
+        <div class="gc-chips"><span class="gc-chip">👥 2-4 / 🤖</span><span class="gc-chip">🌐 أونلاين</span><span class="gc-chip">👕 فريق 5-11</span></div>
         <button class="gc-play" id="teamBtn">▶️ العب</button>
       </div>
     </div>
@@ -698,7 +698,17 @@ footer .fb-btn{margin:0 0 14px}
       <div class="gq-title">🏃 انتش <span>واجري</span></div>
       <button class="gq-close" id="teamClose" aria-label="اقفل اللعبة">✕</button>
     </div>
+    <div class="dr-online-status" id="tmOnlineStatus" hidden></div>
     <div id="teamBody"></div>
+  </div>
+  <button class="dr-chat-btn" id="tmChatBtn" hidden>💬 الشات<span class="dr-chat-badge" id="tmChatBadge" hidden></span></button>
+  <div class="dr-chat-panel" id="tmChatPanel" hidden>
+    <div class="dr-chat-top"><span>💬 شات الأوضة</span><button id="tmChatClose" aria-label="اقفل الشات">✕</button></div>
+    <div class="dr-chat-list" id="tmChatList"></div>
+    <div class="dr-chat-row">
+      <input id="tmChatInput" maxlength="300" placeholder="اكتب رسالة لصاحبك…" autocomplete="off">
+      <button id="tmChatSend">ابعت</button>
+    </div>
   </div>
 </div>
 
@@ -5819,10 +5829,11 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
 /* DRAFT-GAME-END */
 
 /* TEAM-GAME-START ---------- انتش واجري: شرط بيتغير وصفة مقارنة ثابتة ---------- */
-/* نسخة تجريبية: 2-4 على نفس الموبايل أو ضد الروبوت. صفة المقارنة ثابتة طول
-   الماتش (سرعة/تسديد/تمرير...)، وكل مركز له شرط مختلف (دوري/نادي/جنسية/
-   معتزل...). كل لاعب يكتب اسم لاعب يحقق المركز والشرط، وأعلى قيمة في
-   الصفة تكسب نقطة المركز. التعادل في أعلى قيمة = كل المتعادلين ياخدوا نقطة. */
+/* النسخة النهائية: 2-4 على نفس الموبايل، ضد الروبوت، أو أونلاين ضد صاحبك.
+   صفة المقارنة ثابتة طول الماتش (سرعة/تسديد/تمرير...)، وكل مركز له شرط
+   مختلف (دوري/نادي/جنسية/معتزل...). كل لاعب يكتب اسم لاعب يحقق المركز
+   والشرط، وأحسن قيمة في الصفة تكسب نقطة المركز (الكروت الصفرا الأقل يكسب).
+   التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. */
 const TEAM_ATTRS = [
   {key: "speed", label: "السرعة", icon: "⚡", group: "skill"},
   {key: "shooting", label: "التسديد", icon: "🎯", group: "skill"},
@@ -6103,6 +6114,104 @@ const TEAM_PLAYERS_RAW = [
 ["ليروي ساني", "Leroy Sane", "fwd/cam", "ألمانيا", "other", "جالاتا سراي|بايرن ميونخ|مانشستر سيتي", 0, "L", 0, 0, 85],
 ["جاك غريليش", "Jack Grealish", "cam/fwd", "إنجلترا", "eng", "إيفرتون|مانشستر سيتي|أستون فيلا", 0, "R", 1, 0, 84],
 ["عمر مرموش", "Omar Marmoush", "fwd/cam", "مصر", "eng", "مانشستر سيتي|آينتراخت فرانكفورت", 0, "R", 0, 0, 86],
+["مصطفى شوبير", "Mostafa Shobeir", "gk", "مصر", "other", "الأهلي", 0, "R", 0, 0, 78],
+["عصام الحضري", "Essam El Hadary", "gk", "مصر", "other", "الأهلي|الزمالك|الإسماعيلي|سيون", 1, "R", 0, 0, 86],
+["محمد العويس", "Mohammed Al-Owais", "gk", "السعودية", "other", "الهلال|الشباب", 0, "R", 0, 0, 82],
+["إدوارد ميندي", "Edouard Mendy", "gk", "السنغال", "other", "الأهلي السعودي|تشيلسي|رين", 0, "R", 1, 0, 85],
+["كوين كاستيلس", "Koen Casteels", "gk", "بلجيكا", "other", "القادسية|فولفسبورغ", 0, "R", 0, 0, 84],
+["بريدراغ رايكوفيتش", "Predrag Rajkovic", "gk", "صربيا", "other", "الاتحاد|مايوركا|ريمس", 0, "R", 0, 0, 84],
+["فويتشيك تشيزني", "Wojciech Szczesny", "gk", "بولندا", "esp", "برشلونة|يوفنتوس|أرسنال", 0, "R", 0, 0, 86],
+["بيتر تشيك", "Petr Cech", "gk", "تشيكيا", "eng", "تشيلسي|أرسنال", 1, "L", 1, 0, 89],
+["هوغو لوريس", "Hugo Lloris", "gk", "فرنسا", "other", "لوس أنجلوس إف سي|توتنهام|ليون", 0, "L", 0, 1, 84],
+["محمد عبد المنعم", "Mohamed Abdelmonem", "def", "مصر", "fra", "نيس|الأهلي", 0, "R", 0, 0, 80],
+["رامي ربيعة", "Ramy Rabia", "def", "مصر", "other", "العين|الأهلي", 0, "R", 0, 0, 79],
+["ياسر إبراهيم", "Yasser Ibrahim", "def", "مصر", "other", "الأهلي|سموحة", 0, "R", 0, 0, 78],
+["أحمد فتوح", "Ahmed Fatouh", "def", "مصر", "other", "الزمالك", 0, "L", 0, 0, 77],
+["محمد هاني", "Mohamed Hany", "def", "مصر", "other", "الأهلي", 0, "R", 0, 0, 77],
+["أشرف داري", "Achraf Dari", "def", "المغرب", "other", "الأهلي|بريست|الوداد", 0, "R", 0, 0, 78],
+["نايف أكرد", "Nayef Aguerd", "def", "المغرب", "fra", "مارسيليا|وست هام|رين", 0, "L", 0, 0, 83],
+["نصير مزراوي", "Noussair Mazraoui", "def", "المغرب", "eng", "مانشستر يونايتد|بايرن ميونخ|أياكس", 0, "R", 0, 0, 83],
+["رامي بن سبعيني", "Ramy Bensebaini", "def", "الجزائر", "ger", "بوروسيا دورتموند|بوروسيا مونشنجلادباخ|رين", 0, "L", 0, 0, 81],
+["ميريح ديميرال", "Merih Demiral", "def", "تركيا", "other", "الأهلي السعودي|أتالانتا|يوفنتوس", 0, "R", 0, 0, 82],
+["روجر إيبانيز", "Roger Ibanez", "def", "البرازيل", "other", "الأهلي السعودي|روما", 0, "R", 0, 0, 82],
+["ناتشو فيرنانديز", "Nacho Fernandez", "def", "إسبانيا", "other", "القادسية|ريال مدريد", 0, "R", 1, 0, 83],
+["حسان تمبكتي", "Hassan Tambakti", "def", "السعودية", "other", "الهلال|الشباب", 0, "R", 0, 0, 79],
+["سعود عبد الحميد", "Saud Abdulhamid", "def", "السعودية", "fra", "لانس|روما|الهلال", 0, "R", 0, 0, 79],
+["إينيغو مارتينيز", "Inigo Martinez", "def", "إسبانيا", "other", "النصر|برشلونة|أتلتيك بلباو", 0, "L", 0, 0, 84],
+["محمد سيماكان", "Mohamed Simakan", "def", "فرنسا", "other", "النصر|لايبزيج", 0, "R", 0, 0, 83],
+["روبرتو كارلوس", "Roberto Carlos", "def", "البرازيل", "esp", "ريال مدريد|إنتر|فنربخشة", 1, "L", 1, 1, 89],
+["مارسيلو", "Marcelo", "def", "البرازيل", "esp", "ريال مدريد|فلومينينسي", 1, "L", 1, 0, 88],
+["داني ألفيس", "Dani Alves", "def", "البرازيل", "esp", "برشلونة|يوفنتوس|باريس سان جيرمان", 1, "R", 1, 0, 88],
+["كايل ووكر", "Kyle Walker", "def", "إنجلترا", "eng", "بيرنلي|مانشستر سيتي|توتنهام", 0, "R", 1, 0, 82],
+["إبراهيما كوناتي", "Ibrahima Konate", "def", "فرنسا", "eng", "ليفربول|لايبزيج", 0, "R", 0, 0, 86],
+["كريستيان روميرو", "Cristian Romero", "def", "الأرجنتين", "eng", "توتنهام|أتالانتا|جنوى", 0, "R", 0, 1, 86],
+["حمدي فتحي", "Hamdi Fathi", "mid/def", "مصر", "other", "الوكرة|الأهلي", 0, "R", 0, 0, 79],
+["مروان عطية", "Marwan Attia", "mid", "مصر", "other", "الأهلي|الاتحاد السكندري", 0, "R", 0, 0, 78],
+["سام مرسي", "Sam Morsy", "mid", "مصر", "eng", "إيبسويتش تاون|ميدلزبره|ويجان", 0, "R", 0, 0, 78],
+["محمد علي بن رمضان", "Mohamed Ali Ben Romdhane", "mid", "تونس", "other", "الأهلي|فيرينكفاروش|الترجي", 0, "R", 0, 0, 79],
+["إسماعيل بن ناصر", "Ismael Bennacer", "mid", "الجزائر", "other", "الغرافة|ميلان|مارسيليا", 0, "L", 0, 0, 82],
+["عز الدين أوناحي", "Azzedine Ounahi", "mid", "المغرب", "esp", "جيرونا|مارسيليا|أنجيه", 0, "R", 0, 0, 81],
+["نغولو كانتي", "N'Golo Kante", "mid", "فرنسا", "other", "الاتحاد|تشيلسي|ليستر سيتي", 0, "R", 1, 1, 86],
+["فابينيو", "Fabinho", "mid", "البرازيل", "other", "الاتحاد|ليفربول|موناكو", 0, "R", 1, 0, 83],
+["سيرجي ميلينكوفيتش سافيتش", "Sergej Milinkovic-Savic", "mid", "صربيا", "other", "الهلال|لاتسيو", 0, "R", 0, 0, 86],
+["مارسيلو بروزوفيتش", "Marcelo Brozovic", "mid", "كرواتيا", "other", "النصر|إنتر", 0, "R", 0, 0, 84],
+["فرانك كيسي", "Franck Kessie", "mid", "كوت ديفوار", "other", "الأهلي السعودي|برشلونة|ميلان", 0, "R", 0, 0, 84],
+["أوتافيو", "Otavio", "mid", "البرتغال", "other", "القادسية|النصر|بورتو", 0, "R", 0, 0, 82],
+["جورجينيو فينالدوم", "Georginio Wijnaldum", "mid", "هولندا", "other", "الاتفاق|باريس سان جيرمان|ليفربول", 0, "R", 1, 0, 81],
+["دانيلو بيريرا", "Danilo Pereira", "mid/def", "البرتغال", "other", "الاتحاد|باريس سان جيرمان|بورتو", 0, "R", 0, 0, 82],
+["كاسيميرو", "Casemiro", "mid", "البرازيل", "eng", "مانشستر يونايتد|ريال مدريد|بورتو", 0, "R", 1, 0, 84],
+["فيديريكو فالفيردي", "Federico Valverde", "mid/cam", "أوروجواي", "esp", "ريال مدريد|ديبورتيفو لاكورونيا", 0, "R", 1, 0, 89],
+["أليكسيس ماك أليستر", "Alexis Mac Allister", "mid", "الأرجنتين", "eng", "ليفربول|برايتون", 0, "R", 0, 1, 87],
+["إنزو فيرنانديز", "Enzo Fernandez", "mid", "الأرجنتين", "eng", "تشيلسي|بنفيكا", 0, "R", 0, 1, 86],
+["سكوت مكتوميناي", "Scott McTominay", "mid", "اسكتلندا", "ita", "نابولي|مانشستر يونايتد", 0, "R", 0, 0, 85],
+["بول بوغبا", "Paul Pogba", "mid", "فرنسا", "fra", "موناكو|يوفنتوس|مانشستر يونايتد", 0, "R", 0, 1, 83],
+["يايا توريه", "Yaya Toure", "mid", "كوت ديفوار", "eng", "مانشستر سيتي|برشلونة|موناكو", 1, "R", 1, 0, 88],
+["حنبعل المجبري", "Hannibal Mejbri", "mid", "تونس", "eng", "بيرنلي|مانشستر يونايتد|إشبيلية", 0, "R", 0, 0, 78],
+["إمام عاشور", "Emam Ashour", "cam/mid", "مصر", "other", "الأهلي|الزمالك", 0, "R", 0, 0, 81],
+["أحمد سيد زيزو", "Ahmed Sayed Zizo", "cam/fwd", "مصر", "other", "الأهلي|الزمالك", 0, "R", 0, 0, 80],
+["محمد مجدي أفشة", "Mohamed Magdy Afsha", "cam", "مصر", "other", "الأهلي|بيراميدز", 0, "R", 0, 0, 78],
+["رمضان صبحي", "Ramadan Sobhi", "cam/fwd", "مصر", "other", "بيراميدز|الأهلي|ستوك سيتي", 0, "L", 0, 0, 78],
+["إبراهيم عادل", "Ibrahim Adel", "cam/fwd", "مصر", "other", "الجزيرة|بيراميدز", 0, "R", 0, 0, 80],
+["أشرف بن شرقي", "Achraf Bencharki", "cam/fwd", "المغرب", "other", "الأهلي|الريان|الزمالك", 0, "R", 0, 0, 80],
+["إبراهيم دياز", "Brahim Diaz", "cam", "المغرب", "esp", "ريال مدريد|ميلان", 0, "L", 1, 0, 84],
+["إلياس بن صغير", "Eliesse Ben Seghir", "cam/fwd", "المغرب", "ger", "باير ليفركوزن|موناكو", 0, "R", 0, 0, 81],
+["بلال الخنوس", "Bilal El Khannouss", "cam/mid", "المغرب", "ger", "شتوتغارت|ليستر سيتي|جينك", 0, "R", 0, 0, 81],
+["حسام عوار", "Houssem Aouar", "cam/mid", "الجزائر", "other", "الاتحاد|روما|ليون", 0, "R", 0, 0, 82],
+["سالم الدوسري", "Salem Al-Dawsari", "cam/fwd", "السعودية", "other", "الهلال", 0, "L", 0, 0, 84],
+["جواو فيليكس", "Joao Felix", "cam/fwd", "البرتغال", "other", "النصر|تشيلسي|برشلونة|أتلتيكو مدريد", 0, "R", 0, 0, 85],
+["كينغسلي كومان", "Kingsley Coman", "cam/fwd", "فرنسا", "other", "النصر|بايرن ميونخ|يوفنتوس", 0, "R", 1, 0, 85],
+["موسى ديابي", "Moussa Diaby", "cam/fwd", "فرنسا", "other", "الاتحاد|أستون فيلا|باير ليفركوزن", 0, "L", 0, 0, 84],
+["إنزو ميلو", "Enzo Millot", "cam/mid", "فرنسا", "other", "الأهلي السعودي|شتوتغارت", 0, "R", 0, 0, 82],
+["أكرم عفيف", "Akram Afif", "cam/fwd", "قطر", "other", "السد|فياريال", 0, "L", 0, 0, 84],
+["برناردو سيلفا", "Bernardo Silva", "cam/mid", "البرتغال", "eng", "مانشستر سيتي|موناكو", 0, "L", 1, 0, 88],
+["إيدن هازارد", "Eden Hazard", "cam/fwd", "بلجيكا", "eng", "تشيلسي|ريال مدريد|ليل", 1, "R", 1, 0, 89],
+["غاريث بيل", "Gareth Bale", "cam/fwd", "ويلز", "esp", "ريال مدريد|توتنهام", 1, "L", 1, 0, 90],
+["دومينيك سوبوسلاي", "Dominik Szoboszlai", "cam/mid", "المجر", "eng", "ليفربول|لايبزيج", 0, "R", 0, 0, 86],
+["ميشيل بلاتيني", "Michel Platini", "cam/fwd", "فرنسا", "ita", "يوفنتوس|سانت إتيان", 1, "R", 1, 0, 92],
+["مصطفى محمد", "Mostafa Mohamed", "fwd", "مصر", "fra", "نانت|جالاتا سراي|الزمالك", 0, "R", 0, 0, 80],
+["محمود تريزيجيه", "Mahmoud Trezeguet", "fwd/cam", "مصر", "other", "الأهلي|الريان|طرابزون سبور|أستون فيلا", 0, "L", 0, 0, 81],
+["وسام أبو علي", "Wessam Abou Ali", "fwd", "فلسطين", "other", "كولومبوس كرو|الأهلي", 0, "R", 0, 0, 80],
+["فراس البريكان", "Firas Al-Brikan", "fwd", "السعودية", "other", "الأهلي السعودي|الفتح", 0, "R", 0, 0, 80],
+["عبد الرزاق حمد الله", "Abderrazak Hamdallah", "fwd", "المغرب", "other", "التعاون|الشباب|الاتحاد|النصر", 0, "R", 0, 0, 82],
+["يوسف النصيري", "Youssef En-Nesyri", "fwd", "المغرب", "other", "فنربخشة|إشبيلية|ليغانيس", 0, "R", 0, 0, 83],
+["بغداد بونجاح", "Baghdad Bounedjah", "fwd", "الجزائر", "other", "الشمال|السد", 0, "L", 0, 0, 82],
+["موسى التعمري", "Mousa Al-Tamari", "fwd/cam", "الأردن", "fra", "رين|مونبلييه", 0, "L", 0, 0, 80],
+["كريم بنزيما", "Karim Benzema", "fwd", "فرنسا", "other", "الاتحاد|ريال مدريد", 0, "R", 1, 0, 88],
+["ساديو ماني", "Sadio Mane", "fwd/cam", "السنغال", "other", "النصر|بايرن ميونخ|ليفربول", 0, "R", 1, 0, 86],
+["إيفان توني", "Ivan Toney", "fwd", "إنجلترا", "other", "الأهلي السعودي|برينتفورد", 0, "R", 0, 0, 84],
+["ماتيو ريتيغي", "Mateo Retegui", "fwd", "إيطاليا", "other", "القادسية|أتالانتا|جنوى", 0, "R", 0, 0, 85],
+["خوليان كينيونيس", "Julian Quinones", "fwd", "المكسيك", "other", "القادسية|كلوب أمريكا", 0, "R", 0, 0, 83],
+["مالكوم", "Malcom", "fwd/cam", "البرازيل", "other", "الهلال|زينيت|برشلونة", 0, "L", 0, 0, 85],
+["ماركوس ليوناردو", "Marcos Leonardo", "fwd", "البرازيل", "other", "الهلال|بنفيكا", 0, "R", 0, 0, 82],
+["ألكسندر ميتروفيتش", "Aleksandar Mitrovic", "fwd", "صربيا", "other", "الريان|الهلال|فولهام", 0, "R", 0, 0, 84],
+["روبرتو فيرمينو", "Roberto Firmino", "fwd/cam", "البرازيل", "other", "السد|الأهلي السعودي|ليفربول", 0, "R", 1, 0, 83],
+["زلاتان إبراهيموفيتش", "Zlatan Ibrahimovic", "fwd", "السويد", "ita", "ميلان|باريس سان جيرمان|برشلونة|إنتر", 1, "R", 0, 0, 91],
+["لويس سواريز", "Luis Suarez", "fwd", "أوروجواي", "other", "إنتر ميامي|برشلونة|ليفربول", 0, "R", 1, 0, 86],
+["أوليفييه جيرو", "Olivier Giroud", "fwd", "فرنسا", "fra", "ليل|لوس أنجلوس إف سي|ميلان", 0, "L", 1, 1, 83],
+["روميلو لوكاكو", "Romelu Lukaku", "fwd", "بلجيكا", "ita", "نابولي|تشيلسي|إنتر", 0, "L", 0, 0, 84],
+["يوهان كرويف", "Johan Cruyff", "fwd/cam", "هولندا", "esp", "برشلونة|أياكس", 1, "R", 1, 0, 93],
+["باولو روسي", "Paolo Rossi", "fwd", "إيطاليا", "ita", "يوفنتوس|فيتشنزا", 1, "R", 1, 1, 89],
+["سيرخيو أغويرو", "Sergio Aguero", "fwd", "الأرجنتين", "eng", "مانشستر سيتي|أتلتيكو مدريد", 1, "R", 0, 0, 90]
 ];
 const TEAM_ATTR_OVERRIDES = {
   "Kylian Mbappe": {speed: 97}, "Erling Haaland": {speed: 92, shooting: 95, physical: 96},
@@ -6178,7 +6287,68 @@ const TEAM_BIRTH_OVERRIDES = {
   "Virgil van Dijk": 1991, "Manuel Neuer": 1986, "Luka Modric": 1985,
   "Sergio Ramos": 1986, "Neymar": 1992, "Son Heung-min": 1992, "Dante": 1983,
   "Edin Dzeko": 1986, "Pierre-Emerick Aubameyang": 1989, "Antoine Griezmann": 1991,
-  "Thibaut Courtois": 1992, "Alisson Becker": 1992, "Rodri": 1996, "Declan Rice": 1999
+  "Thibaut Courtois": 1992, "Alisson Becker": 1992, "Rodri": 1996, "Declan Rice": 1999,
+  "Mostafa Shobeir": 2000,
+  "Essam El Hadary": 1973,
+  "Edouard Mendy": 1992,
+  "Wojciech Szczesny": 1990,
+  "Petr Cech": 1982,
+  "Hugo Lloris": 1986,
+  "Mohamed Abdelmonem": 1999,
+  "Nayef Aguerd": 1996,
+  "Noussair Mazraoui": 1997,
+  "Nacho Fernandez": 1990,
+  "Roberto Carlos": 1973,
+  "Marcelo": 1988,
+  "Dani Alves": 1983,
+  "Kyle Walker": 1990,
+  "Ibrahima Konate": 1999,
+  "Cristian Romero": 1998,
+  "N'Golo Kante": 1991,
+  "Fabinho": 1993,
+  "Sergej Milinkovic-Savic": 1995,
+  "Marcelo Brozovic": 1992,
+  "Casemiro": 1992,
+  "Federico Valverde": 1998,
+  "Alexis Mac Allister": 1998,
+  "Enzo Fernandez": 2001,
+  "Paul Pogba": 1993,
+  "Yaya Toure": 1983,
+  "Emam Ashour": 1998,
+  "Ahmed Sayed Zizo": 1996,
+  "Mohamed Magdy Afsha": 1996,
+  "Ibrahim Adel": 2001,
+  "Achraf Bencharki": 1994,
+  "Brahim Diaz": 1999,
+  "Salem Al-Dawsari": 1991,
+  "Joao Felix": 1999,
+  "Kingsley Coman": 1996,
+  "Moussa Diaby": 1999,
+  "Akram Afif": 1996,
+  "Bernardo Silva": 1994,
+  "Eden Hazard": 1991,
+  "Gareth Bale": 1989,
+  "Dominik Szoboszlai": 2000,
+  "Michel Platini": 1955,
+  "Mostafa Mohamed": 1997,
+  "Mahmoud Trezeguet": 1994,
+  "Abderrazak Hamdallah": 1990,
+  "Youssef En-Nesyri": 1997,
+  "Karim Benzema": 1987,
+  "Sadio Mane": 1992,
+  "Ivan Toney": 1996,
+  "Mateo Retegui": 1999,
+  "Malcom": 1997,
+  "Aleksandar Mitrovic": 1994,
+  "Roberto Firmino": 1991,
+  "Zlatan Ibrahimovic": 1981,
+  "Luis Suarez": 1987,
+  "Olivier Giroud": 1986,
+  "Romelu Lukaku": 1993,
+  "Johan Cruyff": 1947,
+  "Paolo Rossi": 1956,
+  "Sergio Aguero": 1988
+
 };
 const TEAM_HEIGHT_OVERRIDES = {
   "Thibaut Courtois": 200, "Erling Haaland": 194, "Virgil van Dijk": 195,
@@ -6191,16 +6361,75 @@ const TEAM_HEIGHT_OVERRIDES = {
   "Vinicius Junior": 176, "Bukayo Saka": 178, "Pedri": 174, "Xavi Hernandez": 170,
   "Andres Iniesta": 171, "Luka Modric": 172, "N'Golo Kante": 168,
   "Paolo Maldini": 186, "Sergio Ramos": 184, "Gerard Pique": 194,
-  "Iker Casillas": 182, "Lev Yashin": 189, "Edwin van der Sar": 197
+  "Iker Casillas": 182, "Lev Yashin": 189, "Edwin van der Sar": 197,
+  "Mostafa Shobeir": 185,
+  "Essam El Hadary": 188,
+  "Edouard Mendy": 197,
+  "Wojciech Szczesny": 196,
+  "Petr Cech": 196,
+  "Hugo Lloris": 188,
+  "Mohamed Abdelmonem": 193,
+  "Nayef Aguerd": 188,
+  "Noussair Mazraoui": 183,
+  "Nacho Fernandez": 180,
+  "Roberto Carlos": 168,
+  "Marcelo": 174,
+  "Dani Alves": 172,
+  "Kyle Walker": 178,
+  "Ibrahima Konate": 194,
+  "Cristian Romero": 185,
+  "Fabinho": 188,
+  "Sergej Milinkovic-Savic": 192,
+  "Marcelo Brozovic": 181,
+  "Casemiro": 185,
+  "Federico Valverde": 182,
+  "Alexis Mac Allister": 176,
+  "Enzo Fernandez": 178,
+  "Paul Pogba": 191,
+  "Yaya Toure": 188,
+  "Emam Ashour": 178,
+  "Ahmed Sayed Zizo": 180,
+  "Mohamed Magdy Afsha": 168,
+  "Ibrahim Adel": 178,
+  "Achraf Bencharki": 177,
+  "Brahim Diaz": 171,
+  "Salem Al-Dawsari": 171,
+  "Joao Felix": 181,
+  "Kingsley Coman": 181,
+  "Moussa Diaby": 170,
+  "Akram Afif": 177,
+  "Bernardo Silva": 173,
+  "Eden Hazard": 175,
+  "Gareth Bale": 185,
+  "Dominik Szoboszlai": 186,
+  "Michel Platini": 177,
+  "Mostafa Mohamed": 185,
+  "Mahmoud Trezeguet": 180,
+  "Abderrazak Hamdallah": 182,
+  "Youssef En-Nesyri": 188,
+  "Karim Benzema": 185,
+  "Sadio Mane": 174,
+  "Ivan Toney": 185,
+  "Mateo Retegui": 186,
+  "Malcom": 171,
+  "Aleksandar Mitrovic": 189,
+  "Roberto Firmino": 181,
+  "Luis Suarez": 182,
+  "Olivier Giroud": 193,
+  "Romelu Lukaku": 191,
+  "Johan Cruyff": 180,
+  "Paolo Rossi": 174,
+  "Sergio Aguero": 173
+
 };
 const TEAM_CONTINENT = {};
-[["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|جورجيا|كوسوفو|الاتحاد السوفيتي|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
- ["أفريقيا","مصر|المغرب|الجزائر|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
+[["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|جورجيا|كوسوفو|ويلز|الاتحاد السوفيتي|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
+ ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
  ["أمريكا اللاتينية","البرازيل|الأرجنتين|أوروجواي|كولومبيا|المكسيك|الإكوادور|برازيلي|أرجنتيني"],
- ["آسيا","كوريا الجنوبية|اليابان|السعودية|قطر"],
+ ["آسيا","كوريا الجنوبية|اليابان|السعودية|قطر|فلسطين|الأردن"],
  ["أمريكا الشمالية","أمريكا|كندا"]].forEach(pair =>
   pair[1].split("|").forEach(n => { TEAM_CONTINENT[n] = pair[0]; }));
-const TEAM_ARAB_NATS = ["مصر","المغرب","الجزائر","السعودية","قطر","تونس","مغربي","جزائري"];
+const TEAM_ARAB_NATS = ["مصر","المغرب","الجزائر","السعودية","قطر","تونس","فلسطين","الأردن","مغربي","جزائري"];
 const TEAM_FLAGS = {
   ballon: ["Lionel Messi","Cristiano Ronaldo","Karim Benzema","Luka Modric","Rodri","Ousmane Dembele","Ronaldinho","Kaka","Zinedine Zidane","Ronaldo Nazario","Rivaldo","George Weah","Lev Yashin","Marco van Basten","Paolo Rossi","Michel Platini","Johan Cruyff"],
   captain: ["Virgil van Dijk","Harry Kane","Lionel Messi","Cristiano Ronaldo","Sergio Ramos","Paolo Maldini","Carles Puyol","John Terry","Steven Gerrard","Iker Casillas","Manuel Neuer","Mohamed Salah","Son Heung-min","Bruno Fernandes","Martin Odegaard","Marquinhos","Lautaro Martinez","Joshua Kimmich","Nicolo Barella","Andrew Robertson","Jordan Pickford","Edin Dzeko","Mohamed El Shenawy","Mohamed Aboutrika"],
@@ -6330,7 +6559,68 @@ const TEAM_ALIASES = {
   "Mohamed Elneny": ["النني","محمد النني","elneny"],
   "Ahmed Hegazi": ["حجازي","احمد حجازي","hegazi"],
   "Kalidou Koulibaly": ["كوليبالي","koulibaly"],
-  "Ruben Neves": ["روبن نيفيز","ruben neves"]
+  "Ruben Neves": ["روبن نيفيز","ruben neves"],
+  "Mostafa Shobeir": ["شوبير", "مصطفى شوبير"],
+  "Essam El Hadary": ["الحضري", "عصام الحضري", "السد العالي"],
+  "Edouard Mendy": ["ميندي"],
+  "Wojciech Szczesny": ["تشيزني"],
+  "Petr Cech": ["تشيك", "بيتر تشيك"],
+  "Hugo Lloris": ["لوريس"],
+  "Mohamed Abdelmonem": ["عبد المنعم", "محمد عبد المنعم"],
+  "Nayef Aguerd": ["أكرد", "نايف أكرد"],
+  "Noussair Mazraoui": ["مزراوي"],
+  "Nacho Fernandez": ["ناتشو"],
+  "Roberto Carlos": ["روبرتو كارلوس", "كارلوس"],
+  "Marcelo": ["مارسيلو"],
+  "Dani Alves": ["داني ألفيس", "ألفيس"],
+  "Kyle Walker": ["ووكر", "كايل ووكر"],
+  "Ibrahima Konate": ["كوناتي"],
+  "Cristian Romero": ["روميرو", "كوتي روميرو"],
+  "N'Golo Kante": ["كانتي", "نغولو كانتي"],
+  "Fabinho": ["فابينيو"],
+  "Sergej Milinkovic-Savic": ["سافيتش", "ميلينكوفيتش"],
+  "Marcelo Brozovic": ["بروزوفيتش"],
+  "Casemiro": ["كاسيميرو"],
+  "Federico Valverde": ["فالفيردي"],
+  "Alexis Mac Allister": ["ماك أليستر"],
+  "Enzo Fernandez": ["إنزو", "إنزو فيرنانديز"],
+  "Paul Pogba": ["بوغبا", "بول بوغبا"],
+  "Yaya Toure": ["يايا توريه", "توريه"],
+  "Emam Ashour": ["إمام عاشور", "عاشور"],
+  "Ahmed Sayed Zizo": ["زيزو", "أحمد زيزو"],
+  "Mohamed Magdy Afsha": ["أفشة", "محمد مجدي"],
+  "Ibrahim Adel": ["إبراهيم عادل"],
+  "Achraf Bencharki": ["بن شرقي", "أشرف بن شرقي"],
+  "Brahim Diaz": ["إبراهيم دياز", "دياز"],
+  "Salem Al-Dawsari": ["الدوسري", "سالم الدوسري"],
+  "Joao Felix": ["فيليكس", "جواو فيليكس"],
+  "Kingsley Coman": ["كومان"],
+  "Moussa Diaby": ["ديابي", "موسى ديابي"],
+  "Akram Afif": ["عفيف", "أكرم عفيف"],
+  "Bernardo Silva": ["برناردو", "برناردو سيلفا"],
+  "Eden Hazard": ["هازارد", "إيدن هازارد"],
+  "Gareth Bale": ["بيل", "غاريث بيل"],
+  "Dominik Szoboszlai": ["سوبوسلاي"],
+  "Michel Platini": ["بلاتيني"],
+  "Mostafa Mohamed": ["مصطفى محمد", "الأناكوندا"],
+  "Mahmoud Trezeguet": ["تريزيجيه", "محمود تريزيجيه"],
+  "Abderrazak Hamdallah": ["حمد الله", "الجلاد"],
+  "Youssef En-Nesyri": ["النصيري"],
+  "Karim Benzema": ["بنزيما", "الحكومة"],
+  "Sadio Mane": ["ماني", "ساديو ماني"],
+  "Ivan Toney": ["توني", "إيفان توني"],
+  "Mateo Retegui": ["ريتيغي"],
+  "Malcom": ["مالكوم"],
+  "Aleksandar Mitrovic": ["ميتروفيتش"],
+  "Roberto Firmino": ["فيرمينو"],
+  "Zlatan Ibrahimovic": ["زلاتان", "إبراهيموفيتش"],
+  "Luis Suarez": ["سواريز", "لويس سواريز"],
+  "Olivier Giroud": ["جيرو"],
+  "Romelu Lukaku": ["لوكاكو"],
+  "Johan Cruyff": ["كرويف", "يوهان كرويف"],
+  "Paolo Rossi": ["باولو روسي", "روسي"],
+  "Sergio Aguero": ["أغويرو", "الكون أغويرو"]
+
 };
 function teamBuildPlayers(raw){
   return raw.map((r, idx) => {
@@ -6469,7 +6759,7 @@ function teamCondTest(player, cond){
     case "continent": return player.continent === v;
     case "arab": return TEAM_ARAB_NATS.indexOf(player.nationality) >= 0;
     case "egyptSaudi": return player.clubs.some(c =>
-      ["الأهلي","الزمالك","الهلال","الأهلي السعودي","اتحاد جدة","النصر","نيوم","الوداد"].indexOf(c) >= 0) ||
+      ["الأهلي","الزمالك","الهلال","الأهلي السعودي","الاتحاد","اتحاد جدة","النصر","نيوم","القادسية","الاتفاق","التعاون","الشباب","الوداد","بيراميدز","الإسماعيلي","سموحة"].indexOf(c) >= 0) ||
       ["مصر","السعودية"].indexOf(player.nationality) >= 0;
     case "tall": return player.attrs.height >= 185;
     case "short": return player.attrs.height <= 175;
@@ -6631,10 +6921,141 @@ function teamScoreRound(picks, attrKey){
   return {values: values.map(v => v === null ? 0 : v), best: best, winners: winners,
     lower: !!attrDef.lower};
 }
-function teamFinalRank(players){
+function teamFinalRank(players, lower){
   return players.map((p, i) => ({idx: i, name: p.name, points: p.points,
       attrSum: p.attrSum, ai: !!p.ai}))
-    .sort((a, b) => b.points - a.points || b.attrSum - a.attrSum);
+    .sort((a, b) => b.points - a.points ||
+      (lower ? a.attrSum - b.attrSum : b.attrSum - a.attrSum));
+}
+
+/* ---------- أونلاين انتش واجري: محرك نقي، المضيف هو المرجع ----------
+   الاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر. اللقطة العامة
+   فيها مين جاوب بس، من غير اختيار حد، لحد ما الاتنين يخلصوا أو الوقت يخلص. */
+function teamOnlineTopics(code){
+  const base = "alkora-elnaharda/entish/" + String(code || "").toUpperCase();
+  return {base: base, host: base + "/host", guest: base + "/guest",
+          presence: base + "/presence"};
+}
+function teamOnlineCreateMatch(names, settings){
+  const st = settings || {};
+  const size = Math.min(11, Math.max(5, Number(st.size) || 6));
+  const attrKey = TEAM_ATTRS.some(a => a.key === st.attrKey) ? st.attrKey : "random";
+  return {
+    phase: "lobby", size: size, time: [0,15,20,30,60,90].indexOf(Number(st.time)) >= 0 ? Number(st.time) : 30,
+    attrKey: attrKey, suggestions: st.suggestions !== false,
+    formation: draftFormation(size).slice().reverse(), round: 0, qid: 0,
+    attr: null, cond: null, usedConds: [], lastKind: "", taken: [],
+    picks: [], reveal: null, deadline: 0,
+    players: [0, 1].map(i => ({
+      name: String((names && names[i]) || "").trim().slice(0, 20) || ("لاعب " + (i + 1)),
+      points: 0, attrSum: 0, team: new Array(size).fill(null)
+    }))
+  };
+}
+function teamOnlineStartRound(S, rng){
+  const pos = S.formation[S.round];
+  S.cond = teamPickCondition(pos.key, new Set(S.taken),
+    new Set(S.usedConds), S.lastKind, rng);
+  if(S.cond){ S.usedConds.push(S.cond.key); S.lastKind = S.cond.kind; }
+  S.picks = []; S.reveal = null; S.qid++;
+  S.deadline = S.time ? Date.now() + S.time * 1000 : 0;
+  S.phase = "question";
+  return S;
+}
+function teamOnlineStartMatch(S, rng){
+  const rand = rng || Math.random;
+  S.attr = S.attrKey === "random"
+    ? TEAM_ATTRS[Math.floor(rand() * TEAM_ATTRS.length)]
+    : TEAM_ATTRS.find(a => a.key === S.attrKey);
+  S.round = 0; S.usedConds = []; S.lastKind = ""; S.taken = [];
+  S.players.forEach(p => { p.points = 0; p.attrSum = 0;
+    p.team = new Array(S.size).fill(null); });
+  return teamOnlineStartRound(S, rng);
+}
+function teamOnlineReveal(S){
+  const picks = [0, 1].map(idx => {
+    const pk = S.picks.find(x => x.playerIdx === idx);
+    return {playerIdx: idx, player: pk && pk.playerId !== null && pk.playerId !== undefined
+      ? TEAM_PLAYERS[pk.playerId] : null};
+  });
+  const scored = teamScoreRound(picks, S.attr.key);
+  picks.forEach((pk, i) => {
+    const p = S.players[pk.playerIdx];
+    p.team[S.round] = pk.player ? pk.player.id : null;
+    if(pk.player && S.taken.indexOf(pk.player.id) < 0) S.taken.push(pk.player.id);
+    p.attrSum += scored.values[i];
+    if(scored.winners.indexOf(pk.playerIdx) >= 0) p.points++;
+  });
+  S.reveal = {
+    best: scored.best, winners: scored.winners, lower: scored.lower,
+    last: S.round >= S.formation.length - 1,
+    rows: picks.map((pk, i) => ({idx: pk.playerIdx,
+      playerId: pk.player ? pk.player.id : null,
+      playerName: pk.player ? pk.player.ar : "من غير لاعب",
+      value: scored.values[i],
+      won: scored.winners.indexOf(pk.playerIdx) >= 0}))
+  };
+  S.phase = "reveal";
+  return S;
+}
+function teamOnlineSubmit(S, idx, playerId){
+  if(!S || S.phase !== "question" || (idx !== 0 && idx !== 1))
+    return {ok: false, reason: "الجولة دي خلصت خلاص."};
+  if(S.picks.some(pk => pk.playerIdx === idx))
+    return {ok: false, reason: "إجابتك اتسجلت خلاص."};
+  let player = null;
+  if(playerId !== null && playerId !== undefined){
+    player = TEAM_PLAYERS[Number(playerId)];
+    const check = teamValidate(player, S.formation[S.round].key, S.cond,
+      new Set(S.taken));
+    if(!check.ok) return check;
+  }
+  S.picks.push({playerIdx: idx, playerId: player ? player.id : null});
+  if(S.picks.length >= 2) teamOnlineReveal(S);
+  return {ok: true};
+}
+function teamOnlineTimeout(S){
+  if(!S || S.phase !== "question") return false;
+  [0, 1].forEach(idx => {
+    if(!S.picks.some(pk => pk.playerIdx === idx))
+      S.picks.push({playerIdx: idx, playerId: null});
+  });
+  teamOnlineReveal(S);
+  return true;
+}
+function teamOnlineNext(S, rng){
+  if(!S) return false;
+  if(S.phase === "reveal"){
+    if(S.round >= S.formation.length - 1){
+      const rank = teamFinalRank(S.players, S.attr.lower);
+      const top = rank[0];
+      S.reveal = {rank: rank,
+        winners: rank.filter(r => r.points === top.points &&
+          r.attrSum === top.attrSum).map(r => r.idx)};
+      S.phase = "final";
+    } else {
+      S.round++;
+      teamOnlineStartRound(S, rng);
+    }
+    return true;
+  }
+  return false;
+}
+function teamOnlinePublicState(S){
+  const pos = S.formation[S.round] || S.formation[0];
+  return {
+    type: "state", phase: S.phase, size: S.size, time: S.time, attrKey: S.attrKey,
+    suggestions: S.suggestions, formation: S.formation,
+    round: S.round, qid: S.qid, pos: pos,
+    attr: S.attr ? {key: S.attr.key, label: S.attr.label, icon: S.attr.icon,
+      unit: S.attr.unit || "", lower: !!S.attr.lower} : null,
+    cond: S.phase === "question" || S.phase === "reveal" ? S.cond : null,
+    deadline: S.phase === "question" ? S.deadline : 0,
+    players: S.players.map(p => ({name: p.name, points: p.points,
+      attrSum: p.attrSum, team: p.team.slice()})),
+    answered: [0, 1].map(i => S.picks.some(pk => pk.playerIdx === i)),
+    reveal: (S.phase === "reveal" || S.phase === "final") ? S.reveal : null
+  };
 }
 
 if(typeof document !== "undefined" && document.getElementById("teamBtn")){
@@ -6644,7 +7065,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     showRules: false, players: [], formation: [], round: 0, turnOrder: [],
     turnPos: 0, attr: null, cond: null, usedConds: new Set(), lastKind: "",
     taken: new Set(), picks: [], selectedId: null, error: "",
-    timerInt: null, aiTimeout: null, deadline: 0, reveal: null
+    timerInt: null, aiTimeout: null, deadline: 0, reveal: null,
+    recorded: new Set()
   };
   const tmBody = () => $("teamBody");
   const tmPos = () => T.formation[T.round];
@@ -6658,10 +7080,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       `<span class="${i === current ? "cur" : ""}">${tmAvatar(i)} ${esc(p.name)} <b>${p.points}</b></span>`
     ).join("") + `</div>`;
   }
-  function tmPitch(playerIdx, previewSize){
-    const p = previewSize ? null : T.players[playerIdx];
+  function tmPitch(playerIdx, previewSize, view){
+    const p = previewSize ? null : (view ? view.players[playerIdx] : T.players[playerIdx]);
     const formation = previewSize
-      ? draftFormation(previewSize).slice().reverse() : T.formation;
+      ? draftFormation(previewSize).slice().reverse()
+      : (view ? view.formation : T.formation);
+    const attrKey = view ? (view.attr && view.attr.key) : (T.attr && T.attr.key);
+    const roundNow = view ? view.round : T.round;
     /* الملعب من فوق لتحت: هجوم، صناعة، وسط، دفاع، والحارس تحت خالص */
     const lines = ["fwd", "cam", "mid", "def", "gk"];
     const slotOrder = {rw: 0, st: 1, wg: 1, lw: 2, cam: 0, mid: 0, dm: 0,
@@ -6672,38 +7097,46 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         .sort((a, b) => (slotOrder[a.pos.slot] ?? 1) - (slotOrder[b.pos.slot] ?? 1));
       if(!slots.length) return "";
       return `<div class="tm-prow">` + slots.map(x => {
-        const pick = p ? p.team[x.i] : null;
-        const now = !previewSize && x.i === T.round;
+        const rawPick = p ? p.team[x.i] : null;
+        const pick = (rawPick === null || rawPick === undefined) ? null
+          : (typeof rawPick === "number" ? TEAM_PLAYERS[rawPick] : rawPick);
+        const now = !previewSize && x.i === roundNow &&
+          (!view || view.phase === "question");
         return `<div class="tm-slot ${pick ? "filled" : ""} ${now ? "now" : ""}">
-          <div class="tm-dot">${pick && T.attr ? pick.attrs[T.attr.key] : "+"}</div>
+          <div class="tm-dot">${pick && attrKey ? pick.attrs[attrKey] : "+"}</div>
           <div class="tm-sname">${pick ? esc(pick.ar) : esc(x.pos.label)}</div>
         </div>`;
       }).join("") + `</div>`;
     }).join("");
     return `<div class="tm-pitch">${rows}</div>`;
   }
-  function tmBoxes(){
+  function tmBoxes(view){
+    const cond = view ? view.cond : T.cond;
+    const attr = view ? view.attr : T.attr;
     return `<div class="tm-boxes">
       <div class="tm-box"><span class="tm-k">الشرط بيتغير كل مركز</span>
-        <span class="tm-v">${T.cond.icon} ${esc(T.cond.label)}</span></div>
+        <span class="tm-v">${cond.icon} ${esc(cond.label)}</span></div>
       <div class="tm-box attr"><span class="tm-k">صفة المقارنة ثابتة طول الماتش</span>
-        <span class="tm-v">${T.attr.icon} ${esc(T.attr.label)} — ${T.attr.lower ? "الأقل يكسب" : "الأعلى يكسب"}</span></div>
+        <span class="tm-v">${attr.icon} ${esc(attr.label)} — ${attr.lower ? "الأقل يكسب" : "الأعلى يكسب"}</span></div>
     </div>`;
   }
   function tmSetup(){
     tmClearTimers();
-    const nameRows = Array.from({length: T.setupCount}, (_, i) =>
-      `<div class="gq-name"><span class="gq-avatar">${i === 0 || T.setupCount > 1 ? QUIZ_AVATARS[i] : "🤖"}</span>
-        <input id="tmName${i}" maxlength="20" placeholder="${T.setupCount === 1 ? "اسمك" : "اسم اللاعب " + (i + 1)}" value="${esc(T.names[i] || "")}" autocomplete="off">
+    const nameCount = T.setupCount === 0 ? 1 : T.setupCount;
+    const nameRows = Array.from({length: nameCount}, (_, i) =>
+      `<div class="gq-name"><span class="gq-avatar">${QUIZ_AVATARS[i]}</span>
+        <input id="tmName${i}" maxlength="20" placeholder="${nameCount === 1 ? "اسمك" : "اسم اللاعب " + (i + 1)}" value="${esc(T.names[i] || "")}" autocomplete="off">
       </div>`).join("");
     tmBody().innerHTML = `
       <div class="gq-card">
-        <div class="gq-mini">🧪 نسخة تجريبية — الأونلاين جاي بعد ما نجربها</div>
+        <div class="gq-mini">🏆 النسخة النهائية — محلي، ضد الروبوت، أو أونلاين ضد صاحبك</div>
         <div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعب إزاي؟</h3></div>
         <div class="gq-seg" id="tmCountSeg">
           <button data-count="1" class="${T.setupCount === 1 ? "active" : ""}">🤖 لوحدي ضد الكمبيوتر</button>
           ${[2,3,4].map(n => `<button data-count="${n}" class="${T.setupCount === n ? "active" : ""}">👥 ${n} على نفس الموبايل</button>`).join("")}
+          <button data-count="0" class="${T.setupCount === 0 ? "active" : ""}">🌐 أونلاين ضد صاحبك</button>
         </div>
+        ${T.setupCount === 0 ? `<div class="gq-mini" style="margin-bottom:6px">انت المضيف وبتختار الإعدادات، أو ادخل بكود صاحبك من الشاشة اللي بعدها. الإعدادات اللي تحت دي بتاعة المضيف.</div>` : ""}
         ${T.setupCount === 1 ? `
         <div class="gq-mini" style="margin-bottom:6px">مستوى الروبوت</div>
         <div class="gq-seg" id="tmAiSeg">
@@ -6736,20 +7169,21 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
               `<button data-attr="${a.key}" class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
           ).join("")}
         </div></div>
-        <div class="gq-step"><span class="gq-stepno">4</span><h3>${T.setupCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
+        <div class="gq-step"><span class="gq-stepno">4</span><h3>${nameCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
         <div class="gq-names">${nameRows}</div>
-        <button class="gq-main" id="tmStart">⚽ اعمل الروم والعب</button>
+        <button class="gq-main" id="tmStart">${T.setupCount === 0 ? "🌐 كمّل إعداد الأوضة" : "⚽ العب"}</button>
         <button class="gq-rules-toggle" id="tmRulesToggle">${T.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
         ${T.showRules ? `<div class="dr-rules" style="margin-top:12px">
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
           👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات الموسم اللي فات زي الأهداف والمساهمات والكروت. الأعلى يكسب، ما عدا الكروت الصفرا الأقل يكسب. أرقام المعتزلين بأحسن موسم ليهم.<br>
-          كل واحد في دوره يكتب اسم لاعب في المركز وبيحقق الشرط، وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز.<br>
-          🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
+          كل واحد في دوره يكتب اسم لاعب في المركز وبيحقق الشرط، وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
+          🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. لو اخترتوا نفس اللاعب في نفس الجولة بيبقى تعادل. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
+          🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها (وفي الكروت الصفرا الأقل مجموع يكسب).
         </div>` : ""}
       </div>`;
     const save = () => {
-      for(let i = 0; i < T.setupCount; i++){
+      for(let i = 0; i < nameCount; i++){
         const el = $("tmName" + i);
         if(el) T.names[i] = el.value;
       }
@@ -6764,7 +7198,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     seg("tmAttrSeg", b => { T.setupAttr = b.dataset.attr; });
     $("tmSugToggle").onclick = () => { save(); T.suggestions = !T.suggestions; tmSetup(); };
     $("tmRulesToggle").onclick = () => { save(); T.showRules = !T.showRules; tmSetup(); };
-    $("tmStart").onclick = () => { save(); tmStartMatch(); };
+    $("tmStart").onclick = () => { save(); if(T.setupCount === 0) tmOnSetup(); else tmStartMatch(); };
   }
   function tmStartMatch(){
     const solo = T.setupCount === 1;
@@ -6779,12 +7213,14 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       : Array.from({length: T.setupCount}, (_, i) =>
           mk((T.names[i] || "").trim() || ("لاعب " + (i + 1))));
     T.taken = new Set(); T.usedConds = new Set(); T.lastKind = "";
+    T.recorded = new Set();
     T.round = 0;
     tmStartRound();
   }
   function tmStartRound(){
     const pos = tmPos();
-    T.cond = teamPickCondition(pos.key, T.taken, T.usedConds, T.lastKind);
+    T.cond = teamPickCondition(pos.key, T.taken, T.usedConds, T.lastKind) ||
+      {key: "current:1", kind: "current", value: "1", label: "لاعب حالي", icon: "🟢"};
     T.usedConds.add(T.cond.key); T.lastKind = T.cond.kind;
     T.picks = [];
     const start = T.round % T.players.length;
@@ -6935,6 +7371,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }, 1000 + Math.random() * 800);
   }
   function tmRecord(idx, player){
+    const guard = T.round + ":" + idx;
+    if(T.recorded.has(guard)) return;
+    T.recorded.add(guard);
     tmClearTimers();
     if(player) T.taken.add(player.id);
     T.picks.push({playerIdx: idx, player: player});
@@ -6949,7 +7388,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     T.picks.forEach((pk, i) => {
       const p = T.players[pk.playerIdx];
       p.team[T.round] = pk.player;
-      p.attrSum += T.attr.lower ? -scored.values[i] : scored.values[i];
+      p.attrSum += scored.values[i];
       if(scored.winners.indexOf(pk.playerIdx) >= 0) p.points++;
     });
     const rows = T.picks.map((pk, i) => {
@@ -6977,7 +7416,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmFinal(){
     tmClearTimers();
-    const rank = teamFinalRank(T.players);
+    const rank = teamFinalRank(T.players, T.attr.lower);
     const top = rank[0];
     const tied = rank.filter(r => r.points === top.points && r.attrSum === top.attrSum);
     const squads = T.players.map((p, i) => `
@@ -6989,7 +7428,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied.length > 1
           ? "تعادل بين " + tied.map(r => esc(r.name)).join(" و")
           : esc(top.name) + " كسب!"}</h3>
-        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • النقط وبعدها مجموع الصفة</div>
+        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • النقط وبعدها مجموع الصفة${T.attr.lower ? " (الأقل يكسب)" : ""}</div>
         <div class="gq-rank">${rank.map((r, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈","🥉","4️⃣"][i]}</span>
@@ -7006,18 +7445,994 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("tmNew").onclick = tmSetup;
     $("tmDone").onclick = tmClose;
   }
+  /* ---------- أونلاين ضد صاحبك + شات (نفس نقل الدرافت MQTT/WSS) ---------- */
+  const TO = {
+    active: false, role: null, client: null, topics: null, code: "", myIdx: 0,
+    myName: "", oppName: "", tab: "create", joinCode: "", joinBroker: null,
+    engine: null, view: null, connected: false, guestConnected: false,
+    busy: false, leaving: false, established: false, joined: false,
+    foreignPresence: false, presenceSeen: false, joinOutcome: "",
+    brokerIdx: -1, gen: 0, seq: 0, seen: {}, clientId: "", guestId: "",
+    chat: [], chatOpen: false, unread: 0, rematchRequested: false,
+    seenQid: -1, myAnswered: false, selectedId: null,
+    timerInt: null, hostTimeout: null, heartbeatInt: null,
+    watchdogInt: null, helloInt: null, lastHostSeen: 0, lastGuestSeen: 0
+  };
+  const tmOnWait = ms => new Promise(r => setTimeout(r, ms));
+  const TM_ON_ERR = "مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.";
+  function tmOnRandomId(prefix){
+    return prefix + Math.random().toString(36).slice(2, 10) +
+      Math.random().toString(36).slice(2, 6);
+  }
+  function tmOnGuestId(){
+    try {
+      let id = sessionStorage.getItem("grinta-entish-guest-id");
+      if(!id){ id = tmOnRandomId("entish-g-");
+        sessionStorage.setItem("grinta-entish-guest-id", id); }
+      return id;
+    } catch(e){ return tmOnRandomId("entish-g-"); }
+  }
+  function tmOnStatus(msg, isError){
+    const el = $("tmOnlineStatus");
+    if(el){
+      el.hidden = !msg;
+      el.textContent = msg || "";
+      el.classList.toggle("err", !!isError);
+    }
+  }
+  function tmOnChatShow(show){
+    const btn = $("tmChatBtn"), panel = $("tmChatPanel");
+    if(btn) btn.hidden = !show;
+    if(panel && !show){ panel.hidden = true; TO.chatOpen = false; }
+  }
+  function tmOnChatBadge(){
+    const b = $("tmChatBadge");
+    if(!b) return;
+    b.hidden = !TO.unread;
+    b.textContent = TO.unread > 9 ? "9+" : String(TO.unread);
+  }
+  function tmOnChatRender(){
+    const list = $("tmChatList");
+    if(!list) return;
+    list.textContent = "";
+    TO.chat.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "dr-chat-msg" + (m.mine ? " mine" : "") + (m.system ? " system" : "");
+      if(!m.system){
+        const head = document.createElement("div");
+        head.className = "dr-chat-head";
+        const who = document.createElement("b"); who.textContent = m.name;
+        const when = document.createElement("span");
+        when.textContent = new Date(m.ts).toLocaleTimeString("ar-EG",
+          {hour: "numeric", minute: "2-digit"});
+        head.append(who, when); row.appendChild(head);
+      }
+      const body = document.createElement("div");
+      body.textContent = m.text;
+      row.appendChild(body);
+      list.appendChild(row);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+  function tmOnChatAdd(name, text, ts, mine, system){
+    TO.chat.push({name: name, text: text, ts: ts || Date.now(),
+      mine: !!mine, system: !!system});
+    if(TO.chat.length > 200) TO.chat.splice(0, TO.chat.length - 200);
+    if(!TO.chatOpen && !mine){ TO.unread++; tmOnChatBadge(); }
+    tmOnChatRender();
+  }
+  function tmOnChatSend(){
+    const input = $("tmChatInput");
+    if(!input) return;
+    const msg = draftOnlineChatMessage(TO.myName, input.value);
+    if(!msg) return;
+    if(!TO.connected){
+      tmOnStatus("الشات مش متصل دلوقتي — استنى الاتصال يرجع.", true); return;
+    }
+    if(TO.role === "host" && !TO.guestConnected){
+      tmOnStatus("استنى صاحبك يدخل الأوضة الأول وبعدين ابعتله 💬", true); return;
+    }
+    if(TO.role === "guest" && !TO.joined){
+      tmOnStatus("استنى تدخل الأوضة الأول وبعدين ابعت 💬", true); return;
+    }
+    tmOnSend(msg);
+    tmOnChatAdd(TO.myName, msg.text, msg.ts, true, false);
+    input.value = ""; input.focus();
+  }
+  function tmOnClearTimers(){
+    ["timerInt","hostTimeout","heartbeatInt","watchdogInt","helloInt"].forEach(k => {
+      if(TO[k]){ clearInterval(TO[k]); clearTimeout(TO[k]); TO[k] = null; }
+    });
+  }
+  function tmOnReset(){
+    tmOnClearTimers();
+    Object.assign(TO, {active: false, role: null, client: null, topics: null,
+      code: "", engine: null, view: null, connected: false,
+      guestConnected: false, busy: false, leaving: false, established: false,
+      joined: false, foreignPresence: false, presenceSeen: false,
+      joinOutcome: "", brokerIdx: -1, seq: 0, seen: {}, clientId: "",
+      guestId: "", oppName: "", chat: [], unread: 0, rematchRequested: false,
+      seenQid: -1, myAnswered: false, selectedId: null,
+      lastHostSeen: 0, lastGuestSeen: 0});
+    tmOnChatShow(false); tmOnChatBadge(); tmOnChatRender(); tmOnStatus("");
+  }
+  function tmOnDisconnect(sendBye){
+    const client = TO.client, topics = TO.topics, role = TO.role;
+    TO.client = null; TO.connected = false;
+    if(!client) return;
+    let ended = false;
+    const finish = force => {
+      if(ended) return; ended = true;
+      try { client.end(!!force); } catch(e){}
+    };
+    if(sendBye && topics && role && client.connected){
+      let pending = 0;
+      const done = () => { if(--pending <= 0) finish(false); };
+      try {
+        pending++;
+        const env = draftOnlineEnvelope(role, TO.clientId, ++TO.seq, {type: "bye"});
+        client.publish(role === "host" ? topics.host : topics.guest,
+          JSON.stringify(env), {qos: 1}, done);
+        if(role === "host"){
+          pending++;
+          client.publish(topics.presence, "", {qos: 1, retain: true}, done);
+        }
+      } catch(e){ finish(true); return; }
+      setTimeout(() => finish(true), 900);
+    } else finish(true);
+  }
+  function tmOnLeave(toSetup){
+    TO.gen++; TO.leaving = true;
+    tmOnDisconnect(true);
+    tmOnReset();
+    if(toSetup) tmSetup();
+  }
+  function tmOnRoomLink(){
+    return location.origin + location.pathname + "?troom=" + TO.code +
+      (TO.brokerIdx >= 0 ? "&tb=" + TO.brokerIdx : "");
+  }
+  async function tmOnCopy(text, label){
+    try {
+      await navigator.clipboard.writeText(text);
+      tmOnStatus("اتنسخ " + label + " ✅ ابعته لصاحبك.");
+    } catch(e){ window.prompt("انسخ " + label + ":", text); }
+  }
+  function tmOnSetup(prefillCode, prefillBroker){
+    tmClearTimers();
+    if(prefillCode){
+      TO.tab = "join"; TO.joinCode = prefillCode;
+      const order = draftOnlineBrokerOrder(prefillBroker);
+      TO.joinBroker = order[0] === Number(prefillBroker) ? Number(prefillBroker) : null;
+    }
+    if(!TO.myName) TO.myName = (T.names[0] || "").trim();
+    const isCreate = TO.tab === "create";
+    const attrLabel = T.setupAttr === "random" ? "🎲 عشوائي"
+      : (TEAM_ATTRS.find(a => a.key === T.setupAttr) || {}).label;
+    tmBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-step"><span class="gq-stepno">🌐</span><h3>انتش واجري أونلاين</h3></div>
+        <div class="gq-seg" id="tmOnTabSeg">
+          <button data-tab="create" ${TO.busy ? "disabled" : ""} class="${isCreate ? "active" : ""}">🏠 اعمل أوضة</button>
+          <button data-tab="join" ${TO.busy ? "disabled" : ""} class="${!isCreate ? "active" : ""}">🔑 ادخل بكود</button>
+        </div>
+        <div class="gq-names">
+          <div class="gq-name"><span class="gq-avatar">🦁</span>
+            <input id="tmOnName" maxlength="20" placeholder="اسمك" value="${esc(TO.myName)}" autocomplete="off">
+          </div>
+          ${isCreate ? "" : `
+          <div class="gq-name"><span class="gq-avatar">🔑</span>
+            <input id="tmOnCode" maxlength="6" placeholder="كود الدعوة (6 حروف/أرقام)"
+              value="${esc(TO.joinCode)}" autocomplete="off" autocapitalize="characters"
+              style="direction:ltr;text-align:center;letter-spacing:.25em;font-weight:900">
+          </div>`}
+        </div>
+        ${isCreate ? `<div class="gq-mini">إعداداتك كمضيف: فريق ${T.setupSize} • ${T.setupTime ? T.setupTime + " ثانية للدور" : "بدون وقت"} • صفة المقارنة ${esc(attrLabel)} • الاقتراحات ${T.suggestions ? "شغالة" : "مقفولة"}. عايز تغيّرها؟ ارجع خطوة.</div>`
+          : `<div class="gq-mini">إعدادات الماتش (عدد الفريق والوقت والصفة) بيختارها المضيف صاحب الأوضة.</div>`}
+        <button class="gq-main" id="tmOnGo" ${TO.busy ? "disabled" : ""}>${TO.busy
+          ? "⏳ بنوصّل…"
+          : isCreate ? "🏠 اعمل الأوضة وخد الكود" : "🌐 ادخل الأوضة"}</button>
+        <div class="gq-mini" style="margin-top:12px">اتنين بس، كل واحد على موبايله، بتجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم 💬</div>
+        <button class="gq-alt" id="tmOnBack" ${TO.busy ? "disabled" : ""}>← رجوع للإعدادات</button>
+      </div>`;
+    const save = () => {
+      TO.myName = ($("tmOnName").value || "").trim().slice(0, 20);
+      const c = $("tmOnCode");
+      if(c) TO.joinCode = c.value.toUpperCase();
+    };
+    tmBody().querySelectorAll("#tmOnTabSeg button").forEach(b => b.onclick = () => {
+      save(); TO.tab = b.dataset.tab; tmOnStatus(""); tmOnSetup();
+    });
+    $("tmOnGo").onclick = () => {
+      save();
+      if(!TO.myName) TO.myName = isCreate ? "لاعب 1" : "لاعب 2";
+      T.names[0] = TO.myName;
+      if(isCreate) tmOnCreateRoom();
+      else {
+        const code = draftOnlineNormalizeCode(TO.joinCode);
+        if(!code){
+          tmOnStatus("الكود مش مظبوط — الكود 6 حروف/أرقام زي ما صاحبك بعتهولك.", true);
+          return;
+        }
+        tmOnJoinRoom(code);
+      }
+    };
+    $("tmOnBack").onclick = () => { save(); tmOnStatus(""); tmSetup(); };
+  }
+  let tmOnMqttPromise = null;
+  function tmOnLoadMqtt(){
+    if(window.mqtt && window.mqtt.connect) return Promise.resolve(window.mqtt);
+    if(tmOnMqttPromise) return tmOnMqttPromise;
+    tmOnMqttPromise = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("mqtt-load-timeout")), 10000);
+      const sc = document.createElement("script");
+      sc.src = DRAFT_ONLINE_MQTT_CDN;
+      sc.onload = () => {
+        clearTimeout(timer);
+        (window.mqtt && window.mqtt.connect)
+          ? resolve(window.mqtt) : reject(new Error("mqtt-missing"));
+      };
+      sc.onerror = () => { clearTimeout(timer); reject(new Error("mqtt-load")); };
+      document.head.appendChild(sc);
+    }).catch(err => { tmOnMqttPromise = null; throw err; });
+    return tmOnMqttPromise;
+  }
+  function tmOnPublishRaw(client, topic, payload, opts){
+    return new Promise(resolve => {
+      if(!client || !client.connected){ resolve(false); return; }
+      let done = false;
+      const timer = setTimeout(() => { if(!done){ done = true; resolve(false); } }, 6000);
+      try {
+        client.publish(topic, payload, opts || {qos: 1}, err => {
+          if(done) return; done = true; clearTimeout(timer); resolve(!err);
+        });
+      } catch(e){
+        if(!done){ done = true; clearTimeout(timer); resolve(false); }
+      }
+    });
+  }
+  function tmOnPublish(topic, obj, retain){
+    if(!topic || !TO.role || !TO.client) return Promise.resolve(false);
+    const env = draftOnlineEnvelope(TO.role, TO.clientId, ++TO.seq, obj);
+    if(TO.role === "host" && TO.guestId && !env.target && env.type !== "presence")
+      env.target = TO.guestId;
+    return tmOnPublishRaw(TO.client, topic, JSON.stringify(env),
+      {qos: 1, retain: !!retain}).then(ok => {
+      if(!ok && TO.established && !TO.leaving)
+        tmOnStatus("مشكلة في الاتصال بخدمة الأونلاين — بنحاول تاني…", true);
+      return ok;
+    });
+  }
+  function tmOnSend(obj){
+    if(!TO.topics) return Promise.resolve(false);
+    return tmOnPublish(TO.role === "host" ? TO.topics.host : TO.topics.guest, obj);
+  }
+  function tmOnPublishPresence(){
+    if(TO.role !== "host" || !TO.topics) return Promise.resolve(false);
+    return tmOnPublish(TO.topics.presence,
+      {type: "presence", name: TO.myName, hostName: TO.myName,
+       code: TO.code, teamSize: T.setupSize, game: "entish"}, true);
+  }
+  function tmOnStartHeartbeat(){
+    if(TO.heartbeatInt) clearInterval(TO.heartbeatInt);
+    TO.heartbeatInt = setInterval(() => {
+      if(TO.role === "host") tmOnPublishPresence();
+      else if(TO.joined) tmOnSend({type: "heartbeat"});
+    }, 10000);
+  }
+  function tmOnStartWatchdog(){
+    if(TO.watchdogInt) clearInterval(TO.watchdogInt);
+    TO.watchdogInt = setInterval(() => {
+      const now = Date.now();
+      if(TO.role === "guest" && TO.joined && TO.lastHostSeen &&
+         now - TO.lastHostSeen > 25000){
+        TO.joined = false;
+        tmOnStatus("الاتصال بصاحبك اتقطع — الأوضة اتقفلت.", true);
+        tmOnRenderEnded();
+      }
+      if(TO.role === "host" && TO.guestConnected && TO.lastGuestSeen &&
+         now - TO.lastGuestSeen > 25000){
+        TO.guestConnected = false;
+        tmOnStatus("صاحبك خرج أو النت قطع عنده — لو دخل بنفس الكود تاني هنكمّل من نفس الحتة.", true);
+        tmOnChatAdd("", "صاحبك انقطع عن الأوضة.", Date.now(), false, true);
+        if(TO.engine && TO.engine.phase === "lobby") tmOnBroadcast();
+      }
+    }, 5000);
+  }
+  function tmOnMessage(topic, data){
+    if(!TO.topics || !data || typeof data !== "object") return;
+    if(data.id === TO.clientId) return;
+    if(topic === TO.topics.presence){
+      if(data.type !== "presence" || !draftOnlinePresenceFresh(data)) return;
+      if(TO.role === "guest"){
+        TO.presenceSeen = true;
+        TO.lastHostSeen = Date.now();
+        if(data.name) TO.oppName = String(data.name).slice(0, 20);
+      } else if(TO.role === "host") TO.foreignPresence = true;
+      return;
+    }
+    if(TO.role === "host" && topic !== TO.topics.guest) return;
+    if(TO.role === "guest" && topic !== TO.topics.host) return;
+    if(data.seq){
+      const key = data.id + ":" + data.seq;
+      if(TO.seen[key]) return;
+      TO.seen[key] = 1;
+      const keys = Object.keys(TO.seen);
+      if(keys.length > 600) keys.slice(0, keys.length - 600)
+        .forEach(k => delete TO.seen[k]);
+    }
+    if(TO.role === "host") tmOnHostMessage(data);
+    else tmOnGuestMessage(data);
+  }
+  function tmOnSubscribe(client, topics){
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const timer = setTimeout(() => {
+        if(!done){ done = true; reject(new Error("subscribe-timeout")); }
+      }, 6000);
+      try {
+        client.subscribe(topics, {qos: 1}, err => {
+          if(done) return; done = true; clearTimeout(timer);
+          err ? reject(err) : resolve(true);
+        });
+      } catch(e){
+        if(!done){ done = true; clearTimeout(timer); reject(e); }
+      }
+    });
+  }
+  function tmOnTopicsForRole(){
+    if(!TO.topics) return [];
+    return TO.role === "host"
+      ? [TO.topics.guest, TO.topics.presence]
+      : [TO.topics.host, TO.topics.presence];
+  }
+  function tmOnOpen(mqttLib, brokerIdx, gen){
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const will = TO.role === "host"
+        ? {topic: TO.topics.presence, payload: "", qos: 1, retain: true}
+        : {topic: TO.topics.guest, qos: 1, retain: false,
+           payload: JSON.stringify(draftOnlineEnvelope(
+             "guest", TO.clientId, 0, {type: "bye"}))};
+      let client;
+      try {
+        client = mqttLib.connect(DRAFT_ONLINE_BROKERS[brokerIdx], {
+          clientId: "entish-" + Math.random().toString(36).slice(2, 12),
+          clean: true, keepalive: 30, connectTimeout: 6000,
+          reconnectPeriod: 0, protocolVersion: 4, will: will
+        });
+      } catch(e){ reject(e); return; }
+      TO.client = client;
+      TO.brokerIdx = brokerIdx;
+      const timer = setTimeout(() => {
+        if(settled) return; settled = true;
+        try { client.end(true); } catch(e){}
+        if(TO.client === client) TO.client = null;
+        reject(new Error("connect-timeout"));
+      }, 6500);
+      client.on("connect", () => {
+        if(gen !== TO.gen){ try { client.end(true); } catch(e){} return; }
+        TO.connected = true;
+        try { client.options.reconnectPeriod = 2000; } catch(e){}
+        if(!settled){ settled = true; clearTimeout(timer); resolve(client); return; }
+        if(TO.established && !TO.leaving && TO.client === client){
+          tmOnSubscribe(client, tmOnTopicsForRole()).catch(() => {});
+          tmOnStatus(TO.role === "host"
+            ? (TO.guestConnected ? "الاتصال رجع ✅" : "الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.")
+            : "الاتصال رجع ✅");
+          if(TO.role === "host"){ tmOnPublishPresence(); tmOnBroadcast(); }
+          else tmOnSend({type: "hello", name: TO.myName});
+        }
+      });
+      client.on("message", (topic, payload) => {
+        if(gen !== TO.gen || TO.client !== client) return;
+        try { tmOnMessage(topic, JSON.parse(payload.toString())); }
+        catch(e){}
+      });
+      const onDown = () => {
+        if(gen !== TO.gen || TO.client !== client || TO.leaving) return;
+        TO.connected = false;
+        if(!settled){
+          settled = true; clearTimeout(timer);
+          try { client.end(true); } catch(e){}
+          if(TO.client === client) TO.client = null;
+          reject(new Error("connect-failed"));
+          return;
+        }
+        if(TO.established)
+          tmOnStatus("الاتصال اتقطع لحظة — بنحاول نرجّعه…", true);
+      };
+      client.on("error", onDown);
+      client.on("close", onDown);
+      client.on("offline", () => {
+        if(gen === TO.gen && TO.client === client && !TO.leaving)
+          TO.connected = false;
+      });
+    });
+  }
+  async function tmOnCreateRoom(){
+    tmOnDisconnect(false);
+    const gen = ++TO.gen;
+    TO.busy = true; tmOnStatus("بنعمل الأوضة…"); tmOnSetup();
+    TO.role = "host"; TO.myIdx = 0; TO.active = true; TO.leaving = false;
+    TO.seq = 0; TO.seen = {}; TO.guestId = "";
+    TO.guestConnected = false; TO.established = false; TO.joined = false;
+    TO.brokerIdx = -1; TO.foreignPresence = false;
+    TO.clientId = tmOnRandomId("entish-h-");
+    TO.engine = teamOnlineCreateMatch([TO.myName, "مستني صاحبك…"],
+      {size: T.setupSize, time: T.setupTime, attrKey: T.setupAttr,
+       suggestions: T.suggestions});
+    const fail = msg => {
+      if(gen !== TO.gen) return;
+      tmOnDisconnect(false);
+      TO.busy = false; TO.active = false; TO.established = false;
+      tmOnSetup(); tmOnStatus(msg, true);
+    };
+    let mqttLib;
+    try { mqttLib = await tmOnLoadMqtt(); }
+    catch(e){ fail(TM_ON_ERR); return; }
+    if(gen !== TO.gen) return;
+    for(let attempt = 0; attempt < 5; attempt++){
+      TO.code = draftOnlineMakeCode();
+      TO.topics = teamOnlineTopics(TO.code);
+      TO.foreignPresence = false;
+      let client = null;
+      for(const brokerIdx of draftOnlineBrokerOrder(null)){
+        try { client = await tmOnOpen(mqttLib, brokerIdx, gen); break; }
+        catch(e){ if(gen !== TO.gen) return; client = null; }
+      }
+      if(gen !== TO.gen) return;
+      if(!client){ fail(TM_ON_ERR); return; }
+      try { await tmOnSubscribe(client, tmOnTopicsForRole()); }
+      catch(e){
+        if(gen !== TO.gen) return;
+        tmOnDisconnect(false); fail(TM_ON_ERR); return;
+      }
+      if(gen !== TO.gen) return;
+      await tmOnWait(800);
+      if(gen !== TO.gen) return;
+      if(TO.foreignPresence){ tmOnDisconnect(false); continue; }
+      const ok = await tmOnPublishPresence();
+      if(gen !== TO.gen) return;
+      if(!ok){ tmOnDisconnect(false); fail(TM_ON_ERR); return; }
+      TO.established = true; TO.connected = true; TO.busy = false;
+      tmOnStartHeartbeat(); tmOnStartWatchdog();
+      tmOnStatus("الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.");
+      tmOnChatShow(true);
+      tmOnBroadcast();
+      return;
+    }
+    fail("حصلت لخبطة في إنشاء الأوضة — جرّب تاني.");
+  }
+  async function tmOnJoinRoom(code, preferredBroker){
+    tmOnDisconnect(false);
+    const gen = ++TO.gen;
+    TO.busy = true; tmOnStatus("بندخل الأوضة " + code + "…"); tmOnSetup();
+    TO.role = "guest"; TO.myIdx = 1; TO.active = true; TO.leaving = false;
+    TO.code = code; TO.joinCode = code; TO.topics = teamOnlineTopics(code);
+    TO.seq = 0; TO.seen = {}; TO.joined = false; TO.established = false;
+    TO.presenceSeen = false; TO.joinOutcome = ""; TO.brokerIdx = -1;
+    TO.clientId = tmOnGuestId();
+    const pref = preferredBroker !== undefined && preferredBroker !== null
+      ? preferredBroker : TO.joinBroker;
+    const fail = msg => {
+      if(gen !== TO.gen) return;
+      if(TO.helloInt){ clearInterval(TO.helloInt); TO.helloInt = null; }
+      tmOnDisconnect(false);
+      TO.busy = false; TO.active = false; TO.established = false;
+      tmOnSetup(); tmOnStatus(msg, true);
+    };
+    let mqttLib;
+    try { mqttLib = await tmOnLoadMqtt(); }
+    catch(e){ fail(TM_ON_ERR); return; }
+    if(gen !== TO.gen) return;
+    let anyConnected = false, presenceAnywhere = false;
+    for(const brokerIdx of draftOnlineBrokerOrder(pref)){
+      let client = null;
+      try { client = await tmOnOpen(mqttLib, brokerIdx, gen); }
+      catch(e){ if(gen !== TO.gen) return; continue; }
+      if(gen !== TO.gen) return;
+      anyConnected = true;
+      TO.presenceSeen = false;
+      try { await tmOnSubscribe(client, tmOnTopicsForRole()); }
+      catch(e){
+        if(gen !== TO.gen) return;
+        tmOnDisconnect(false); continue;
+      }
+      if(gen !== TO.gen) return;
+      const presenceDeadline = Date.now() + 4000;
+      while(gen === TO.gen && !TO.presenceSeen && !TO.joined &&
+            TO.joinOutcome !== "busy" && Date.now() < presenceDeadline)
+        await tmOnWait(120);
+      if(gen !== TO.gen) return;
+      if(!TO.presenceSeen && !TO.joined && TO.joinOutcome !== "busy"){
+        tmOnDisconnect(false); continue;
+      }
+      presenceAnywhere = true;
+      TO.established = true; TO.connected = true;
+      tmOnSend({type: "hello", name: TO.myName});
+      if(TO.helloInt) clearInterval(TO.helloInt);
+      TO.helloInt = setInterval(() => {
+        if(!TO.joined) tmOnSend({type: "hello", name: TO.myName});
+      }, 2500);
+      const deadline = Date.now() + 12000;
+      while(gen === TO.gen && !TO.joined && TO.joinOutcome !== "busy" &&
+            Date.now() < deadline)
+        await tmOnWait(150);
+      if(TO.helloInt){ clearInterval(TO.helloInt); TO.helloInt = null; }
+      if(gen !== TO.gen) return;
+      if(TO.joined){
+        TO.busy = false;
+        tmOnStartHeartbeat(); tmOnStartWatchdog();
+        tmOnChatShow(true);
+        tmOnStatus("اتصلت بالأوضة ✅ مستني صاحبك يبدأ…");
+        if(TO.view) tmOnRender(TO.view);
+        return;
+      }
+      if(TO.joinOutcome === "busy"){
+        TO.joinOutcome = "";
+        fail("الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.");
+        return;
+      }
+      fail("الأوضة موجودة بس صاحبك ما ردش — خليه يفضل فاتح الأوضة وجرّب تاني.");
+      return;
+    }
+    if(!anyConnected){ fail(TM_ON_ERR); return; }
+    if(!presenceAnywhere){
+      fail("مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.");
+      return;
+    }
+    fail(TM_ON_ERR);
+  }
+  function tmOnArmHostTimeout(){
+    if(TO.hostTimeout){ clearTimeout(TO.hostTimeout); TO.hostTimeout = null; }
+    const S = TO.engine;
+    if(TO.role !== "host" || !S || S.phase !== "question" || !S.time) return;
+    const qid = S.qid;
+    const delay = Math.max(0, S.deadline - Date.now()) + 1500;
+    TO.hostTimeout = setTimeout(() => {
+      if(TO.engine && TO.engine.phase === "question" && TO.engine.qid === qid){
+        teamOnlineTimeout(TO.engine); tmOnBroadcast();
+      }
+    }, delay);
+  }
+  function tmOnBroadcast(){
+    if(TO.role !== "host" || !TO.engine) return;
+    const view = teamOnlinePublicState(TO.engine);
+    view.guestConnected = TO.guestConnected;
+    view.code = TO.code;
+    view.rematchRequested = TO.rematchRequested;
+    TO.view = view;
+    tmOnSend(view);
+    tmOnArmHostTimeout();
+    tmOnRender(view);
+  }
+  function tmOnHostMessage(data){
+    const S = TO.engine;
+    if(data.type === "hello"){
+      if(TO.guestConnected && TO.guestId && data.id && data.id !== TO.guestId){
+        tmOnPublish(TO.topics.host, {type: "busy", target: data.id});
+        return;
+      }
+      if(data.id) TO.guestId = data.id;
+      TO.lastGuestSeen = Date.now();
+      TO.oppName = String(data.name || "لاعب 2").trim().slice(0, 20) || "لاعب 2";
+      if(S) S.players[1].name = TO.oppName;
+      const wasConnected = TO.guestConnected;
+      TO.guestConnected = true;
+      tmOnSend({type: "welcome", hostName: TO.myName, code: TO.code});
+      tmOnStatus(TO.oppName + " دخل الأوضة ✅");
+      if(!wasConnected)
+        tmOnChatAdd("", TO.oppName + " دخل الأوضة 👋", Date.now(), false, true);
+      tmOnBroadcast();
+      return;
+    }
+    if(TO.guestId && data.id && data.id !== TO.guestId) return;
+    TO.lastGuestSeen = Date.now();
+    if(data.type === "heartbeat") return;
+    if(data.type === "chat"){
+      const msg = draftOnlineChatMessage(TO.oppName || "صاحبك", data.text, data.ts);
+      if(msg) tmOnChatAdd(msg.name, msg.text, msg.ts, false, false);
+      return;
+    }
+    if(!S) return;
+    if(data.type === "answer" && data.qid === S.qid){
+      const res = teamOnlineSubmit(S, 1,
+        data.playerId === null || data.playerId === undefined ? null : data.playerId);
+      if(res.ok) tmOnBroadcast();
+      else tmOnSend({type: "reject", qid: S.qid, reason: res.reason});
+      return;
+    }
+    if(data.type === "next"){
+      if(teamOnlineNext(S)){ TO.rematchRequested = false; tmOnBroadcast(); }
+      return;
+    }
+    if(data.type === "rematch"){
+      TO.rematchRequested = true;
+      tmOnChatAdd("", (TO.oppName || "صاحبك") + " عايز ماتش تاني 🔁",
+        Date.now(), false, true);
+      if(S.phase === "final") tmOnBroadcast();
+      return;
+    }
+    if(data.type === "bye"){
+      TO.guestConnected = false;
+      tmOnStatus("صاحبك خرج من الأوضة.", true);
+      if(S.phase === "lobby") tmOnBroadcast();
+    }
+  }
+  function tmOnGuestMessage(data){
+    if(data.target && data.target !== TO.clientId) return;
+    TO.lastHostSeen = Date.now();
+    TO.presenceSeen = true;
+    if(data.type === "welcome"){
+      TO.oppName = String(data.hostName || "صاحبك").slice(0, 20);
+      TO.joined = true; TO.connected = true; TO.busy = false;
+      tmOnChatShow(true);
+      return;
+    }
+    if(data.type === "busy"){
+      if(!TO.joined) TO.joinOutcome = "busy";
+      return;
+    }
+    if(data.type === "chat"){
+      const msg = draftOnlineChatMessage(TO.oppName || "صاحبك", data.text, data.ts);
+      if(msg) tmOnChatAdd(msg.name, msg.text, msg.ts, false, false);
+      return;
+    }
+    if(data.type === "reject"){
+      TO.myAnswered = false;
+      tmOnStatus(data.reason || "اختيارك اترفض — اختار لاعب تاني.", true);
+      if(TO.view && TO.view.phase === "question" && data.qid === TO.view.qid){
+        TO.seenQid = -1;
+        tmOnRender(TO.view);
+      }
+      return;
+    }
+    if(data.type === "bye"){
+      TO.joined = false;
+      tmOnStatus("صاحبك خرج وقفل الأوضة — الماتش انتهى.", true);
+      tmOnRenderEnded();
+      return;
+    }
+    if(data.type === "state"){
+      TO.joined = true; TO.connected = true; TO.busy = false;
+      tmOnChatShow(true);
+      TO.view = data;
+      if(data.players && data.players[0]) TO.oppName = data.players[0].name;
+      tmOnRender(data);
+    }
+  }
+  function tmOnBoard(view){
+    return `<div class="mini-board">` + view.players.map((p, i) =>
+      `<span class="${i === TO.myIdx ? "cur" : ""}">${QUIZ_AVATARS[i]} ${esc(p.name)} <b>${p.points}</b></span>`
+    ).join("") + `</div>`;
+  }
+  function tmOnRender(view){
+    if(!view) return;
+    if(view.phase === "question" && view.qid === TO.seenQid && $("tmOnAnswerArea")){
+      const opp = $("tmOnOppStatus");
+      if(opp) opp.textContent = view.answered[1 - TO.myIdx]
+        ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…";
+      return;
+    }
+    if(view.phase !== "question"){
+      if(TO.timerInt){ clearInterval(TO.timerInt); TO.timerInt = null; }
+      TO.seenQid = -1; TO.myAnswered = false; TO.selectedId = null;
+    }
+    if(view.phase === "lobby") return tmOnRenderLobby(view);
+    if(view.phase === "question") return tmOnRenderQuestion(view);
+    if(view.phase === "reveal") return tmOnRenderReveal(view);
+    if(view.phase === "final") return tmOnRenderFinal(view);
+  }
+  function tmOnRenderLobby(view){
+    const isHost = TO.role === "host";
+    const ready = isHost ? TO.guestConnected : true;
+    const attrLabel = view.attr ? view.attr.label
+      : (!view.attrKey || view.attrKey === "random" ? "🎲 عشوائي"
+        : (TEAM_ATTRS.find(a => a.key === view.attrKey) || {}).label);
+    tmBody().innerHTML = `
+      <div class="gq-card" style="text-align:center">
+        <div class="gq-mini">🌐 أوضة انتش واجري • فريق ${view.size} • ${view.time ? view.time + " ثانية للدور" : "بدون وقت"} • الصفة ${esc(attrLabel || "")}</div>
+        <div class="gq-big" style="font-size:2.6rem">🏠</div>
+        <h3>${isHost ? "ابعت الكود ده لصاحبك" : "انت في أوضة صاحبك"}</h3>
+        <div class="dr-roomcode">${esc(TO.code)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0">
+          <button class="gq-alt" id="tmOnCopyCode" style="flex:1;min-width:130px">📋 انسخ الكود</button>
+          <button class="gq-alt" id="tmOnCopyLink" style="flex:1;min-width:130px">🔗 انسخ لينك الدعوة</button>
+          ${navigator.share ? `<button class="gq-alt" id="tmOnShare" style="flex:1;min-width:130px">📤 شارك الدعوة</button>` : ""}
+        </div>
+        <div class="gq-rank">
+          <div class="gq-row"><span class="gq-medal">${QUIZ_AVATARS[0]}</span>
+            <span class="gq-rname">${esc(view.players[0].name)}${isHost ? " (انت)" : ""}</span>
+            <span class="gq-rmeta">🏠 المضيف</span></div>
+          <div class="gq-row"><span class="gq-medal">${QUIZ_AVATARS[1]}</span>
+            <span class="gq-rname">${esc(view.players[1].name)}${!isHost ? " (انت)" : ""}</span>
+            <span class="gq-rmeta">${(isHost ? TO.guestConnected : true) ? "✅ متصل" : "⏳ مستني يدخل…"}</span></div>
+        </div>
+        ${isHost
+          ? `<button class="gq-main" id="tmOnStart" ${ready ? "" : "disabled"}>${ready
+              ? "▶️ ابدأ الماتش" : "⏳ مستني صاحبك يدخل بالكود…"}</button>`
+          : `<div class="gq-mini">⏳ مستني ${esc(view.players[0].name)} يبدأ الماتش… الشات شغال تحت 💬</div>`}
+        <button class="gq-alt" id="tmOnLeave">✕ اخرج من الأوضة</button>
+      </div>`;
+    $("tmOnCopyCode").onclick = () => tmOnCopy(TO.code, "الكود");
+    $("tmOnCopyLink").onclick = () => tmOnCopy(tmOnRoomLink(), "لينك الدعوة");
+    const shareBtn = $("tmOnShare");
+    if(shareBtn) shareBtn.onclick = () => navigator.share({
+      title: "انتش واجري — Grinta",
+      text: "تعالى نلعب انتش واجري أونلاين ⚽ كود الأوضة: " + TO.code,
+      url: tmOnRoomLink()
+    }).catch(() => {});
+    const startBtn = $("tmOnStart");
+    if(startBtn) startBtn.onclick = () => {
+      if(!TO.guestConnected) return;
+      TO.rematchRequested = false;
+      teamOnlineStartMatch(TO.engine);
+      tmOnChatAdd("", "الماتش بدأ ⚽ بالتوفيق!", Date.now(), false, true);
+      tmOnBroadcast();
+    };
+    $("tmOnLeave").onclick = () => tmOnLeave(true);
+  }
+  function tmOnTakenSet(view){
+    const taken = new Set();
+    view.players.forEach(p => (p.team || []).forEach(id => {
+      if(id !== null && id !== undefined) taken.add(id);
+    }));
+    return taken;
+  }
+  function tmOnSubmit(view, playerId){
+    if(TO.myAnswered) return;
+    TO.myAnswered = true;
+    const area = $("tmOnAnswerArea");
+    if(area) area.innerHTML = `<div class="gq-feedback good">✅ اختيارك اتسجل في السر</div>
+      <div class="gq-mini" id="tmOnOppStatus">⏳ مستني صاحبك…</div>` +
+      (TO.role === "host" && !view.time
+        ? `<button class="gq-alt" id="tmOnForce">اقفل الجولة دلوقتي</button>` : "");
+    const force = $("tmOnForce");
+    if(force) force.onclick = () => {
+      if(TO.engine && TO.engine.phase === "question"){
+        teamOnlineTimeout(TO.engine); tmOnBroadcast();
+      }
+    };
+    if(TO.role === "host"){
+      const res = teamOnlineSubmit(TO.engine, 0, playerId);
+      if(res.ok) tmOnBroadcast();
+      else {
+        TO.myAnswered = false;
+        tmOnStatus(res.reason, true);
+        TO.seenQid = -1;
+        tmOnRender(view);
+      }
+    } else {
+      tmOnSend({type: "answer", qid: view.qid, playerId: playerId});
+    }
+  }
+  function tmOnRenderQuestion(view){
+    TO.seenQid = view.qid;
+    TO.myAnswered = !!view.answered[TO.myIdx];
+    TO.selectedId = null;
+    const pos = view.pos;
+    const answerHtml = TO.myAnswered
+      ? `<div class="gq-feedback good">✅ اختيارك اتسجل في السر</div>`
+      : `<input class="tm-input" id="tmOnInput" placeholder="اكتب اسم اللاعب…" autocomplete="off">
+         <div class="tm-sugs" id="tmOnSugs"></div>
+         <div class="tm-err" id="tmOnErr"></div>
+         <button class="gq-main" id="tmOnConfirm">✅ أكّد اختياري</button>
+         <button class="gq-alt" id="tmOnSkip">مش عارف — عدّي الجولة</button>`;
+    tmBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-progress"><span>المركز ${view.round + 1} من ${view.formation.length}</span>
+          ${view.time ? `<span>⏱️ <span id="tmOnSecs">${view.time}</span></span>` : ""}</div>
+        ${view.time ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmOnBar"></div></div>` : ""}
+        <div class="gq-turnline">${QUIZ_AVATARS[TO.myIdx]} دورك يا ${esc(view.players[TO.myIdx].name)}</div>
+        <div class="gq-question" style="margin-bottom:4px">${pos.icon} ${pos.label}</div>
+        ${tmBoxes(view)}
+        ${tmPitch(TO.myIdx, 0, view)}
+        <div id="tmOnAnswerArea">${answerHtml}
+          <div class="gq-mini" id="tmOnOppStatus" style="margin-top:12px">${view.answered[1 - TO.myIdx]
+            ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…"}</div>
+        </div>
+        ${tmOnBoard(view)}
+      </div>`;
+    if(!TO.myAnswered){
+      const input = $("tmOnInput");
+      const taken = tmOnTakenSet(view);
+      const renderSugs = value => {
+        const box = $("tmOnSugs");
+        if(!box) return;
+        if(!view.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
+        box.innerHTML = teamSearch(value, 6).map(p =>
+          `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
+            <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
+        box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
+          const player = TEAM_PLAYERS[Number(b.dataset.id)];
+          TO.selectedId = player.id;
+          input.value = player.ar;
+          box.querySelectorAll(".tm-sug").forEach(x =>
+            x.classList.toggle("sel", x === b));
+        });
+      };
+      const renderChoices = (list, heading) => {
+        const box = $("tmOnSugs");
+        if(!box || !list.length) return;
+        box.innerHTML = `<div class="gq-mini" style="margin:4px 0">${heading}</div>` +
+          list.map(p => `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
+            <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
+        box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
+          const player = TEAM_PLAYERS[Number(b.dataset.id)];
+          const check = teamValidate(player, pos.key, view.cond, taken);
+          if(!check.ok){ $("tmOnErr").textContent = check.reason; return; }
+          tmOnSubmit(view, player.id);
+        });
+      };
+      const confirm = () => {
+        let player = TO.selectedId !== null ? TEAM_PLAYERS[TO.selectedId] : null;
+        if(!player){
+          const res = teamResolve(input.value);
+          if(res.ambiguous.length){
+            $("tmOnErr").textContent = "قصدك مين في دول؟ دوس على الاسم الصح.";
+            renderChoices(res.ambiguous, "🤔 قصدك مين؟");
+            return;
+          }
+          player = res.player;
+          if(!player){
+            $("tmOnErr").textContent = res.suggestions.length
+              ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
+              : "مش لاقيين اللاعب ده في قاعدة اللعبة — جرّب تكتب الاسم بشكل تاني.";
+            renderChoices(res.suggestions, "أقرب أسماء لقيناها:");
+            return;
+          }
+        }
+        const check = teamValidate(player, pos.key, view.cond, taken);
+        if(!check.ok){ $("tmOnErr").textContent = check.reason; return; }
+        tmOnSubmit(view, player.id);
+      };
+      input.focus();
+      input.addEventListener("input", () => {
+        TO.selectedId = null;
+        renderSugs(input.value);
+      });
+      input.addEventListener("keydown", e => { if(e.key === "Enter") confirm(); });
+      $("tmOnConfirm").onclick = confirm;
+      $("tmOnSkip").onclick = () => tmOnSubmit(view, null);
+    }
+    if(TO.timerInt) clearInterval(TO.timerInt);
+    if(view.time && view.deadline){
+      const total = view.time * 1000;
+      TO.timerInt = setInterval(() => {
+        const left = view.deadline - Date.now();
+        const secs = $("tmOnSecs"), bar = $("tmOnBar");
+        if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
+        if(bar){
+          bar.style.width = Math.max(0, Math.min(100, left / total * 100)) + "%";
+          bar.classList.toggle("low", left < 5000);
+        }
+        if(left <= 0){
+          clearInterval(TO.timerInt); TO.timerInt = null;
+          if(!TO.myAnswered) tmOnSubmit(view, null);
+        }
+      }, 100);
+    }
+  }
+  function tmOnNextIntent(){
+    if(TO.role === "host"){
+      if(teamOnlineNext(TO.engine)) tmOnBroadcast();
+    } else {
+      tmOnSend({type: "next"});
+      const b = $("tmOnNext");
+      if(b){ b.disabled = true; b.textContent = "⏳ مستني…"; }
+    }
+  }
+  function tmOnRenderReveal(view){
+    const r = view.reveal, pos = view.pos;
+    const rows = r.rows.map(row => `
+      <div class="gq-row ${row.won ? "first" : ""}">
+        <span class="gq-medal">${row.won ? "🏆" : QUIZ_AVATARS[row.idx]}</span>
+        <span class="gq-rname">${esc(view.players[row.idx].name)} — ${esc(row.playerName)}</span>
+        <span class="gq-rmeta">${view.attr.icon} ${esc(view.attr.label)}</span>
+        <span class="gq-rscore">${row.value}</span>
+      </div>`).join("");
+    tmBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(view.cond.label)}</div>
+        <div class="gq-answerbig">${view.attr.icon} ${r.lower ? "أقل" : "أعلى"} ${esc(view.attr.label)}: ${r.best === null ? "—" : r.best + (view.attr.unit || "")}</div>
+        <div class="gq-rank">${rows}</div>
+        ${tmOnBoard(view)}
+        <button class="gq-main" id="tmOnNext" style="margin-top:16px">${r.last ? "🏁 النتيجة النهائية" : "▶️ المركز اللي بعده"}</button>
+      </div>`;
+    $("tmOnNext").onclick = tmOnNextIntent;
+  }
+  function tmOnRenderFinal(view){
+    const r = view.reveal;
+    const tied = r.winners.length > 1;
+    const squads = view.players.map((p, i) => `
+      <div class="dr-squad"><h4>${QUIZ_AVATARS[i]} ${esc(p.name)} — ${p.points} نقطة</h4>
+      ${tmPitch(i, 0, view)}</div>`).join("");
+    tmBody().innerHTML = `
+      <div class="gq-card gq-winner">
+        <div class="gq-big">🏆</div>
+        <h3>${tied
+          ? "تعادل بين " + r.winners.map(i => esc(view.players[i].name)).join(" و")
+          : esc(view.players[r.winners[0]].name) + " كسب!"}</h3>
+        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • النقط وبعدها مجموع الصفة${view.attr.lower ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-rank">${r.rank.map((row, i) => `
+          <div class="gq-row ${i === 0 ? "first" : ""}">
+            <span class="gq-medal">${["🥇","🥈"][i]}</span>
+            <span class="gq-rname">${esc(row.name)}</span>
+            <span class="gq-rmeta">مجموع ${esc(view.attr.label)}: ${row.attrSum}</span>
+            <span class="gq-rscore">${row.points}</span>
+          </div>`).join("")}</div>
+        <div class="dr-squads">${squads}</div>
+        ${TO.role === "host"
+          ? `<button class="gq-main" id="tmOnRematch" style="margin-top:16px">🔁 ماتش تاني${view.rematchRequested ? " (صاحبك طلب)" : ""}</button>`
+          : `<button class="gq-main" id="tmOnRematch" style="margin-top:16px" ${TO.rematchRequested ? "disabled" : ""}>${TO.rematchRequested ? "⏳ طلبت ماتش تاني…" : "🔁 اطلب ماتش تاني"}</button>`}
+        <button class="gq-alt" id="tmOnLeaveFinal">✕ اخرج من الأوضة</button>
+      </div>`;
+    $("tmOnRematch").onclick = () => {
+      if(TO.role === "host"){
+        TO.rematchRequested = false;
+        teamOnlineStartMatch(TO.engine);
+        tmOnChatAdd("", "ماتش تاني بدأ 🔁", Date.now(), false, true);
+        tmOnBroadcast();
+      } else {
+        TO.rematchRequested = true;
+        tmOnSend({type: "rematch"});
+        tmOnRenderFinal(view);
+      }
+    };
+    $("tmOnLeaveFinal").onclick = () => tmOnLeave(true);
+  }
+  function tmOnRenderEnded(){
+    tmBody().innerHTML = `
+      <div class="gq-card" style="text-align:center">
+        <div class="gq-big">🌐</div>
+        <h3>الأوضة اتقفلت</h3>
+        <div class="gq-mini">الاتصال بصاحبك انتهى. تقدر تعمل أوضة جديدة أو تلعب محلي.</div>
+        <button class="gq-main" id="tmOnEndedBack">← رجوع للإعدادات</button>
+      </div>`;
+    $("tmOnEndedBack").onclick = () => tmOnLeave(true);
+  }
+
   function tmOpen(){
     $("teamOverlay").hidden = false;
     document.body.style.overflow = "hidden";
-    tmSetup();
+    if(TO.active && TO.view) tmOnRender(TO.view);
+    else tmSetup();
   }
   function tmClose(){
     tmClearTimers();
+    if(TO.active) tmOnLeave(false);
     $("teamOverlay").hidden = true;
     document.body.style.overflow = "";
   }
   $("teamBtn").onclick = tmOpen;
   $("teamClose").onclick = tmClose;
+  $("tmChatBtn").onclick = () => {
+    const panel = $("tmChatPanel");
+    TO.chatOpen = panel.hidden;
+    panel.hidden = !TO.chatOpen;
+    if(TO.chatOpen){
+      TO.unread = 0; tmOnChatBadge(); tmOnChatRender();
+      $("tmChatInput").focus();
+    }
+  };
+  $("tmChatClose").onclick = () => {
+    $("tmChatPanel").hidden = true; TO.chatOpen = false;
+  };
+  $("tmChatSend").onclick = tmOnChatSend;
+  $("tmChatInput").addEventListener("keydown", e => {
+    if(e.key === "Enter") tmOnChatSend();
+  });
+  /* لينك دعوة انتش واجري: ?troom=CODE بيفتح اللعبة على دخول الأوضة */
+  try {
+    const params = new URLSearchParams(location.search);
+    const invite = draftOnlineNormalizeCode(params.get("troom") || "");
+    if(invite){
+      T.setupCount = 0;
+      $("teamOverlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      tmOnSetup(invite, params.get("tb"));
+    }
+  } catch(e){}
   document.addEventListener("keydown", e => {
     if(e.key === "Escape" && !$("teamOverlay").hidden) tmClose();
   });
