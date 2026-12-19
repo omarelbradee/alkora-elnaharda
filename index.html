@@ -3059,14 +3059,11 @@ function draftAiAnswer(question, options, correctIdx, diff, rng, decisive){
 
 /* ---------- أونلاين: محرك ماتش لاعبين (المضيف هو المرجع) ----------
    المحرك ده نقي (من غير DOM) عشان يشتغل عند المضيف بس، والضيف بيستقبل
-   لقطات حالة عامة مفيهاش الإجابة الصح قبل الكشف. الاتصال نفسه MQTT
-   over secure WebSocket عبر بروكر عام (من غير حساب) في واجهة اللعبة تحت:
-   المضيف بينشر الحالة/الشات على topic المضيف، والضيف بيبعت إجاباته/الشات
-   على topic الضيف، وحضور المضيف retained على topic الحضور. */
-const DRAFT_ONLINE_BROKERS = [
-  "wss://broker.emqx.io:8084/mqtt",
-  "wss://test.mosquitto.org:8081/mqtt"
-];
+   لقطات حالة عامة مفيهاش الإجابة الصح قبل الكشف. الاتصال نفسه عبر
+   ntfy.sh بـ HTTPS عادي (POST للنشر و SSE للاستقبال، من غير حساب):
+   المضيف بينشر الحضور/الحالة/الشات على topic المضيف، والضيف بيبعت
+   إجاباته/الشات على topic الضيف. */
+const DRAFT_ONLINE_RELAY = "https://ntfy.sh";
 const DRAFT_ONLINE_CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 function draftOnlineMakeCode(rng){
   const rand = rng || Math.random;
@@ -3080,16 +3077,15 @@ function draftOnlineNormalizeCode(raw){
   return /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) ? code : "";
 }
 function draftOnlineTopics(code){
-  const base = "alkora-elnaharda/room/" + String(code || "").toUpperCase();
-  return {base: base, host: base + "/host", guest: base + "/guest",
-          presence: base + "/presence"};
+  const base = "alkora-elnaharda-" + String(code || "").toUpperCase();
+  return {base: base, host: base + "-host", guest: base + "-guest"};
 }
 function draftOnlineEnvelope(role, id, seq, obj){
   return Object.assign({}, obj, {from: role, id: id, seq: seq, ts: Date.now()});
 }
 function draftOnlinePresenceFresh(data, now){
   return !!(data && data.type === "presence" && data.ts &&
-    Math.abs((now || Date.now()) - data.ts) < 35000);
+    Math.abs((now || Date.now()) - data.ts) < 30000);
 }
 function draftOnlineChatMessage(name, text, ts){
   const clean = String(text || "").trim().slice(0, 300);
@@ -3787,7 +3783,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     $("drNew").onclick = drSetup;
     $("drDone").onclick = drClose;
   }
-  /* ---------- أونلاين ضد صاحبك + شات (MQTT over WSS) ---------- */
+  /* ---------- أونلاين ضد صاحبك + شات (ntfy.sh HTTPS/SSE) ---------- */
   const ON = {
     active: false, role: null, client: null, topics: null, code: "", myIdx: 0,
     myName: "", oppName: "", teamSize: 5, tab: "create", joinCode: "",
@@ -3795,26 +3791,11 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     status: "", error: "", busy: false, leaving: false, connectTimer: null,
     timerInt: null, hostTimeout: null, deadline: 0, seenQid: -1, myAnswered: false,
     chat: [], chatOpen: false, unread: 0, rematchRequested: false, retries: 0, gen: 0, questionStart: 0,
-    clientId: "", guestId: "", seq: 0, seen: {}, brokerIdx: -1,
+    clientId: "", guestId: "", seq: 0, seen: {},
     established: false, joined: false, foreignPresence: false, presenceSeen: false,
     joinOutcome: "", lastHostSeen: 0, lastGuestSeen: 0,
     heartbeatInt: null, watchdogInt: null, helloInt: null
   };
-  let mqttJsPromise = null;
-  function onLoadMqtt(){
-    if(window.mqtt && window.mqtt.connect) return Promise.resolve(window.mqtt);
-    if(mqttJsPromise) return mqttJsPromise;
-    mqttJsPromise = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      const timer = setTimeout(() => reject(new Error("timeout")), 12000);
-      s.src = "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
-      s.onload = () => { clearTimeout(timer);
-        (window.mqtt && window.mqtt.connect) ? resolve(window.mqtt) : reject(new Error("no-mqtt")); };
-      s.onerror = () => { clearTimeout(timer); reject(new Error("load")); };
-      document.head.appendChild(s);
-    }).catch(err => { mqttJsPromise = null; throw err; });
-    return mqttJsPromise;
-  }
   function onRandomId(prefix){
     return prefix + Math.random().toString(36).slice(2, 10) +
       Math.random().toString(36).slice(2, 6);
@@ -3880,7 +3861,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     if(!input) return;
     const msg = draftOnlineChatMessage(ON.myName, input.value);
     if(!msg) return;
-    if(!ON.client || !ON.client.connected){
+    if(!ON.connected){
       onSetStatus("الشات مش متصل دلوقتي — استنى الاتصال يرجع.", true);
       return;
     }
@@ -3911,23 +3892,20 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       engine: null, view: null, connected: false, guestConnected: false, busy: false,
       leaving: false, seenQid: -1, myAnswered: false, chat: [], unread: 0,
       rematchRequested: false, retries: 0, oppName: "", clientId: "", guestId: "",
-      seq: 0, seen: {}, brokerIdx: -1, established: false, joined: false,
+      seq: 0, seen: {}, established: false, joined: false,
       foreignPresence: false, presenceSeen: false, joinOutcome: "",
       lastHostSeen: 0, lastGuestSeen: 0});
     onChatShow(false); onChatBadge(); onChatRender(); onSetStatus("");
   }
   function onDisconnectClient(sendBye){
-    const client = ON.client, topics = ON.topics, role = ON.role;
-    if(client && client.connected && sendBye){
+    const client = ON.client;
+    if(sendBye && ON.topics && ON.role){
       try { onSend({type: "bye"}); } catch(e){}
-      if(role === "host" && topics){
-        try { client.publish(topics.presence, "", {qos: 1, retain: true}); } catch(e){}
-      }
-      setTimeout(() => { try { client.end(true); } catch(e){} }, 350);
-    } else if(client){
-      try { client.end(true); } catch(e){}
     }
-    ON.client = null;
+    if(client && client.source){
+      try { client.source.close(); } catch(e){}
+    }
+    ON.client = null; ON.connected = false;
   }
   function onLeave(toSetup){
     ON.gen++;
@@ -4006,41 +3984,54 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     };
     $("onBack").onclick = () => { save(); onSetStatus(""); drSetup(); };
   }
-  /* ----- نقل MQTT: بروكر أساسي + احتياطي، المضيف هو المرجع ----- */
-  function onPublish(topic, obj, opts){
-    if(!ON.client || !ON.client.connected || !topic) return false;
+  /* ----- نقل ntfy.sh: POST للنشر + EventSource للاستقبال، المضيف هو المرجع ----- */
+  const onWait = ms => new Promise(r => setTimeout(r, ms));
+  function onNtfyPost(topic, env){
+    const body = JSON.stringify(env);
+    return fetch(DRAFT_ONLINE_RELAY + "/" + topic, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain"},
+      body: body,
+      keepalive: body.length < 60000
+    }).then(res => {
+      if(!res.ok) throw new Error("relay-" + res.status);
+      return true;
+    });
+  }
+  function onPublish(topic, obj){
+    if(!topic || !ON.role) return Promise.resolve(false);
     const env = draftOnlineEnvelope(ON.role, ON.clientId, ++ON.seq, obj);
     if(ON.role === "host" && ON.guestId && !env.target && env.type !== "presence")
       env.target = ON.guestId;
-    try {
-      ON.client.publish(topic, JSON.stringify(env),
-        Object.assign({qos: 1, retain: false}, opts || {}));
-      return true;
-    } catch(e){ return false; }
+    return onNtfyPost(topic, env).catch(() => {
+      if(ON.established && !ON.leaving)
+        onSetStatus("مشكلة في الاتصال بخدمة الأونلاين — بنحاول تاني…", true);
+      return false;
+    });
   }
   function onSend(obj){
-    if(!ON.topics) return false;
+    if(!ON.topics) return Promise.resolve(false);
     return onPublish(ON.role === "host" ? ON.topics.host : ON.topics.guest, obj);
   }
   function onPublishPresence(){
-    if(ON.role !== "host" || !ON.topics) return;
-    onPublish(ON.topics.presence,
-      {type: "presence", name: ON.myName, code: ON.code}, {retain: true});
+    if(ON.role !== "host" || !ON.topics) return Promise.resolve(false);
+    return onPublish(ON.topics.host,
+      {type: "presence", name: ON.myName, hostName: ON.myName,
+       code: ON.code, teamSize: ON.teamSize});
   }
   function onStartHeartbeat(){
     if(ON.heartbeatInt) clearInterval(ON.heartbeatInt);
     ON.heartbeatInt = setInterval(() => {
-      if(!ON.client || !ON.client.connected) return;
       if(ON.role === "host") onPublishPresence();
       else if(ON.joined) onSend({type: "heartbeat"});
-    }, 10000);
+    }, 8000);
   }
   function onStartWatchdog(){
     if(ON.watchdogInt) clearInterval(ON.watchdogInt);
     ON.watchdogInt = setInterval(() => {
       const now = Date.now();
       if(ON.role === "guest" && ON.joined && ON.lastHostSeen &&
-         now - ON.lastHostSeen > 30000){
+         now - ON.lastHostSeen > 25000){
         ON.joined = false;
         onSetStatus("الاتصال بصاحبك اتقطع — الأوضة اتقفلت.", true);
         onRenderEnded();
@@ -4054,105 +4045,31 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       }
     }, 5000);
   }
-  function onMqttTryConnect(url, willTopic, willPayload, willRetain){
-    return new Promise((resolve, reject) => {
-      let settled = false, client = null;
+  /* رسائل متكاشة على topic: بنستخدمها لاكتشاف حضور مضيف حي */
+  async function onNtfyPoll(topic){
+    const res = await fetch(DRAFT_ONLINE_RELAY + "/" + topic +
+      "/json?poll=1&since=35s", {headers: {"Accept": "application/x-ndjson"}});
+    if(!res.ok) throw new Error("relay-" + res.status);
+    const text = await res.text();
+    const out = [];
+    text.split("\n").forEach(line => {
+      line = line.trim();
+      if(!line) return;
       try {
-        client = window.mqtt.connect(url, {
-          clientId: ON.clientId, clean: true, keepalive: 30,
-          connectTimeout: 8000, reconnectPeriod: 2000, protocolVersion: 4,
-          will: {topic: willTopic, payload: willPayload, qos: 1, retain: !!willRetain}
-        });
-      } catch(e){ reject(e); return; }
-      const timer = setTimeout(() => {
-        if(settled) return; settled = true;
-        try { client.end(true); } catch(e){}
-        reject(new Error("connect-timeout"));
-      }, 9000);
-      client.once("connect", () => {
-        if(settled) return; settled = true; clearTimeout(timer); resolve(client);
-      });
-      client.once("error", err => {
-        if(settled) return; settled = true; clearTimeout(timer);
-        try { client.end(true); } catch(e){}
-        reject(err || new Error("connect-error"));
-      });
-    });
-  }
-  function onMqttSubscribe(client, topics){
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("subscribe-timeout")), 8000);
-      client.subscribe(topics, {qos: 1}, err => {
-        clearTimeout(timer);
-        err ? reject(err) : resolve();
-      });
-    });
-  }
-  function onMqttUnsubscribe(client, topics){
-    return new Promise(resolve => {
-      try { client.unsubscribe(topics, () => resolve()); }
-      catch(e){ resolve(); }
-      setTimeout(resolve, 1500);
-    });
-  }
-  const onWait = ms => new Promise(r => setTimeout(r, ms));
-  function onAttachClient(client, gen){
-    client.on("message", (topic, payload, packet) => {
-      if(gen !== ON.gen || ON.client !== client) return;
-      onMqttMessage(topic, payload, packet || {});
-    });
-    client.on("connect", () => {
-      /* إعادة اتصال تلقائية بعد أول اتصال ناجح */
-      if(gen !== ON.gen || ON.client !== client || !ON.established) return;
-      ON.connected = true;
-      onSetStatus(ON.role === "host"
-        ? (ON.guestConnected ? "الاتصال رجع ✅" : "الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.")
-        : "الاتصال رجع ✅");
-      if(ON.role === "host"){ onPublishPresence(); onBroadcast(); }
-      else onSend({type: "hello", name: ON.myName});
-    });
-    const onDown = () => {
-      if(gen !== ON.gen || ON.client !== client || ON.leaving || !ON.established) return;
-      ON.connected = false;
-      onSetStatus("الاتصال اتقطع لحظة — بنحاول نرجّعه…", true);
-    };
-    client.on("offline", onDown);
-    client.on("close", onDown);
-    client.on("error", () => {
-      if(gen !== ON.gen || ON.client !== client || ON.leaving || !ON.established) return;
-      onSetStatus("مشكلة في الاتصال بخدمة الأونلاين — بنحاول نرجّعه…", true);
-    });
-  }
-  function onMqttMessage(topic, payload, packet){
-    if(!ON.topics) return;
-    const text = payload ? payload.toString() : "";
-    if(topic === ON.topics.presence){
-      if(!text){ /* المضيف قفل ومسح حضوره */
-        if(ON.role === "guest" && ON.joined){
-          ON.joined = false;
-          onSetStatus("صاحبك خرج وقفل الأوضة — الماتش انتهى.", true);
-          onRenderEnded();
+        const evt = JSON.parse(line);
+        if(evt.event === "message" && evt.message){
+          const data = JSON.parse(evt.message);
+          if(data && typeof data === "object") out.push(data);
         }
-        return;
-      }
-      let data = null;
-      try { data = JSON.parse(text); } catch(e){ return; }
-      if(!data || data.id === ON.clientId) return;
-      const fresh = !packet.retain || draftOnlinePresenceFresh(data);
-      if(ON.role === "host"){
-        if(!ON.established && fresh) ON.foreignPresence = true;
-      } else if(fresh){
-        ON.presenceSeen = true;
-        ON.lastHostSeen = Date.now();
-        if(data.name) ON.oppName = String(data.name).slice(0, 20);
-      }
-      return;
-    }
+      } catch(e){}
+    });
+    return out;
+  }
+  function onNtfyMessage(topic, data){
+    if(!ON.topics || !data || typeof data !== "object") return;
+    if(data.id === ON.clientId) return;
     if(ON.role === "host" && topic !== ON.topics.guest) return;
     if(ON.role === "guest" && topic !== ON.topics.host) return;
-    let data = null;
-    try { data = JSON.parse(text); } catch(e){ return; }
-    if(!data || typeof data !== "object" || data.id === ON.clientId) return;
     if(data.seq){
       const key = data.id + ":" + data.seq;
       if(ON.seen[key]) return;
@@ -4164,149 +4081,168 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     if(ON.role === "host") onHostMessage(data);
     else onGuestMessage(data);
   }
+  /* اشتراك SSE على topic واحد؛ بيرجع promise بيتحل أول ما الاتصال يفتح */
+  function onNtfySubscribe(topic, gen){
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const client = {source: null};
+      let source;
+      try {
+        source = new EventSource(DRAFT_ONLINE_RELAY + "/" + topic + "/sse");
+      } catch(e){ reject(e); return; }
+      client.source = source;
+      ON.client = client;
+      const timer = setTimeout(() => {
+        if(settled) return; settled = true;
+        try { source.close(); } catch(e){}
+        reject(new Error("subscribe-timeout"));
+      }, 12000);
+      source.onopen = () => {
+        if(gen !== ON.gen){ try { source.close(); } catch(e){} return; }
+        const wasDown = settled && !ON.connected;
+        ON.connected = true;
+        if(!settled){ settled = true; clearTimeout(timer); resolve(client); return; }
+        /* إعادة اتصال SSE تلقائية: نزامن الحالة من جديد */
+        if(ON.established && !ON.leaving){
+          onSetStatus(ON.role === "host"
+            ? (ON.guestConnected ? "الاتصال رجع ✅" : "الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.")
+            : "الاتصال رجع ✅");
+          if(ON.role === "host"){ onPublishPresence(); onBroadcast(); }
+          else onSend({type: "hello", name: ON.myName});
+        }
+      };
+      source.onmessage = evt => {
+        if(gen !== ON.gen || ON.client !== client) return;
+        try {
+          const wrap = JSON.parse(evt.data);
+          if(wrap.event !== "message" || !wrap.message) return;
+          onNtfyMessage(topic, JSON.parse(wrap.message));
+        } catch(e){}
+      };
+      source.onerror = () => {
+        if(gen !== ON.gen || ON.client !== client || ON.leaving) return;
+        ON.connected = false;
+        if(!settled){
+          /* EventSource بيحاول تاني لوحده؛ نستنى لحد مهلة الاشتراك */
+          return;
+        }
+        if(ON.established)
+          onSetStatus("الاتصال اتقطع لحظة — بنحاول نرجّعه…", true);
+        if(source.readyState === EventSource.CLOSED && ON.established){
+          setTimeout(() => {
+            if(gen === ON.gen && ON.client === client && !ON.leaving)
+              onNtfySubscribe(topic, gen).catch(() => {});
+          }, 3000);
+        }
+      };
+    });
+  }
   async function onCreateRoom(){
     onDisconnectClient(false);
     const gen = ++ON.gen;
     ON.busy = true; onSetStatus("بنعمل الأوضة…"); onSetup();
-    try { await onLoadMqtt(); }
-    catch(e){
-      ON.busy = false;
-      onSetStatus("مش عارفين نحمّل خدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.", true);
-      onSetup(); return;
-    }
-    if(gen !== ON.gen) return;
     ON.role = "host"; ON.myIdx = 0; ON.active = true; ON.leaving = false;
     ON.retries = 0; ON.seq = 0; ON.seen = {}; ON.guestId = "";
     ON.guestConnected = false; ON.established = false; ON.joined = false;
     ON.clientId = onRandomId("alkora-h-");
-    ON.code = draftOnlineMakeCode();
     ON.engine = draftOnlineCreateMatch([ON.myName, "مستني صاحبك…"], ON.teamSize);
-    for(let b = 0; b < DRAFT_ONLINE_BROKERS.length; b++){
-      if(gen !== ON.gen) return;
-      let client = null;
-      try {
+    try {
+      let claimed = false;
+      for(let attempt = 0; attempt < 5 && !claimed; attempt++){
+        ON.code = draftOnlineMakeCode();
         ON.topics = draftOnlineTopics(ON.code);
-        client = await onMqttTryConnect(DRAFT_ONLINE_BROKERS[b],
-          ON.topics.presence, "", true);
-        if(gen !== ON.gen){ try { client.end(true); } catch(e){} return; }
-        ON.client = client; ON.brokerIdx = b;
-        onAttachClient(client, gen);
-        /* نتأكد إن الكود مش مستخدم في أوضة تانية شغالة قبل ما نعلنه */
-        let claimed = false;
-        for(let attempt = 0; attempt < 5 && !claimed; attempt++){
-          ON.topics = draftOnlineTopics(ON.code);
-          ON.foreignPresence = false;
-          await onMqttSubscribe(client, [ON.topics.guest, ON.topics.presence]);
-          await onWait(1100);
-          if(gen !== ON.gen) return;
-          if(!ON.foreignPresence){ claimed = true; break; }
-          await onMqttUnsubscribe(client, [ON.topics.guest, ON.topics.presence]);
-          ON.code = draftOnlineMakeCode();
-        }
-        if(!claimed) throw new Error("code-collision");
-        ON.established = true; ON.connected = true; ON.busy = false;
-        onPublishPresence();
-        onStartHeartbeat(); onStartWatchdog();
-        onSetStatus("الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.");
-        onChatShow(true);
-        onBroadcast();
-        return;
-      } catch(e){
-        if(client){ try { client.end(true); } catch(err){} }
-        if(ON.client === client) ON.client = null;
-        ON.established = false;
+        /* الكود مش مستخدم في أوضة تانية حية؟ */
+        const cached = await onNtfyPoll(ON.topics.host);
+        if(gen !== ON.gen) return;
+        if(cached.some(d => d.id !== ON.clientId && draftOnlinePresenceFresh(d)))
+          continue;
+        await onNtfySubscribe(ON.topics.guest, gen);
+        if(gen !== ON.gen) return;
+        const ok = await onPublishPresence();
+        if(gen !== ON.gen) return;
+        if(!ok) throw new Error("presence-post");
+        claimed = true;
       }
+      if(!claimed) throw new Error("code-collision");
+      ON.established = true; ON.connected = true; ON.busy = false;
+      onStartHeartbeat(); onStartWatchdog();
+      onSetStatus("الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.");
+      onChatShow(true);
+      onBroadcast();
+    } catch(e){
+      if(gen !== ON.gen) return;
+      onDisconnectClient(false);
+      ON.busy = false; ON.active = false; ON.established = false;
+      onSetStatus("مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.", true);
+      onSetup();
     }
-    if(gen !== ON.gen) return;
-    ON.busy = false; ON.active = false;
-    onSetStatus("مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.", true);
-    onSetup();
   }
   async function onJoinRoom(code){
     onDisconnectClient(false);
     const gen = ++ON.gen;
     ON.busy = true; onSetStatus("بندخل الأوضة " + code + "…"); onSetup();
-    try { await onLoadMqtt(); }
-    catch(e){
-      ON.busy = false;
-      onSetStatus("مش عارفين نحمّل خدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.", true);
-      onSetup(); return;
-    }
-    if(gen !== ON.gen) return;
     ON.role = "guest"; ON.myIdx = 1; ON.active = true; ON.leaving = false;
     ON.code = code; ON.joinCode = code; ON.topics = draftOnlineTopics(code);
     ON.seq = 0; ON.seen = {}; ON.joined = false; ON.established = false;
     ON.presenceSeen = false; ON.joinOutcome = "";
     ON.clientId = onGuestClientId();
-    let connectFailures = 0, sawPresence = false;
-    for(let b = 0; b < DRAFT_ONLINE_BROKERS.length; b++){
+    const fail = msg => {
       if(gen !== ON.gen) return;
-      let client = null;
-      try {
-        const willPayload = JSON.stringify({type: "bye", from: "guest",
-          id: ON.clientId, seq: 0, ts: Date.now()});
-        client = await onMqttTryConnect(DRAFT_ONLINE_BROKERS[b],
-          ON.topics.guest, willPayload, false);
-      } catch(e){ connectFailures++; continue; }
-      if(gen !== ON.gen){ try { client.end(true); } catch(e){} return; }
-      ON.client = client; ON.brokerIdx = b; ON.established = true;
-      onAttachClient(client, gen);
-      try {
-        await onMqttSubscribe(client, [ON.topics.host, ON.topics.presence]);
-      } catch(e){
-        connectFailures++;
-        try { client.end(true); } catch(err){}
-        if(ON.client === client) ON.client = null;
-        ON.established = false;
-        continue;
-      }
-      if(gen !== ON.gen) return;
-      ON.connected = true;
-      ON.presenceSeen = false;
-      onSend({type: "hello", name: ON.myName});
-      if(ON.helloInt) clearInterval(ON.helloInt);
-      ON.helloInt = setInterval(() => {
-        if(!ON.joined) onSend({type: "hello", name: ON.myName});
-      }, 2500);
-      const joinStart = Date.now(), deadline = joinStart + 9000;
-      while(gen === ON.gen && !ON.joined && ON.joinOutcome !== "busy" &&
-            Date.now() < deadline){
-        /* الحضور retained بييجي فورًا لو الأوضة على البروكر ده؛
-           لو مفيش حضور بعد 3.5 ثانية جرّب البروكر الاحتياطي بسرعة */
-        if(b < DRAFT_ONLINE_BROKERS.length - 1 && !ON.presenceSeen &&
-           Date.now() - joinStart > 3500) break;
-        await onWait(150);
-      }
       if(ON.helloInt){ clearInterval(ON.helloInt); ON.helloInt = null; }
+      onDisconnectClient(false);
+      ON.busy = false; ON.active = false; ON.established = false;
+      onSetup();
+      onSetStatus(msg, true);
+    };
+    let presence = null;
+    try {
+      const cached = await onNtfyPoll(ON.topics.host);
       if(gen !== ON.gen) return;
-      if(ON.joined){
-        ON.busy = false;
-        onStartHeartbeat(); onStartWatchdog();
-        onChatShow(true);
-        onSetStatus("اتصلت بالأوضة ✅ مستني صاحبك يبدأ…");
-        if(ON.view) onRender(ON.view);
-        return;
-      }
-      sawPresence = sawPresence || ON.presenceSeen;
-      const wasBusy = ON.joinOutcome === "busy";
-      try { client.end(true); } catch(e){}
-      if(ON.client === client) ON.client = null;
-      ON.established = false; ON.connected = false; ON.joinOutcome = "";
-      if(wasBusy){
-        ON.busy = false; ON.active = false;
-        onSetup();
-        onSetStatus("الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.", true);
-        return;
-      }
+      presence = cached.filter(d => draftOnlinePresenceFresh(d)).pop() || null;
+    } catch(e){
+      fail("مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.");
+      return;
+    }
+    if(!presence){
+      fail("مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.");
+      return;
+    }
+    ON.presenceSeen = true;
+    ON.lastHostSeen = Date.now();
+    if(presence.name) ON.oppName = String(presence.name).slice(0, 20);
+    try {
+      await onNtfySubscribe(ON.topics.host, gen);
+    } catch(e){
+      fail("مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.");
+      return;
     }
     if(gen !== ON.gen) return;
-    ON.busy = false; ON.active = false;
-    onSetup();
-    onSetStatus(connectFailures >= DRAFT_ONLINE_BROKERS.length
-      ? "مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي."
-      : sawPresence
-        ? "الأوضة موجودة بس صاحبك ما ردش — خليه يفضل فاتح الأوضة وجرّب تاني."
-        : "مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.", true);
+    ON.established = true; ON.connected = true;
+    onSend({type: "hello", name: ON.myName});
+    if(ON.helloInt) clearInterval(ON.helloInt);
+    ON.helloInt = setInterval(() => {
+      if(!ON.joined) onSend({type: "hello", name: ON.myName});
+    }, 2500);
+    const deadline = Date.now() + 12000;
+    while(gen === ON.gen && !ON.joined && ON.joinOutcome !== "busy" &&
+          Date.now() < deadline)
+      await onWait(150);
+    if(ON.helloInt){ clearInterval(ON.helloInt); ON.helloInt = null; }
+    if(gen !== ON.gen) return;
+    if(ON.joined){
+      ON.busy = false;
+      onStartHeartbeat(); onStartWatchdog();
+      onChatShow(true);
+      onSetStatus("اتصلت بالأوضة ✅ مستني صاحبك يبدأ…");
+      if(ON.view) onRender(ON.view);
+      return;
+    }
+    if(ON.joinOutcome === "busy"){
+      ON.joinOutcome = "";
+      fail("الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.");
+      return;
+    }
+    fail("الأوضة موجودة بس صاحبك ما ردش — خليه يفضل فاتح الأوضة وجرّب تاني.");
   }
   function onBroadcast(){
     if(ON.role !== "host" || !ON.engine) return;
@@ -4378,6 +4314,10 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     if(data.target && data.target !== ON.clientId) return;
     ON.lastHostSeen = Date.now();
     ON.presenceSeen = true;
+    if(data.type === "presence"){
+      if(data.name) ON.oppName = String(data.name).slice(0, 20);
+      return;
+    }
     if(data.type === "welcome"){
       ON.oppName = String(data.hostName || "صاحبك").slice(0, 20);
       ON.joined = true; ON.connected = true; ON.busy = false;
