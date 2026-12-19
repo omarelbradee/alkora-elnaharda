@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omarelbradee.github.io/alkora-elnaharda/sitemap.xml
