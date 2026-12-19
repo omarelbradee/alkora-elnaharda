@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grinta | نتائج مباريات اليوم لحظة بلحظة وأخبار الدوريات الكبرى</title>
-<meta name="description" content="Grinta — نتائج مباريات اليوم لحظة بلحظة، الأهداف والتشكيلات والمواعيد بتوقيت القاهرة، ترتيب الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا، وآخر أخبار الكورة وألعاب تحدي الأصدقاء ودرافت الأساطير أونلاين.">
+<meta name="description" content="Grinta — نتائج مباريات اليوم لحظة بلحظة، الأهداف والتشكيلات والمواعيد بتوقيت القاهرة، ترتيب الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا وكأس الكونفدرالية الأفريقية وماتشات الأهلي، وآخر أخبار الكورة وألعاب تحدي الأصدقاء ودرافت الأساطير أونلاين.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://omarelbradee.github.io/alkora-elnaharda/">
 <meta property="og:title" content="Grinta ⚽ نتائج مباريات اليوم لحظة بلحظة">
@@ -718,9 +718,10 @@ const LEAGUES = [
   {slug:"ger.1",          name:"الدوري الألماني",         flag:"🇩🇪"},
   {slug:"fra.1",          name:"الدوري الفرنسي",        flag:"🇫🇷"},
   {slug:"uefa.champions", name:"دوري أبطال أوروبا",       flag:"⭐"},
-  {slug:"egy.1",          name:"الدوري المصري",           flag:"🇪🇬", source:"tsdb"},
+  {slug:"egy.1",          name:"الدوري المصري",           flag:"🇪🇬", source:"tsdb", tsdbId:4829},
   {slug:"ksa.1",          name:"الدوري السعودي",          flag:"🇸🇦"},
-  {slug:"caf.champions",  name:"دوري أبطال أفريقيا",      flag:"🏆"}
+  {slug:"caf.champions",  name:"دوري أبطال أفريقيا",      flag:"🏆"},
+  {slug:"caf.confederation", name:"كأس الكونفدرالية الأفريقية", flag:"🏆", source:"tsdb", tsdbId:5057}
 ];
 const TEAM_AR = {
   "Arsenal":"أرسنال", "Aston Villa":"أستون فيلا", "Bournemouth":"بورنموث",
@@ -834,8 +835,13 @@ const TEAM_AR = {
   "Maghreb As De Fès":"المغرب الفاسي", "Colombe Sportiv Du Dja Et Lobo":"كولومب",
   "Wiliete SC":"ويليتي", "Mamelodi Sundowns":"ماميلودي صنداونز", "Wydad Casablanca":"الوداد",
   "Raja Casablanca":"الرجاء", "TP Mazembe":"مازيمبي", "Kaizer Chiefs":"كايزر تشيفز",
-  "CR Belouizdad":"شباب بلوزداد", "USM Alger":"اتحاد العاصمة", "ASEC Mimosas":"أسيك ميموزا",
-  "Al Merrikh":"المريخ", "Étoile du Sahel":"النجم الساحلي", "Etoile du Sahel":"النجم الساحلي"
+  "ASEC Mimosas":"أسيك ميموزا",
+  "Al Merrikh":"المريخ", "Al Ahli Tripoli":"الأهلي طرابلس", "Durban City":"ديربان سيتي",
+  "Al Ahly SC":"الأهلي", "Raja Club Athletic":"الرجاء", "Wydad AC":"الوداد",
+  "Stellenbosch":"ستيلينبوش", "Singida Black Stars":"سينجيدا", "Azam":"عزام",
+  "Zesco United":"زيسكو يونايتد", "Kaizer Chiefs FC":"كايزر تشيفز", "AS Otoho":"أوتوهو",
+  "San Pedro":"سان بيدرو", "Djoliba":"ديوليبا", "Olympique Safi":"أولمبيك آسفي",
+  "USM Alger":"اتحاد العاصمة", "CR Belouizdad":"شباب بلوزداد", "Étoile du Sahel":"النجم الساحلي", "Etoile du Sahel":"النجم الساحلي"
 };
 const API = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const API2 = "https://site.api.espn.com/apis/v2/sports/soccer/";
@@ -877,7 +883,7 @@ function tsdbEvent(e){
     : (status === "NS" || status === "TBD" || status === "") ? "pre" : "in";
   const when = e.strTimestamp ? e.strTimestamp + "Z" : ((e.dateEvent || "") + "T" + (e.strTime || "12:00:00") + "Z");
   return {
-    id: "egy-" + e.idEvent, date: when, _venue: e.strVenue || "",
+    id: "tsdb-" + e.idEvent, date: when, _venue: e.strVenue || "",
     status: {type: {state, name: status}, displayClock: state === "in" ? status : ""},
     competitions: [{competitors: [
       {homeAway:"home", score: e.intHomeScore ?? 0, team:{id:"h"+e.idHomeTeam, displayName:e.strHomeTeam||"", logo:e.strHomeTeamBadge||""}},
@@ -885,10 +891,10 @@ function tsdbEvent(e){
     ], details: []}]
   };
 }
-async function fetchEgyptianEvents(){
+async function fetchTsdbEvents(league){
   const settled = await Promise.allSettled([
-    fetchJSON(TSDB + "eventsnextleague.php?id=4829"),
-    fetchJSON(TSDB + "eventspastleague.php?id=4829")
+    fetchJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId),
+    fetchJSON(TSDB + "eventspastleague.php?id=" + league.tsdbId)
   ]);
   const seen = new Set(), out = [];
   settled.forEach(r => {
@@ -899,7 +905,7 @@ async function fetchEgyptianEvents(){
   return out;
 }
 async function fetchLeagueScoreboard(league){
-  if(league.source === "tsdb") return {events: await fetchEgyptianEvents()};
+  if(league.source === "tsdb") return {events: await fetchTsdbEvents(league)};
   return fetchJSON(API + league.slug + "/scoreboard");
 }
 
@@ -1277,7 +1283,7 @@ async function openMatchDetails(leagueSlug, eventId, silent){
   if(found && found.league.source === "tsdb"){
     $("modalBody").innerHTML = scoreLine + sub +
       (found.event._venue ? `<div class="state">🏟️ الملعب: ${esc(found.event._venue)}</div>` : "") +
-      `<div class="state">أحداث وتشكيلات ماتشات الدوري المصري مش متاحة عندنا دلوقتي، النتيجة والموعد بس.</div>`;
+      `<div class="state">أحداث وتشكيلات ماتشات البطولة دي مش متاحة عندنا دلوقتي، النتيجة والموعد بس.</div>`;
     return;
   }
   if(!silent) $("modalBody").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأحداث والتشكيلات…</div>`;
@@ -1326,7 +1332,7 @@ async function loadStandings(seq){
   $("standingsTitle").textContent = `🏆 ترتيب ${league.name}`;
   if(league.source === "tsdb"){
     const now = new Date(), y = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
-    const data = await fetchJSON(TSDB + "lookuptable.php?l=4829&s=" + y + "-" + (y + 1));
+    let data = {}; try { data = await fetchJSON(TSDB + "lookuptable.php?l=" + league.tsdbId + "&s=" + y + "-" + (y + 1)); } catch(e){ data = {}; }
     if(seq !== loadSeq) return;
     const rows = (data.table || []).map(r => `<tr>
       <td><span class="num">${esc(r.intRank)}</span></td>
@@ -1592,13 +1598,13 @@ const BIG_TEAMS = new Set([
   "Borussia Dortmund","Paris Saint-Germain","PSG","Internazionale","Inter Milan","Inter",
   "AC Milan","Milan","Juventus","Napoli","SSC Napoli","Atlético Madrid","Atletico Madrid",
   "Newcastle United","Bayer Leverkusen","RB Leipzig","Atalanta","Roma","AS Roma",
-  "Al Ahly","Zamalek","Zamalek SC","Pyramids","Pyramids FC",
+  "Al Ahly","Al Ahly SC","Zamalek","Zamalek SC","Pyramids","Pyramids FC",
   "Al Hilal","Al Nassr","Al Ittihad","Al Ahli","Al Shabab",
   "Mamelodi Sundowns","Wydad Casablanca","Raja Casablanca","TP Mazembe",
   "Esperance Sportive de Tunis","Al Hilal Omdurman","Orlando Pirates"
 ]);
 const DERBIES = [
-  ["Al Ahly","Zamalek"],["Real Madrid","Barcelona"],["Real Madrid","Atlético Madrid"],
+  ["Al Ahly","Al Ahly SC","Zamalek"],["Real Madrid","Barcelona"],["Real Madrid","Atlético Madrid"],
   ["Inter","AC Milan"],["Internazionale","AC Milan"],["Manchester United","Liverpool"],
   ["Arsenal","Tottenham Hotspur"],["Al Hilal","Al Nassr"],["Al Ittihad","Al Ahli"],
   ["Bayern Munich","Borussia Dortmund"],["Liverpool","Manchester City"]
@@ -1608,7 +1614,7 @@ function isBigMatch(league, homeName, awayName){
   if(h && a) return true;
   if(DERBIES.some(([x,y]) => (x===homeName&&y===awayName)||(x===awayName&&y===homeName))) return true;
   // ماتشات أبطال أوروبا وأفريقيا اللي فيها فريق كبير = ماتش مهم
-  if((league.slug === "uefa.champions" || league.slug === "caf.champions") && (h || a)) return true;
+  if((league.slug === "uefa.champions" || league.slug === "caf.champions" || league.slug === "caf.confederation") && (h || a)) return true;
   return false;
 }
 let goalAlertsOn = false;
