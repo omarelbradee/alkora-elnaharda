@@ -163,6 +163,66 @@ footer .fb-btn{margin:0 0 14px}
 .install-btn{margin-top:14px;background:var(--green);color:#04150a;border:0;padding:11px 22px;border-radius:999px;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer;transition:.2s}
 .install-btn:hover{background:var(--green2);transform:translateY(-1px)}
 .install-btn[hidden]{display:none}
+
+/* ---------- quiz game: تحدي الأصدقاء ---------- */
+.game-btn{display:block;margin-top:14px;width:100%;max-width:560px;background:linear-gradient(135deg,var(--gold),#ff8f00);color:#2a1a00;border:0;padding:14px 22px;border-radius:16px;font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;transition:.2s;box-shadow:0 8px 24px rgba(255,193,7,.25)}
+.game-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,193,7,.35)}
+.gq-overlay{position:fixed;inset:0;z-index:200;background:radial-gradient(700px 300px at 85% -60px,rgba(0,200,83,.35),transparent),linear-gradient(180deg,var(--navy2),#051222);overflow-y:auto}
+.gq-overlay[hidden]{display:none}
+.gq-shell{max-width:720px;margin:auto;padding:16px 16px 44px}
+.gq-head{display:flex;align-items:center;gap:10px;padding:8px 0 4px}
+.gq-title{flex:1;font-size:1.45rem;font-weight:900}
+.gq-title span{color:var(--green2)}
+.gq-close{background:rgba(255,255,255,.1);color:var(--text);border:0;width:40px;height:40px;border-radius:50%;font-size:1.05rem;cursor:pointer;flex:0 0 auto}
+.gq-card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:20px;padding:22px 18px;margin-top:14px}
+.gq-card h3{font-size:1.15rem;font-weight:900;margin-bottom:12px}
+.gq-sub{color:var(--muted);font-size:.95rem;margin-bottom:14px}
+.gq-seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.gq-seg button{flex:1;min-width:76px;background:var(--navy2);border:1px solid var(--border);color:var(--text);padding:12px 8px;border-radius:14px;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer;transition:.2s}
+.gq-seg button.active{background:var(--green);color:#04150a;border-color:var(--green)}
+.gq-names{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.gq-name{display:flex;align-items:center;gap:10px}
+.gq-name .gq-avatar{flex:0 0 42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem;background:rgba(0,200,83,.15);border:1px solid var(--border)}
+.gq-name input{flex:1;min-width:0;background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:1rem;outline:none}
+.gq-name input:focus{border-color:var(--green)}
+.gq-name input::placeholder{color:var(--muted)}
+.gq-main{display:block;width:100%;background:var(--green);color:#04150a;border:0;padding:15px 22px;border-radius:16px;font-family:inherit;font-weight:900;font-size:1.1rem;cursor:pointer;transition:.2s}
+.gq-main:hover{background:var(--green2)}
+.gq-alt{display:block;width:100%;margin-top:10px;background:transparent;color:var(--text);border:1px solid var(--border);padding:13px 22px;border-radius:16px;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.gq-alt:hover{border-color:var(--green)}
+.gq-board{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.gq-chip{flex:1;min-width:120px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;text-align:center;transition:.2s}
+.gq-chip.current{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:linear-gradient(160deg,#3a2f05,var(--card))}
+.gq-chip .gq-pname{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gq-chip .gq-pscore{color:var(--gold);font-weight:900;font-size:1.15rem;direction:ltr;unicode-bidi:isolate}
+.gq-chip .gq-turn{color:var(--gold);font-size:.75rem;font-weight:800}
+.gq-pass{text-align:center;padding:34px 18px}
+.gq-pass .gq-big{font-size:3.2rem;line-height:1.2}
+.gq-pass h3{font-size:1.7rem;margin:10px 0 6px}
+.gq-progress{color:var(--muted);font-weight:800;font-size:.9rem;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gq-timerwrap{height:12px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.gq-timerbar{height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:999px;transition:width .1s linear}
+.gq-timerbar.low{background:linear-gradient(90deg,var(--red),#ff8a90)}
+.gq-question{font-size:1.3rem;font-weight:900;line-height:1.7;margin-bottom:18px}
+.gq-opts{display:flex;flex-direction:column;gap:10px}
+.gq-opt{background:var(--navy2);border:1px solid var(--border);color:var(--text);padding:15px 16px;border-radius:14px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;text-align:start;transition:.15s}
+.gq-opt:hover:not(:disabled){border-color:var(--green);transform:translateY(-1px)}
+.gq-opt:disabled{cursor:default;opacity:.85}
+.gq-opt.correct{background:rgba(0,200,83,.25);border-color:var(--green);color:#b9ffd2;opacity:1}
+.gq-opt.wrong{background:rgba(255,61,71,.22);border-color:var(--red);color:#ffc4c8;opacity:1}
+.gq-feedback{margin-top:16px;font-weight:900;font-size:1.1rem;text-align:center;min-height:1.6em}
+.gq-feedback.good{color:var(--green2)}
+.gq-feedback.bad{color:#ff8a90}
+.gq-winner{text-align:center;padding:30px 18px}
+.gq-winner .gq-big{font-size:3.6rem;line-height:1.2}
+.gq-winner h3{font-size:1.8rem;margin:8px 0 4px}
+.gq-rank{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.gq-row{display:flex;align-items:center;gap:12px;background:var(--navy2);border:1px solid var(--border);border-radius:14px;padding:13px 16px}
+.gq-row.first{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.gq-row .gq-medal{font-size:1.5rem;flex:0 0 auto}
+.gq-row .gq-rname{flex:1;font-weight:900;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gq-row .gq-rmeta{color:var(--muted);font-size:.85rem;font-weight:700;white-space:nowrap}
+.gq-row .gq-rscore{color:var(--gold);font-weight:900;font-size:1.2rem;direction:ltr;unicode-bidi:isolate}
 </style>
 </head>
 <body>
@@ -183,6 +243,7 @@ footer .fb-btn{margin:0 0 14px}
     <p>الدوري الإنجليزي، الإسباني، الإيطالي، الألماني، الفرنساوي ودوري أبطال أوروبا — نتائج لايف، أهداف، مواعيد بتوقيت القاهرة، ترتيب وآخر الأخبار. الصفحة بتتحدث لوحدها كل دقيقة.</p>
     <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
     <button class="install-btn" id="installBtn" hidden>📱 ثبّت «الكورة النهاردة» كتطبيق على موبايلك</button>
+    <button class="game-btn" id="gameBtn">🎮 تحدي الأصدقاء — مين فيكم ملك الكورة؟ العبوا من 2 لـ4 على نفس الموبايل</button>
   </div>
 
   <div class="controls">
@@ -218,6 +279,17 @@ footer .fb-btn{margin:0 0 14px}
       <button class="modal-close" id="modalClose" aria-label="اقفل">✕</button>
     </div>
     <div id="modalBody"><div class="state"><div class="spinner"></div>بنحمّل التفاصيل…</div></div>
+  </div>
+</div>
+
+
+<div class="gq-overlay" id="gameOverlay" hidden>
+  <div class="gq-shell" role="dialog" aria-modal="true" aria-label="تحدي الأصدقاء">
+    <div class="gq-head">
+      <div class="gq-title">🎮 تحدي <span>الأصدقاء</span></div>
+      <button class="gq-close" id="gameClose" aria-label="اقفل اللعبة">✕</button>
+    </div>
+    <div id="gameBody"></div>
   </div>
 </div>
 
@@ -898,6 +970,313 @@ $("installBtn").onclick = async () => {
   $("installBtn").hidden = true;
 };
 window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
+
+/* QUIZ-GAME-START ---------- تحدي الأصدقاء: لعبة أسئلة كورة بين 2 لـ4 لاعيبة ---------- */
+const QUIZ_TIME_MS = 15000;
+const QUIZ_AVATARS = ["🦁","🐯","🦅","🐺"];
+/* [السؤال, [4 اختيارات], رقم الإجابة الصح] — حقائق ثابتة ما بتتغيرش كل موسم */
+const QUIZ_QUESTIONS = [
+  /* كأس العالم */
+  ["مين أكتر منتخب كسب كأس العالم في التاريخ؟",["ألمانيا","البرازيل","الأرجنتين","إيطاليا"],1],
+  ["أول كأس عالم في التاريخ كان سنة كام؟",["1926","1930","1934","1950"],1],
+  ["أول كأس عالم اتلعب في أنهي بلد؟",["البرازيل","إيطاليا","أوروجواي","فرنسا"],2],
+  ["مين كسب كأس العالم 2022 في قطر؟",["فرنسا","كرواتيا","المغرب","الأرجنتين"],3],
+  ["مين اللاعب الوحيد اللي كسب كأس العالم 3 مرات؟",["مارادونا","بيليه","رونالدو الظاهرة","زيدان"],1],
+  ["هدف «إيد ربنا» الشهير بتاع مارادونا كان في كأس عالم سنة كام؟",["1982","1986","1990","1994"],1],
+  ["ألمانيا كسبت البرازيل 7-1 في نص نهائي كأس عالم سنة كام؟",["2010","2014","2018","2006"],1],
+  ["إسبانيا كسبت أول كأس عالم في تاريخها سنة كام؟",["2006","2010","2014","1998"],1],
+  ["مين جاب جول فوز إسبانيا في نهائي كأس العالم 2010 قدام هولندا؟",["تشافي","دافيد فيا","إنييستا","توريس"],2],
+  ["فرنسا كسبت مين في نهائي كأس العالم 1998؟",["إيطاليا","البرازيل","ألمانيا","كرواتيا"],1],
+  ["إيطاليا كسبت كأس العالم كام مرة؟",["3 مرات","4 مرات","5 مرات","مرتين"],1],
+  ["مين المنتخب الوحيد اللي لعب كل نسخ كأس العالم؟",["ألمانيا","الأرجنتين","البرازيل","إيطاليا"],2],
+  ["مصر لعبت أول كأس عالم في تاريخها سنة كام؟",["1930","1934","1990","2018"],1],
+  ["زيدان اتطرد بنطحة في نهائي كأس العالم 2006 قدام مين؟",["البرازيل","ألمانيا","إيطاليا","البرتغال"],2],
+  ["مين صاحب أسرع جول في تاريخ كأس العالم؟",["هاكان شوكور","رونالدو الظاهرة","مبابي","كلوزه"],0],
+  ["كأس العالم بيتلعب كل كام سنة؟",["سنتين","3 سنين","4 سنين","5 سنين"],2],
+  ["جايزة الحذاء الذهبي في كأس العالم بتروح لمين؟",["أحسن حارس","هداف البطولة","أحسن لاعب شاب","أحسن مدافع"],1],
+  ["نهائي كأس العالم 2022 الأرجنتين لعبت قدام مين؟",["كرواتيا","المغرب","فرنسا","إنجلترا"],2],
+  /* دوري أبطال أوروبا والبطولات الأوروبية */
+  ["مين أكتر فريق كسب دوري أبطال أوروبا في التاريخ؟",["ميلان","ليفربول","ريال مدريد","بايرن ميونيخ"],2],
+  ["ريمونتادا ليفربول الشهيرة في نهائي دوري الأبطال 2005 كانت قدام مين؟",["ميلان","يوفنتوس","ريال مدريد","برشلونة"],0],
+  ["برشلونة كسب باريس سان جيرمان 6-1 في الريمونتادا الشهيرة سنة كام؟",["2015","2017","2019","2021"],1],
+  ["مانشستر سيتي كسب أول دوري أبطال في تاريخه سنة 2023 قدام مين؟",["ريال مدريد","بايرن ميونيخ","إنتر ميلان","تشيلسي"],2],
+  ["مين الهداف التاريخي لدوري أبطال أوروبا؟",["ميسي","كريستيانو رونالدو","ليفاندوفسكي","بنزيما"],1],
+  ["كريستيانو رونالدو كسب دوري أبطال أوروبا كام مرة؟",["3 مرات","4 مرات","5 مرات","6 مرات"],2],
+  ["ميسي كسب دوري أبطال أوروبا مع برشلونة كام مرة؟",["3 مرات","4 مرات","5 مرات","مرتين"],1],
+  ["ريال مدريد كسب «العاشرة» الشهيرة سنة 2014 قدام مين؟",["برشلونة","أتلتيكو مدريد","بايرن ميونيخ","ليفربول"],1],
+  ["أياكس فريق من أنهي بلد؟",["بلجيكا","هولندا","الدنمارك","البرتغال"],1],
+  ["نهائي دوري أبطال أوروبا بيتلعب إزاي؟",["ماتشين رايح جاي","ماتش واحد في ملعب محايد","3 ماتشات","على ملعب حامل اللقب"],1],
+  ["قاعدة «الهدف خارج الأرض» في أوروبا اتلغت سنة كام؟",["2019","2021","2023","لسه موجودة"],1],
+  ["مين أكتر فريق كسب الدوري الأوروبي (يوروبا ليج)؟",["إشبيلية","ليفربول","أتلتيكو مدريد","إنتر ميلان"],0],
+  ["مورينيو كسب دوري أبطال أوروبا 2004 مع أنهي فريق؟",["تشيلسي","بورتو","إنتر ميلان","ريال مدريد"],1],
+  ["دورتموند كسب دوري أبطال أوروبا الوحيد في تاريخه سنة 1997 قدام مين؟",["ميلان","يوفنتوس","ريال مدريد","أياكس"],1],
+  /* الدوريات الكبرى */
+  ["مين أكتر فريق كسب الدوري الإنجليزي من ساعة ما بقى اسمه البريميرليج سنة 1992؟",["مانشستر يونايتد","مانشستر سيتي","تشيلسي","أرسنال"],0],
+  ["أرسنال عمل موسم «اللا هزيمة» الشهير في أنهي موسم؟",["2001-2002","2003-2004","2005-2006","1998-1999"],1],
+  ["ليستر سيتي عمل معجزة وكسب الدوري الإنجليزي في أنهي موسم؟",["2013-2014","2015-2016","2017-2018","2019-2020"],1],
+  ["مانشستر سيتي جمع 100 نقطة في موسم واحد، كان موسم إيه؟",["2015-2016","2017-2018","2019-2020","2021-2022"],1],
+  ["مين الهداف التاريخي للدوري الإنجليزي (البريميرليج)؟",["واين روني","آلان شيرر","هاري كين","تييري هنري"],1],
+  ["جول أجويرو الشهير اللي جاب الدوري لمانشستر سيتي سنة 2012 كان قدام مين؟",["كوينز بارك رينجرز","مانشستر يونايتد","ليفربول","توتنهام"],0],
+  ["«الكلاسيكو» في إسبانيا بيتلعب بين مين ومين؟",["ريال مدريد وأتلتيكو مدريد","برشلونة وإسبانيول","ريال مدريد وبرشلونة","أتلتيك بلباو وريال سوسيداد"],2],
+  ["مين الهداف التاريخي للدوري الإسباني؟",["كريستيانو رونالدو","ميسي","راؤول","بنزيما"],1],
+  ["ملعب سانتياجو برنابيو ده ملعب أنهي فريق؟",["برشلونة","أتلتيكو مدريد","ريال مدريد","إشبيلية"],2],
+  ["ملعب كامب نو ده ملعب أنهي فريق؟",["ريال مدريد","برشلونة","فالنسيا","أتلتيك بلباو"],1],
+  ["مين أكتر فريق كسب الدوري الإيطالي في التاريخ؟",["ميلان","إنتر ميلان","يوفنتوس","روما"],2],
+  ["ديربي ميلانو بيتلعب بين مين ومين؟",["ميلان وروما","إنتر ميلان وميلان","يوفنتوس وتورينو","نابولي وروما"],1],
+  ["فرانشيسكو توتي لعب مسيرته كلها مع أنهي فريق؟",["ميلان","يوفنتوس","روما","لاتسيو"],2],
+  ["مين المدرب اللي عمل الثلاثية مع إنتر ميلان سنة 2010؟",["أنشيلوتي","مورينيو","جوارديولا","كونتي"],1],
+  ["مين أكتر فريق كسب الدوري الألماني في التاريخ؟",["دورتموند","بايرن ميونيخ","هامبورج","ليفركوزن"],1],
+  ["مدرج دورتموند الشهير «الحائط الأصفر» لونه إيه؟",["أحمر","أصفر","أزرق","أخضر"],1],
+  ["مين أكتر فريق كسب الدوري الفرنساوي في التاريخ؟",["مارسيليا","موناكو","باريس سان جيرمان","ليون"],2],
+  ["نادي موناكو بيلعب في الدوري الفرنساوي، بس هو منين أصلًا؟",["إمارة موناكو","إيطاليا","سويسرا","بلجيكا"],0],
+  /* الكورة المصرية والأفريقية */
+  ["النادي الأهلي اتأسس سنة كام؟",["1907","1911","1920","1905"],0],
+  ["نادي الزمالك اتأسس سنة كام؟",["1907","1911","1913","1920"],1],
+  ["مصر كسبت كأس أمم أفريقيا كام مرة؟",["5 مرات","6 مرات","7 مرات","4 مرات"],2],
+  ["حسن شحاتة كسب مع مصر كأس أمم أفريقيا 3 مرات ورا بعض، كانوا سنين إيه؟",["2004 و2006 و2008","2006 و2008 و2010","2008 و2010 و2012","2002 و2004 و2006"],1],
+  ["محمد أبو تريكة كان نجم أنهي فريق مصري؟",["الزمالك","الأهلي","الإسماعيلي","المصري"],1],
+  ["عصام الحضري كان بيلعب في أنهي مركز؟",["مهاجم","وسط","حارس مرمى","مدافع"],2],
+  ["محمد صلاح من أنهي قرية في مصر؟",["نجريج","ميت عقبة","كفر الشيخ","طنطا"],0],
+  ["مين أكتر فريق كسب دوري أبطال أفريقيا في التاريخ؟",["الزمالك","الترجي","الأهلي","الوداد"],2],
+  ["لقب نادي الزمالك المشهور إيه؟",["الشياطين الحمر","الفارس الأبيض","القلعة الحمراء","سيد البلد"],1],
+  ["لقب النادي الأهلي المشهور إيه؟",["الفارس الأبيض","مدرسة الفن والهندسة","الشياطين الحمر","الأبيض الملكي"],2],
+  ["آخر مرة مصر كسبت كأس أمم أفريقيا كانت سنة كام؟",["2008","2010","2017","2019"],1],
+  ["محمود الخطيب أسطورة أنهي فريق؟",["الزمالك","الإسماعيلي","الأهلي","المقاولون"],2],
+  /* لاعيبة وقوانين */
+  ["ميسي كسب الكرة الذهبية (بالون دور) كام مرة؟",["6 مرات","7 مرات","8 مرات","5 مرات"],2],
+  ["كيليان مبابي بيلعب لمنتخب أنهي بلد؟",["بلجيكا","فرنسا","الكاميرون","الجزائر"],1],
+  ["إيرلينج هالاند من أنهي بلد؟",["الدنمارك","السويد","النرويج","آيسلندا"],2],
+  ["جود بيلينجهام بيلعب لمنتخب أنهي بلد؟",["ويلز","إنجلترا","اسكتلندا","أيرلندا"],1],
+  ["سون هيونج مين نجم منتخب أنهي بلد؟",["اليابان","الصين","كوريا الجنوبية","تايلاند"],2],
+  ["أشرف حكيمي بيلعب لمنتخب أنهي بلد؟",["الجزائر","تونس","المغرب","مصر"],2],
+  ["ضربة الجزاء بتتشاط من على بعد كام متر من الجول؟",["9 متر","11 متر","13 متر","16 متر"],1],
+  ["الوقت الإضافي في ماتشات خروج المغلوب بيبقى كام دقيقة؟",["20 دقيقة","30 دقيقة","40 دقيقة","15 دقيقة"],1],
+  ["الهاتريك يعني اللاعب جاب كام جول في الماتش؟",["جولين","3 أجوال","4 أجوال","5 أجوال"],1],
+  ["«كلين شيت» معناها إيه؟",["الفريق كسب بفرق كبير","الحارس ما دخلش فيه أجوال","اللاعب ما خدش إنذارات","الماتش خلص تعادل"],1],
+  ["تقنية VAR بتستخدم في إيه؟",["قياس سرعة اللاعيبة","مراجعة القرارات التحكيمية بالفيديو","حساب الاستحواذ","تحديد التبديلات"],1],
+  ["اللاعب اللي بياخد كارت أحمر بيحصل له إيه؟",["بيتوقف ماتش واحد بس","بيطرد من الماتش وفريقه بيكمل ناقص","بيتغير بلاعب تاني","بياخد إنذار شفوي"],1],
+  ["ينفع تجيب جول مباشرة من ضربة ركنية؟",["لأ، لازم حد يلمسها","أيوه، ينفع","بس في الوقت الإضافي","بس لو الحارس لمسها"],1],
+  ["حارس المرمى يقدر يمسك الكورة بإيده لو زميله رجعها له بقصده برجله؟",["أيوه عادي","لأ، دي مخالفة وبتتحسب ضربة حرة غير مباشرة","بس بره منطقة الجزاء","بس في آخر الماتش"],1]
+];
+
+function quizShuffle(arr, rng){
+  const a = arr.slice(), rand = rng || Math.random;
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rand() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+/* صح = 10 نقط + بونص على قد الثواني اللي فاضلة (لحد 15)، غلط/وقت خلص = صفر */
+function quizScore(correct, remainingMs){
+  if(!correct) return 0;
+  return 10 + Math.min(15, Math.max(0, Math.ceil(remainingMs / 1000)));
+}
+/* بيوزع أسئلة مختلفة على كل لاعب من غير تكرار جوه نفس التحدي */
+function quizBuildMatch(playerCount, perPlayer, rng){
+  const picked = quizShuffle(QUIZ_QUESTIONS.map((_, i) => i), rng).slice(0, playerCount * perPlayer);
+  const hands = [];
+  for(let p = 0; p < playerCount; p++){
+    hands.push(picked.slice(p * perPlayer, (p + 1) * perPlayer).map(qi => {
+      const q = QUIZ_QUESTIONS[qi];
+      const opts = quizShuffle(q[1].map((text, i) => ({text, ok: i === q[2]})), rng);
+      return {q: q[0], opts: opts.map(o => o.text), correct: opts.findIndex(o => o.ok)};
+    }));
+  }
+  return hands;
+}
+function quizWinners(players){
+  const top = Math.max.apply(null, players.map(p => p.score));
+  return players.filter(p => p.score === top);
+}
+
+if(typeof document !== "undefined" && document.getElementById("gameBtn")){
+  const G = {
+    setupCount: 2, setupPer: 5, names: ["","","",""],
+    players: [], hands: [], turn: 0, qIdx: 0,
+    answered: false, deadline: 0, timerInt: null, nextTimeout: null
+  };
+  const gqBody = () => $("gameBody");
+  function gqClearTimers(){
+    if(G.timerInt){ clearInterval(G.timerInt); G.timerInt = null; }
+    if(G.nextTimeout){ clearTimeout(G.nextTimeout); G.nextTimeout = null; }
+  }
+  function gqBoard(){
+    return `<div class="gq-board">` + G.players.map((p, i) =>
+      `<div class="gq-chip ${i === G.turn ? "current" : ""}">
+         <div class="gq-pname">${QUIZ_AVATARS[i]} ${esc(p.name)}</div>
+         <div class="gq-pscore">${p.score}</div>
+         ${i === G.turn ? `<div class="gq-turn">▶ دوره دلوقتي</div>` : ""}
+       </div>`).join("") + `</div>`;
+  }
+  function gqSetup(){
+    gqClearTimers();
+    const nameRows = Array.from({length: G.setupCount}, (_, i) =>
+      `<div class="gq-name"><span class="gq-avatar">${QUIZ_AVATARS[i]}</span>
+         <input id="gqName${i}" maxlength="20" placeholder="اسم اللاعب ${i + 1}" value="${esc(G.names[i] || "")}" autocomplete="off">
+       </div>`).join("");
+    gqBody().innerHTML = `
+      <div class="gq-card">
+        <h3>👥 كام لاعب هيلعب؟</h3>
+        <div class="gq-seg" id="gqCountSeg">
+          ${[2,3,4].map(n => `<button data-count="${n}" class="${G.setupCount === n ? "active" : ""}">${n} لاعيبة</button>`).join("")}
+        </div>
+        <h3>✍️ أسماء اللاعيبة</h3>
+        <div class="gq-names">${nameRows}</div>
+        <h3>❓ كل لاعب يجاوب على كام سؤال؟</h3>
+        <div class="gq-seg" id="gqPerSeg">
+          ${[5,10].map(n => `<button data-per="${n}" class="${G.setupPer === n ? "active" : ""}">${n} أسئلة</button>`).join("")}
+        </div>
+        <p class="gq-sub">⏱️ كل سؤال ليه 15 ثانية. الإجابة الصح بـ10 نقط + بونص على قد سرعتك، والغلط بصفر. كل لاعب بياخد دوره على نفس الموبايل، فمرروا الموبايل لبعض ومحدش يبص على أسئلة غيره 😉</p>
+        <button class="gq-main" id="gqStart">🚀 ابدأ التحدي</button>
+      </div>`;
+    const saveNames = () => {
+      for(let i = 0; i < G.setupCount; i++){
+        const el = $("gqName" + i);
+        if(el) G.names[i] = el.value;
+      }
+    };
+    gqBody().querySelectorAll("#gqCountSeg button").forEach(b => b.onclick = () => {
+      saveNames(); G.setupCount = Number(b.dataset.count); gqSetup();
+    });
+    gqBody().querySelectorAll("#gqPerSeg button").forEach(b => b.onclick = () => {
+      saveNames(); G.setupPer = Number(b.dataset.per); gqSetup();
+    });
+    $("gqStart").onclick = () => { saveNames(); gqStartMatch(); };
+  }
+  function gqStartMatch(){
+    G.players = Array.from({length: G.setupCount}, (_, i) => ({
+      name: (G.names[i] || "").trim() || ("لاعب " + (i + 1)),
+      score: 0, correct: 0
+    }));
+    G.hands = quizBuildMatch(G.setupCount, G.setupPer);
+    G.turn = 0; G.qIdx = 0;
+    gqPass();
+  }
+  function gqPass(){
+    gqClearTimers();
+    const p = G.players[G.turn];
+    gqBody().innerHTML = gqBoard() + `
+      <div class="gq-card gq-pass">
+        <div class="gq-big">${QUIZ_AVATARS[G.turn]}</div>
+        <h3>دورك يا ${esc(p.name)}!</h3>
+        <p class="gq-sub">خد الموبايل واستعد… ${G.setupPer} أسئلة، كل سؤال 15 ثانية ⚡</p>
+        <button class="gq-main" id="gqGo">🎯 أنا جاهز، ابدأ</button>
+      </div>`;
+    $("gqGo").onclick = () => { G.qIdx = 0; gqQuestion(); };
+  }
+  function gqQuestion(){
+    gqClearTimers();
+    G.answered = false;
+    const p = G.players[G.turn];
+    const item = G.hands[G.turn][G.qIdx];
+    gqBody().innerHTML = gqBoard() + `
+      <div class="gq-card">
+        <div class="gq-progress">
+          <span>${QUIZ_AVATARS[G.turn]} ${esc(p.name)} — سؤال ${G.qIdx + 1} من ${G.setupPer}</span>
+          <span>⏱️ <span class="num" id="gqSecs">15</span> ثانية</span>
+        </div>
+        <div class="gq-timerwrap"><div class="gq-timerbar" id="gqBar"></div></div>
+        <div class="gq-question">${esc(item.q)}</div>
+        <div class="gq-opts">
+          ${item.opts.map((o, i) => `<button class="gq-opt" data-i="${i}">${esc(o)}</button>`).join("")}
+        </div>
+        <div class="gq-feedback" id="gqFeedback"></div>
+      </div>`;
+    gqBody().querySelectorAll(".gq-opt").forEach(b => b.onclick = () => gqAnswer(Number(b.dataset.i)));
+    G.deadline = Date.now() + QUIZ_TIME_MS;
+    G.timerInt = setInterval(() => {
+      const left = G.deadline - Date.now();
+      const bar = $("gqBar"), secs = $("gqSecs");
+      if(bar){
+        bar.style.width = Math.max(0, left / QUIZ_TIME_MS * 100) + "%";
+        bar.classList.toggle("low", left <= 5000);
+      }
+      if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
+      if(left <= 0) gqAnswer(-1);
+    }, 100);
+  }
+  function gqAnswer(picked){
+    if(G.answered) return;
+    G.answered = true;
+    const remaining = G.deadline - Date.now();
+    gqClearTimers();
+    const p = G.players[G.turn];
+    const item = G.hands[G.turn][G.qIdx];
+    const correct = picked === item.correct;
+    const points = quizScore(correct, remaining);
+    if(correct){ p.score += points; p.correct++; }
+    gqBody().querySelectorAll(".gq-opt").forEach((b, i) => {
+      b.disabled = true;
+      if(i === item.correct) b.classList.add("correct");
+      else if(i === picked) b.classList.add("wrong");
+    });
+    const fb = $("gqFeedback");
+    if(fb){
+      fb.className = "gq-feedback " + (correct ? "good" : "bad");
+      fb.textContent = correct ? `✅ صح يا وحش! +${points} نقطة`
+        : picked === -1 ? "⏰ الوقت خلص! الإجابة الصح متعلمة بالأخضر"
+        : "❌ غلط! الإجابة الصح متعلمة بالأخضر";
+    }
+    const board = gqBody().querySelector(".gq-board");
+    if(board) board.outerHTML = gqBoard();
+    G.nextTimeout = setTimeout(() => {
+      G.qIdx++;
+      if(G.qIdx < G.setupPer){ gqQuestion(); return; }
+      G.turn++;
+      if(G.turn < G.players.length) gqPass();
+      else gqEnd();
+    }, 1900);
+  }
+  function gqEnd(){
+    gqClearTimers();
+    G.turn = -1;
+    const winners = quizWinners(G.players);
+    const ranked = G.players.map((p, i) => ({...p, idx: i}))
+      .sort((a, b) => b.score - a.score || b.correct - a.correct);
+    const medals = ["🥇","🥈","🥉","4️⃣"];
+    const headline = winners.length > 1
+      ? `🤝 تعادل! ${winners.map(w => esc(w.name)).join(" و")} في الصدارة`
+      : `🏆 ${esc(winners[0].name)} كسب التحدي!`;
+    gqBody().innerHTML = `
+      <div class="gq-card gq-winner">
+        <div class="gq-big">${winners.length > 1 ? "🤝" : "🏆"}</div>
+        <h3>${headline}</h3>
+        <p class="gq-sub">النتيجة النهائية بعد ${G.setupPer} أسئلة لكل لاعب</p>
+        <div class="gq-rank">
+          ${ranked.map((p, r) => `
+            <div class="gq-row ${r === 0 ? "first" : ""}">
+              <span class="gq-medal">${medals[r]}</span>
+              <span class="gq-rname">${QUIZ_AVATARS[p.idx]} ${esc(p.name)}</span>
+              <span class="gq-rmeta">✅ ${p.correct} من ${G.setupPer}</span>
+              <span class="gq-rscore">${p.score}</span>
+            </div>`).join("")}
+        </div>
+        <button class="gq-main" id="gqAgain">🔁 العب تاني بنفس اللاعيبة</button>
+        <button class="gq-alt" id="gqNew">🎮 تحدي جديد</button>
+        <button class="gq-alt" id="gqDone">✕ اقفل وارجع للنتائج</button>
+      </div>`;
+    $("gqAgain").onclick = () => gqStartMatch();
+    $("gqNew").onclick = () => gqSetup();
+    $("gqDone").onclick = () => gqClose();
+  }
+  function gqOpen(){
+    $("gameOverlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    gqSetup();
+  }
+  function gqClose(){
+    gqClearTimers();
+    $("gameOverlay").hidden = true;
+    document.body.style.overflow = "";
+  }
+  $("gameBtn").onclick = gqOpen;
+  $("gameClose").onclick = gqClose;
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape" && !$("gameOverlay").hidden) gqClose();
+  });
+}
+/* QUIZ-GAME-END */
 </script>
 </body>
 </html>
