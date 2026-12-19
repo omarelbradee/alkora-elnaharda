@@ -9,6 +9,13 @@
 <meta property="og:description" content="نتائج وأهداف وأخبار الدوريات الكبرى لحظة بلحظة">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#071a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الكورة النهاردة">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --navy:#071a2e; --navy2:#0b2745; --green:#00c853; --green2:#00e676;
@@ -153,6 +160,9 @@ td.pts{font-weight:900;color:var(--gold)}
 footer{border-top:1px solid var(--border);padding:26px 16px 34px;text-align:center;color:var(--muted)}
 footer .fb-btn{margin:0 0 14px}
 .powered{font-weight:700;color:var(--text)}
+.install-btn{margin-top:14px;background:var(--green);color:#04150a;border:0;padding:11px 22px;border-radius:999px;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer;transition:.2s}
+.install-btn:hover{background:var(--green2);transform:translateY(-1px)}
+.install-btn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -172,6 +182,7 @@ footer .fb-btn{margin:0 0 14px}
     <h1>كل الكورة الأوروبية <em>في مكان واحد</em> 🔥</h1>
     <p>الدوري الإنجليزي، الإسباني، الإيطالي، الألماني، الفرنساوي ودوري أبطال أوروبا — نتائج لايف، أهداف، مواعيد بتوقيت القاهرة، ترتيب وآخر الأخبار. الصفحة بتتحدث لوحدها كل دقيقة.</p>
     <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
+    <button class="install-btn" id="installBtn" hidden>📱 ثبّت «الكورة النهاردة» كتطبيق على موبايلك</button>
   </div>
 
   <div class="controls">
@@ -822,6 +833,24 @@ try {
     document.body.appendChild(px);
   }
 } catch (e) { /* counter must never break the page */ }
+/* installable app (PWA) */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installPrompt = e;
+  $("installBtn").hidden = false;
+});
+$("installBtn").onclick = async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice.catch(() => {});
+  installPrompt = null;
+  $("installBtn").hidden = true;
+};
+window.addEventListener("appinstalled", () => { $("installBtn").hidden = true; });
 </script>
 </body>
 </html>
