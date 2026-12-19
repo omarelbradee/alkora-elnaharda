@@ -418,6 +418,31 @@ footer .fb-btn{margin:0 0 14px}
 .game-card p{font-size:.88rem}
 .gc-chip{font-size:.7rem;padding:2px 9px}
 @media(max-width:560px){.gq-question{font-size:1.45rem}.dr-starname{font-size:1.9rem}.gq-turnline{font-size:1.3rem}}
+
+/* ---------- online draft + chat ---------- */
+.dr-roomcode{font-size:2.6rem;font-weight:900;letter-spacing:.28em;direction:ltr;color:var(--gold);margin:8px 0 2px}
+.dr-online-status{position:sticky;top:64px;z-index:6;background:rgba(0,200,83,.16);border:1px solid var(--green);color:var(--text);border-radius:14px;padding:10px 14px;margin-top:10px;font-weight:800;text-align:center;line-height:1.7}
+.dr-online-status.err{background:rgba(255,61,71,.16);border-color:var(--red)}
+.dr-online-status[hidden]{display:none}
+.gq-main:disabled{opacity:.55;cursor:default}
+.dr-chat-btn{position:fixed;bottom:18px;inset-inline-end:18px;z-index:220;background:var(--green);color:#04150a;border:0;border-radius:999px;padding:14px 20px;font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.dr-chat-btn[hidden]{display:none}
+.dr-chat-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:999px;background:var(--red);color:#fff;font-size:.78rem;padding:0 6px;margin-inline-start:6px}
+.dr-chat-badge[hidden]{display:none}
+.dr-chat-panel{position:fixed;bottom:84px;inset-inline-end:14px;z-index:221;width:min(92vw,380px);height:min(70vh,520px);display:flex;flex-direction:column;background:#0a1f38;border:1px solid var(--border);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);overflow:hidden}
+.dr-chat-panel[hidden]{display:none}
+.dr-chat-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);font-weight:900}
+.dr-chat-top button{background:rgba(255,255,255,.1);color:var(--text);border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
+.dr-chat-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.dr-chat-msg{max-width:85%;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;line-height:1.6;overflow-wrap:anywhere;align-self:flex-start}
+.dr-chat-msg.mine{background:rgba(0,200,83,.25);align-self:flex-end}
+.dr-chat-msg.system{background:none;color:var(--muted);font-size:.8rem;text-align:center;align-self:center}
+.dr-chat-head{display:flex;gap:8px;align-items:baseline;font-size:.75rem;color:var(--muted);margin-bottom:2px}
+.dr-chat-head b{color:var(--gold);font-size:.82rem}
+.dr-chat-row{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border)}
+.dr-chat-row input{flex:1;min-width:0;background:var(--navy2);border:1px solid var(--border);border-radius:12px;padding:12px;color:var(--text);font-family:inherit;font-size:1rem;outline:none}
+.dr-chat-row input:focus{border-color:var(--green)}
+.dr-chat-row button{background:var(--green);color:#04150a;border:0;border-radius:12px;padding:0 18px;font-family:inherit;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -454,7 +479,7 @@ footer .fb-btn{margin:0 0 14px}
         <div class="gc-icon">⚽</div>
         <h3>درافت الأساطير</h3>
         <p>الأقرب للإجابة ياخد النجم.</p>
-        <div class="gc-chips"><span class="gc-chip">👥 2-4 / 🤖</span><span class="gc-chip">👕 فريق 5-11</span></div>
+        <div class="gc-chips"><span class="gc-chip">👥 2-4 / 🤖</span><span class="gc-chip">🌐 أونلاين</span><span class="gc-chip">👕 فريق 5-11</span></div>
         <button class="gc-play" id="draftBtn">▶️ العب</button>
       </div>
     </div>
@@ -524,7 +549,17 @@ footer .fb-btn{margin:0 0 14px}
       <div class="gq-title">⚽ درافت <span>الأساطير</span></div>
       <button class="gq-close" id="draftClose" aria-label="اقفل اللعبة">✕</button>
     </div>
+    <div class="dr-online-status" id="drOnlineStatus" hidden></div>
     <div id="draftBody"></div>
+  </div>
+  <button class="dr-chat-btn" id="drChatBtn" hidden>💬 الشات<span class="dr-chat-badge" id="drChatBadge" hidden></span></button>
+  <div class="dr-chat-panel" id="drChatPanel" hidden>
+    <div class="dr-chat-top"><span>💬 شات الأوضة</span><button id="drChatClose" aria-label="اقفل الشات">✕</button></div>
+    <div class="dr-chat-list" id="drChatList"></div>
+    <div class="dr-chat-row">
+      <input id="drChatInput" maxlength="300" placeholder="اكتب رسالة لصاحبك…" autocomplete="off">
+      <button id="drChatSend">ابعت</button>
+    </div>
   </div>
 </div>
 
@@ -3021,6 +3056,236 @@ function draftAiAnswer(question, options, correctIdx, diff, rng, decisive){
   return {value: guess, time: time};
 }
 
+
+/* ---------- أونلاين: محرك ماتش لاعبين (المضيف هو المرجع) ----------
+   المحرك ده نقي (من غير DOM) عشان يشتغل عند المضيف بس، والضيف بيستقبل
+   لقطات حالة عامة مفيهاش الإجابة الصح قبل الكشف. الاتصال نفسه Peer-to-Peer
+   بـ PeerJS في واجهة اللعبة تحت. */
+const DRAFT_ONLINE_PREFIX = "alkora-draft-";
+const DRAFT_ONLINE_CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+function draftOnlineMakeCode(rng){
+  const rand = rng || Math.random;
+  let code = "";
+  for(let i = 0; i < 6; i++)
+    code += DRAFT_ONLINE_CODE_CHARS[Math.floor(rand() * DRAFT_ONLINE_CODE_CHARS.length)];
+  return code;
+}
+function draftOnlineNormalizeCode(raw){
+  const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(code) ? code : "";
+}
+function draftOnlinePeerId(code){
+  return DRAFT_ONLINE_PREFIX + String(code || "").toLowerCase();
+}
+function draftOnlineChatMessage(name, text, ts){
+  const clean = String(text || "").trim().slice(0, 300);
+  if(!clean) return null;
+  return {type: "chat", name: String(name || "لاعب").trim().slice(0, 20) || "لاعب",
+          text: clean, ts: ts || Date.now()};
+}
+function draftOnlineCreateMatch(names, teamSize){
+  const size = Math.min(11, Math.max(5, Number(teamSize) || 5));
+  return {
+    phase: "lobby", teamSize: size, formation: draftFormation(size), round: 0,
+    players: [0, 1].map(i => ({
+      name: String((names && names[i]) || "").trim().slice(0, 20) || ("لاعب " + (i + 1)),
+      team: [], coins: 0, teamSize: size
+    })),
+    usedQ: [], lastCat: null, taken: [], ladder: [], star: null,
+    question: null, options: [], correctIdx: -1, kind: "main", qid: 0,
+    guesses: [], mainGuesses: [], segments: [], tieAsked: 0,
+    reveal: null, allocated: false
+  };
+}
+function draftOnlineSetQuestion(S, q, kind){
+  S.question = q; S.kind = kind; S.qid++; S.guesses = [];
+  S.usedQ.push(q.q); S.lastCat = q.c;
+  if(q.t === "m"){
+    const shuffled = quizShuffle(q.o.map((text, i) => ({text: text, correct: i === q.a})));
+    S.options = shuffled.map(o => o.text);
+    S.correctIdx = shuffled.findIndex(o => o.correct);
+  } else { S.options = []; S.correctIdx = -1; }
+  S.phase = "question";
+}
+function draftOnlineStartRound(S){
+  const pos = S.formation[S.round];
+  S.ladder = draftLadder(pos.key, 2, new Set(S.taken));
+  S.star = S.ladder[0];
+  S.allocated = false; S.tieAsked = 0; S.segments = []; S.mainGuesses = [];
+  const q = draftPickQuestion(S.star, new Set(S.usedQ), S.lastCat);
+  draftOnlineSetQuestion(S, q, "main");
+  return S;
+}
+function draftOnlineStartMatch(S){
+  S.round = 0; S.usedQ = []; S.lastCat = null; S.taken = [];
+  S.players.forEach(p => { p.team = []; p.coins = 0; });
+  return draftOnlineStartRound(S);
+}
+function draftOnlineCorrectText(q){
+  return q.t === "n" ? (q.a + " " + q.u) : q.o[q.a];
+}
+function draftOnlineRows(S, guesses, q, ranked, options){
+  const byPlayer = {};
+  guesses.forEach(g => { byPlayer[g.player] = g; });
+  return ranked.map(idx => {
+    const g = byPlayer[idx];
+    let shown, meta;
+    if(q.t === "n"){
+      shown = (!g || g.value === null) ? "مفيش إجابة ⏰" : g.value + " " + q.u;
+      meta = (!g || g.value === null) ? "" :
+        (g.value === q.a ? "🎯 بالظبط" : "فرق " + Math.abs(g.value - q.a));
+    } else {
+      shown = (!g || g.value === null) ? "مفيش إجابة ⏰" : (options || S.options)[g.value];
+      meta = (g && g.value === (q === S.mainQuestion ? S.mainCorrectIdx : S.correctIdx))
+        ? "✅ " + ((g.time || 0) / 1000).toFixed(1) + "ث" : "❌";
+    }
+    return {idx: idx, shown: shown, meta: meta};
+  });
+}
+function draftOnlineAllocate(S){
+  const ranked = S.segments.reduce((acc, seg) => acc.concat(seg), []);
+  const q = S.mainQuestion;
+  const gains = draftCoinGains(ranked, S.mainGuesses, q, S.mainCorrectIdx);
+  if(!S.allocated){
+    ranked.forEach((idx, rank) => {
+      const card = S.ladder[rank];
+      S.players[idx].team[S.round] = card;
+      if(S.taken.indexOf(card[0]) < 0) S.taken.push(card[0]);
+      S.players[idx].coins += gains[idx] || 0;
+    });
+    S.allocated = true;
+  }
+  const rows = draftOnlineRows(S, S.mainGuesses, q, ranked, S.mainOptions).map((r, rank) =>
+    Object.assign({}, r, {card: S.ladder[rank], gain: gains[r.idx] || 0}));
+  const winner = ranked[0];
+  S.reveal = {
+    kind: "round", correct: draftOnlineCorrectText(q), fact: q.f || "",
+    winner: winner, rows: rows,
+    exact: q.t === "n" && S.mainGuesses.some(g => g.player === winner && g.value === q.a),
+    last: S.round >= S.formation.length - 1
+  };
+  S.phase = "reveal";
+}
+function draftOnlineEvaluate(S){
+  if(S.kind === "main"){
+    S.mainQuestion = S.question; S.mainCorrectIdx = S.correctIdx; S.mainOptions = S.options.slice();
+    S.mainGuesses = S.guesses.slice();
+    S.segments = draftSplitSegments([0, 1], S.guesses, S.question, S.correctIdx);
+    if(S.segments.some(seg => seg.length > 1)){
+      S.reveal = {kind: "tie", correct: draftOnlineCorrectText(S.question),
+        fact: S.question.f || "", msg: "⚖️ تعادل!",
+        rows: draftOnlineRows(S, S.guesses, S.question, [0, 1])};
+      S.phase = "tieIntro";
+    } else draftOnlineAllocate(S);
+    return;
+  }
+  /* سؤال فايصل رقمي: الأقرب يحسم، ولو لسه تعادل سؤال فايصل تاني */
+  const seg = S.segments.find(s => s.length > 1) || [0, 1];
+  const sub = draftSplitSegments(seg, S.guesses, S.question, S.correctIdx);
+  let capped = false;
+  if(sub.length === 1 && S.tieAsked >= DRAFT_TIE_MAX){
+    capped = true;
+    const byPlayer = {}, mainBy = {};
+    S.guesses.forEach(g => { byPlayer[g.player] = g; });
+    S.mainGuesses.forEach(g => { mainBy[g.player] = g; });
+    const ordered = seg.slice().sort((a, b) =>
+      ((byPlayer[a] || {}).time || 0) - ((byPlayer[b] || {}).time || 0) ||
+      ((mainBy[a] || {}).time || 0) - ((mainBy[b] || {}).time || 0));
+    S.segments = S.segments.flatMap(s => s === seg ? ordered.map(i => [i]) : [s]);
+  } else {
+    S.segments = S.segments.flatMap(s => s === seg ? sub : [s]);
+  }
+  const stillTied = S.segments.some(s => s.length > 1);
+  if(stillTied){
+    S.reveal = {kind: "tie", correct: draftOnlineCorrectText(S.question),
+      fact: S.question.f || "", msg: "⚖️ لسه تعادل!",
+      rows: draftOnlineRows(S, S.guesses, S.question, seg)};
+    S.phase = "tieIntro";
+  } else if(capped){
+    /* بنعرض نتيجة الفايصل وبعدين التوزيع في الخطوة الجاية */
+    S.reveal = {kind: "tieDone", correct: draftOnlineCorrectText(S.question),
+      fact: S.question.f || "", msg: "⏱️ الأسرع اتقدم",
+      rows: draftOnlineRows(S, S.guesses, S.question, seg)};
+    S.phase = "tieDone";
+  } else {
+    S.reveal = {kind: "tieDone", correct: draftOnlineCorrectText(S.question),
+      fact: S.question.f || "", msg: "✅ اتحسمت",
+      rows: draftOnlineRows(S, S.guesses, S.question,
+        S.segments.reduce((a, s) => a.concat(s), []))};
+    S.phase = "tieDone";
+  }
+}
+function draftOnlineSubmit(S, idx, value, time){
+  if(!S || S.phase !== "question" || (idx !== 0 && idx !== 1)) return false;
+  if(S.guesses.some(g => g.player === idx)) return false;
+  let v = value;
+  if(v !== null && v !== undefined){
+    if(S.question.t === "n"){
+      v = Number(v);
+      if(!isFinite(v)) return false;
+    } else {
+      v = Number(v);
+      if(!Number.isInteger(v) || v < 0 || v >= S.options.length) return false;
+    }
+  } else v = null;
+  S.guesses.push({player: idx, value: v, time: Math.max(0, Number(time) || 0)});
+  if(S.guesses.length >= 2) draftOnlineEvaluate(S);
+  return true;
+}
+function draftOnlineTimeout(S){
+  if(!S || S.phase !== "question") return false;
+  [0, 1].forEach(idx => {
+    if(!S.guesses.some(g => g.player === idx))
+      S.guesses.push({player: idx, value: null, time: DRAFT_GUESS_SECS * 1000});
+  });
+  draftOnlineEvaluate(S);
+  return true;
+}
+function draftOnlineNext(S){
+  if(!S) return false;
+  if(S.phase === "tieIntro"){
+    const q = draftTieQuestion(S.star, S.formation[S.round].key, S.tieAsked,
+      null, new Set(S.usedQ), S.lastCat);
+    S.tieAsked++;
+    draftOnlineSetQuestion(S, q, "tie");
+    return true;
+  }
+  if(S.phase === "tieDone"){ draftOnlineAllocate(S); return true; }
+  if(S.phase === "reveal"){
+    if(S.round >= S.formation.length - 1){
+      const winners = draftWinners(S.players);
+      S.reveal = {kind: "final",
+        winners: S.players.map((p, i) => winners.indexOf(p) >= 0 ? i : -1).filter(i => i >= 0),
+        ranked: S.players.map((p, i) => ({idx: i, score: draftFinalScore(p)}))
+          .sort((a, b) => b.score.total - a.score.total)};
+      S.phase = "final";
+    } else {
+      S.round++;
+      draftOnlineStartRound(S);
+    }
+    return true;
+  }
+  return false;
+}
+/* لقطة عامة للضيف: مفيهاش إجابة صح ولا correctIdx قبل الكشف أبدًا */
+function draftOnlinePublicState(S){
+  const pos = S.formation[S.round] || S.formation[0];
+  return {
+    type: "state", phase: S.phase, teamSize: S.teamSize, round: S.round,
+    formation: S.formation, pos: pos,
+    players: S.players.map(p => ({name: p.name, coins: p.coins, team: p.team})),
+    ladder: S.ladder, star: S.star, kind: S.kind, qid: S.qid,
+    secs: DRAFT_GUESS_SECS,
+    question: S.phase === "question" && S.question
+      ? {q: S.question.q, t: S.question.t, u: S.question.u || "", options: S.options.slice()}
+      : null,
+    answered: [0, 1].map(i => S.guesses.some(g => g.player === i)),
+    reveal: (S.phase === "reveal" || S.phase === "tieIntro" ||
+             S.phase === "tieDone" || S.phase === "final") ? S.reveal : null
+  };
+}
+
+
 if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   const D = {
     setupCount: 2, setupTeamSize: 5, teamSize: 5, formation: draftFormation(5),
@@ -3093,6 +3358,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <div class="gq-seg" id="drCountSeg">
           <button data-count="1" class="${D.setupCount === 1 ? "active" : ""}">🤖 لوحدي ضد الكمبيوتر</button>
           ${[2,3,4].map(n => `<button data-count="${n}" class="${D.setupCount === n ? "active" : ""}">👥 ${n} لاعيبة</button>`).join("")}
+          <button data-count="online">🌐 أونلاين ضد صاحبك</button>
         </div>
         ${D.setupCount === 1 ? `
         <div class="gq-mini" style="margin-bottom:6px">مستوى الروبوت</div>
@@ -3119,6 +3385,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
           🔢 الإصابة المباشرة في السؤال الأساسي 🎯 <b>+10 عملات</b>، والأول +3 عملات، وفي الاختيار أسرع إجابة صح +5 عملات. عندك ${DRAFT_GUESS_SECS} ثانية في دورك.<br>
           🧪 <b>كيمياء الفريق:</b> +1 على كل اتنين من نفس الجنسية و+1 على كل اتنين من نفس النادي (لحد حجم الفريق +1، يعني فريق 11 ممكن يوصل +12).<br>
           🏆 النتيجة = مجموع تقييمات فريقك كله + الكيمياء + العملات÷10.<br>
+          🌐 <b>أونلاين؟</b> اعمل أوضة وابعت الكود أو لينك الدعوة لصاحبك، وكل واحد يجاوب من موبايله وفيه شات بينكم أثناء اللعب.<br>
           🤖 <b>لوحدك؟</b> العب ضد <b>الروبوت الكروي</b> واختار مستواه: سهل أو متوسط أو صعب — هو بيخمّن زي البني آدمين، وممكن تكسبه لو تعرف النجوم أكتر منه!
         </div>` : ""}
       </div>`;
@@ -3129,7 +3396,9 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       }
     };
     drBody().querySelectorAll("#drCountSeg button").forEach(b => b.onclick = () => {
-      saveNames(); D.setupCount = Number(b.dataset.count); drSetup();
+      saveNames();
+      if(b.dataset.count === "online"){ ON.myName = (D.names[0] || "").trim(); onSetup(); return; }
+      D.setupCount = Number(b.dataset.count); drSetup();
     });
     drBody().querySelectorAll("#drAiSeg button").forEach(b => b.onclick = () => {
       saveNames(); D.aiDiff = b.dataset.diff; drSetup();
@@ -3504,12 +3773,711 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     $("drNew").onclick = drSetup;
     $("drDone").onclick = drClose;
   }
+  /* ---------- أونلاين ضد صاحبك + شات (PeerJS / WebRTC) ---------- */
+  const ON = {
+    active: false, role: null, peer: null, conn: null, code: "", myIdx: 0,
+    myName: "", oppName: "", teamSize: 5, tab: "create", joinCode: "",
+    engine: null, view: null, connected: false, guestConnected: false,
+    status: "", error: "", busy: false, leaving: false, connectTimer: null,
+    timerInt: null, hostTimeout: null, deadline: 0, seenQid: -1, myAnswered: false,
+    chat: [], chatOpen: false, unread: 0, rematchRequested: false, retries: 0, gen: 0, questionStart: 0
+  };
+  let peerJsPromise = null;
+  function onLoadPeerJs(){
+    if(window.Peer) return Promise.resolve(window.Peer);
+    if(peerJsPromise) return peerJsPromise;
+    peerJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      const timer = setTimeout(() => reject(new Error("timeout")), 12000);
+      s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+      s.onload = () => { clearTimeout(timer); window.Peer ? resolve(window.Peer) : reject(new Error("no-peer")); };
+      s.onerror = () => { clearTimeout(timer); reject(new Error("load")); };
+      document.head.appendChild(s);
+    }).catch(err => { peerJsPromise = null; throw err; });
+    return peerJsPromise;
+  }
+  function onSetStatus(msg, isError){
+    ON.status = msg || ""; ON.error = isError ? (msg || "") : "";
+    const el = $("drOnlineStatus");
+    if(el){
+      el.hidden = !msg;
+      el.textContent = msg || "";
+      el.classList.toggle("err", !!isError);
+    }
+  }
+  function onChatShow(show){
+    const btn = $("drChatBtn"), panel = $("drChatPanel");
+    if(btn) btn.hidden = !show;
+    if(panel && !show){ panel.hidden = true; ON.chatOpen = false; }
+  }
+  function onChatBadge(){
+    const b = $("drChatBadge");
+    if(!b) return;
+    b.hidden = !ON.unread;
+    b.textContent = ON.unread > 9 ? "9+" : String(ON.unread);
+  }
+  function onChatRender(){
+    const list = $("drChatList");
+    if(!list) return;
+    list.textContent = "";
+    ON.chat.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "dr-chat-msg" + (m.mine ? " mine" : "") + (m.system ? " system" : "");
+      if(!m.system){
+        const head = document.createElement("div");
+        head.className = "dr-chat-head";
+        const who = document.createElement("b"); who.textContent = m.name;
+        const when = document.createElement("span");
+        when.textContent = new Date(m.ts).toLocaleTimeString("ar-EG",
+          {hour: "numeric", minute: "2-digit"});
+        head.append(who, when); row.appendChild(head);
+      }
+      const body = document.createElement("div");
+      body.textContent = m.text;
+      row.appendChild(body);
+      list.appendChild(row);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+  function onChatAdd(name, text, ts, mine, system){
+    ON.chat.push({name: name, text: text, ts: ts || Date.now(), mine: !!mine, system: !!system});
+    if(ON.chat.length > 200) ON.chat.splice(0, ON.chat.length - 200);
+    if(!ON.chatOpen && !mine){ ON.unread++; onChatBadge(); }
+    onChatRender();
+  }
+  function onChatSend(){
+    const input = $("drChatInput");
+    if(!input) return;
+    const msg = draftOnlineChatMessage(ON.myName, input.value);
+    if(!msg) return;
+    if(!ON.conn || !ON.conn.open){
+      onSetStatus("الشات مش متصل دلوقتي — استنى الاتصال يرجع.", true);
+      return;
+    }
+    ON.conn.send(msg);
+    onChatAdd(ON.myName, msg.text, msg.ts, true, false);
+    input.value = "";
+    input.focus();
+  }
+  function onClearOnlineTimers(){
+    if(ON.timerInt){ clearInterval(ON.timerInt); ON.timerInt = null; }
+    if(ON.hostTimeout){ clearTimeout(ON.hostTimeout); ON.hostTimeout = null; }
+    if(ON.connectTimer){ clearTimeout(ON.connectTimer); ON.connectTimer = null; }
+  }
+  function onResetOnline(){
+    onClearOnlineTimers();
+    Object.assign(ON, {active: false, role: null, peer: null, conn: null, code: "",
+      engine: null, view: null, connected: false, guestConnected: false, busy: false,
+      leaving: false, seenQid: -1, myAnswered: false, chat: [], unread: 0,
+      rematchRequested: false, retries: 0, oppName: ""});
+    onChatShow(false); onChatBadge(); onChatRender(); onSetStatus("");
+  }
+  function onLeave(toSetup){
+    ON.gen++;
+    if(ON.conn && ON.conn.open){ try { ON.conn.send({type: "bye"}); } catch(e){} }
+    ON.leaving = true;
+    try { if(ON.conn) ON.conn.close(); } catch(e){}
+    try { if(ON.peer) ON.peer.destroy(); } catch(e){}
+    onResetOnline();
+    if(toSetup) drSetup();
+  }
+  function onRoomLink(){
+    return location.origin + location.pathname + "?room=" + ON.code;
+  }
+  async function onCopy(text, label){
+    try {
+      await navigator.clipboard.writeText(text);
+      onSetStatus("اتنسخ " + label + " ✅ ابعته لصاحبك.");
+    } catch(e){
+      window.prompt("انسخ " + label + ":", text);
+    }
+  }
+  function onSetup(prefillCode){
+    drClearTimers();
+    if(prefillCode){ ON.tab = "join"; ON.joinCode = prefillCode; }
+    if(!ON.myName) ON.myName = (D.names[0] || "").trim();
+    ON.teamSize = D.setupTeamSize || 5;
+    const isCreate = ON.tab === "create";
+    drBody().innerHTML = `
+      <div class="gq-card">
+        <div class="gq-step"><span class="gq-stepno">🌐</span><h3>أونلاين ضد صاحبك</h3></div>
+        <div class="gq-seg" id="onTabSeg">
+          <button data-tab="create" ${ON.busy ? "disabled" : ""} class="${isCreate ? "active" : ""}">🏠 اعمل أوضة</button>
+          <button data-tab="join" ${ON.busy ? "disabled" : ""} class="${!isCreate ? "active" : ""}">🔑 ادخل بكود</button>
+        </div>
+        <div class="gq-names">
+          <div class="gq-name"><span class="gq-avatar">🦁</span>
+            <input id="onName" maxlength="20" placeholder="اسمك" value="${esc(ON.myName)}" autocomplete="off">
+          </div>
+          ${isCreate ? "" : `
+          <div class="gq-name"><span class="gq-avatar">🔑</span>
+            <input id="onCode" maxlength="6" placeholder="كود الدعوة (6 حروف/أرقام)"
+              value="${esc(ON.joinCode)}" autocomplete="off" autocapitalize="characters"
+              style="direction:ltr;text-align:center;letter-spacing:.25em;font-weight:900">
+          </div>`}
+        </div>
+        ${isCreate ? `
+        <div class="gq-step"><span class="gq-stepno">👕</span><h3>عدد لاعيبة الفريق</h3></div>
+        <div class="gq-seg" id="onSizeSeg">
+          ${[5,6,7,8,9,10,11].map(n =>
+            `<button data-size="${n}" class="${ON.teamSize === n ? "active" : ""}">${n}</button>`).join("")}
+        </div>` : ""}
+        <button class="gq-main" id="onGo" ${ON.busy ? "disabled" : ""}>${ON.busy
+          ? "⏳ بنوصّل…"
+          : isCreate ? "🏠 اعمل الأوضة وخد الكود" : "🌐 ادخل الأوضة"}</button>
+        <div class="gq-mini" style="margin-top:12px">اتنين بس، كل واحد على موبايله، وفيه شات بينكم أثناء اللعب 💬</div>
+        <button class="gq-alt" id="onBack" ${ON.busy ? "disabled" : ""}>← رجوع</button>
+      </div>`;
+    const save = () => {
+      ON.myName = ($("onName").value || "").trim().slice(0, 20);
+      const c = $("onCode");
+      if(c) ON.joinCode = c.value.toUpperCase();
+    };
+    drBody().querySelectorAll("#onTabSeg button").forEach(b => b.onclick = () => {
+      save(); ON.tab = b.dataset.tab; onSetStatus(""); onSetup();
+    });
+    drBody().querySelectorAll("#onSizeSeg button").forEach(b => b.onclick = () => {
+      save(); ON.teamSize = Number(b.dataset.size); D.setupTeamSize = ON.teamSize; onSetup();
+    });
+    $("onGo").onclick = () => {
+      save();
+      if(!ON.myName) ON.myName = isCreate ? "لاعب 1" : "لاعب 2";
+      if(isCreate) onCreateRoom();
+      else {
+        const code = draftOnlineNormalizeCode(ON.joinCode);
+        if(!code){ onSetStatus("الكود مش مظبوط — الكود 6 حروف/أرقام زي ما صاحبك بعتهولك.", true); return; }
+        onJoinRoom(code);
+      }
+    };
+    $("onBack").onclick = () => { save(); onSetStatus(""); drSetup(); };
+  }
+  function onPeerError(err){
+    const type = err && err.type;
+    if(type === "peer-unavailable")
+      return "مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.";
+    if(type === "unavailable-id") return "الكود ده مستخدم، بنجرّب كود تاني…";
+    if(type === "network" || type === "server-error" || type === "socket-error" || type === "socket-closed")
+      return "الاتصال بخدمة الأونلاين وقع — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.";
+    if(type === "browser-incompatible")
+      return "المتصفح ده مش بيدعم اللعب أونلاين — جرّب كروم محدّث.";
+    return "حصلت مشكلة في الاتصال أونلاين — جرّب تاني، أو العب محلي/ضد الروبوت.";
+  }
+  async function onCreateRoom(){
+    try { if(ON.peer) ON.peer.destroy(); } catch(e){}
+    ON.peer = null; ON.conn = null;
+    const gen = ++ON.gen;
+    ON.busy = true; onSetStatus("بنعمل الأوضة…"); onSetup();
+    let PeerCtor;
+    try { PeerCtor = await onLoadPeerJs(); }
+    catch(e){
+      ON.busy = false;
+      onSetStatus("مش عارفين نحمّل خدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.", true);
+      onSetup(); return;
+    }
+    if(gen !== ON.gen) return;
+    ON.role = "host"; ON.myIdx = 0; ON.active = true; ON.leaving = false; ON.retries = 0;
+    ON.code = draftOnlineMakeCode();
+    ON.engine = draftOnlineCreateMatch([ON.myName, "مستني صاحبك…"], ON.teamSize);
+    onHostPeer(PeerCtor);
+  }
+  function onHostPeer(PeerCtor){
+    const peer = new PeerCtor(draftOnlinePeerId(ON.code));
+    ON.peer = peer;
+    peer.on("open", () => {
+      ON.busy = false; ON.connected = true;
+      onSetStatus("الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.");
+      onChatShow(true);
+      onBroadcast();
+    });
+    peer.on("connection", conn => {
+      if(ON.conn && ON.conn.open){
+        conn.on("open", () => { try { conn.send({type: "busy"}); } catch(e){} conn.close(); });
+        return;
+      }
+      onBindConn(conn);
+    });
+    peer.on("disconnected", () => {
+      if(ON.leaving) return;
+      onSetStatus("الاتصال اتقطع لحظة — بنحاول نرجّعه…", true);
+      try { peer.reconnect(); } catch(e){}
+    });
+    peer.on("error", err => {
+      if(err && err.type === "unavailable-id" && ON.retries < 5 && !ON.connected){
+        ON.retries++;
+        try { peer.destroy(); } catch(e){}
+        ON.code = draftOnlineMakeCode();
+        onHostPeer(PeerCtor);
+        return;
+      }
+      ON.busy = false;
+      onSetStatus(onPeerError(err), true);
+      if(!ON.connected && ON.engine && ON.engine.phase === "lobby") onSetup();
+    });
+  }
+  async function onJoinRoom(code){
+    try { if(ON.peer) ON.peer.destroy(); } catch(e){}
+    ON.peer = null; ON.conn = null;
+    const gen = ++ON.gen;
+    ON.busy = true; onSetStatus("بندخل الأوضة " + code + "…"); onSetup();
+    let PeerCtor;
+    try { PeerCtor = await onLoadPeerJs(); }
+    catch(e){
+      ON.busy = false;
+      onSetStatus("مش عارفين نحمّل خدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي والروبوت شغالين عادي.", true);
+      onSetup(); return;
+    }
+    if(gen !== ON.gen) return;
+    ON.role = "guest"; ON.myIdx = 1; ON.active = true; ON.leaving = false;
+    ON.code = code; ON.joinCode = code;
+    const peer = new PeerCtor();
+    ON.peer = peer;
+    peer.on("open", () => {
+      const conn = peer.connect(draftOnlinePeerId(code),
+        {reliable: true, metadata: {name: ON.myName}});
+      onBindConn(conn);
+      ON.connectTimer = setTimeout(() => {
+        if(!ON.connected){
+          ON.busy = false;
+          const msg = "الأوضة ما ردتش — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك، وجرّب تاني.";
+          onLeave(false); ON.tab = "join"; ON.joinCode = code; onSetup(); onSetStatus(msg, true);
+        }
+      }, 15000);
+    });
+    peer.on("disconnected", () => {
+      if(ON.leaving) return;
+      onSetStatus("الاتصال اتقطع لحظة — بنحاول نرجّعه…", true);
+      try { peer.reconnect(); } catch(e){}
+    });
+    peer.on("error", err => {
+      ON.busy = false;
+      const msg = onPeerError(err);
+      if(!ON.connected){ const c = ON.code; onLeave(false); ON.tab = "join"; ON.joinCode = c; onSetup(); onSetStatus(msg, true); }
+      else onSetStatus(msg, true);
+    });
+  }
+  function onBindConn(conn){
+    ON.conn = conn;
+    conn.on("open", () => {
+      if(ON.connectTimer){ clearTimeout(ON.connectTimer); ON.connectTimer = null; }
+      ON.connected = true; ON.busy = false;
+      onChatShow(true);
+      if(ON.role === "guest"){
+        conn.send({type: "hello", name: ON.myName});
+        onSetStatus("اتصلت بالأوضة ✅ مستني صاحبك يبدأ…");
+      }
+    });
+    conn.on("data", data => {
+      if(!data || typeof data !== "object") return;
+      if(ON.role === "host") onHostMessage(data);
+      else onGuestMessage(data);
+    });
+    const onGone = () => {
+      if(ON.leaving) return;
+      if(ON.role === "host"){
+        if(ON.conn !== conn) return;
+        ON.conn = null; ON.guestConnected = false;
+        onSetStatus("صاحبك خرج أو النت قطع عنده — لو دخل بنفس الكود تاني هنكمّل من نفس الحتة.", true);
+        onChatAdd("", "صاحبك انقطع عن الأوضة.", Date.now(), false, true);
+        if(ON.engine && ON.engine.phase === "lobby") onBroadcast();
+      } else {
+        ON.connected = false;
+        onSetStatus("الاتصال بصاحبك اتقطع — الأوضة اتقفلت.", true);
+        onRenderEnded();
+      }
+    };
+    conn.on("close", onGone);
+    conn.on("error", onGone);
+  }
+  function onSend(obj){
+    if(ON.conn && ON.conn.open){ try { ON.conn.send(obj); } catch(e){} }
+  }
+  function onBroadcast(){
+    if(ON.role !== "host" || !ON.engine) return;
+    const view = draftOnlinePublicState(ON.engine);
+    view.guestConnected = ON.guestConnected;
+    view.code = ON.code;
+    ON.view = view;
+    onSend(view);
+    onRender(view);
+  }
+  function onHostMessage(data){
+    const S = ON.engine;
+    if(data.type === "hello"){
+      ON.oppName = String(data.name || "لاعب 2").trim().slice(0, 20) || "لاعب 2";
+      if(S) S.players[1].name = ON.oppName;
+      const wasConnected = ON.guestConnected;
+      ON.guestConnected = true;
+      onSend({type: "welcome", hostName: ON.myName, code: ON.code});
+      onSetStatus(ON.oppName + " دخل الأوضة ✅");
+      if(!wasConnected) onChatAdd("", ON.oppName + " دخل الأوضة 👋", Date.now(), false, true);
+      if(S && S.phase === "question"){
+        if(ON.hostTimeout) clearTimeout(ON.hostTimeout);
+        const qid = S.qid;
+        ON.hostTimeout = setTimeout(() => {
+          if(ON.engine && ON.engine.phase === "question" && ON.engine.qid === qid){
+            draftOnlineTimeout(ON.engine); onBroadcast();
+          }
+        }, DRAFT_GUESS_SECS * 1000 + 2000);
+      }
+      onBroadcast();
+      return;
+    }
+    if(data.type === "chat"){
+      const msg = draftOnlineChatMessage(ON.oppName || "صاحبك", data.text, data.ts);
+      if(msg) onChatAdd(msg.name, msg.text, msg.ts, false, false);
+      return;
+    }
+    if(!S) return;
+    if(data.type === "answer" && data.qid === S.qid){
+      if(draftOnlineSubmit(S, 1, data.value, Date.now() - ON.questionStart)) onBroadcast();
+      return;
+    }
+    if(data.type === "next"){
+      if(draftOnlineNext(S)){ ON.rematchRequested = false; onBroadcast(); }
+      return;
+    }
+    if(data.type === "rematch"){
+      ON.rematchRequested = true;
+      onChatAdd("", (ON.oppName || "صاحبك") + " عايز ماتش تاني 🔁", Date.now(), false, true);
+      if(S.phase === "final") onBroadcast();
+      return;
+    }
+    if(data.type === "bye"){
+      ON.guestConnected = false;
+      onSetStatus("صاحبك خرج من الأوضة.", true);
+      if(S.phase === "lobby") onBroadcast();
+    }
+  }
+  function onGuestMessage(data){
+    if(data.type === "welcome"){
+      ON.oppName = String(data.hostName || "صاحبك").slice(0, 20);
+      return;
+    }
+    if(data.type === "busy"){
+      const msg = "الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.";
+      const c = ON.code; onLeave(false); ON.tab = "join"; ON.joinCode = c; onSetup(); onSetStatus(msg, true);
+      return;
+    }
+    if(data.type === "chat"){
+      const msg = draftOnlineChatMessage(ON.oppName || "صاحبك", data.text, data.ts);
+      if(msg) onChatAdd(msg.name, msg.text, msg.ts, false, false);
+      return;
+    }
+    if(data.type === "bye"){
+      onSetStatus("صاحبك خرج وقفل الأوضة — الماتش انتهى.", true);
+      onRenderEnded();
+      return;
+    }
+    if(data.type === "state"){
+      ON.view = data;
+      if(data.players && data.players[0]) ON.oppName = data.players[0].name;
+      onRender(data);
+    }
+  }
+  function onAvatar(i){ return QUIZ_AVATARS[i]; }
+  function onBoard(view){
+    return `<div class="mini-board">` + view.players.map((p, i) => {
+      const sum = (p.team || []).reduce((s, c) => s + (c ? c[1] : 0), 0);
+      return `<span class="${i === ON.myIdx ? "cur" : ""}">${onAvatar(i)} ${esc(p.name)} <b>${sum}</b></span>`;
+    }).join("") + `</div>`;
+  }
+  function onSquads(view){
+    return `<div class="dr-squads">` + view.players.map((p, i) => {
+      let lastLine = "";
+      const slots = view.formation.map((pos, slotIdx) => {
+        const c = (p.team || [])[slotIdx];
+        const head = pos.line !== lastLine ? `<div class="dr-linehead">${pos.line}</div>` : "";
+        lastLine = pos.line;
+        return head + `<div class="dr-slot ${c ? "" : "empty"}">
+            <span class="dr-slotpos">${pos.icon} ${pos.label}</span>
+            <span class="dr-slotname">${c ? esc(c[0]) + " <b>" + c[1] + "</b>" : "—"}</span>
+          </div>`;
+      }).join("");
+      return `<div class="dr-squad"><h4>${onAvatar(i)} ${esc(p.name)}
+        <span class="dr-break">🪙 ${p.coins}</span></h4>${slots}</div>`;
+    }).join("") + `</div>`;
+  }
+  function onRows(view, rows){
+    const medals = ["🥇","🥈"];
+    return `<div class="gq-rank">` + (rows || []).map((r, k) =>
+      `<div class="gq-row ${k === 0 && r.card ? "first" : ""}">
+         <span class="gq-medal">${r.card ? medals[k] : "⚖️"}</span>
+         <span class="gq-rname">${onAvatar(r.idx)} ${esc(view.players[r.idx].name)}<br>
+           <span class="dr-break">${esc(r.shown)} ${esc(r.meta || "")}${r.gain ? " 🪙+" + r.gain : ""}</span></span>
+         ${r.card ? `<span class="gq-rmeta">${esc(r.card[0])}</span>
+                     <span class="gq-rscore">⭐${r.card[1]}</span>` : ""}
+       </div>`).join("") + `</div>`;
+  }
+  function onNextIntent(){
+    if(ON.role === "host"){
+      if(draftOnlineNext(ON.engine)) onBroadcast();
+    } else {
+      onSend({type: "next"});
+      const b = $("onNext");
+      if(b){ b.disabled = true; b.textContent = "⏳ مستني…"; }
+    }
+  }
+  function onRender(view){
+    if(!view) return;
+    /* تحديث «صاحبك جاوب» من غير ما نمسح اللي بيكتبه اللاعب */
+    if(view.phase === "question" && view.qid === ON.seenQid && $("onAnswerArea")){
+      const opp = $("onOppStatus");
+      if(opp) opp.textContent = view.answered[1 - ON.myIdx]
+        ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…";
+      return;
+    }
+    if(view.phase !== "question"){
+      if(ON.timerInt){ clearInterval(ON.timerInt); ON.timerInt = null; }
+      if(ON.hostTimeout){ clearTimeout(ON.hostTimeout); ON.hostTimeout = null; }
+      ON.seenQid = -1; ON.myAnswered = false;
+    }
+    if(view.phase === "lobby") return onRenderLobby(view);
+    if(view.phase === "question") return onRenderQuestion(view);
+    if(view.phase === "tieIntro" || view.phase === "tieDone") return onRenderTie(view);
+    if(view.phase === "reveal") return onRenderReveal(view);
+    if(view.phase === "final") return onRenderFinal(view);
+  }
+  function onRenderLobby(view){
+    const isHost = ON.role === "host";
+    const ready = isHost ? ON.guestConnected : true;
+    drBody().innerHTML = `
+      <div class="gq-card" style="text-align:center">
+        <div class="gq-mini">🌐 أوضة أونلاين • فريق ${view.teamSize} لاعيبة</div>
+        <div class="gq-big" style="font-size:2.6rem">🏠</div>
+        <h3>${isHost ? "ابعت الكود ده لصاحبك" : "انت في أوضة صاحبك"}</h3>
+        <div class="dr-roomcode">${esc(ON.code)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0">
+          <button class="gq-alt" id="onCopyCode" style="flex:1;min-width:130px">📋 انسخ الكود</button>
+          <button class="gq-alt" id="onCopyLink" style="flex:1;min-width:130px">🔗 انسخ لينك الدعوة</button>
+          ${navigator.share ? `<button class="gq-alt" id="onShare" style="flex:1;min-width:130px">📤 شارك الدعوة</button>` : ""}
+        </div>
+        <div class="gq-rank">
+          <div class="gq-row"><span class="gq-medal">${onAvatar(0)}</span>
+            <span class="gq-rname">${esc(view.players[0].name)}${isHost ? " (انت)" : ""}</span>
+            <span class="gq-rmeta">🏠 المضيف</span></div>
+          <div class="gq-row"><span class="gq-medal">${onAvatar(1)}</span>
+            <span class="gq-rname">${esc(view.players[1].name)}${!isHost ? " (انت)" : ""}</span>
+            <span class="gq-rmeta">${(isHost ? ON.guestConnected : true) ? "✅ متصل" : "⏳ مستني يدخل…"}</span></div>
+        </div>
+        ${isHost
+          ? `<button class="gq-main" id="onStart" ${ready ? "" : "disabled"}>${ready
+              ? "▶️ ابدأ الماتش" : "⏳ مستني صاحبك يدخل بالكود…"}</button>`
+          : `<div class="gq-mini">⏳ مستني ${esc(view.players[0].name)} يبدأ الماتش… الشات شغال تحت 💬</div>`}
+        <button class="gq-alt" id="onLeave">✕ اخرج من الأوضة</button>
+      </div>`;
+    $("onCopyCode").onclick = () => onCopy(ON.code, "الكود");
+    $("onCopyLink").onclick = () => onCopy(onRoomLink(), "لينك الدعوة");
+    const shareBtn = $("onShare");
+    if(shareBtn) shareBtn.onclick = () => navigator.share({
+      title: "درافت الأساطير — الكورة النهاردة",
+      text: "تعالى نلعب درافت الأساطير أونلاين ⚽ كود الأوضة: " + ON.code,
+      url: onRoomLink()
+    }).catch(() => {});
+    const startBtn = $("onStart");
+    if(startBtn) startBtn.onclick = () => {
+      if(!ON.guestConnected) return;
+      ON.rematchRequested = false;
+      draftOnlineStartMatch(ON.engine);
+      onChatAdd("", "الماتش بدأ ⚽ بالتوفيق!", Date.now(), false, true);
+      onBroadcast();
+    };
+    $("onLeave").onclick = () => onLeave(true);
+  }
+  function onSubmitAnswer(view, value){
+    if(ON.myAnswered) return;
+    ON.myAnswered = true;
+    const area = $("onAnswerArea");
+    if(area) area.innerHTML = `<div class="gq-feedback good">✅ إجابتك اتسجلت في السر</div>
+      <div class="gq-mini" id="onOppStatus">⏳ مستني صاحبك…</div>`;
+    if(ON.role === "host"){
+      if(draftOnlineSubmit(ON.engine, 0, value, Date.now() - ON.questionStart)) onBroadcast();
+    } else {
+      onSend({type: "answer", qid: view.qid, value: value});
+    }
+  }
+  function onRenderQuestion(view){
+    ON.seenQid = view.qid;
+    ON.myAnswered = !!view.answered[ON.myIdx];
+    ON.questionStart = Date.now();
+    ON.deadline = ON.questionStart + view.secs * 1000;
+    const q = view.question, pos = view.pos;
+    const inputHtml = ON.myAnswered
+      ? `<div class="gq-feedback good">✅ إجابتك اتسجلت في السر</div>`
+      : q.t === "n"
+        ? `<div class="dr-guesswrap">
+             <input id="onGuessInput" class="dr-guessinput" type="number" inputmode="numeric"
+               placeholder="؟" autocomplete="off">
+             <span class="dr-unit">${esc(q.u)}</span>
+           </div>
+           <button class="gq-main" id="onConfirm">✅ أكّد</button>`
+        : `<div class="gq-opts">${q.options.map((text, i) =>
+             `<button class="gq-opt" data-opt="${i}">${esc(text)}</button>`).join("")}</div>`;
+    drBody().innerHTML = `
+      <div class="gq-card" style="text-align:center">
+        <div class="gq-mini">الجولة ${view.round + 1}/${view.teamSize} • ${pos.icon} ${pos.label}${view.kind === "tie" ? " • ⚖️ سؤال فايصل" : ""}</div>
+        <div class="dr-starname">${esc(view.star[0])}</div>
+        <div class="dr-starrating">⭐${view.star[1]}</div>
+        <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(view.star[2])} • ${esc(view.star[3])}</div>
+        <div class="dr-ladderline">${view.ladder.map((c, rank) =>
+          `<span>${["🥇","🥈"][rank]} ${esc(c[0])} <b>⭐${c[1]}</b></span>`).join("")}</div>
+        <div class="gq-mini">⏱️ <span id="onSecs">${view.secs}</span></div>
+        <div class="gq-timerwrap"><div class="gq-timerbar" id="onTimerBar"></div></div>
+        <div class="gq-question">${esc(q.q)}</div>
+        <div id="onAnswerArea">${inputHtml}
+          <div class="gq-mini" id="onOppStatus" style="margin-top:12px">${view.answered[1 - ON.myIdx]
+            ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…"}</div>
+        </div>
+      </div>` + onBoard(view);
+    if(!ON.myAnswered){
+      if(q.t === "n"){
+        const input = $("onGuessInput");
+        input.focus();
+        const confirm = () => {
+          const v = parseFloat(String(input.value).replace(",", "."));
+          if(!isFinite(v)){ input.focus(); input.style.borderColor = "var(--red)"; return; }
+          onSubmitAnswer(view, v);
+        };
+        $("onConfirm").onclick = confirm;
+        input.addEventListener("keydown", e => { if(e.key === "Enter") confirm(); });
+      } else {
+        drBody().querySelectorAll(".gq-opt").forEach(b =>
+          b.onclick = () => onSubmitAnswer(view, Number(b.dataset.opt)));
+      }
+    }
+    if(ON.timerInt) clearInterval(ON.timerInt);
+    ON.timerInt = setInterval(() => {
+      const left = Math.max(0, ON.deadline - Date.now());
+      const bar = $("onTimerBar"), secs = $("onSecs");
+      if(bar){ bar.style.width = (left / (view.secs * 1000) * 100) + "%";
+               bar.classList.toggle("low", left <= 5000); }
+      if(secs) secs.textContent = Math.ceil(left / 1000);
+      if(left <= 0){
+        clearInterval(ON.timerInt); ON.timerInt = null;
+        if(!ON.myAnswered) onSubmitAnswer(view, null);
+      }
+    }, 100);
+    if(ON.role === "host"){
+      if(ON.hostTimeout) clearTimeout(ON.hostTimeout);
+      ON.hostTimeout = setTimeout(() => {
+        if(ON.engine && ON.engine.phase === "question" && ON.engine.qid === view.qid){
+          draftOnlineTimeout(ON.engine);
+          onBroadcast();
+        }
+      }, view.secs * 1000 + 2000);
+    }
+  }
+  function onRenderTie(view){
+    const R = view.reveal;
+    drBody().innerHTML = `
+      <div class="gq-card" style="text-align:center">
+        <div class="gq-big" style="font-size:2.6rem">⚖️</div>
+        <h3>${esc(R.msg)}</h3>
+        <div class="gq-answerbig">الإجابة الصح: ${esc(R.correct)}</div>
+        ${onRows(view, R.rows)}
+        <button class="gq-main" id="onNext">${view.phase === "tieIntro"
+          ? "▶️ السؤال الفايصل" : "▶️ توزيع الكروت"}</button>
+        <div class="gq-mini" style="margin-top:12px">${esc(R.fact)}</div>
+      </div>` + onBoard(view);
+    $("onNext").onclick = onNextIntent;
+  }
+  function onRenderReveal(view){
+    const R = view.reveal, pos = view.pos;
+    const winnerName = view.players[R.winner].name;
+    drBody().innerHTML = `
+      <div class="gq-card" style="text-align:center">
+        <div class="gq-mini">الجولة ${view.round + 1}/${view.teamSize} • ${pos.icon} ${pos.label}</div>
+        <div class="gq-feedback good">${R.exact
+          ? "🎯 " + esc(winnerName) + " جابها بالظبط!"
+          : "🏆 " + esc(winnerName) + " خد " + esc(view.star[0])}</div>
+        <div class="gq-answerbig">الإجابة الصح: ${esc(R.correct)}</div>
+        ${onRows(view, R.rows)}
+        <button class="gq-main" id="onNext">${R.last ? "🏆 النتيجة النهائية" : "▶️ الجولة الجاية"}</button>
+        <div class="gq-mini" style="margin-top:10px">${esc(R.fact)}</div>
+      </div>` + onBoard(view);
+    $("onNext").onclick = onNextIntent;
+  }
+  function onRenderFinal(view){
+    const R = view.reveal;
+    const iWon = R.winners.length === 1 && R.winners[0] === ON.myIdx;
+    const title = R.winners.length > 1
+      ? "🤝 تعادل!"
+      : iWon ? "🏆 كسبت الدرافت!" : "🏆 " + esc(view.players[R.winners[0]].name) + " كسب الدرافت";
+    drBody().innerHTML = `
+      <div class="gq-card gq-winner">
+        <div class="gq-big">🏆</div>
+        <h3>${title}</h3>
+        <div class="gq-rank">${R.ranked.map((r, k) =>
+          `<div class="gq-row ${k === 0 ? "first" : ""}">
+             <span class="gq-medal">${["🥇","🥈"][k]}</span>
+             <span class="gq-rname">${onAvatar(r.idx)} ${esc(view.players[r.idx].name)}${r.idx === ON.myIdx ? " (انت)" : ""}</span>
+             <span class="gq-rmeta">⭐${r.score.ratings} +🧪${r.score.chem} +🪙${r.score.coinPts}</span>
+             <span class="gq-rscore">${r.score.total}</span>
+           </div>`).join("")}</div>
+        ${onSquads(view)}
+        ${ON.role === "host"
+          ? `<button class="gq-main" id="onRematch" style="margin-top:16px">🔁 ${ON.rematchRequested
+              ? "صاحبك عايز ماتش تاني — العب تاني" : "العب تاني"}</button>`
+          : `<button class="gq-main" id="onRematch" style="margin-top:16px">🔁 اطلب ماتش تاني</button>
+             <div class="gq-mini" style="margin-top:8px">المضيف هو اللي بيبدأ الماتش الجديد</div>`}
+        <button class="gq-alt" id="onLeave">✕ اخرج من الأوضة</button>
+      </div>`;
+    $("onRematch").onclick = () => {
+      if(ON.role === "host"){
+        ON.rematchRequested = false;
+        draftOnlineStartMatch(ON.engine);
+        onChatAdd("", "ماتش جديد بدأ 🔁⚽", Date.now(), false, true);
+        onSend({type: "chat", name: ON.myName, text: "ماتش جديد بدأ 🔁⚽", ts: Date.now()});
+        onBroadcast();
+      } else {
+        onSend({type: "rematch"});
+        const b = $("onRematch");
+        b.disabled = true; b.textContent = "⏳ طلبك وصل — مستني المضيف يبدأ…";
+      }
+    };
+    $("onLeave").onclick = () => onLeave(true);
+  }
+  function onRenderEnded(){
+    onClearOnlineTimers();
+    const code = ON.code;
+    drBody().innerHTML = `
+      <div class="gq-card gq-pass">
+        <div class="gq-big">🌐</div>
+        <h3>الأوضة اتقفلت</h3>
+        <div class="gq-mini" style="margin-bottom:18px">الاتصال بصاحبك انتهى، فالماتش وقف هنا.</div>
+        ${ON.role === "guest" && code
+          ? `<button class="gq-main" id="onRejoin">🔁 حاول تدخل تاني بنفس الكود</button>` : ""}
+        <button class="gq-alt" id="onEndedBack">← رجوع للإعدادات</button>
+      </div>`;
+    const rejoin = $("onRejoin");
+    if(rejoin) rejoin.onclick = () => { const name = ON.myName; onLeave(false); ON.myName = name; ON.tab = "join"; onJoinRoom(code); };
+    $("onEndedBack").onclick = () => onLeave(true);
+  }
+  const onChatBtn = $("drChatBtn"), onChatPanel = $("drChatPanel");
+  if(onChatBtn) onChatBtn.onclick = () => {
+    ON.chatOpen = !ON.chatOpen;
+    if(onChatPanel) onChatPanel.hidden = !ON.chatOpen;
+    if(ON.chatOpen){ ON.unread = 0; onChatBadge(); onChatRender();
+      const input = $("drChatInput"); if(input) input.focus(); }
+  };
+  const onChatCloseBtn = $("drChatClose");
+  if(onChatCloseBtn) onChatCloseBtn.onclick = () => {
+    ON.chatOpen = false;
+    if(onChatPanel) onChatPanel.hidden = true;
+  };
+  const onChatSendBtn = $("drChatSend");
+  if(onChatSendBtn) onChatSendBtn.onclick = onChatSend;
+  const onChatInput = $("drChatInput");
+  if(onChatInput) onChatInput.addEventListener("keydown", e => {
+    if(e.key === "Enter") onChatSend();
+  });
+
   function drOpen(){
     $("draftOverlay").hidden = false;
     document.body.style.overflow = "hidden";
     drSetup();
   }
   function drClose(){
+    if(ON.active) onLeave(false);
     drClearTimers();
     $("draftOverlay").hidden = true;
     document.body.style.overflow = "";
@@ -3519,6 +4487,17 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   document.addEventListener("keydown", e => {
     if(e.key === "Escape" && !$("draftOverlay").hidden) drClose();
   });
+  /* لينك دعوة أونلاين: ?room=CODE بيفتح الدرافت على شاشة الدخول بالكود */
+  try {
+    const roomCode = draftOnlineNormalizeCode(
+      new URLSearchParams(location.search).get("room"));
+    if(roomCode){
+      $("draftOverlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      ON.tab = "join";
+      onSetup(roomCode);
+    }
+  } catch(e){ /* لينك غلط ما يكسرش الصفحة */ }
 }
 /* DRAFT-GAME-END */
 
