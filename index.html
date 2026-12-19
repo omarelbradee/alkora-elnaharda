@@ -157,14 +157,14 @@ footer .fb-btn{margin:0 0 14px}
   </section>
 
   <section>
-    <h2>📰 آخر الأخبار <small style="color:var(--muted);font-size:.75rem;font-weight:600">(المصدر: ESPN)</small></h2>
+    <h2>📰 آخر الأخبار</h2>
     <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
   </section>
 </main>
 
 <footer>
   <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61597473552631" target="_blank" rel="noopener">👍 تابع «الكورة النهاردة» على فيسبوك</a>
-  <div>البيانات من ESPN وبتتحدث تلقائيًا كل دقيقة • المواعيد بتوقيت القاهرة</div>
+  <div>البيانات بتتحدث تلقائيًا كل دقيقة • المواعيد بتوقيت القاهرة</div>
   <div class="powered" style="margin-top:8px">Powered by Omar Elbradee</div>
 </footer>
 
@@ -401,12 +401,12 @@ async function loadNews(){
                      .slice(0, 9);
   $("news").innerHTML = `<div class="news-grid">${articles.map(a => {
     const img = (a.images||[])[0]?.url;
-    const href = a.links?.web?.href || "#";
-    return `<a class="news-card" href="${esc(href)}" target="_blank" rel="noopener">
+    return `<article class="news-card">
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
       <div class="news-body"><h3>${esc(a.headline)}</h3>
-      <div class="news-meta">🕐 ${esc(timeAgo(a.published))} • ESPN</div></div>
-    </a>`;
+      ${a.description ? `<p style="color:var(--muted);font-size:.9rem;line-height:1.6;margin:.4rem 0">${esc(a.description)}</p>` : ""}
+      <div class="news-meta">🕐 ${esc(timeAgo(a.published))}</div></div>
+    </article>`;
   }).join("")}</div>`;
 }
 
