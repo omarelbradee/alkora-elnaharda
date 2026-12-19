@@ -110,9 +110,9 @@ td.pts{font-weight:900;color:var(--gold)}
 .news-card:hover{transform:translateY(-3px);border-color:var(--green)}
 .news-card img{width:100%;height:165px;object-fit:cover;display:block;background:var(--navy2)}
 .news-body{padding:14px}
-.news-body h3{font-size:1rem;line-height:1.5;direction:ltr;text-align:left}
+.news-body h3{font-size:1rem;line-height:1.6}
 .news-meta{color:var(--muted);font-size:.8rem;margin-top:8px}
-.news-desc{color:var(--muted);font-size:.9rem;line-height:1.6;margin:.4rem 0;direction:ltr;text-align:left}
+.news-desc{color:var(--muted);font-size:.9rem;line-height:1.7;margin:.4rem 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .state{text-align:center;color:var(--muted);padding:36px 16px;background:var(--card);border:1px dashed var(--border);border-radius:var(--radius)}
 .spinner{width:38px;height:38px;border:4px solid var(--border);border-top-color:var(--green);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -422,29 +422,84 @@ function timeAgo(iso){
   if(hrs < 24) return `من ${hrs} ساعة`;
   return `من ${Math.round(hrs/24)} يوم`;
 }
-async function loadNews(seq){
-  const slugs = selected === "all" ? ["eng.1","uefa.champions"] : [selected];
-  const settled = await Promise.allSettled(slugs.map(s => fetchJSON(API + s + "/news?limit=8")));
-  if(seq !== loadSeq) return;
-  let articles = [];
-  settled.forEach(s => { if(s.status === "fulfilled") articles = articles.concat(s.value.articles || []); });
-  if(!articles.length) throw new Error("no news");
-  const seen = new Set();
-  articles = articles.filter(a => a.headline && !seen.has(a.headline) && seen.add(a.headline))
-                     .sort((a,b) => new Date(b.published) - new Date(a.published))
-                     .slice(0, 9);
-  $("news").innerHTML = `<div class="news-grid">${articles.map(a => {
-    const img = (a.images||[])[0]?.url;
-    return `<article class="news-card">
-      ${img ? `<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-      <div class="news-body"><h3>${esc(a.headline)}</h3>
-      ${a.description ? `<p class="news-desc">${esc(a.description)}</p>` : ""}
-      <div class="news-meta">🕐 ${esc(timeAgo(a.published))}</div></div>
-    </article>`;
-  }).join("")}</div>`;
-  $("news").dataset.loaded = "1";
+const NEWS_FEEDS = [
+  "https://www.skynewsarabia.com/rss/football.xml",
+  "https://www.skynewsarabia.com/rss/sport.xml",
+  "https://www.youm7.com/rss/SectionRss?SectionID=298",
+  "https://arabic.euronews.com/rss?format=mrss&level=theme&name=sport"
+];
+let newsLoadedAt = 0;
+async function fetchText(url){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try{
+    const r = await fetch(url, {signal: ctrl.signal});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
 }
-
+function stripTags(html){
+  const d = new DOMParser().parseFromString(String(html || ""), "text/html");
+  return (d.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+function cleanHeadline(t){
+  // drop trailing source-name suffixes so no branding shows on cards
+  return stripTags(t)
+    .replace(/\s*[-–|]\s*(BBC Arabic|بي بي سي|سكاي نيوز عربية|سكاي نيوز|اليوم السابع|يلاكورة|في الجول|FilGoal|Yallakora|يورونيوز|Euronews|الجزيرة).*$/i, "")
+    .trim();
+}
+function parseFeed(xmlText){
+  const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+  if(doc.querySelector("parsererror")) throw new Error("bad xml");
+  return [...doc.querySelectorAll("item")].map(it => {
+    const get = tag => (it.querySelector(tag)?.textContent || "").trim();
+    const enc = it.querySelector("enclosure");
+    const media = it.getElementsByTagName("media:content")[0] || it.getElementsByTagName("media:thumbnail")[0];
+    let img = (enc && /^image\//.test(enc.getAttribute("type") || "") ? enc.getAttribute("url") : "") ||
+              (media ? media.getAttribute("url") : "") || "";
+    const descRaw = get("description");
+    if(!img){
+      const m = descRaw.match(/<img[^>]+src=["']([^"']+)["']/i);
+      if(m) img = m[1];
+    }
+    return {
+      headline: cleanHeadline(get("title")),
+      description: stripTags(descRaw),
+      published: get("pubDate") || get("date"),
+      img
+    };
+  }).filter(a => a.headline && /[\u0600-\u06FF]/.test(a.headline));
+}
+async function loadNews(seq){
+  // Arabic football news, refreshed at most every 5 minutes
+  if($("news").dataset.loaded && Date.now() - newsLoadedAt < 5 * 60 * 1000) return;
+  let articles = [], lastErr = null;
+  for(const feed of NEWS_FEEDS){
+    try{
+      const bust = Math.floor(Date.now() / (5 * 60 * 1000));
+      const xml = await fetchText("https://api.allorigins.win/raw?url=" +
+        encodeURIComponent(feed) + "&cb=" + bust);
+      articles = parseFeed(xml);
+      if(articles.length) break;
+    }catch(e){ lastErr = e; }
+  }
+  if(seq !== loadSeq) return;
+  if(!articles.length) throw lastErr || new Error("no news");
+  const seen = new Set();
+  articles = articles
+    .filter(a => !seen.has(a.headline) && seen.add(a.headline))
+    .sort((a,b) => (new Date(b.published) || 0) - (new Date(a.published) || 0))
+    .slice(0, 9);
+  $("news").innerHTML = `<div class="news-grid">${articles.map(a => `
+    <article class="news-card">
+      ${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+      <div class="news-body"><h3>${esc(a.headline)}</h3>
+      ${a.description && a.description !== a.headline ? `<p class="news-desc">${esc(a.description)}</p>` : ""}
+      <div class="news-meta">🕐 ${esc(timeAgo(a.published))}</div></div>
+    </article>`).join("")}</div>`;
+  $("news").dataset.loaded = "1";
+  newsLoadedAt = Date.now();
+}
 /* ---------- orchestration ---------- */
 function errorBox(el, msg, retryFn){
   el.innerHTML = `<div class="state">⚠️ ${msg}<br><button class="retry">حاول تاني</button></div>`;
@@ -456,7 +511,7 @@ async function loadAll(showLoading){
   if(showLoading){
     $("matches").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الماتشات…</div>`;
     $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
-    $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
+    if(!$("news").dataset.loaded) $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
   }
   const jobs = [
     loadMatches(seq).catch(() => { if(seq === loadSeq && (showLoading || !allEvents.length)){ $("liveSection").hidden = true; errorBox($("matches"), "مش عارفين نجيب الماتشات دلوقتي، شكله النت مهنج.", () => loadAll(true)); } }),
