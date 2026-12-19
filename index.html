@@ -184,18 +184,90 @@ const LEAGUES = [
   {slug:"uefa.champions", name:"دوري أبطال أوروبا",       flag:"⭐"}
 ];
 const TEAM_AR = {
-  "Arsenal":"أرسنال","Manchester City":"مانشستر سيتي","Manchester United":"مانشستر يونايتد",
-  "Liverpool":"ليفربول","Chelsea":"تشيلسي","Tottenham Hotspur":"توتنهام","Newcastle United":"نيوكاسل",
-  "Aston Villa":"أستون فيلا","Brighton & Hove Albion":"برايتون","West Ham United":"وست هام",
-  "Real Madrid":"ريال مدريد","Barcelona":"برشلونة","Atlético Madrid":"أتلتيكو مدريد",
-  "Atletico Madrid":"أتلتيكو مدريد","Sevilla":"إشبيلية","Valencia":"فالنسيا",
-  "Real Sociedad":"ريال سوسيداد","Villarreal":"فياريال","Athletic Club":"أتلتيك بلباو",
-  "Inter Milan":"إنتر ميلان","AC Milan":"ميلان","Juventus":"يوفنتوس","Napoli":"نابولي",
-  "Roma":"روما","Lazio":"لاتسيو","Atalanta":"أتالانتا","Fiorentina":"فيورنتينا",
-  "Bayern Munich":"بايرن ميونيخ","Borussia Dortmund":"دورتموند","RB Leipzig":"لايبزيج",
-  "Bayer Leverkusen":"باير ليفركوزن","Eintracht Frankfurt":"فرانكفورت","VfB Stuttgart":"شتوتجارت",
-  "Paris Saint-Germain":"باريس سان جيرمان","Marseille":"مارسيليا","Monaco":"موناكو",
-  "Lyon":"ليون","Lille":"ليل","Nice":"نيس","Lens":"لانس"
+  "Arsenal":"أرسنال", "Aston Villa":"أستون فيلا", "Bournemouth":"بورنموث",
+  "AFC Bournemouth":"بورنموث", "Brentford":"برينتفورد", "Brighton & Hove Albion":"برايتون",
+  "Brighton":"برايتون", "Chelsea":"تشيلسي", "Coventry City":"كوفنتري سيتي",
+  "Crystal Palace":"كريستال بالاس", "Everton":"إيفرتون", "Fulham":"فولهام",
+  "Hull City":"هال سيتي", "Ipswich Town":"إيبسويتش تاون", "Leeds United":"ليدز يونايتد",
+  "Liverpool":"ليفربول", "Manchester City":"مانشستر سيتي", "Manchester United":"مانشستر يونايتد",
+  "Newcastle United":"نيوكاسل", "Nottingham Forest":"نوتنجهام فورست", "Sunderland":"سندرلاند",
+  "Tottenham Hotspur":"توتنهام", "West Ham United":"وست هام", "Burnley":"بيرنلي",
+  "Wolverhampton Wanderers":"وولفرهامبتون", "Wolves":"وولفرهامبتون", "Alavés":"ألافيس",
+  "Alaves":"ألافيس", "Deportivo Alavés":"ألافيس", "Deportivo Alaves":"ألافيس",
+  "Athletic Club":"أتلتيك بلباو", "Athletic Bilbao":"أتلتيك بلباو", "Atlético Madrid":"أتلتيكو مدريد",
+  "Atletico Madrid":"أتلتيكو مدريد", "Atlético de Madrid":"أتلتيكو مدريد", "Atletico de Madrid":"أتلتيكو مدريد",
+  "Barcelona":"برشلونة", "FC Barcelona":"برشلونة", "Celta Vigo":"سيلتا فيجو",
+  "RC Celta de Vigo":"سيلتا فيجو", "Celta de Vigo":"سيلتا فيجو", "Deportivo La Coruña":"ديبورتيفو لاكورونيا",
+  "Deportivo La Coruna":"ديبورتيفو لاكورونيا", "Deportivo A Coruña":"ديبورتيفو لاكورونيا", "Deportivo A Coruna":"ديبورتيفو لاكورونيا",
+  "RC Deportivo":"ديبورتيفو لاكورونيا", "RC Deportivo La Coruña":"ديبورتيفو لاكورونيا", "Elche":"إلتشي",
+  "Elche CF":"إلتشي", "Espanyol":"إسبانيول", "RCD Espanyol":"إسبانيول",
+  "Getafe":"خيتافي", "Getafe CF":"خيتافي", "Levante":"ليفانتي",
+  "Levante UD":"ليفانتي", "Málaga":"مالاجا", "Malaga":"مالاجا",
+  "Málaga CF":"مالاجا", "Malaga CF":"مالاجا", "Osasuna":"أوساسونا",
+  "CA Osasuna":"أوساسونا", "Racing Santander":"راسينج سانتاندير", "Rayo Vallecano":"رايو فايكانو",
+  "Real Betis":"ريال بيتيس", "Real Madrid":"ريال مدريد", "Real Sociedad":"ريال سوسيداد",
+  "Sevilla":"إشبيلية", "Sevilla FC":"إشبيلية", "Valencia":"فالنسيا",
+  "Valencia CF":"فالنسيا", "Villarreal":"فياريال", "Villarreal CF":"فياريال",
+  "Girona":"جيرونا", "Girona FC":"جيرونا", "Mallorca":"مايوركا",
+  "RCD Mallorca":"مايوركا", "Real Oviedo":"ريال أوفييدو", "Oviedo":"ريال أوفييدو",
+  "AC Milan":"ميلان", "Milan":"ميلان", "Atalanta":"أتالانتا",
+  "Bologna":"بولونيا", "Cagliari":"كالياري", "Como":"كومو",
+  "Como 1907":"كومو", "Fiorentina":"فيورنتينا", "Frosinone":"فروزينوني",
+  "Genoa":"جنوى", "Internazionale":"إنتر ميلان", "Inter Milan":"إنتر ميلان",
+  "Inter":"إنتر ميلان", "Juventus":"يوفنتوس", "Lazio":"لاتسيو",
+  "SS Lazio":"لاتسيو", "Lecce":"ليتشي", "US Lecce":"ليتشي",
+  "Monza":"مونزا", "AC Monza":"مونزا", "Napoli":"نابولي",
+  "SSC Napoli":"نابولي", "Parma":"بارما", "Roma":"روما",
+  "AS Roma":"روما", "Sassuolo":"ساسولو", "Torino":"تورينو",
+  "Udinese":"أودينيزي", "Venezia":"فينيسيا", "Venezia FC":"فينيسيا",
+  "Cremonese":"كريمونيزي", "US Cremonese":"كريمونيزي", "Hellas Verona":"هيلاس فيرونا",
+  "Verona":"هيلاس فيرونا", "Pisa":"بيزا", "Pisa SC":"بيزا",
+  "Augsburg":"أوجسبورج", "FC Augsburg":"أوجسبورج", "Union Berlin":"أونيون برلين",
+  "1. FC Union Berlin":"أونيون برلين", "Werder Bremen":"فيردر بريمن", "SV Werder Bremen":"فيردر بريمن",
+  "Borussia Dortmund":"دورتموند", "Elversberg":"إلفرسبرج", "SV Elversberg":"إلفرسبرج",
+  "Eintracht Frankfurt":"فرانكفورت", "Freiburg":"فرايبورج", "SC Freiburg":"فرايبورج",
+  "Hamburger SV":"هامبورج", "Hamburg":"هامبورج", "HSV":"هامبورج",
+  "Hoffenheim":"هوفنهايم", "TSG Hoffenheim":"هوفنهايم", "TSG 1899 Hoffenheim":"هوفنهايم",
+  "1. FC Köln":"كولن", "FC Köln":"كولن", "Köln":"كولن",
+  "1. FC Cologne":"كولن", "FC Cologne":"كولن", "Cologne":"كولن",
+  "RB Leipzig":"لايبزيج", "Bayer Leverkusen":"باير ليفركوزن", "Mainz 05":"ماينز",
+  "FSV Mainz 05":"ماينز", "1. FSV Mainz 05":"ماينز", "Mainz":"ماينز",
+  "Bayern Munich":"بايرن ميونيخ", "FC Bayern Munich":"بايرن ميونيخ", "Bayern München":"بايرن ميونيخ",
+  "FC Bayern München":"بايرن ميونيخ", "Borussia Mönchengladbach":"بوروسيا مونشنجلادباخ", "Borussia Monchengladbach":"بوروسيا مونشنجلادباخ",
+  "Mönchengladbach":"بوروسيا مونشنجلادباخ", "Monchengladbach":"بوروسيا مونشنجلادباخ", "Paderborn":"بادربورن",
+  "SC Paderborn":"بادربورن", "SC Paderborn 07":"بادربورن", "Schalke 04":"شالكه",
+  "FC Schalke 04":"شالكه", "Schalke":"شالكه", "VfB Stuttgart":"شتوتجارت",
+  "Stuttgart":"شتوتجارت", "Wolfsburg":"فولفسبورج", "VfL Wolfsburg":"فولفسبورج",
+  "Heidenheim":"هايدنهايم", "1. FC Heidenheim":"هايدنهايم", "1. FC Heidenheim 1846":"هايدنهايم",
+  "St. Pauli":"سانت باولي", "FC St. Pauli":"سانت باولي", "Angers":"أنجيه",
+  "Angers SCO":"أنجيه", "Auxerre":"أوكسير", "AJ Auxerre":"أوكسير",
+  "Brest":"بريست", "Stade Brestois 29":"بريست", "Stade Brestois":"بريست",
+  "Le Havre":"لوهافر", "Le Havre AC":"لوهافر", "Le Mans":"لومان",
+  "Le Mans FC":"لومان", "Lens":"لانس", "RC Lens":"لانس",
+  "Lille":"ليل", "LOSC Lille":"ليل", "Lille OSC":"ليل",
+  "Lorient":"لوريان", "FC Lorient":"لوريان", "Lyon":"ليون",
+  "Olympique Lyon":"ليون", "Olympique Lyonnais":"ليون", "Marseille":"مارسيليا",
+  "Olympique Marseille":"مارسيليا", "Olympique de Marseille":"مارسيليا", "Monaco":"موناكو",
+  "AS Monaco":"موناكو", "Nice":"نيس", "OGC Nice":"نيس",
+  "Paris FC":"باريس إف سي", "Paris Saint-Germain":"باريس سان جيرمان", "Paris Saint Germain":"باريس سان جيرمان",
+  "PSG":"باريس سان جيرمان", "Rennes":"رين", "Stade Rennais":"رين",
+  "Stade Rennais FC":"رين", "Strasbourg":"ستراسبورج", "RC Strasbourg":"ستراسبورج",
+  "RC Strasbourg Alsace":"ستراسبورج", "Toulouse":"تولوز", "Toulouse FC":"تولوز",
+  "Troyes":"تروا", "ESTAC Troyes":"تروا", "Nantes":"نانت",
+  "FC Nantes":"نانت", "Metz":"ميتز", "FC Metz":"ميتز",
+  "LASK":"لاسك لينز", "LASK Linz":"لاسك لينز", "Sabah":"صباح",
+  "Sabah FK":"صباح", "Club Brugge":"كلوب بروج", "Club Brugge KV":"كلوب بروج",
+  "Slavia Prague":"سلافيا براج", "Slavia Praha":"سلافيا براج", "SK Slavia Prague":"سلافيا براج",
+  "SK Slavia Praha":"سلافيا براج", "AEK Athens":"أيك أثينا", "AEK":"أيك أثينا",
+  "Porto":"بورتو", "FC Porto":"بورتو", "Sporting CP":"سبورتنج لشبونة",
+  "Sporting Lisbon":"سبورتنج لشبونة", "Sporting Clube de Portugal":"سبورتنج لشبونة", "PSV Eindhoven":"بي إس في أيندهوفن",
+  "PSV":"بي إس في أيندهوفن", "Feyenoord":"فينورد", "Feyenoord Rotterdam":"فينورد",
+  "Bodø/Glimt":"بودو جليمت", "Bodo/Glimt":"بودو جليمت", "FK Bodø/Glimt":"بودو جليمت",
+  "FK Bodo/Glimt":"بودو جليمت", "Fenerbahçe":"فنربخشة", "Fenerbahce":"فنربخشة",
+  "Fenerbahçe SK":"فنربخشة", "Fenerbahce SK":"فنربخشة", "Galatasaray":"جالاتا سراي",
+  "Galatasaray SK":"جالاتا سراي", "Shakhtar Donetsk":"شاختار دونيتسك", "Shakhtar":"شاختار دونيتسك",
+  "Slovan Bratislava":"سلوفان براتيسلافا", "ŠK Slovan Bratislava":"سلوفان براتيسلافا", "SK Slovan Bratislava":"سلوفان براتيسلافا",
+  "Viking":"فايكينج", "Viking FK":"فايكينج"
 };
 const API = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const API2 = "https://site.api.espn.com/apis/v2/sports/soccer/";
@@ -429,14 +501,18 @@ const NEWS_FEEDS = [
   "https://arabic.euronews.com/rss?format=mrss&level=theme&name=sport"
 ];
 let newsLoadedAt = 0;
-async function fetchText(url){
+async function fetchWithTimeout(url, ms){
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 20000);
+  const t = setTimeout(() => ctrl.abort(), ms || 8000);
   try{
     const r = await fetch(url, {signal: ctrl.signal});
     if(!r.ok) throw new Error("HTTP " + r.status);
-    return await r.text();
+    return r;
   } finally { clearTimeout(t); }
+}
+async function fetchText(url){
+  const r = await fetchWithTimeout(url, 8000);
+  return await r.text();
 }
 function stripTags(html){
   const d = new DOMParser().parseFromString(String(html || ""), "text/html");
@@ -470,18 +546,53 @@ function parseFeed(xmlText){
     };
   }).filter(a => a.headline && /[\u0600-\u06FF]/.test(a.headline));
 }
+
+function parseRss2Json(data){
+  if(!data || data.status !== "ok" || !Array.isArray(data.items)) throw new Error("bad rss2json");
+  return data.items.map(it => {
+    const enc = it.enclosure || {};
+    let img = it.thumbnail || enc.thumbnail || (/^image\//.test(enc.type || "") ? enc.link : "") || "";
+    const descRaw = it.description || it.content || "";
+    if(!img){
+      const m = String(descRaw).match(/<img[^>]+src=["']([^"']+)["']/i);
+      if(m) img = m[1];
+    }
+    let published = it.pubDate || "";
+    // rss2json returns naive UTC timestamps like "2026-12-18 22:09:35"
+    if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(published)) published = published.replace(" ", "T") + "Z";
+    return {
+      headline: cleanHeadline(it.title || ""),
+      description: stripTags(descRaw),
+      published,
+      img
+    };
+  }).filter(a => a.headline && /[\u0600-\u06FF]/.test(a.headline));
+}
 async function loadNews(seq){
   // Arabic football news, refreshed at most every 5 minutes
   if($("news").dataset.loaded && Date.now() - newsLoadedAt < 5 * 60 * 1000) return;
   let articles = [], lastErr = null;
+  const bust = Math.floor(Date.now() / (5 * 60 * 1000));
+  // Primary: rss2json JSON API (fast, CORS-friendly). 8s timeout per attempt
+  // so a hanging proxy fails fast instead of spinning forever.
   for(const feed of NEWS_FEEDS){
     try{
-      const bust = Math.floor(Date.now() / (5 * 60 * 1000));
-      const xml = await fetchText("https://api.allorigins.win/raw?url=" +
-        encodeURIComponent(feed) + "&cb=" + bust);
-      articles = parseFeed(xml);
+      const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
+        encodeURIComponent(feed) + "&cb=" + bust, 8000);
+      articles = parseRss2Json(await r.json());
       if(articles.length) break;
     }catch(e){ lastErr = e; }
+  }
+  // Fallback: raw XML through allorigins if rss2json failed for every feed
+  if(!articles.length){
+    for(const feed of NEWS_FEEDS){
+      try{
+        const xml = await fetchText("https://api.allorigins.win/raw?url=" +
+          encodeURIComponent(feed) + "&cb=" + bust);
+        articles = parseFeed(xml);
+        if(articles.length) break;
+      }catch(e){ lastErr = e; }
+    }
   }
   if(seq !== loadSeq) return;
   if(!articles.length) throw lastErr || new Error("no news");
@@ -528,6 +639,17 @@ renderChips();
 loadAll(false);
 refreshTimer = setInterval(() => loadAll(false), 60000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - lastLoadAt > 30000) loadAll(false); });
+/* visitor counter: one count per browser session, invisible */
+try {
+  if (!sessionStorage.getItem("alkoraVisitCounted")) {
+    sessionStorage.setItem("alkoraVisitCounted", "1");
+    const px = new Image();
+    px.alt = "";
+    px.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
+    px.src = "https://hits.sh/omarelbradee.github.io/alkora-elnaharda.svg?t=" + Date.now();
+    document.body.appendChild(px);
+  }
+} catch (e) { /* counter must never break the page */ }
 </script>
 </body>
 </html>
