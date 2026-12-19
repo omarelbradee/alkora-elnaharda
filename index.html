@@ -163,17 +163,48 @@ td.pts{font-weight:900;color:var(--gold)}
 .ev .who bdi{font-weight:700}
 .ev .team-tag{color:var(--muted);font-size:.82rem}
 .ev .assist{color:var(--muted);font-size:.85rem}
-.lineups{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:620px){.lineups{grid-template-columns:1fr}}
-.lineup{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
-.lineup h5{font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px}
-.lineup h5 img{width:28px;height:28px;object-fit:contain}
-.formation{color:var(--gold);font-weight:800;font-size:.85rem;margin:4px 0 10px}
-.lineup .grp{color:var(--green2);font-weight:900;font-size:.85rem;margin:12px 0 6px}
-.player{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.92rem}
-.player:last-child{border-bottom:0}
-.player .no{flex:0 0 30px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,200,83,.14);color:var(--green2);border-radius:7px;font-weight:900;font-size:.8rem;direction:ltr}
-.player .pos{margin-inline-start:auto;color:var(--muted);font-size:.78rem;white-space:nowrap}
+/* ---------- lineups: pitch view ---------- */
+.lu-tabs{display:flex;gap:6px;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:999px;padding:5px;margin-bottom:12px}
+.lu-tab{flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:900;font-size:.98rem;padding:10px 8px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.lu-tab img{width:24px;height:24px;object-fit:contain}
+.lu-tab.on{background:linear-gradient(135deg,var(--green),#00a152);color:#04150a}
+.lu-panel[hidden]{display:none}
+.pitch{position:relative;direction:ltr;border-radius:18px;overflow:hidden;padding:18px 8px 14px;
+  background:repeating-linear-gradient(90deg,#2e9e44 0 56px,#35ac4c 56px 112px);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),inset 0 -40px 60px rgba(0,0,0,.18)}
+.pitch::before{content:"";position:absolute;inset:12px;border:2px solid rgba(255,255,255,.45);border-radius:6px;pointer-events:none}
+.pitch::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:2px;background:rgba(255,255,255,.4);pointer-events:none}
+.pitch-circle{position:absolute;left:50%;top:50%;width:110px;height:110px;border:2px solid rgba(255,255,255,.4);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.pitch-box{position:absolute;left:50%;transform:translateX(-50%);width:46%;height:64px;border:2px solid rgba(255,255,255,.45);pointer-events:none}
+.pitch-box.top{top:12px;border-top:0}
+.pitch-box.bot{bottom:12px;border-bottom:0}
+.pitch-rows{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:520px}
+@media(max-width:620px){.pitch-rows{min-height:470px}}
+.pitch-row{display:flex;justify-content:space-around;align-items:flex-start}
+.pp{width:76px;text-align:center;position:relative}
+@media(max-width:420px){.pp{width:64px}}
+.pp-face{position:relative;width:56px;height:56px;margin:0 auto;border-radius:50%;background:#0b2745;border:2px solid rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1rem;overflow:visible;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+@media(max-width:420px){.pp-face{width:48px;height:48px;font-size:.88rem}}
+.pp-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#e8f3ec}
+.pp-no{position:absolute;top:-6px;right:-8px;z-index:3;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#071a2e;color:#fff;border:1.5px solid rgba(255,255,255,.85);font-size:.72rem;font-weight:900;display:flex;align-items:center;justify-content:center;direction:ltr}
+.pp-rate{position:absolute;bottom:-6px;right:-10px;z-index:3;background:var(--gold);color:#2a1a00;border-radius:999px;padding:1px 7px;font-size:.72rem;font-weight:900;direction:ltr}
+.pp-ico{position:absolute;top:-7px;left:-9px;z-index:3;font-size:.82rem;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.pp-cap{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:#071a2e;font-size:.65rem;font-weight:900;vertical-align:-2px;margin-left:3px}
+.pp-name{margin-top:5px;color:#fff;font-weight:800;font-size:.8rem;line-height:1.25;text-shadow:0 1px 4px rgba(0,0,0,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){.pp-name{font-size:.72rem}}
+.pp-pos{color:rgba(255,255,255,.85);font-size:.66rem;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.pitch-foot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;margin-top:10px;direction:ltr}
+.formation-pill{background:#fff;color:#071a2e;font-weight:900;border-radius:999px;padding:5px 16px;font-size:.9rem;direction:ltr;unicode-bidi:isolate}
+.pitch-team{color:#fff;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.7);font-size:.92rem}
+.lu-grp{color:var(--green2);font-weight:900;font-size:.95rem;margin:16px 0 8px}
+.bench{display:flex;flex-direction:column;gap:8px}
+.bench-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 14px}
+.bench-face{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#0b2745;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:.85rem}
+.bench-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#e8f3ec}
+.bench-face .pp-no{top:-5px;right:-7px;min-width:20px;height:20px;font-size:.66rem}
+.bench-name{font-weight:800}
+.bench-pos{margin-inline-start:auto;color:var(--muted);font-size:.8rem;white-space:nowrap}
+.coach-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-weight:800}
 footer{border-top:1px solid var(--border);padding:26px 16px 34px;text-align:center;color:var(--muted)}
 footer .fb-btn{margin:0 0 14px}
 .powered{font-weight:700;color:var(--text)}
@@ -1076,22 +1107,152 @@ function eventsHTML(summary){
   return rows.length ? `<div class="timeline">${rows.join("")}</div>`
     : `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
 }
-function lineupHTML(roster){
+/* ترتيب اللاعبين على الملعب: عمق المركز من الدفاع للهجوم + الجهة يمين/شمال */
+function posDepth(p){
+  const ab = ((p.position||{}).abbreviation || "").toUpperCase().replace(/-[LR]$/,"");
+  if(["G","GK"].includes(ab)) return 0;
+  if(["CD","CB","LB","RB"].includes(ab)) return 1;
+  if(["LWB","RWB"].includes(ab)) return 1.6;
+  if(ab === "DM") return 2;
+  if(["LM","RM","CM"].includes(ab)) return 2.6;
+  if(ab === "AM") return 3.2;
+  if(["LW","RW","LF","RF"].includes(ab)) return 3.6;
+  if(["CF"].includes(ab)) return 3.8;
+  if(["F","ST"].includes(ab)) return 4.2;
+  return 2.6;
+}
+function posSide(p){
+  const ab = ((p.position||{}).abbreviation || "").toUpperCase();
+  if(["LB","LWB","LM","LW","LF"].includes(ab)) return -2;
+  if(["RB","RWB","RM","RW","RF"].includes(ab)) return 2;
+  if(ab.endsWith("-L")) return -1;
+  if(ab.endsWith("-R")) return 1;
+  return 0;
+}
+/* صفوف التشكيل من الدفاع للهجوم (من غير الحارس) */
+function formationRows(roster){
+  const starters = (roster.roster||[]).filter(p => p.starter);
+  const gk = starters.filter(p => posDepth(p) === 0);
+  const out = starters.filter(p => posDepth(p) > 0)
+    .slice().sort((a,b) => posDepth(a) - posDepth(b) || posSide(a) - posSide(b));
+  const counts = String(roster.formation || "").split("-").map(n => parseInt(n,10)).filter(n => n > 0);
+  let rows = [];
+  if(counts.length && counts.reduce((a,b) => a+b, 0) === out.length){
+    let i = 0;
+    rows = counts.map(c => out.slice(i, i += c));
+  }else{
+    const buckets = {};
+    out.forEach(p => { const d = Math.round(posDepth(p)); (buckets[d] = buckets[d] || []).push(p); });
+    rows = Object.keys(buckets).sort((a,b) => a-b).map(k => buckets[k]);
+  }
+  rows.forEach(r => r.sort((a,b) => posSide(a) - posSide(b)));
+  return {gk, rows};
+}
+function playerIcons(p, marks){
+  const m = marks[(p.athlete||{}).id] || {};
+  const stat = n => { const st = (p.stats||[]).find(x => x.name === n); return st ? Number(st.value)||0 : 0; };
+  let ico = "";
+  const goals = Math.max(m.goals||0, stat("totalGoals"));
+  if(goals) ico += "⚽" + (goals > 1 ? "×" + goals : "");
+  if(m.red || stat("redCards")) ico += "🟥";
+  else if(m.yellow || stat("yellowCards")) ico += "🟨";
+  if(p.subbedOut) ico += "🔁";
+  return ico;
+}
+function playerRating(p){
+  const st = (p.stats||[]).find(x => /rating/i.test(x.name || ""));
+  return st && Number(st.value) > 0 ? Number(st.value).toFixed(1) : "";
+}
+function shortPlayerName(p){
+  const a = p.athlete || {};
+  return a.lastName || (a.shortName || a.displayName || "").replace(/^[A-ZÀ-Þ]\.\s*/,"");
+}
+function initials(p){
+  const parts = ((p.athlete||{}).displayName || "").trim().split(/\s+/).filter(Boolean);
+  return parts.slice(0,2).map(w => w[0]).join("").toUpperCase() || "?";
+}
+function faceHTML(p, cls){
+  const a = p.athlete || {};
+  const src = (a.headshot||{}).href || (a.id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png` : "");
+  return `<div class="${cls}">${esc(initials(p))}` +
+    (src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : "") +
+    (p.jersey ? `<span class="pp-no">${esc(p.jersey)}</span>` : "") + `</div>`;
+}
+function pitchPlayerHTML(p, marks){
+  const ico = playerIcons(p, marks);
+  const rate = playerRating(p);
+  const cap = p.captain || (p.athlete||{}).captain;
+  return `<div class="pp">
+    <div class="pp-face">${esc(initials(p))}` +
+    (() => { const a = p.athlete||{}; const src = (a.headshot||{}).href || (a.id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png` : "");
+      return src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ""; })() +
+    (p.jersey ? `<span class="pp-no">${esc(p.jersey)}</span>` : "") +
+    (ico ? `<span class="pp-ico">${ico}</span>` : "") +
+    (rate ? `<span class="pp-rate">${rate}</span>` : "") +
+    `</div>
+    <div class="pp-name" dir="ltr"><bdi>${esc(shortPlayerName(p))}</bdi>${cap ? `<span class="pp-cap">C</span>` : ""}</div>
+    <div class="pp-pos">${esc(posName(p))}</div>
+  </div>`;
+}
+function lineupPanelHTML(roster, marks){
   const team = roster.team || {};
   const players = roster.roster || [];
-  const row = p => `<div class="player"><span class="no">${esc(p.jersey || "-")}</span>
-    <bdi>${esc((p.athlete||{}).displayName || "")}</bdi>
-    <span class="pos">${esc(posName(p))}</span></div>`;
-  const starters = players.filter(p => p.starter);
+  if(!players.length) return `<div class="state">التشكيلة لسه ما اتعلنتش.</div>`;
+  const {gk, rows} = formationRows(roster);
+  const pitchRows = rows.slice().reverse()           // الهجوم فوق
+    .map(r => `<div class="pitch-row">${r.map(p => pitchPlayerHTML(p, marks)).join("")}</div>`)
+    .concat(gk.length ? [`<div class="pitch-row">${gk.map(p => pitchPlayerHTML(p, marks)).join("")}</div>`] : [])
+    .join("");
   const subs = players.filter(p => !p.starter);
-  const logo = (team.logos||[])[0]?.href || team.logo || "";
-  return `<div class="lineup">
-    <h5>${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[team.displayName] || team.displayName || "")}</h5>
-    ${roster.formation ? `<div class="formation">التشكيل: <span class="num">${esc(roster.formation)}</span></div>` : ""}
-    ${starters.length ? `<div class="grp">التشكيلة الأساسية</div>${starters.map(row).join("")}` : ""}
-    ${subs.length ? `<div class="grp">البدلاء</div>${subs.map(row).join("")}` : ""}
-    ${!players.length ? `<div class="state">التشكيلة لسه ما اتعلنتش.</div>` : ""}
-  </div>`;
+  const coach = roster.coach || (roster.coaches||[])[0] || null;
+  const coachName = coach ? (coach.displayName || coach.name || ((coach.athlete||{}).displayName) || "") : "";
+  return `
+  <div class="pitch">
+    <div class="pitch-circle"></div><div class="pitch-box top"></div><div class="pitch-box bot"></div>
+    <div class="pitch-rows">${pitchRows}</div>
+    <div class="pitch-foot">
+      <span class="pitch-team">${esc(TEAM_AR[team.displayName] || team.displayName || "")}</span>
+      ${roster.formation ? `<span class="formation-pill">${esc(roster.formation)}</span>` : ""}
+    </div>
+  </div>
+  ${subs.length ? `<div class="lu-grp">🪑 البدلاء</div><div class="bench">${subs.map(p => {
+    const ico = playerIcons(p, marks);
+    return `<div class="bench-row">${faceHTML(p, "bench-face")}
+      <span class="bench-name"><bdi>${esc((p.athlete||{}).displayName || "")}</bdi>${p.subbedIn ? " 🔁" : ""}${ico ? " " + ico : ""}</span>
+      <span class="bench-pos">${esc(posName(p))}</span></div>`;
+  }).join("")}</div>` : ""}
+  ${coachName ? `<div class="lu-grp">🧑‍🏫 المدرب</div><div class="coach-row"><bdi>${esc(coachName)}</bdi></div>` : ""}`;
+}
+let lineupSel = 0, lineupEvent = null;
+function setLineupTeam(i){
+  lineupSel = i;
+  document.querySelectorAll(".lu-tab").forEach((t,j) => t.classList.toggle("on", j === i));
+  document.querySelectorAll(".lu-panel").forEach((pn,j) => pn.hidden = j !== i);
+}
+function lineupsHTML(rosters, summary, eventId){
+  if(lineupEvent !== eventId){ lineupEvent = eventId; lineupSel = 0; }
+  if(lineupSel >= rosters.length) lineupSel = 0;
+  /* علامات الأهداف والكروت من أحداث الماتش */
+  const marks = {};
+  (summary.keyEvents||[]).forEach(k => {
+    const t = ((k.type||{}).type || "").toLowerCase();
+    const first = ((k.participants||[])[0]||{}).athlete;
+    if(!first || !first.id) return;
+    const m = marks[first.id] = marks[first.id] || {};
+    if(k.scoringPlay && !t.includes("own")) m.goals = (m.goals||0) + 1;
+    if(t.includes("yellow")) m.yellow = true;
+    if(t.includes("red")) m.red = true;
+  });
+  const tabs = rosters.map((r,i) => {
+    const team = r.team || {};
+    const logo = (team.logos||[])[0]?.href || team.logo || "";
+    return `<button type="button" class="lu-tab ${i === lineupSel ? "on" : ""}" onclick="setLineupTeam(${i})">` +
+      (logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : "") +
+      `${esc(TEAM_AR[team.displayName] || team.displayName || "")}</button>`;
+  }).join("");
+  const panels = rosters.map((r,i) =>
+    `<div class="lu-panel" ${i === lineupSel ? "" : "hidden"}>${lineupPanelHTML(r, marks)}</div>`).join("");
+  return `<div class="lu-tabs">${tabs}</div>${panels}`;
 }
 let openMatch = null; // {league, event}
 async function openMatchDetails(leagueSlug, eventId, silent){
@@ -1132,7 +1293,7 @@ async function openMatchDetails(leagueSlug, eventId, silent){
     $("modalBody").innerHTML = scoreLine + sub +
       `<h4>📋 أحداث الماتش</h4>` + eventsHTML(summary) +
       `<h4>👥 تشكيلات الفريقين</h4>` +
-      (rosters.length ? `<div class="lineups">${rosters.map(lineupHTML).join("")}</div>`
+      (rosters.length ? lineupsHTML(rosters, summary, eventId)
                       : `<div class="state">التشكيلات لسه ما اتعلنتش.</div>`);
   }catch(e){
     if(!silent) $("modalBody").innerHTML = `<div class="state">⚠️ مش عارفين نجيب تفاصيل الماتش دلوقتي.<br>
