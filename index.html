@@ -7113,12 +7113,25 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function tmBoxes(view){
     const cond = view ? view.cond : T.cond;
     const attr = view ? view.attr : T.attr;
-    return `<div class="tm-boxes">
+    return `<div class="tm-boxes" id="tmClues">
       <div class="tm-box"><span class="tm-k">الشرط بيتغير كل مركز</span>
         <span class="tm-v">${cond.icon} ${esc(cond.label)}</span></div>
       <div class="tm-box attr"><span class="tm-k">صفة المقارنة ثابتة طول الماتش</span>
         <span class="tm-v">${attr.icon} ${esc(attr.label)} — ${attr.lower ? "الأقل يكسب" : "الأعلى يكسب"}</span></div>
     </div>`;
+  }
+  function tmScrollToClues(){
+    /* الدور يبدأ من خانات الكلوهات (الشرط + الصفة) عشان اللاعب يقراهم الأول،
+       مش من خانة الإجابة — هو يدوس على الخانة بنفسه لما يبقى جاهز */
+    if(document.activeElement && document.activeElement.blur)
+      document.activeElement.blur();
+    requestAnimationFrame(() => {
+      const overlay = $("teamOverlay"), clues = $("tmClues");
+      if(!overlay || !clues) return;
+      const top = clues.getBoundingClientRect().top;
+      /* سيب مساحة فوق الكلوهات تبين المركز ودور مين، والكلوهات كاملة في الشاشة */
+      overlay.scrollTop = Math.max(0, overlay.scrollTop + top - 150);
+    });
   }
   function tmSetup(){
     tmClearTimers();
@@ -7269,7 +7282,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmBoard(idx)}
       </div>`;
     const input = $("tmInput");
-    input.focus();
+    tmScrollToClues();
     input.addEventListener("input", () => {
       T.selectedId = null;
       tmRenderSugs(input.value);
@@ -8286,7 +8299,6 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         if(!check.ok){ $("tmOnErr").textContent = check.reason; return; }
         tmOnSubmit(view, player.id);
       };
-      input.focus();
       input.addEventListener("input", () => {
         TO.selectedId = null;
         renderSugs(input.value);
@@ -8295,6 +8307,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       $("tmOnConfirm").onclick = confirm;
       $("tmOnSkip").onclick = () => tmOnSubmit(view, null);
     }
+    tmScrollToClues();
     if(TO.timerInt) clearInterval(TO.timerInt);
     if(view.time && view.deadline){
       const total = view.time * 1000;
