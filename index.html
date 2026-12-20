@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>try{if(localStorage.getItem("grinta-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grinta جرينتا | نتائج مباريات اليوم وألعاب كورة أونلاين — درافت الأساطير وانتش واجري</title>
 <meta name="description" content="Grinta — نتائج مباريات اليوم لحظة بلحظة، الأهداف والتشكيلات والمواعيد بتوقيت القاهرة، ترتيب الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا وكأس الكونفدرالية الأفريقية وماتشات الأهلي، وآخر أخبار الكورة، والعب ألعاب كورة أونلاين مجانًا: لعبة درافت الأساطير ولعبة انتش واجري ولعبة تحدي الأصدقاء ضد صحابك.">
@@ -248,16 +249,16 @@ footer .fb-btn{margin:0 0 14px}
 
 /* ---------- games zone ---------- */
 .games-zone{margin-bottom:18px}
-.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:640px){.games-grid{grid-template-columns:1fr}}
-.game-card{border:1px solid var(--border);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;gap:10px;transition:.2s}
+.games-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+@media(max-width:640px){.games-grid .game-card{flex:1 1 100%;max-width:480px}}
+.game-card{border:1px solid var(--border);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;transition:.2s;flex:1 1 260px;max-width:400px;width:100%;margin-inline:auto}
 .game-card:hover{transform:translateY(-2px)}
 .game-card.quiz{background:linear-gradient(160deg,#3a2f05,var(--card));border-color:rgba(255,193,7,.45)}
 .game-card.draft{background:linear-gradient(160deg,#2a1245,var(--card));border-color:rgba(186,104,255,.45)}
 .game-card .gc-icon{font-size:2.2rem;line-height:1}
 .game-card h3{font-size:1.3rem;font-weight:900}
 .game-card p{color:var(--muted);line-height:1.8;font-size:.95rem;flex:1}
-.gc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.gc-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .gc-chip{background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--text);padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:800}
 .gc-play{border:0;padding:13px 20px;border-radius:14px;font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;transition:.2s;width:100%}
 .gc-play:hover{filter:brightness(1.08);transform:translateY(-1px)}
@@ -522,7 +523,7 @@ footer .fb-btn{margin:0 0 14px}
 .dr-chat-row button{background:var(--green);color:#04150a;border:0;border-radius:12px;padding:0 18px;font-family:inherit;font-weight:900;cursor:pointer}
 .game-card.team{background:linear-gradient(160deg,#06392b,var(--card));border-color:rgba(0,200,83,.5)}
 .game-card.team .gc-play{background:linear-gradient(135deg,var(--green),#009688);color:#04150a}
-@media(min-width:900px){.games-grid{grid-template-columns:1fr 1fr 1fr}}
+@media(min-width:900px){.games-grid .game-card{flex-basis:280px}}
 .tm-boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .tm-box{border:1px solid var(--gold);border-radius:16px;padding:14px 10px;text-align:center;background:rgba(255,193,7,.07);min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .tm-box.attr{border-color:var(--green);background:rgba(0,200,83,.08)}
@@ -715,6 +716,37 @@ body.light header{background:rgba(238,244,250,.94)}
 body.light .drawer-panel{background:linear-gradient(180deg,#ffffff,#eef4fa)}
 body.light .chat-send{background:#eef4fa}
 
+
+/* ===== Feed + bottom nav + English ===== */
+body{padding-bottom:92px}
+.feed-sec{margin:22px 0}
+.feed-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.feed-head h2{flex:1;margin:0}
+.feed-updated{color:var(--muted);font-size:.82rem;font-weight:800}
+.feed-refresh{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:inherit;font-weight:900;border-radius:999px;padding:8px 16px;cursor:pointer}
+.feed-refresh:hover{border-color:var(--green)}
+.feed-filters{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.feed-filters::-webkit-scrollbar{display:none}
+.feed-filter{flex:0 0 auto;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:inherit;font-weight:900;border-radius:999px;padding:8px 16px;cursor:pointer}
+.feed-filter.active{background:var(--green);color:#04150a;border-color:var(--green)}
+.news-featured{margin:14px 0}
+.news-card.featured{display:grid;grid-template-columns:1.2fr 1fr;border:2px solid rgba(0,200,83,.55)}
+.news-card.featured img{height:100%;aspect-ratio:auto;min-height:220px}
+.news-card.featured h3{font-size:1.45rem;line-height:1.55}
+.news-cat{display:inline-block;background:rgba(0,200,83,.16);border:1px solid rgba(0,200,83,.5);color:var(--green2);border-radius:999px;padding:2px 11px;font-size:.76rem;font-weight:900;margin-bottom:8px}
+@media(max-width:640px){.news-card.featured{grid-template-columns:1fr}.news-card.featured img{aspect-ratio:16/9;min-height:0}.news-card.featured h3{font-size:1.2rem}}
+.bottom-nav{position:fixed;bottom:0;inset-inline:0;z-index:190;display:flex;justify-content:center;pointer-events:none;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+.bottom-nav-in{pointer-events:auto;display:flex;gap:2px;background:rgba(7,26,46,.94);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:22px;padding:6px;box-shadow:0 16px 40px rgba(0,0,0,.5);width:min(560px,100%)}
+.bottom-nav button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:900;font-size:.78rem;border-radius:16px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottom-nav button .bn-icon{font-size:1.25rem;line-height:1}
+.bottom-nav button.active{background:var(--green);color:#04150a}
+body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
+.lang-seg{display:flex;gap:6px}
+.lang-seg button{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:inherit;font-weight:900;border-radius:999px;padding:8px 16px;cursor:pointer}
+.lang-seg button.active{background:var(--green);color:#04150a;border-color:var(--green)}
+[dir="ltr"] .switch.on::after{transform:translateX(22px)}
+[dir="ltr"] .drawer-panel{animation-name:drSlideLtr}
+@keyframes drSlideLtr{from{transform:translateX(-46px);opacity:.4}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -733,14 +765,14 @@ body.light .chat-send{background:#eef4fa}
 </header>
 
 <main>
-  <section class="games-zone" id="games">
-    <h2>🎮 منطقة الألعاب</h2>
+  <section class="games-zone" id="games" data-view="home games">
+    <h2>🎮 Games Zone | منطقة الألعاب</h2>
     <div class="games-grid">
       <div class="game-card quiz" id="quiz">
         <div class="gc-icon">🎮</div>
         <h3>تحدي الأصدقاء</h3>
         <p>640 سؤال كورة، مين فيكم الملك؟</p>
-        <div class="gc-chips"><span class="gc-chip">👥 2-4</span><span class="gc-chip">⏱️ 15 ثانية</span></div>
+        <div class="gc-chips"><span class="gc-chip">👥 2-4</span><span class="gc-chip">🌐 أونلاين</span><span class="gc-chip">⏱️ 15 ثانية</span></div>
         <button class="gc-play" id="gameBtn">▶️ العب</button>
       </div>
       <div class="game-card draft" id="draft">
@@ -760,19 +792,36 @@ body.light .chat-send{background:#eef4fa}
     </div>
   </section>
 
-  <div class="controls">
+  <section class="feed-sec" id="feed" data-view="home feed">
+    <div class="feed-head">
+      <h2>📰 Feed | آخر الأخبار</h2>
+      <span class="feed-updated" id="newsUpdated"></span>
+      <button type="button" class="feed-refresh" id="newsRefresh">🔄 تحديث</button>
+    </div>
+    <div class="feed-filters" id="newsFilters">
+      <button type="button" class="feed-filter active" data-news-filter="all">الكل 📰</button>
+      <button type="button" class="feed-filter" data-news-filter="egypt">مصر 🇪🇬</button>
+      <button type="button" class="feed-filter" data-news-filter="europe">أوروبا 🌍</button>
+      <button type="button" class="feed-filter" data-news-filter="transfers">انتقالات 🔁</button>
+      <button type="button" class="feed-filter" data-news-filter="national">منتخبات 🏆</button>
+      <button type="button" class="feed-filter" data-news-filter="injuries">إصابات 🚑</button>
+    </div>
+    <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
+  </section>
+
+  <div class="controls" data-view="home">
     <div class="chips" id="chips"></div>
     <div class="search-wrap"><input class="search" id="search" type="search" autocomplete="off" placeholder="🔍 دوّر على فريق أو ماتش أو خبر أو لعبة… مثال: اهلي / arsnal / درافت"><div class="suggest" id="suggest" hidden></div></div>
     <div class="fav-bar" id="favBar"></div>
   </div>
 
-  <section id="liveSection" hidden>
-    <h2>🔴 لايف دلوقتي</h2>
+  <section id="liveSection" data-view="home" hidden>
+    <h2>🔴 Live | لايف دلوقتي</h2>
     <div id="liveMatches"></div>
   </section>
 
-  <section>
-    <h2 id="matchesTitle">📅 ماتشات انهاردة</h2>
+  <section id="matchesSection" data-view="home">
+    <h2 id="matchesTitle">📅 Matches | ماتشات انهاردة</h2>
     <div class="date-nav" aria-label="اختيار تاريخ الماتشات">
       <button type="button" id="prevDateBtn">◀ اليوم اللي قبله</button>
       <div class="date-current">
@@ -785,43 +834,38 @@ body.light .chat-send{background:#eef4fa}
     <div id="matches"><div class="state"><div class="spinner"></div>بنحمّل الماتشات…</div></div>
   </section>
 
-  <section id="standingsSection">
-    <h2 id="standingsTitle">🏆 الترتيب</h2>
+  <section id="standingsSection" data-view="home">
+    <h2 id="standingsTitle">🏆 Standings | الترتيب</h2>
     <div id="standings"><div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div></div>
   </section>
 
-  <section id="scorersSection">
-    <h2 id="scorersTitle">👟 الهدافين وصناع اللعب</h2>
+  <section id="scorersSection" data-view="home">
+    <h2 id="scorersTitle">👟 Top Scorers | الهدافين وصناع اللعب</h2>
     <div id="scorers"><div class="state"><div class="spinner"></div>بنحمّل الهدافين…</div></div>
   </section>
 
-  <section>
-    <h2>📰 آخر الأخبار</h2>
-    <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
-  </section>
-
-  <section class="no-football" id="movies">
-    <h2>🎬 لو ملكش في الكورة تعالى</h2>
-    <p class="lead">مش بتتفرج على كورة؟ ولا يهمك! على <strong>Grinta</strong> فيه ألعاب للي ملكش في الكورة: <strong>أسئلة أفلام وممثلين</strong> — بطولة مين، ومين أخد أوسكار، وخمّن الفيلم من الإيموجي — و<strong>أسئلة عامة</strong> في الجغرافيا والتاريخ والعلوم والأدب بأسئلة متدرجة من السهل للصعب. العب لوحدك أو ضد صحابك على نفس الموبايل.</p>
+  <section class="no-football" id="movies" data-view="games">
+    <h2>🎬 Not Into Football? | لو ملكش في الكورة تعالى</h2>
+    <p class="lead">مش بتتفرج على كورة؟ ولا يهمك! على <strong>Grinta</strong> فيه ألعاب للي ملكش في الكورة: <strong>أسئلة أفلام وممثلين</strong> — بطولة مين، ومين أخد أوسكار، وخمّن الفيلم من الإيموجي — و<strong>أسئلة عامة</strong> في الجغرافيا والتاريخ والعلوم والأدب بأسئلة متدرجة من السهل للصعب. العب لوحدك أو ضد صحابك على نفس الموبايل أو أونلاين كل واحد من موبايله.</p>
     <div class="games-grid">
       <div class="game-card movies">
         <div class="gc-icon">🎥</div>
         <h3>🎥 أسئلة أفلام وممثلين</h3>
         <p>فيلم كذا بطولة مين؟ مين أخد أوسكار سنة كذا؟ وخمّن الفيلم من الإيموجي 🎭 أسئلة اختيار من متعدد عن الأفلام الأجنبي والممثلين والمخرجين.</p>
-        <div class="gc-chips"><span class="gc-chip">👤 لوحدك</span><span class="gc-chip">👥 2-4</span><span class="gc-chip">⏱️ 20 ثانية</span></div>
+        <div class="gc-chips"><span class="gc-chip">👤 لوحدك</span><span class="gc-chip">👥 2-4</span><span class="gc-chip">🌐 أونلاين</span><span class="gc-chip">⏱️ 20 ثانية</span></div>
         <button class="gc-play" id="movieBtn">▶️ العب</button>
       </div>
       <div class="game-card general" id="general">
         <div class="gc-icon">🧠</div>
         <h3>🧠 أسئلة عامة</h3>
         <p>جغرافيا وعواصم وتاريخ وعلوم وفضاء وأدب وفن وحيوانات ولغة — أسئلة منطقية متدرجة من السهل للصعب.</p>
-        <div class="gc-chips"><span class="gc-chip">👤 لوحدك</span><span class="gc-chip">👥 2-4</span><span class="gc-chip">⏱️ 20 ثانية</span><span class="gc-chip" id="gkCountChip">❓ آلاف الأسئلة</span></div>
+        <div class="gc-chips"><span class="gc-chip">👤 لوحدك</span><span class="gc-chip">👥 2-4</span><span class="gc-chip">🌐 أونلاين</span><span class="gc-chip">⏱️ 20 ثانية</span><span class="gc-chip" id="gkCountChip">❓ آلاف الأسئلة</span></div>
         <button class="gc-play" id="generalBtn">▶️ العب</button>
       </div>
     </div>
   </section>
 
-  <div class="hero">
+  <div class="hero" data-view="home">
     <h1>كل الكورة الأوروبية <em>في مكان واحد</em> 🔥</h1>
     <p>الدوري المصري والسعودي والدوريات الكبرى ودوري أبطال أوروبا والدوري الأوروبي وأمم أفريقيا وتصفيات كأس العالم — مركز ماتش وصفحة لكل فريق ونتائج لايف بتوقيت القاهرة، والعب درافت الأساطير وانتش واجري أونلاين ضد صحابك.</p>
     <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
@@ -869,7 +913,17 @@ body.light .chat-send{background:#eef4fa}
       <div class="gq-title">🎮 تحدي <span>الأصدقاء</span></div>
       <button class="gq-close" id="gameClose" aria-label="اقفل اللعبة">✕</button>
     </div>
+    <div class="dr-online-status" id="qoOnlineStatus" hidden></div>
     <div id="gameBody"></div>
+  </div>
+  <button class="dr-chat-btn" id="qoChatBtn" hidden>💬 الشات<span class="dr-chat-badge" id="qoChatBadge" hidden></span></button>
+  <div class="dr-chat-panel" id="qoChatPanel" hidden>
+    <div class="dr-chat-top"><span>💬 شات الأوضة</span><button id="qoChatClose" aria-label="اقفل الشات">✕</button></div>
+    <div class="dr-chat-list" id="qoChatList"></div>
+    <div class="dr-chat-row">
+      <input id="qoChatInput" maxlength="300" placeholder="اكتب رسالة لصاحبك…" autocomplete="off">
+      <button id="qoChatSend">ابعت</button>
+    </div>
   </div>
 </div>
 
@@ -920,7 +974,17 @@ body.light .chat-send{background:#eef4fa}
       <div class="gq-title">🎥 أسئلة <span>أفلام وممثلين</span></div>
       <button class="gq-close" id="movieClose" aria-label="اقفل اللعبة">✕</button>
     </div>
+    <div class="dr-online-status" id="moOnlineStatus" hidden></div>
     <div id="movieBody"></div>
+  </div>
+  <button class="dr-chat-btn" id="moChatBtn" hidden>💬 الشات<span class="dr-chat-badge" id="moChatBadge" hidden></span></button>
+  <div class="dr-chat-panel" id="moChatPanel" hidden>
+    <div class="dr-chat-top"><span>💬 شات الأوضة</span><button id="moChatClose" aria-label="اقفل الشات">✕</button></div>
+    <div class="dr-chat-list" id="moChatList"></div>
+    <div class="dr-chat-row">
+      <input id="moChatInput" maxlength="300" placeholder="اكتب رسالة لصاحبك…" autocomplete="off">
+      <button id="moChatSend">ابعت</button>
+    </div>
   </div>
 </div>
 
@@ -930,7 +994,17 @@ body.light .chat-send{background:#eef4fa}
       <div class="gq-title">🧠 أسئلة <span>عامة</span></div>
       <button class="gq-close" id="generalClose" aria-label="اقفل اللعبة">✕</button>
     </div>
+    <div class="dr-online-status" id="goOnlineStatus" hidden></div>
     <div id="generalBody"></div>
+  </div>
+  <button class="dr-chat-btn" id="goChatBtn" hidden>💬 الشات<span class="dr-chat-badge" id="goChatBadge" hidden></span></button>
+  <div class="dr-chat-panel" id="goChatPanel" hidden>
+    <div class="dr-chat-top"><span>💬 شات الأوضة</span><button id="goChatClose" aria-label="اقفل الشات">✕</button></div>
+    <div class="dr-chat-list" id="goChatList"></div>
+    <div class="dr-chat-row">
+      <input id="goChatInput" maxlength="300" placeholder="اكتب رسالة لصاحبك…" autocomplete="off">
+      <button id="goChatSend">ابعت</button>
+    </div>
   </div>
 </div>
 
@@ -974,7 +1048,8 @@ body.light .chat-send{background:#eef4fa}
       <h4>🌐 العرض</h4>
       <div class="set-row"><div class="grow">المظهر الفاتح<span class="sub">الافتراضي داكن</span></div>
       <button class="switch" id="setTheme" aria-label="المظهر الفاتح"></button></div>
-      <div class="set-row"><div class="grow">اللغة<span class="sub">العربية (مصري)</span></div></div>
+      <div class="set-row"><div class="grow">اللغة<span class="sub">العربية (مصري) / English</span></div>
+      <div class="lang-seg"><button type="button" id="setLangAr" class="active">العربية</button><button type="button" id="setLangEn">English</button></div></div>
       <div class="set-row"><div class="grow">التوقيت<span class="sub" id="setTz"></span></div></div>
     </div>
 
@@ -995,7 +1070,7 @@ body.light .chat-send{background:#eef4fa}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v59</div>
+      <div class="set-note">الإصدار v63</div>
     </div>
   </aside>
 </div>
@@ -1033,6 +1108,15 @@ body.light .chat-send{background:#eef4fa}
   </aside>
 </div>
 
+<nav class="bottom-nav" aria-label="التنقل">
+  <div class="bottom-nav-in">
+    <button type="button" data-tab="home" class="active"><span class="bn-icon">🏠</span>الرئيسية</button>
+    <button type="button" data-tab="games"><span class="bn-icon">🎮</span>الألعاب</button>
+    <button type="button" data-tab="feed"><span class="bn-icon">📰</span>Feed</button>
+    <button type="button" data-tab="chat"><span class="bn-icon">💬</span>الشات</button>
+    <button type="button" data-tab="settings"><span class="bn-icon">⚙️</span>الإعدادات</button>
+  </div>
+</nav>
 <div id="goalToasts" aria-live="polite"></div>
 <footer>
   <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61597473552631" target="_blank" rel="noopener">👍 تابعنا على فيسبوك</a>
@@ -2742,11 +2826,67 @@ async function loadScorers(seq){
 function timeAgo(iso){
   const t = new Date(iso).getTime();
   if(!isFinite(t)) return "";
+  const en = (() => { try{ return localStorage.getItem("grinta-lang") === "en"; }catch(e){ return false; } })();
   const mins = Math.max(1, Math.round((Date.now() - t) / 60000));
-  if(mins < 60) return `من ${mins} دقيقة`;
+  if(mins < 60) return en ? `${mins} min ago` : `من ${mins} دقيقة`;
   const hrs = Math.round(mins/60);
-  if(hrs < 24) return `من ${hrs} ساعة`;
-  return `من ${Math.round(hrs/24)} يوم`;
+  if(hrs < 24) return en ? `${hrs}h ago` : `من ${hrs} ساعة`;
+  return en ? `${Math.round(hrs/24)}d ago` : `من ${Math.round(hrs/24)} يوم`;
+}
+function newsClock(iso){
+  const t = new Date(iso).getTime();
+  if(!isFinite(t)) return "";
+  try{
+    return new Date(t).toLocaleTimeString("ar-EG",
+      {hour:"numeric", minute:"2-digit", timeZone:"Africa/Cairo"});
+  }catch(e){ return ""; }
+}
+const NEWS_CATS = {
+  egypt:"مصر 🇪🇬", europe:"أوروبا 🌍", transfers:"انتقالات 🔁",
+  national:"منتخبات 🏆", injuries:"إصابات 🚑"
+};
+function classifyNews(a){
+  const txt = (a.headline || "") + " " + (a.description || "");
+  if(/إصابة|مصاب|يغيب|غياب|جراحة|رباط صليبي/.test(txt)) return "injuries";
+  if(/انتقال|صفقة|تعاقد|يضم|ضمّ|يرحل|رحيل|عرض رسمي|تجديد عقد|إعارة/.test(txt)) return "transfers";
+  if(/منتخب|كأس العالم|أمم أفريقيا|تصفيات|كأس الأمم/.test(txt)) return "national";
+  if(/الأهلي|الزمالك|بيراميدز|الدوري المصري|الكرة المصرية|منتخب مصر/.test(txt)) return "egypt";
+  return "europe";
+}
+let newsFilter = "all";
+function renderNews(){
+  const en = (() => { try{ return localStorage.getItem("grinta-lang") === "en"; }catch(e){ return false; } })();
+  const list = newsArticles
+    .map((a, i) => ({a, i}))
+    .filter(x => newsFilter === "all" || x.a.cat === newsFilter);
+  document.querySelectorAll("[data-news-filter]").forEach(b =>
+    b.classList.toggle("active", b.dataset.newsFilter === newsFilter));
+  const upd = $("newsUpdated");
+  if(upd && newsLoadedAt){
+    const clock = new Date(newsLoadedAt).toLocaleTimeString("ar-EG",
+      {hour:"numeric", minute:"2-digit", timeZone:"Africa/Cairo"});
+    upd.textContent = (en ? "Updated " : "آخر تحديث ") + clock;
+  }
+  if(!list.length){
+    $("news").innerHTML = `<div class="state">${en ? "No stories in this category right now." : "مفيش أخبار في القسم ده دلوقتي."}</div>`;
+    return;
+  }
+  const card = (x, featured) => `
+    <article class="news-card${featured ? " featured" : ""}" data-news="${x.i}" tabindex="0" role="button" aria-label="${esc(x.a.headline)}">
+      ${x.a.img ? `<img src="${esc(upgradeImg(x.a.img, featured ? 1200 : 800))}" data-orig="${esc(x.a.img)}" alt="" loading="lazy" decoding="async" onerror="newsImgError(this)">` : ""}
+      <div class="news-body">
+      ${featured ? `<span class="news-cat">⭐ الخبر الرئيسي</span>` : ""}
+      <span class="news-cat">${esc(NEWS_CATS[x.a.cat] || "")}</span>
+      <h3>${esc(x.a.headline)}</h3>
+      ${x.a.description && x.a.description !== x.a.headline ? `<p class="news-desc">${esc(x.a.description)}</p>` : ""}
+      <div class="news-meta">🕐 ${esc(timeAgo(x.a.published))}${newsClock(x.a.published) ? " • " + esc(newsClock(x.a.published)) : ""}</div>
+      <div class="news-hint">👆 اضغط لقراءة الخبر كامل</div></div>
+    </article>`;
+  $("news").innerHTML =
+    `<div class="news-featured">${card(list[0], true)}</div>` +
+    (list.length > 1
+      ? `<div class="news-grid">${list.slice(1).map(x => card(x, false)).join("")}</div>`
+      : "");
 }
 const NEWS_FEEDS = [
   "https://www.skynewsarabia.com/rss/football.xml",
@@ -2875,20 +3015,21 @@ function parseRss2Json(data){
     };
   }).filter(a => a.headline && /[\u0600-\u06FF]/.test(a.headline));
 }
-async function loadNews(seq){
-  // Arabic football news, refreshed at most every 15 minutes
-  if($("news").dataset.loaded && Date.now() - newsLoadedAt < 15 * 60 * 1000) return;
+async function loadNews(seq, force){
+  // Arabic football news, refreshed at most every 15 minutes (force = زرار التحديث)
+  if(!force && $("news").dataset.loaded && Date.now() - newsLoadedAt < 15 * 60 * 1000) return;
   let articles = [], lastErr = null;
-  const bust = Math.floor(Date.now() / (15 * 60 * 1000));
-  // Primary: rss2json JSON API (fast, CORS-friendly). 8s timeout per attempt
-  // so a hanging proxy fails fast instead of spinning forever.
-  for(const feed of NEWS_FEEDS){
-    try{
-      const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
-        encodeURIComponent(feed) + "&cb=" + bust, 8000);
-      articles = parseRss2Json(await r.json());
-      if(articles.length) break;
-    }catch(e){ lastErr = e; }
+  const bust = force ? Date.now() : Math.floor(Date.now() / (15 * 60 * 1000));
+  // Primary: rss2json JSON API (fast, CORS-friendly). بنجمع من أكتر من
+  // مصدر بالتوازي عشان الـFeed يبقى أغنى، وكل محاولة مهلتها 8 ثواني.
+  const settled = await Promise.allSettled(NEWS_FEEDS.slice(0, 3).map(async feed => {
+    const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
+      encodeURIComponent(feed) + "&cb=" + bust, 8000);
+    return parseRss2Json(await r.json());
+  }));
+  for(const res of settled){
+    if(res.status === "fulfilled") articles = articles.concat(res.value);
+    else lastErr = res.reason;
   }
   // Fallback: raw XML through allorigins if rss2json failed for every feed
   if(!articles.length){
@@ -2907,18 +3048,12 @@ async function loadNews(seq){
   articles = articles
     .filter(a => !seen.has(a.headline) && seen.add(a.headline))
     .sort((a,b) => (new Date(b.published) || 0) - (new Date(a.published) || 0))
-    .slice(0, 9);
+    .slice(0, 12);
+  articles.forEach(a => { a.cat = classifyNews(a); });
   newsArticles = articles;
-  $("news").innerHTML = `<div class="news-grid">${articles.map((a, i) => `
-    <article class="news-card" data-news="${i}" tabindex="0" role="button" aria-label="${esc(a.headline)}">
-      ${a.img ? `<img src="${esc(upgradeImg(a.img, 800))}" data-orig="${esc(a.img)}" alt="" loading="lazy" decoding="async" onerror="newsImgError(this)">` : ""}
-      <div class="news-body"><h3>${esc(a.headline)}</h3>
-      ${a.description && a.description !== a.headline ? `<p class="news-desc">${esc(a.description)}</p>` : ""}
-      <div class="news-meta">🕐 ${esc(timeAgo(a.published))}</div>
-      <div class="news-hint">👆 اضغط لقراءة الخبر كامل</div></div>
-    </article>`).join("")}</div>`;
-  $("news").dataset.loaded = "1";
   newsLoadedAt = Date.now();
+  renderNews();
+  $("news").dataset.loaded = "1";
 }
 let newsArticles = [];
 function openNews(i){
@@ -2954,6 +3089,16 @@ document.addEventListener("keydown", e => {
   }
 });
 $("newsModalClose").onclick = closeNews;
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-news-filter]");
+  if(f){ newsFilter = f.dataset.newsFilter; renderNews(); }
+});
+if($("newsRefresh")) $("newsRefresh").onclick = () => {
+  $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
+  loadNews(loadSeq, true).catch(() => {
+    $("news").innerHTML = `<div class="state">الأخبار مش متاحة دلوقتي — جرّب تاني كمان شوية.</div>`;
+  });
+};
 /* ---------- تنبيهات الأهداف (زي يلا شوت / 365) ---------- */
 const BIG_TEAMS = new Set([
   "Real Madrid","Barcelona","FC Barcelona","Manchester City","Liverpool","Arsenal",
@@ -4045,6 +4190,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
           ${[5,10].map(n => `<button data-per="${n}" class="${G.setupPer === n ? "active" : ""}">${n} أسئلة</button>`).join("")}
         </div>
         <button class="gq-main" id="gqStart">▶️ ابدأ</button>
+        <button class="gq-alt" id="gqOnline">🌐 أونلاين ضد صاحبك</button>
         <button class="gq-rules-toggle" id="gqRulesToggle">${G.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
         ${G.showRules ? `<p class="gq-rules" style="margin-top:10px">⏱️ كل سؤال ليه 15 ثانية. الإجابة الصح بـ10 نقط + بونص على قد سرعتك، والغلط بصفر. الأسئلة بتتدرج من السهل للصعب 🟢🟡🔴 وكل لاعب بياخد دوره على نفس الموبايل، فمرروا الموبايل لبعض ومحدش يبص على أسئلة غيره 😉</p>` : ""}
       </div>`;
@@ -4061,6 +4207,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
       saveNames(); G.setupPer = Number(b.dataset.per); gqSetup();
     });
     $("gqStart").onclick = () => { saveNames(); gqStartMatch(); };
+    $("gqOnline").onclick = () => { saveNames(); if(window.GrintaMcqOnline) window.GrintaMcqOnline.open("quiz"); };
     $("gqRulesToggle").onclick = () => { saveNames(); G.showRules = !G.showRules; gqSetup(); };
   }
   function gqStartMatch(){
@@ -12563,7 +12710,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   });
   /* روابط الألعاب المباشرة: #draft / #entish / #quiz بتفتح اللعبة على طول */
   (function(){var h=(location.hash||"").replace("#","");var map={draft:"draftBtn",entish:"teamBtn",quiz:"gameBtn"};
-    if(map[h] && !/[?&](room|troom)=/.test(location.search)){setTimeout(function(){var b=document.getElementById(map[h]);if(b)b.click();},400);}})();
+    if(map[h] && !/[?&](room|troom|qroom|mroom|groom)=/.test(location.search)){setTimeout(function(){var b=document.getElementById(map[h]);if(b)b.click();},400);}})();
   /* لينك دعوة انتش واجري: ?troom=CODE بيفتح اللعبة على دخول الأوضة */
   try {
     const params = new URLSearchParams(location.search);
@@ -12674,7 +12821,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="mvCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===1?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="mvNames"></div>'+
-    '<button class="gq-main" id="mvStart">🎥 ابدأ الأسئلة</button></div>';
+    '<button class="gq-main" id="mvStart">🎥 ابدأ الأسئلة</button><button class="gq-alt" id="mvOnline">🌐 أونلاين ضد صاحبك</button></div>';
     let count=1;
     const namesEl=$("mvNames");
     function renderNames(){
@@ -12691,6 +12838,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       const players=Array.from({length:count},(_,i)=>({name:($("mvName"+i).value.trim()||("لاعب "+(i+1))),score:0,correct:0}));
       startMatch(players);
     };
+    $("mvOnline").onclick=()=>{if(window.GrintaMcqOnline)window.GrintaMcqOnline.open("movies");};
   }
   function startMatch(players){
     M={players:players||M.players,round:0,turn:0,questions:pickQuestions(),timer:null,left:20,answered:false,opts:[]};
@@ -12768,6 +12916,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   $("movieClose").onclick=close;
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("movieOverlay").hidden)close();});
   if(location.hash==="#movies")setTimeout(open,300);
+  window.GrintaMovies={pickQuestions:pickQuestions};
 })();
 /* MOVIE-GAME-END */
 /* GENERAL-GAME-START ---------- أسئلة عامة ---------- */
@@ -14448,7 +14597,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="gkCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===1?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="gkNames"></div>'+
-    '<button class="gq-main" id="gkStart">🧠 ابدأ الأسئلة</button>'+
+    '<button class="gq-main" id="gkStart">🧠 ابدأ الأسئلة</button><button class="gq-alt" id="gkOnline">🌐 أونلاين ضد صاحبك</button>'+
     "</div>";
     let count=1;
     const namesEl=$("gkNames");
@@ -14466,6 +14615,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       const players=Array.from({length:count},(_,i)=>({name:($("gkName"+i).value.trim()||("لاعب "+(i+1))),score:0,correct:0}));
       startMatch(players);
     };
+    $("gkOnline").onclick=()=>{if(window.GrintaMcqOnline)window.GrintaMcqOnline.open("general");};
   }
   function startMatch(players){
     const picked=pickQuestions();
@@ -14951,6 +15101,1402 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
 </script>
 
 <script>
+/* MCQ-ONLINE: أونلاين لتحدي الأصدقاء وأسئلة أفلام وأسئلة عامة.
+   نفس نقل MQTT/WSS بتاع الدرافت وانتش واجري، بس topics منفصلة لكل لعبة.
+   المضيف هو المرجع: بيختار الأسئلة، وبيبعت لقطة حالة عامة مفيهاش
+   الإجابة الصح قبل الكشف، والاتنين بيجاوبوا نفس السؤال في السر. */
+(function(){
+  "use strict";
+  function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function levelLabel(diff){
+    return diff==="e"?"🟢 سهل":diff==="h"?"🔴 صعب":"🟡 متوسط";
+  }
+  const CONFIG = {
+    quiz: {
+      key:"quiz", param:"qroom", title:"تحدي الأصدقاء", icon:"🎮",
+      overlay:"gameOverlay", body:"gameBody", close:"gameClose", openBtn:"gameBtn",
+      status:"qoOnlineStatus", chatBtn:"qoChatBtn", chatPanel:"qoChatPanel",
+      chatList:"qoChatList", chatInput:"qoChatInput", chatSend:"qoChatSend",
+      chatClose:"qoChatClose", chatBadge:"qoChatBadge",
+      secs:15, scoreMode:"quiz", avatars:["🦁","🐯"],
+      pick:function(){
+        return quizBuildMatch(1,10)[0].map(function(it){
+          return {q:it.q, opts:it.opts.slice(), correct:it.correct,
+                  expl:"", emoji:"", label:QUIZ_LEVELS[it.level]||levelLabel(it.level)};
+        });
+      }
+    },
+    movies: {
+      key:"movies", param:"mroom", title:"أسئلة أفلام وممثلين", icon:"🎥",
+      overlay:"movieOverlay", body:"movieBody", close:"movieClose", openBtn:"movieBtn",
+      status:"moOnlineStatus", chatBtn:"moChatBtn", chatPanel:"moChatPanel",
+      chatList:"moChatList", chatInput:"moChatInput", chatSend:"moChatSend",
+      chatClose:"moChatClose", chatBadge:"moChatBadge",
+      secs:20, scoreMode:"points", avatars:["🍿","🎬"],
+      pick:function(){
+        return window.GrintaMovies.pickQuestions().map(function(q){
+          const opts=shuffle([q.correct].concat(q.wrong));
+          return {q:q.q, opts:opts, correct:opts.indexOf(q.correct),
+                  expl:q.expl||"", emoji:q.emoji||"",
+                  label:levelLabel(q.diff)+(q.type?" • "+q.type:"")};
+        });
+      }
+    },
+    general: {
+      key:"general", param:"groom", title:"أسئلة عامة", icon:"🧠",
+      overlay:"generalOverlay", body:"generalBody", close:"generalClose", openBtn:"generalBtn",
+      status:"goOnlineStatus", chatBtn:"goChatBtn", chatPanel:"goChatPanel",
+      chatList:"goChatList", chatInput:"goChatInput", chatSend:"goChatSend",
+      chatClose:"goChatClose", chatBadge:"goChatBadge",
+      secs:20, scoreMode:"points", avatars:["🧠","🌍"],
+      pick:function(){
+        return window.GrintaGK.pickQuestions().questions.map(function(q){
+          const opts=shuffle([q.correct].concat(q.wrong));
+          return {q:q.q, opts:opts, correct:opts.indexOf(q.correct),
+                  expl:q.expl||"", emoji:"",
+                  label:levelLabel(q.diff)+(q.cat?" • "+q.cat:"")};
+        });
+      }
+    }
+  };
+
+  /* ---------- منطق نقي (قابل للاختبار) ---------- */
+  function topics(game, code){
+    const base="alkora-elnaharda/"+game+"/room/"+String(code||"").toUpperCase();
+    return {base:base, host:base+"/host", guest:base+"/guest",
+            presence:base+"/presence"};
+  }
+  function createMatch(game, names, questions, secs, scoreMode){
+    return {
+      game:game, phase:"lobby", round:0, total:questions.length,
+      secs:secs, scoreMode:scoreMode, qid:0,
+      players:[0,1].map(function(i){
+        return {name:String((names&&names[i])||"").trim().slice(0,20)||("لاعب "+(i+1)),
+                score:0, correct:0};
+      }),
+      questions:questions, answers:[null,null], reveal:null, rematchReq:false
+    };
+  }
+  function scoreFor(S, correct, remainingMs){
+    if(!correct) return 0;
+    const rem=Math.min(S.secs*1000, Math.max(0, Number(remainingMs)||0));
+    if(S.scoreMode==="quiz") return quizScore(true, rem);
+    return 100+Math.ceil(rem/1000);
+  }
+  function startMatch(S, questions){
+    if(questions){ S.questions=questions; S.total=questions.length; }
+    S.players.forEach(function(p){ p.score=0; p.correct=0; });
+    S.round=0; S.qid++; S.answers=[null,null]; S.reveal=null;
+    S.rematchReq=false; S.phase="question";
+    return S;
+  }
+  function evaluate(S){
+    const q=S.questions[S.round];
+    const rows=S.answers.map(function(a,i){
+      const picked=a?a.picked:-1;
+      const correct=picked===q.correct;
+      const points=scoreFor(S, correct, a?a.remainingMs:0);
+      if(correct){ S.players[i].score+=points; S.players[i].correct++; }
+      return {picked:picked, correct:correct, points:points};
+    });
+    S.reveal={correctIdx:q.correct, correctText:q.opts[q.correct],
+              expl:q.expl||"", rows:rows};
+    S.phase="reveal";
+    return true;
+  }
+  function submit(S, idx, picked, remainingMs){
+    if(!S||S.phase!=="question") return false;
+    if(idx!==0&&idx!==1) return false;
+    if(S.answers[idx]) return false;
+    picked=Number(picked);
+    if(!Number.isInteger(picked)||picked<-1||picked>3) return false;
+    S.answers[idx]={picked:picked,
+      remainingMs:Math.min(S.secs*1000, Math.max(0, Number(remainingMs)||0))};
+    if(S.answers[0]&&S.answers[1]) evaluate(S);
+    return true;
+  }
+  function timeout(S){
+    if(!S||S.phase!=="question") return false;
+    for(let i=0;i<2;i++) if(!S.answers[i]) S.answers[i]={picked:-1,remainingMs:0};
+    return evaluate(S);
+  }
+  function next(S){
+    if(!S||S.phase!=="reveal") return false;
+    S.round++;
+    S.answers=[null,null];
+    if(S.round>=S.total){ S.phase="final"; }
+    else { S.phase="question"; S.qid++; S.reveal=null; }
+    return true;
+  }
+  function publicState(S, guestConnected, code){
+    const q=(S.phase==="question"||S.phase==="reveal")
+      ? S.questions[S.round] : null;
+    return {
+      type:"state", game:S.game, phase:S.phase, round:S.round,
+      total:S.total, secs:S.secs, qid:S.qid, code:code||"",
+      guestConnected:!!guestConnected, rematchReq:!!S.rematchReq,
+      players:S.players.map(function(p){
+        return {name:p.name, score:p.score, correct:p.correct};
+      }),
+      answered:[!!S.answers[0], !!S.answers[1]],
+      /* مفيش correctIdx هنا قبل الكشف */
+      question:q?{q:q.q, opts:q.opts.slice(), emoji:q.emoji||"",
+                  label:q.label||""}:null,
+      reveal:(S.phase==="reveal"||S.phase==="final")?S.reveal:null
+    };
+  }
+
+  /* ---------- حالة الاتصال ---------- */
+  const A = {
+    cfg:null, role:null, myIdx:0, code:"", topics:null, client:null,
+    clientId:"", guestId:"", seq:0, seen:{}, gen:0, busy:false,
+    active:false, established:false, joined:false, guestConnected:false,
+    leaving:false, brokerIdx:-1, joinBroker:null, joinCode:"",
+    tab:"create", myName:"", oppName:"", engine:null, view:null,
+    chat:[], unread:0, chatOpen:false, myAnswered:false, seenQid:-1,
+    deadline:0, timerInt:null, hostTimeout:null, heartbeatInt:null,
+    watchdogInt:null, helloInt:null, presenceSeen:false,
+    foreignPresence:false, joinOutcome:"", lastHostSeen:0, lastGuestSeen:0,
+    mqttLibOverride:null
+  };
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const ERR_SERVICE="مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي شغال عادي.";
+  function bodyEl(){ return A.cfg?$(A.cfg.body):null; }
+  function setStatus(msg, isErr){
+    if(!A.cfg) return;
+    const el=$(A.cfg.status);
+    if(!el) return;
+    el.hidden=!msg;
+    el.textContent=msg||"";
+    el.classList.toggle("err", !!isErr);
+  }
+  function randomId(prefix){
+    return prefix+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+  }
+  function guestClientId(){
+    try{
+      let id=localStorage.getItem("grinta-mcq-guest-id");
+      if(!id){ id=randomId("alkora-g-");
+        localStorage.setItem("grinta-mcq-guest-id", id); }
+      return id;
+    }catch(e){ return randomId("alkora-g-"); }
+  }
+  function loadName(){
+    if(A.myName) return;
+    try{ A.myName=(localStorage.getItem("grinta-online-name")||"").trim(); }
+    catch(e){}
+  }
+  function saveName(){
+    try{ localStorage.setItem("grinta-online-name", A.myName); }catch(e){}
+  }
+
+  /* ---------- الشات ---------- */
+  function chatShow(show){
+    if(!A.cfg) return;
+    const btn=$(A.cfg.chatBtn), panel=$(A.cfg.chatPanel);
+    if(btn) btn.hidden=!show;
+    if(!show&&panel){ panel.hidden=true; A.chatOpen=false; }
+    chatBadge();
+  }
+  function chatBadge(){
+    if(!A.cfg) return;
+    const b=$(A.cfg.chatBadge);
+    if(!b) return;
+    b.hidden=!A.unread;
+    b.textContent=A.unread?String(A.unread):"";
+  }
+  function chatRender(){
+    if(!A.cfg) return;
+    const list=$(A.cfg.chatList);
+    if(!list) return;
+    list.innerHTML="";
+    A.chat.forEach(function(m){
+      const row=document.createElement("div");
+      row.className="dr-chat-msg"+(m.mine?" mine":"")+(m.system?" system":"");
+      if(!m.system){
+        const head=document.createElement("div");
+        head.className="dr-chat-head";
+        const b=document.createElement("b");
+        b.textContent=m.name;
+        const t=document.createElement("span");
+        t.textContent=new Date(m.ts).toLocaleTimeString("ar-EG",
+          {hour:"numeric",minute:"2-digit"});
+        head.appendChild(b); head.appendChild(t); row.appendChild(head);
+      }
+      const txt=document.createElement("div");
+      txt.textContent=m.text;
+      row.appendChild(txt);
+      list.appendChild(row);
+    });
+    list.scrollTop=list.scrollHeight;
+  }
+  function chatAdd(name, text, ts, mine, system){
+    A.chat.push({name:name, text:text, ts:ts||Date.now(),
+                 mine:!!mine, system:!!system});
+    if(A.chat.length>120) A.chat=A.chat.slice(-120);
+    if(!A.chatOpen&&!mine&&!system){ A.unread++; chatBadge(); }
+    chatRender();
+  }
+  function chatSend(){
+    if(!A.cfg) return;
+    const input=$(A.cfg.chatInput);
+    if(!input) return;
+    const msg=draftOnlineChatMessage(A.myName, input.value);
+    if(!msg) return;
+    if(!A.client||!A.client.connected){
+      setStatus("الشات مش متصل دلوقتي — استنى الاتصال يرجع.", true); return;
+    }
+    if(A.role==="host"&&!A.guestConnected){
+      setStatus("استنى صاحبك يدخل الأوضة الأول وبعدين ابعتله 💬", true); return;
+    }
+    if(A.role==="guest"&&!A.joined){
+      setStatus("استنى تدخل الأوضة الأول وبعدين ابعت 💬", true); return;
+    }
+    send(msg);
+    chatAdd(A.myName, msg.text, msg.ts, true, false);
+    input.value="";
+    input.focus();
+  }
+
+  /* ---------- النقل ---------- */
+  let mqttLibPromise=null;
+  function loadMqtt(){
+    if(A.mqttLibOverride) return Promise.resolve(A.mqttLibOverride);
+    if(window.mqtt&&window.mqtt.connect) return Promise.resolve(window.mqtt);
+    if(mqttLibPromise) return mqttLibPromise;
+    mqttLibPromise=new Promise(function(resolve,reject){
+      const timer=setTimeout(()=>reject(new Error("mqtt-load-timeout")),10000);
+      const sc=document.createElement("script");
+      sc.src=DRAFT_ONLINE_MQTT_CDN;
+      sc.onload=function(){
+        clearTimeout(timer);
+        (window.mqtt&&window.mqtt.connect)
+          ? resolve(window.mqtt) : reject(new Error("mqtt-missing"));
+      };
+      sc.onerror=function(){ clearTimeout(timer); reject(new Error("mqtt-load")); };
+      document.head.appendChild(sc);
+    }).catch(function(err){ mqttLibPromise=null; throw err; });
+    return mqttLibPromise;
+  }
+  function publishRaw(client, topic, payload, opts){
+    return new Promise(function(resolve){
+      if(!client||!client.connected){ resolve(false); return; }
+      let done=false;
+      const timer=setTimeout(function(){
+        if(!done){ done=true; resolve(false); }
+      },6000);
+      try{
+        client.publish(topic, payload, opts||{qos:1}, function(err){
+          if(done) return; done=true; clearTimeout(timer); resolve(!err);
+        });
+      }catch(e){ if(!done){ done=true; clearTimeout(timer); resolve(false); } }
+    });
+  }
+  function publish(topic, obj, retain){
+    if(!topic||!A.role||!A.client) return Promise.resolve(false);
+    const env=draftOnlineEnvelope(A.role, A.clientId, ++A.seq, obj);
+    if(A.role==="host"&&A.guestId&&!env.target&&env.type!=="presence")
+      env.target=A.guestId;
+    return publishRaw(A.client, topic, JSON.stringify(env),
+      {qos:1, retain:!!retain}).then(function(ok){
+        if(!ok&&A.established&&!A.leaving)
+          setStatus("مشكلة في الاتصال بخدمة الأونلاين — بنحاول تاني…", true);
+        return ok;
+      });
+  }
+  function send(obj){
+    if(!A.topics) return Promise.resolve(false);
+    return publish(A.role==="host"?A.topics.host:A.topics.guest, obj);
+  }
+  function publishPresence(){
+    if(A.role!=="host"||!A.topics) return Promise.resolve(false);
+    return publish(A.topics.presence,
+      {type:"presence", name:A.myName, hostName:A.myName,
+       code:A.code, game:A.cfg.key}, true);
+  }
+  function clearTimers(){
+    ["timerInt","heartbeatInt","watchdogInt","helloInt"].forEach(function(k){
+      if(A[k]){ clearInterval(A[k]); A[k]=null; }
+    });
+    if(A.hostTimeout){ clearTimeout(A.hostTimeout); A.hostTimeout=null; }
+  }
+  function resetState(){
+    clearTimers();
+    const keep={cfg:A.cfg, myName:A.myName, tab:A.tab,
+                joinCode:A.joinCode, joinBroker:A.joinBroker,
+                mqttLibOverride:A.mqttLibOverride, gen:A.gen};
+    Object.assign(A, {
+      role:null, myIdx:0, code:"", topics:null, client:null, clientId:"",
+      guestId:"", seq:0, seen:{}, busy:false, active:false,
+      established:false, joined:false, guestConnected:false, leaving:false,
+      brokerIdx:-1, oppName:"", engine:null, view:null, chat:[], unread:0,
+      chatOpen:false, myAnswered:false, seenQid:-1, deadline:0,
+      presenceSeen:false, foreignPresence:false, joinOutcome:"",
+      lastHostSeen:0, lastGuestSeen:0
+    }, keep);
+    chatShow(false); chatRender(); setStatus("");
+  }
+  function disconnectClient(sendBye){
+    const client=A.client, t=A.topics, role=A.role;
+    A.client=null;
+    if(!client) return;
+    let ended=false;
+    const finish=function(force){
+      if(ended) return; ended=true;
+      try{ client.end(!!force); }catch(e){}
+    };
+    if(sendBye&&t&&role&&client.connected){
+      let pending=0;
+      const done=function(){ if(--pending<=0) finish(false); };
+      try{
+        pending++;
+        const env=draftOnlineEnvelope(role, A.clientId, ++A.seq, {type:"bye"});
+        client.publish(role==="host"?t.host:t.guest,
+          JSON.stringify(env), {qos:1}, done);
+        if(role==="host"){
+          pending++;
+          client.publish(t.presence, "", {qos:1, retain:true}, done);
+        }
+      }catch(e){ finish(true); return; }
+      setTimeout(()=>finish(true), 900);
+    }else finish(true);
+  }
+  function leave(toSetup){
+    A.gen++;
+    A.leaving=true;
+    disconnectClient(true);
+    const cfg=A.cfg;
+    resetState();
+    if(toSetup&&cfg){
+      const b=$(cfg.openBtn);
+      if(b) b.click();
+    }
+  }
+  function roomLink(){
+    return location.origin+location.pathname+"?"+A.cfg.param+"="+A.code+
+      (A.brokerIdx>=0?"&b="+A.brokerIdx:"");
+  }
+  async function copyText(text, label){
+    try{
+      await navigator.clipboard.writeText(text);
+      setStatus("اتنسخ "+label+" ✅ ابعته لصاحبك.");
+    }catch(e){ window.prompt("انسخ "+label+":", text); }
+  }
+  function startHeartbeat(){
+    if(A.heartbeatInt) clearInterval(A.heartbeatInt);
+    A.heartbeatInt=setInterval(function(){
+      if(A.role==="host") publishPresence();
+      else if(A.joined) send({type:"heartbeat"});
+    },10000);
+  }
+  function startWatchdog(){
+    if(A.watchdogInt) clearInterval(A.watchdogInt);
+    A.watchdogInt=setInterval(function(){
+      const now=Date.now();
+      if(A.role==="guest"&&A.joined&&A.lastHostSeen&&
+         now-A.lastHostSeen>25000){
+        A.joined=false;
+        setStatus("الاتصال بصاحبك اتقطع — الأوضة اتقفلت.", true);
+        renderEnded();
+      }
+      if(A.role==="host"&&A.guestConnected&&A.lastGuestSeen&&
+         now-A.lastGuestSeen>25000){
+        A.guestConnected=false;
+        setStatus("صاحبك خرج أو النت قطع عنده — لو دخل بنفس الكود تاني هنكمّل من نفس الحتة.", true);
+        chatAdd("", "صاحبك انقطع عن الأوضة.", Date.now(), false, true);
+        if(A.engine&&A.engine.phase==="lobby") broadcast();
+      }
+    },5000);
+  }
+  function onMessage(topic, data){
+    if(!A.topics||!data||typeof data!=="object") return;
+    if(data.id===A.clientId) return;
+    if(topic===A.topics.presence){
+      if(data.type!=="presence"||!draftOnlinePresenceFresh(data)) return;
+      if(data.game&&data.game!==A.cfg.key) return;
+      if(A.role==="guest"){
+        A.presenceSeen=true;
+        A.lastHostSeen=Date.now();
+        if(data.name) A.oppName=String(data.name).slice(0,20);
+      }else if(A.role==="host"){
+        A.foreignPresence=true;
+      }
+      return;
+    }
+    if(A.role==="host"&&topic!==A.topics.guest) return;
+    if(A.role==="guest"&&topic!==A.topics.host) return;
+    if(data.seq){
+      const key=data.id+":"+data.seq;
+      if(A.seen[key]) return;
+      A.seen[key]=1;
+      const keys=Object.keys(A.seen);
+      if(keys.length>600) keys.slice(0, keys.length-600)
+        .forEach(k=>delete A.seen[k]);
+    }
+    if(A.role==="host") hostMessage(data);
+    else guestMessage(data);
+  }
+  function subscribe(client, list){
+    return new Promise(function(resolve,reject){
+      let done=false;
+      const timer=setTimeout(function(){
+        if(!done){ done=true; reject(new Error("subscribe-timeout")); }
+      },6000);
+      try{
+        client.subscribe(list, {qos:1}, function(err){
+          if(done) return; done=true; clearTimeout(timer);
+          err?reject(err):resolve(true);
+        });
+      }catch(e){ if(!done){ done=true; clearTimeout(timer); reject(e); } }
+    });
+  }
+  function topicsForRole(){
+    if(!A.topics) return [];
+    return A.role==="host"
+      ? [A.topics.guest, A.topics.presence]
+      : [A.topics.host, A.topics.presence];
+  }
+  function mqttOpen(mqttLib, brokerIdx, gen){
+    return new Promise(function(resolve,reject){
+      let settled=false;
+      const will=A.role==="host"
+        ? {topic:A.topics.presence, payload:"", qos:1, retain:true}
+        : {topic:A.topics.guest, qos:1, retain:false,
+           payload:JSON.stringify(draftOnlineEnvelope(
+             "guest", A.clientId, 0, {type:"bye"}))};
+      let client;
+      try{
+        client=mqttLib.connect(DRAFT_ONLINE_BROKERS[brokerIdx], {
+          clientId:"alkora-"+Math.random().toString(36).slice(2,12),
+          clean:true, keepalive:30, connectTimeout:6000,
+          reconnectPeriod:0, protocolVersion:4, will:will
+        });
+      }catch(e){ reject(e); return; }
+      A.client=client;
+      A.brokerIdx=brokerIdx;
+      const timer=setTimeout(function(){
+        if(settled) return; settled=true;
+        try{ client.end(true); }catch(e){}
+        if(A.client===client) A.client=null;
+        reject(new Error("connect-timeout"));
+      },6500);
+      client.on("connect", function(){
+        if(gen!==A.gen){ try{ client.end(true); }catch(e){} return; }
+        try{ client.options.reconnectPeriod=2000; }catch(e){}
+        if(!settled){ settled=true; clearTimeout(timer); resolve(client); return; }
+        if(A.established&&!A.leaving&&A.client===client){
+          subscribe(client, topicsForRole()).catch(()=>{});
+          setStatus(A.role==="host"
+            ? (A.guestConnected?"الاتصال رجع ✅":"الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.")
+            : "الاتصال رجع ✅");
+          if(A.role==="host"){ publishPresence(); broadcast(); }
+          else send({type:"hello", name:A.myName});
+        }
+      });
+      client.on("message", function(topic, payload){
+        if(gen!==A.gen||A.client!==client) return;
+        try{ onMessage(topic, JSON.parse(payload.toString())); }catch(e){}
+      });
+      const onDown=function(){
+        if(gen!==A.gen||A.client!==client||A.leaving) return;
+        if(!settled){
+          settled=true; clearTimeout(timer);
+          try{ client.end(true); }catch(e){}
+          if(A.client===client) A.client=null;
+          reject(new Error("connect-failed"));
+          return;
+        }
+        if(A.established)
+          setStatus("الاتصال اتقطع لحظة — بنحاول نرجّعه…", true);
+      };
+      client.on("error", onDown);
+      client.on("close", onDown);
+    });
+  }
+  async function createRoom(){
+    disconnectClient(false);
+    const gen=++A.gen;
+    A.busy=true; setStatus("بنعمل الأوضة…"); renderSetup();
+    A.role="host"; A.myIdx=0; A.active=true; A.leaving=false;
+    A.seq=0; A.seen={}; A.guestId=""; A.guestConnected=false;
+    A.established=false; A.joined=false; A.brokerIdx=-1;
+    A.foreignPresence=false; A.clientId=randomId("alkora-h-");
+    A.engine=createMatch(A.cfg.key, [A.myName, "مستني صاحبك…"],
+      A.cfg.pick(), A.cfg.secs, A.cfg.scoreMode);
+    const fail=function(msg){
+      if(gen!==A.gen) return;
+      disconnectClient(false);
+      A.busy=false; A.active=false; A.established=false;
+      renderSetup(); setStatus(msg, true);
+    };
+    let mqttLib;
+    try{ mqttLib=await loadMqtt(); }
+    catch(e){ fail(ERR_SERVICE); return; }
+    if(gen!==A.gen) return;
+    for(let attempt=0; attempt<5; attempt++){
+      A.code=draftOnlineMakeCode();
+      A.topics=topics(A.cfg.key, A.code);
+      A.foreignPresence=false;
+      let client=null;
+      for(const brokerIdx of draftOnlineBrokerOrder(null)){
+        try{ client=await mqttOpen(mqttLib, brokerIdx, gen); break; }
+        catch(e){ if(gen!==A.gen) return; client=null; }
+      }
+      if(gen!==A.gen) return;
+      if(!client){ fail(ERR_SERVICE); return; }
+      try{ await subscribe(client, topicsForRole()); }
+      catch(e){
+        if(gen!==A.gen) return;
+        disconnectClient(false); fail(ERR_SERVICE); return;
+      }
+      if(gen!==A.gen) return;
+      await wait(800);
+      if(gen!==A.gen) return;
+      if(A.foreignPresence){ disconnectClient(false); continue; }
+      const ok=await publishPresence();
+      if(gen!==A.gen) return;
+      if(!ok){ disconnectClient(false); fail(ERR_SERVICE); return; }
+      A.established=true; A.busy=false;
+      startHeartbeat(); startWatchdog();
+      setStatus("الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.");
+      chatShow(true);
+      broadcast();
+      return;
+    }
+    fail("حصلت لخبطة في إنشاء الأوضة — جرّب تاني.");
+  }
+  async function joinRoom(code, preferredBroker){
+    disconnectClient(false);
+    const gen=++A.gen;
+    A.busy=true; setStatus("بندخل الأوضة "+code+"…"); renderSetup();
+    A.role="guest"; A.myIdx=1; A.active=true; A.leaving=false;
+    A.code=code; A.joinCode=code; A.topics=topics(A.cfg.key, code);
+    A.seq=0; A.seen={}; A.joined=false; A.established=false;
+    A.presenceSeen=false; A.joinOutcome=""; A.brokerIdx=-1;
+    A.clientId=guestClientId();
+    const pref=(preferredBroker!==undefined&&preferredBroker!==null)
+      ? preferredBroker : A.joinBroker;
+    const fail=function(msg){
+      if(gen!==A.gen) return;
+      if(A.helloInt){ clearInterval(A.helloInt); A.helloInt=null; }
+      disconnectClient(false);
+      A.busy=false; A.active=false; A.established=false;
+      renderSetup(); setStatus(msg, true);
+    };
+    let mqttLib;
+    try{ mqttLib=await loadMqtt(); }
+    catch(e){ fail(ERR_SERVICE); return; }
+    if(gen!==A.gen) return;
+    let anyConnected=false, presenceAnywhere=false;
+    for(const brokerIdx of draftOnlineBrokerOrder(pref)){
+      let client=null;
+      try{ client=await mqttOpen(mqttLib, brokerIdx, gen); }
+      catch(e){ if(gen!==A.gen) return; continue; }
+      if(gen!==A.gen) return;
+      anyConnected=true;
+      A.presenceSeen=false;
+      try{ await subscribe(client, topicsForRole()); }
+      catch(e){
+        if(gen!==A.gen) return;
+        disconnectClient(false); continue;
+      }
+      if(gen!==A.gen) return;
+      const presenceDeadline=Date.now()+4000;
+      while(gen===A.gen&&!A.presenceSeen&&!A.joined&&
+            A.joinOutcome!=="busy"&&Date.now()<presenceDeadline)
+        await wait(120);
+      if(gen!==A.gen) return;
+      if(!A.presenceSeen&&!A.joined&&A.joinOutcome!=="busy"){
+        disconnectClient(false); continue;
+      }
+      presenceAnywhere=true;
+      A.established=true;
+      send({type:"hello", name:A.myName});
+      if(A.helloInt) clearInterval(A.helloInt);
+      A.helloInt=setInterval(function(){
+        if(!A.joined) send({type:"hello", name:A.myName});
+      },2500);
+      const deadline=Date.now()+12000;
+      while(gen===A.gen&&!A.joined&&A.joinOutcome!=="busy"&&
+            Date.now()<deadline)
+        await wait(150);
+      if(A.helloInt){ clearInterval(A.helloInt); A.helloInt=null; }
+      if(gen!==A.gen) return;
+      if(A.joined){
+        A.busy=false;
+        startHeartbeat(); startWatchdog();
+        chatShow(true);
+        setStatus("اتصلت بالأوضة ✅ مستني صاحبك يبدأ…");
+        if(A.view) render(A.view);
+        return;
+      }
+      if(A.joinOutcome==="busy"){
+        A.joinOutcome="";
+        fail("الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.");
+        return;
+      }
+      fail("الأوضة موجودة بس صاحبك ما ردش — خليه يفضل فاتح الأوضة وجرّب تاني.");
+      return;
+    }
+    if(!anyConnected){ fail(ERR_SERVICE); return; }
+    if(!presenceAnywhere){
+      fail("مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.");
+      return;
+    }
+    fail(ERR_SERVICE);
+  }
+  function broadcast(){
+    if(A.role!=="host"||!A.engine) return;
+    const view=publicState(A.engine, A.guestConnected, A.code);
+    A.view=view;
+    send(view);
+    render(view);
+    armHostTimeout(view);
+  }
+  function armHostTimeout(view){
+    if(A.hostTimeout){ clearTimeout(A.hostTimeout); A.hostTimeout=null; }
+    if(A.role!=="host"||!view||view.phase!=="question") return;
+    const qid=view.qid;
+    A.hostTimeout=setTimeout(function(){
+      if(A.engine&&A.engine.phase==="question"&&A.engine.qid===qid){
+        timeout(A.engine); broadcast();
+      }
+    }, view.secs*1000+2000);
+  }
+  function hostMessage(data){
+    const S=A.engine;
+    if(data.type==="hello"){
+      if(A.guestConnected&&A.guestId&&data.id&&data.id!==A.guestId){
+        publish(A.topics.host, {type:"busy", target:data.id});
+        return;
+      }
+      if(data.id) A.guestId=data.id;
+      A.lastGuestSeen=Date.now();
+      A.oppName=String(data.name||"لاعب 2").trim().slice(0,20)||"لاعب 2";
+      if(S) S.players[1].name=A.oppName;
+      const wasConnected=A.guestConnected;
+      A.guestConnected=true;
+      send({type:"welcome", hostName:A.myName, code:A.code});
+      setStatus(A.oppName+" دخل الأوضة ✅");
+      if(!wasConnected)
+        chatAdd("", A.oppName+" دخل الأوضة 👋", Date.now(), false, true);
+      broadcast();
+      return;
+    }
+    if(A.guestId&&data.id&&data.id!==A.guestId) return;
+    A.lastGuestSeen=Date.now();
+    if(data.type==="heartbeat") return;
+    if(data.type==="chat"){
+      const msg=draftOnlineChatMessage(A.oppName||"صاحبك", data.text, data.ts);
+      if(msg) chatAdd(msg.name, msg.text, msg.ts, false, false);
+      return;
+    }
+    if(!S) return;
+    if(data.type==="answer"&&data.qid===S.qid){
+      if(submit(S, 1, data.picked, data.remainingMs)) broadcast();
+      return;
+    }
+    if(data.type==="next"&&data.qid===S.qid){
+      if(next(S)) broadcast();
+      return;
+    }
+    if(data.type==="rematch"){
+      S.rematchReq=true;
+      chatAdd("", (A.oppName||"صاحبك")+" عايز ماتش تاني 🔁",
+        Date.now(), false, true);
+      if(S.phase==="final") broadcast();
+      return;
+    }
+    if(data.type==="bye"){
+      A.guestConnected=false;
+      setStatus("صاحبك خرج من الأوضة.", true);
+      if(S.phase==="lobby") broadcast();
+    }
+  }
+  function guestMessage(data){
+    if(data.target&&data.target!==A.clientId) return;
+    A.lastHostSeen=Date.now();
+    A.presenceSeen=true;
+    if(data.type==="welcome"){
+      A.oppName=String(data.hostName||"صاحبك").slice(0,20);
+      A.joined=true; A.busy=false;
+      chatShow(true);
+      return;
+    }
+    if(data.type==="busy"){
+      if(!A.joined) A.joinOutcome="busy";
+      return;
+    }
+    if(data.type==="chat"){
+      const msg=draftOnlineChatMessage(A.oppName||"صاحبك", data.text, data.ts);
+      if(msg) chatAdd(msg.name, msg.text, msg.ts, false, false);
+      return;
+    }
+    if(data.type==="bye"){
+      A.joined=false;
+      setStatus("صاحبك خرج وقفل الأوضة — الماتش انتهى.", true);
+      renderEnded();
+      return;
+    }
+    if(data.type==="state"){
+      if(data.game&&data.game!==A.cfg.key) return;
+      A.joined=true; A.busy=false;
+      chatShow(true);
+      A.view=data;
+      if(data.players&&data.players[0]) A.oppName=data.players[0].name;
+      render(data);
+    }
+  }
+
+  /* ---------- الواجهة ---------- */
+  function avatar(i){ return A.cfg.avatars[i]||"🎮"; }
+  function board(view){
+    return `<div class="mini-board">`+view.players.map(function(p,i){
+      return `<span class="${i===A.myIdx?"cur":""}">${avatar(i)} ${esc(p.name)} <b>${p.score}</b></span>`;
+    }).join("")+`</div>`;
+  }
+  function renderSetup(prefillCode, prefillBroker){
+    if(prefillCode){
+      A.tab="join"; A.joinCode=prefillCode;
+      A.joinBroker=draftOnlineBrokerOrder(prefillBroker)[0]===
+        Number(prefillBroker)?Number(prefillBroker):null;
+    }
+    loadName();
+    const isCreate=A.tab==="create";
+    bodyEl().innerHTML=`
+      <div class="gq-card">
+        <div class="gq-step"><span class="gq-stepno">🌐</span><h3>أونلاين ضد صاحبك — ${esc(A.cfg.title)}</h3></div>
+        <div class="gq-seg" id="mqTabSeg">
+          <button data-tab="create" ${A.busy?"disabled":""} class="${isCreate?"active":""}">🏠 اعمل أوضة</button>
+          <button data-tab="join" ${A.busy?"disabled":""} class="${!isCreate?"active":""}">🔑 ادخل بكود</button>
+        </div>
+        <div class="gq-names">
+          <div class="gq-name"><span class="gq-avatar">${avatar(0)}</span>
+            <input id="mqName" maxlength="20" placeholder="اسمك" value="${esc(A.myName)}" autocomplete="off">
+          </div>
+          ${isCreate?"":`
+          <div class="gq-name"><span class="gq-avatar">🔑</span>
+            <input id="mqCode" maxlength="6" placeholder="كود الدعوة (6 حروف/أرقام)"
+              value="${esc(A.joinCode)}" autocomplete="off" autocapitalize="characters"
+              style="direction:ltr;text-align:center;letter-spacing:.25em;font-weight:900">
+          </div>`}
+        </div>
+        <button class="gq-main" id="mqGo" ${A.busy?"disabled":""}>${A.busy
+          ?"⏳ بنوصّل…"
+          :isCreate?"🏠 اعمل الأوضة وخد الكود":"🌐 ادخل الأوضة"}</button>
+        <div class="gq-mini" style="margin-top:12px">اتنين بس، كل واحد على موبايله، نفس الأسئلة للاتنين وكل واحد بيجاوب في السر، وفيه شات بينكم أثناء اللعب 💬</div>
+        <button class="gq-alt" id="mqBack" ${A.busy?"disabled":""}>← رجوع</button>
+      </div>`;
+    const save=function(){
+      A.myName=($("mqName").value||"").trim().slice(0,20);
+      const c=$("mqCode");
+      if(c) A.joinCode=c.value.toUpperCase();
+    };
+    bodyEl().querySelectorAll("#mqTabSeg button").forEach(function(b){
+      b.onclick=function(){ save(); A.tab=b.dataset.tab; setStatus(""); renderSetup(); };
+    });
+    $("mqGo").onclick=function(){
+      save();
+      if(!A.myName) A.myName=isCreate?"لاعب 1":"لاعب 2";
+      saveName();
+      if(isCreate) createRoom();
+      else{
+        const code=draftOnlineNormalizeCode(A.joinCode);
+        if(!code){
+          setStatus("الكود مش مظبوط — الكود 6 حروف/أرقام زي ما صاحبك بعتهولك.", true);
+          return;
+        }
+        joinRoom(code);
+      }
+    };
+    $("mqBack").onclick=function(){
+      save(); setStatus("");
+      const b=$(A.cfg.openBtn);
+      if(b) b.click();
+    };
+  }
+  function stopQuestionTimer(){
+    if(A.timerInt){ clearInterval(A.timerInt); A.timerInt=null; }
+  }
+  function render(view){
+    if(!view||!A.cfg) return;
+    stopQuestionTimer();
+    if(view.phase==="lobby") return renderLobby(view);
+    if(view.phase==="question") return renderQuestion(view);
+    if(view.phase==="reveal") return renderReveal(view);
+    if(view.phase==="final") return renderFinal(view);
+  }
+  function renderLobby(view){
+    const isHost=A.role==="host";
+    const ready=view.guestConnected;
+    bodyEl().innerHTML=`
+      <div class="gq-card gq-pass">
+        <div class="gq-big">${A.cfg.icon}</div>
+        <h3>${esc(A.cfg.title)} أونلاين</h3>
+        ${isHost?`
+        <div class="gq-mini">ابعت الكود ده لصاحبك أو ابعتله اللينك على طول:</div>
+        <div class="dr-roomcode">${esc(A.code)}</div>
+        <button class="gq-alt" id="mqCopyCode">📋 انسخ الكود</button>
+        <button class="gq-alt" id="mqCopyLink">🔗 انسخ لينك الدعوة</button>
+        <button class="gq-alt" id="mqShare">📤 شارك اللينك</button>`:""}
+        <div class="gq-mini" style="margin-top:12px">${ready
+          ?"✅ "+esc(view.players[1].name)+" دخل الأوضة"
+          :isHost?"⏳ مستني صاحبك يدخل بالكود أو اللينك…"
+                  :"⏳ مستني صاحبك يبدأ الماتش…"}</div>
+        ${isHost?`<button class="gq-main" id="mqStart" ${ready?"":"disabled"}>▶️ ابدأ الماتش</button>`:""}
+        <button class="gq-alt" id="mqLeave">🚪 اخرج من الأوضة</button>
+      </div>`+board(view);
+    if(isHost){
+      $("mqCopyCode").onclick=()=>copyText(A.code, "الكود");
+      $("mqCopyLink").onclick=()=>copyText(roomLink(), "لينك الدعوة");
+      $("mqShare").onclick=async function(){
+        const text="تعالى نلعب "+A.cfg.title+" أونلاين على Grinta 🎮\n"+roomLink();
+        if(navigator.share){
+          try{ await navigator.share({title:"Grinta", text:text, url:roomLink()}); }
+          catch(e){}
+        }else copyText(roomLink(), "لينك الدعوة");
+      };
+      $("mqStart").onclick=function(){
+        if(A.role!=="host"||!A.guestConnected) return;
+        startMatch(A.engine);
+        setStatus("");
+        broadcast();
+      };
+    }
+    $("mqLeave").onclick=()=>leave(true);
+  }
+  function answerMine(picked){
+    if(A.myAnswered) return;
+    const view=A.view;
+    if(!view||view.phase!=="question") return;
+    A.myAnswered=true;
+    const remaining=Math.max(0, A.deadline-Date.now());
+    stopQuestionTimer();
+    bodyEl().querySelectorAll(".gq-opt").forEach(b=>{ b.disabled=true; });
+    const note=$("mqAnsweredNote");
+    if(note) note.textContent=picked<0
+      ?"⏰ الوقت خلص — مستني صاحبك…"
+      :"✅ إجابتك اتسجلت في السر — مستني صاحبك…";
+    if(A.role==="host"){
+      if(submit(A.engine, 0, picked, remaining)) broadcast();
+    }else{
+      send({type:"answer", qid:view.qid, picked:picked, remainingMs:remaining});
+    }
+  }
+  function renderQuestion(view){
+    if(view.qid!==A.seenQid){
+      A.seenQid=view.qid;
+      A.myAnswered=false;
+      A.deadline=Date.now()+view.secs*1000;
+    }
+    if(view.answered[A.myIdx]) A.myAnswered=true;
+    const q=view.question;
+    const oppIdx=1-A.myIdx;
+    bodyEl().innerHTML=`
+      <div class="gq-card">
+        <div class="gq-progress"><span>السؤال ${view.round+1}/${view.total} • ${esc(q.label)}</span><span>⏱️ <span id="mqSecs">${view.secs}</span></span></div>
+        <div class="gq-timerwrap"><div class="gq-timerbar" id="mqBar"></div></div>
+        <div class="gq-question">${esc(q.q)}</div>
+        ${q.emoji?`<div class="mv-emoji">${esc(q.emoji)}</div>`:""}
+        <div class="gq-opts">
+          ${q.opts.map((o,i)=>`<button class="gq-opt" data-i="${i}" ${A.myAnswered?"disabled":""}>${esc(o)}</button>`).join("")}
+        </div>
+        <div class="gq-mini" id="mqAnsweredNote" style="margin-top:12px">${A.myAnswered
+          ?"✅ إجابتك اتسجلت في السر — مستني صاحبك…"
+          :(view.answered[oppIdx]
+            ?"👀 صاحبك جاوب خلاص — دورك انت!"
+            :"🤫 جاوب في السر، صاحبك مش شايف إجابتك")}</div>
+      </div>`+board(view);
+    bodyEl().querySelectorAll(".gq-opt").forEach(function(b){
+      b.onclick=()=>answerMine(Number(b.dataset.i));
+    });
+    const tick=function(){
+      const left=A.deadline-Date.now();
+      const bar=$("mqBar"), secs=$("mqSecs");
+      if(bar){
+        bar.style.width=Math.max(0,left/(view.secs*1000)*100)+"%";
+        bar.classList.toggle("low", left<=5000);
+      }
+      if(secs) secs.textContent=Math.max(0,Math.ceil(left/1000));
+      if(left<=0){
+        stopQuestionTimer();
+        if(!A.myAnswered) answerMine(-1);
+      }
+    };
+    tick();
+    A.timerInt=setInterval(tick,100);
+  }
+  function renderReveal(view){
+    const q=view.question, r=view.reveal;
+    if(!q||!r) return;
+    const mine=r.rows[A.myIdx], opp=r.rows[1-A.myIdx];
+    bodyEl().innerHTML=`
+      <div class="gq-card">
+        <div class="gq-progress"><span>السؤال ${view.round+1}/${view.total} • ${esc(q.label)}</span><span>${mine.correct?"✅ صح +"+mine.points:mine.picked<0?"⏰ الوقت خلص":"❌ غلط"}</span></div>
+        <div class="gq-question">${esc(q.q)}</div>
+        ${q.emoji?`<div class="mv-emoji">${esc(q.emoji)}</div>`:""}
+        <div class="gq-opts">
+          ${q.opts.map(function(o,i){
+            let cls="gq-opt";
+            if(i===r.correctIdx) cls+=" correct";
+            else if(i===mine.picked) cls+=" wrong";
+            return `<button class="${cls}" disabled>${esc(o)}</button>`;
+          }).join("")}
+        </div>
+        <span class="gq-correct-answer">الإجابة الصح: ${esc(r.correctText)}</span>
+        ${r.expl?`<div class="mv-explain">${esc(r.expl)}</div>`:""}
+        <div class="gq-mini" style="margin-top:12px">${avatar(A.myIdx)} انت: ${mine.correct?"✅ +"+mine.points:"❌ 0"} • ${avatar(1-A.myIdx)} ${esc(view.players[1-A.myIdx].name)}: ${opp.correct?"✅ +"+opp.points:"❌ 0"}</div>
+        <button class="gq-main" id="mqNext" style="margin-top:16px">${view.round+1>=view.total?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده"}</button>
+      </div>`+board(view);
+    $("mqNext").onclick=function(){
+      if(A.role==="host"){
+        if(next(A.engine)) broadcast();
+      }else{
+        send({type:"next", qid:view.qid});
+        setStatus("مستني السؤال اللي بعده…");
+      }
+    };
+  }
+  function renderFinal(view){
+    const ranked=view.players.map((p,i)=>Object.assign({},p,{idx:i}))
+      .sort((a,b)=>b.score-a.score||b.correct-a.correct);
+    const tie=ranked[0].score===ranked[1].score;
+    const iWon=!tie&&ranked[0].idx===A.myIdx;
+    bodyEl().innerHTML=`
+      <div class="gq-card gq-winner">
+        <div class="gq-big">${tie?"🤝":iWon?"🏆":"💪"}</div>
+        <h3>${tie?"🤝 تعادل!":esc(ranked[0].name)+" كسب!"}</h3>
+        <p class="gq-sub">خلصت ${view.total} أسئلة من ${esc(A.cfg.title)} أونلاين</p>
+        <div class="gq-rank">
+          ${ranked.map(function(p,r){
+            return `<div class="gq-row ${r===0?"first":""}">
+              <span class="gq-medal">${r===0?"🥇":"🥈"}</span>
+              <span class="gq-rname">${avatar(p.idx)} ${esc(p.name)}</span>
+              <span class="gq-rmeta">✅ ${p.correct} من ${view.total}</span>
+              <span class="gq-rscore">${p.score}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        ${A.role==="host"
+          ?`<button class="gq-main" id="mqRematch">🔁 ماتش تاني</button>
+            ${view.rematchReq?`<div class="gq-mini" style="margin-top:8px">صاحبك عايز ماتش تاني 🔁</div>`:""}`
+          :`<button class="gq-main" id="mqRematch">🔁 اطلب ماتش تاني</button>`}
+        <button class="gq-alt" id="mqLeave">🚪 اخرج من الأوضة</button>
+      </div>`;
+    $("mqRematch").onclick=function(){
+      if(A.role==="host"){
+        startMatch(A.engine, A.cfg.pick());
+        setStatus("");
+        broadcast();
+      }else{
+        send({type:"rematch"});
+        setStatus("بعتنا طلبك — مستني صاحبك يبدأ ماتش تاني 🔁");
+      }
+    };
+    $("mqLeave").onclick=()=>leave(true);
+  }
+  function renderEnded(){
+    stopQuestionTimer();
+    if(!A.cfg||!bodyEl()) return;
+    bodyEl().innerHTML=`
+      <div class="gq-card gq-pass">
+        <div class="gq-big">🚪</div>
+        <h3>الأوضة اتقفلت</h3>
+        <p class="gq-sub">صاحبك خرج أو الاتصال اتقطع.</p>
+        <button class="gq-main" id="mqEndedBack">← رجوع</button>
+      </div>`;
+    $("mqEndedBack").onclick=()=>leave(true);
+  }
+
+  /* ---------- فتح / دخول من لينك ---------- */
+  function open(gameKey, prefillCode, prefillBroker){
+    const cfg=CONFIG[gameKey];
+    if(!cfg) return;
+    if(A.active&&A.cfg&&A.cfg.key!==gameKey) leave(false);
+    A.cfg=cfg;
+    const ov=$(cfg.overlay);
+    if(ov) ov.hidden=false;
+    document.body.style.overflow="hidden";
+    setStatus("");
+    renderSetup(prefillCode, prefillBroker);
+  }
+  Object.keys(CONFIG).forEach(function(k){
+    const cfg=CONFIG[k];
+    const closeBtn=$(cfg.close);
+    if(closeBtn) closeBtn.addEventListener("click", function(){
+      if(A.active&&A.cfg&&A.cfg.key===k) leave(false);
+    });
+    const chatBtn=$(cfg.chatBtn), panel=$(cfg.chatPanel);
+    if(chatBtn&&panel) chatBtn.onclick=function(){
+      panel.hidden=!panel.hidden;
+      A.chatOpen=!panel.hidden;
+      if(A.chatOpen){ A.unread=0; chatBadge(); chatRender();
+        const inp=$(cfg.chatInput); if(inp) inp.focus(); }
+    };
+    const chatClose=$(cfg.chatClose);
+    if(chatClose&&panel) chatClose.onclick=function(){
+      panel.hidden=true; A.chatOpen=false;
+    };
+    const sendBtn=$(cfg.chatSend), input=$(cfg.chatInput);
+    if(sendBtn) sendBtn.onclick=chatSend;
+    if(input) input.addEventListener("keydown", function(e){
+      if(e.key==="Enter") chatSend();
+    });
+  });
+  try{
+    const params=new URLSearchParams(location.search);
+    for(const k of Object.keys(CONFIG)){
+      const cfg=CONFIG[k];
+      const invite=draftOnlineNormalizeCode(params.get(cfg.param)||"");
+      if(invite){ open(k, invite, params.get("b")); break; }
+    }
+  }catch(e){}
+
+  window.GrintaMcqOnline={
+    open:open,
+    _test:{
+      topics:topics, createMatch:createMatch, startMatch:startMatch,
+      submit:submit, timeout:timeout, next:next, publicState:publicState,
+      setMqttLib:function(lib){ A.mqttLibOverride=lib; },
+      state:function(){ return A; },
+      config:CONFIG
+    }
+  };
+})();
+</script>
+
+<script>
+/* GRINTA-I18N-NAV: لغة عربي/English + تنقّل سفلي زي التطبيقات الكبيرة.
+   العربي المصري هو الافتراضي، والإنجليزي بيقلب الاتجاه LTR وبيتخزن
+   على الجهاز. الترجمة للواجهة والقوائم والألعاب والإعدادات والشات؛
+   نص الأسئلة والأخبار نفسه بيفضل عربي زي ما هو. */
+(function(){
+  "use strict";
+  var DICT = {
+    "نتائج وأهداف وأخبار الدوريات الكبرى لحظة بلحظة":"Live scores, goals & news from the big leagues",
+    "💬 الشات":"💬 Chat","⚙️ الإعدادات":"⚙️ Settings",
+    "🎮 Games Zone | منطقة الألعاب":"🎮 Games Zone",
+    "📰 Feed | آخر الأخبار":"📰 Feed",
+    "🔴 Live | لايف دلوقتي":"🔴 Live Now",
+    "📅 Matches | ماتشات انهاردة":"📅 Today's Matches",
+    "🏆 Standings | الترتيب":"🏆 Standings",
+    "👟 Top Scorers | الهدافين وصناع اللعب":"👟 Top Scorers & Assists",
+    "🎬 Not Into Football? | لو ملكش في الكورة تعالى":"🎬 Not Into Football?",
+    "تحدي الأصدقاء":"Friends Challenge","درافت الأساطير":"Legends Draft",
+    "انتش واجري":"Entish w Egri","🎥 أسئلة أفلام وممثلين":"🎥 Movies & Actors Quiz",
+    "🧠 أسئلة عامة":"🧠 General Knowledge",
+    "640 سؤال كورة، مين فيكم الملك؟":"640 football questions — who's the king?",
+    "الأقرب للإجابة ياخد النجم.":"Closest answer wins the star.",
+    "شرط بيتغير كل مركز، وصفة مقارنة ثابتة. مين يعرف لاعيبة أكتر؟":"A condition changes every position. Who knows more players?",
+    "أسئلة اختيار من متعدد عن الأفلام الأجنبي والممثلين والمخرجين.":"Multiple-choice questions about foreign movies, actors and directors.",
+    "جغرافيا وعواصم وتاريخ وعلوم وفضاء وأدب وفن وحيوانات ولغة — أسئلة منطقية متدرجة من السهل للصعب.":"Geography, capitals, history, science, space, literature and more — graded easy to hard.",
+    "▶️ العب":"▶️ Play","🌐 أونلاين":"🌐 Online","👤 لوحدك":"👤 Solo",
+    "⏱️ 15 ثانية":"⏱️ 15 sec","⏱️ 20 ثانية":"⏱️ 20 sec",
+    "مش بتتفرج على كورة؟ ولا يهمك! على":"Not into football? No problem! On",
+    "فيه ألعاب للي ملكش في الكورة:":"there are games for you:",
+    "أسئلة أفلام وممثلين":"Movies & Actors Quiz",
+    "— بطولة مين، ومين أخد أوسكار، وخمّن الفيلم من الإيموجي — و":"— who starred in it, who won the Oscar, guess the movie from emojis — and",
+    "أسئلة عامة":"General Knowledge",
+    "في الجغرافيا والتاريخ والعلوم والأدب بأسئلة متدرجة من السهل للصعب. العب لوحدك أو ضد صحابك على نفس الموبايل أو أونلاين كل واحد من موبايله.":"in geography, history, science and literature, graded easy to hard. Play solo, pass-and-play, or online.",
+    "الكل":"All","➕ بطولات أكتر":"➕ More leagues","➖ بطولات أقل":"➖ Fewer leagues",
+    "◀ اليوم اللي قبله":"◀ Previous day","اليوم اللي بعده ▶":"Next day ▶",
+    "ارجع لانهاردة":"Back to today","انهاردة":"Today","امبارح":"Yesterday","بكره":"Tomorrow",
+    "بنحمّل الماتشات…":"Loading matches…","بنحمّل الترتيب…":"Loading standings…",
+    "بنحمّل الهدافين…":"Loading top scorers…","بنحمّل الأخبار…":"Loading news…",
+    "بنحمّل التفاصيل…":"Loading details…","بنحمّل صفحة الفريق…":"Loading team page…",
+    "كل الكورة الأوروبية":"All European football","في مكان واحد":"in one place",
+    "الدوري المصري والسعودي والدوريات الكبرى ودوري أبطال أوروبا والدوري الأوروبي وأمم أفريقيا وتصفيات كأس العالم — مركز ماتش وصفحة لكل فريق ونتائج لايف بتوقيت القاهرة، والعب درافت الأساطير وانتش واجري أونلاين ضد صحابك.":
+      "Egyptian & Saudi leagues, the big five, Champions League, Europa League, AFCON and World Cup qualifiers — match centre, team pages and live scores in Cairo time, plus online games against your friends.",
+    "جاري تحميل البيانات…":"Loading data…",
+    "📱 ثبّت «Grinta» كتطبيق على موبايلك":"📱 Install Grinta as an app",
+    "🔔 تنبيهات الأهداف":"🔔 Goal alerts",
+    "تنبيه فوري لأهداف الفرق الكبيرة والمفضلة، وتابع أي ماتش بعينه من زرار الجرس — التنبيهات شغالة والتطبيق مفتوح.":
+      "Instant alerts for big-team and favourite goals — alerts work while the app is open.",
+    "👍 تابعنا على فيسبوك":"👍 Follow us on Facebook",
+    "النتائج اللايف بتتحدث كل 5 ثواني • المواعيد بتوقيت القاهرة":"Live scores update every 5 seconds • Times in Cairo time",
+    "تفاصيل الماتش":"Match details","صفحة الفريق":"Team page","الخبر":"Story",
+    "اقفل":"Close","اقفل اللعبة":"Close game","اقفل الشات":"Close chat",
+    "اقفل الإعدادات":"Close settings",
+    "🎮 تحدي":"🎮 Friends","الأصدقاء":"Challenge","⚽ درافت":"⚽ Legends","الأساطير":"Draft",
+    "🏃 انتش":"🏃 Entish","واجري":"w Egri","🎥 أسئلة":"🎥 Movies","أفلام وممثلين":"& Actors Quiz",
+    "🧠 أسئلة":"🧠 General","عامة":"Knowledge",
+    "💬 شات الأوضة":"💬 Room chat","ابعت":"Send",
+    /* Feed */
+    "الكل 📰":"All 📰","مصر 🇪🇬":"Egypt 🇪🇬","أوروبا 🌍":"Europe 🌍",
+    "انتقالات 🔁":"Transfers 🔁","منتخبات 🏆":"National teams 🏆","إصابات 🚑":"Injuries 🚑",
+    "🔄 تحديث":"🔄 Refresh","⭐ الخبر الرئيسي":"⭐ Top story",
+    "👆 اضغط لقراءة الخبر كامل":"👆 Tap to read the full story",
+    "مفيش أخبار في القسم ده دلوقتي.":"No stories in this category right now.",
+    /* الإعدادات والشات */
+    "كل اختياراتك هنا بتتخزن على جهازك انت بس، ومش بتظهر عند حد تاني.":
+      "Your choices are stored on your device only.",
+    "⭐ فرقي المفضلة":"⭐ My favourite teams","🔔 التنبيهات":"🔔 Notifications",
+    "🎮 الألعاب":"🎮 Games","🌐 العرض":"🌐 Display","📱 التطبيق":"📱 App",
+    "🧹 البيانات":"🧹 Data","ℹ️ عن Grinta":"ℹ️ About Grinta",
+    "المظهر الفاتح":"Light theme","الافتراضي داكن":"Dark by default",
+    "اللغة":"Language","العربية (مصري)":"Arabic (Egyptian)","التوقيت":"Timezone",
+    "📱 ثبّت Grinta على موبايلك":"📱 Install Grinta",
+    "📤 شارك Grinta مع صحابك":"📤 Share Grinta with friends",
+    "امسح الكاش (تحديث فوري)":"Clear cache (instant update)",
+    "امسح بياناتي من الجهاز ده":"Delete my data from this device",
+    "مسح البيانات بيشيل المفضلة والتنبيهات واسم الشات من الجهاز ده بس.":
+      "Deleting data removes favourites, alerts and chat name from this device only.",
+    "نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.":
+      "Live scores, football games, movies and general knowledge, in Cairo time.",
+    "اعمل أوضة وابعت الكود أو اللينك لصاحبك، يدخل يكلمك على طول من غير حسابات.":
+      "Create a room and send the code or link to your friend — no accounts needed.",
+    "➕ اعمل أوضة شات":"➕ Create chat room","عندك كود؟ ادخل بيه":"Have a code? Join with it",
+    "دخول الأوضة":"Join room",
+    "أوضة كاجوال: اللي معاه الكود يقدر يدخل، فمتبعتش بيانات حساسة. الرسايل مش بتتخزن بعد ما تخرج.":
+      "Casual room: anyone with the code can join, so don't send sensitive info. Messages aren't stored after you leave.",
+    "كود الأوضة":"Room code","📤 ابعت لينك الدعوة":"📤 Send invite link",
+    "🔗 انسخ اللينك":"🔗 Copy link","اخرج من الأوضة":"Leave room",
+    "⚽ درافت الأساطير":"⚽ Legends Draft","🏃 انتش واجري":"🏃 Entish w Egri",
+    "🎮 تحدي الأصدقاء":"🎮 Friends Challenge","🎥 أفلام وممثلين":"🎥 Movies & Actors",
+    /* التنقل السفلي */
+    "الرئيسية":"Home","الألعاب":"Games","الشات":"Chat","الإعدادات":"Settings",
+    /* إعداد الألعاب */
+    "كام لاعب؟":"How many players?","الأسماء":"Names","كام سؤال لكل لاعب؟":"Questions per player?",
+    "▶️ ابدأ":"▶️ Start","🌐 أونلاين ضد صاحبك":"🌐 Online vs a friend",
+    "❓ إزاي بنلعب؟":"❓ How to play?","🙈 اخفي الشرح":"🙈 Hide explanation",
+    "هتلعبوا كام واحد؟":"How many of you?","أسماء اللاعيبة":"Player names",
+    "🎥 ابدأ الأسئلة":"🎥 Start questions","🧠 ابدأ الأسئلة":"🧠 Start questions",
+    "🔁 العب تاني":"🔁 Play again","✕ اقفل":"✕ Close",
+    "🎮 تحدي جديد":"🎮 New challenge","🎬 ماتش جديد":"🎬 New match","🧠 ماتش جديد":"🧠 New match",
+    "🟢 سهل":"🟢 Easy","🟡 متوسط":"🟡 Medium","🔴 صعب":"🔴 Hard",
+    "سهل 🟢":"Easy 🟢","متوسط 🟡":"Medium 🟡","صعب 🔴":"Hard 🔴",
+    "⏰ الوقت خلص":"⏰ Time's up","⏰ الوقت خلص!":"⏰ Time's up!","❌ غلط":"❌ Wrong","❌ غلط!":"❌ Wrong!",
+    /* الأونلاين */
+    "🏠 اعمل أوضة":"🏠 Create room","🔑 ادخل بكود":"🔑 Join with code",
+    "🏠 اعمل الأوضة وخد الكود":"🏠 Create room & get the code","🌐 ادخل الأوضة":"🌐 Join room",
+    "⏳ بنوصّل…":"⏳ Connecting…","← رجوع":"← Back",
+    "اتنين بس، كل واحد على موبايله، نفس الأسئلة للاتنين وكل واحد بيجاوب في السر، وفيه شات بينكم أثناء اللعب 💬":
+      "Two players, each on their own phone, same questions, secret answers, with in-game chat 💬",
+    "ابعت الكود ده لصاحبك أو ابعتله اللينك على طول:":"Send this code or the link to your friend:",
+    "📋 انسخ الكود":"📋 Copy code","🔗 انسخ لينك الدعوة":"🔗 Copy invite link",
+    "📤 شارك اللينك":"📤 Share link","▶️ ابدأ الماتش":"▶️ Start match",
+    "🚪 اخرج من الأوضة":"🚪 Leave room","الأوضة اتقفلت":"Room closed",
+    "صاحبك خرج أو الاتصال اتقطع.":"Your friend left or the connection dropped.",
+    "➡️ السؤال اللي بعده":"➡️ Next question","🏆 شوف النتيجة":"🏆 See result",
+    "🔁 ماتش تاني":"🔁 Rematch","🔁 اطلب ماتش تاني":"🔁 Request rematch",
+    "🤝 تعادل!":"🤝 Draw!","✅ إجابتك اتسجلت في السر — مستني صاحبك…":"✅ Answer locked in secretly — waiting for your friend…",
+    "👀 صاحبك جاوب خلاص — دورك انت!":"👀 Your friend answered — your turn!",
+    "🤫 جاوب في السر، صاحبك مش شايف إجابتك":"🤫 Answer in secret — your friend can't see it",
+    "⏳ مستني صاحبك يدخل بالكود أو اللينك…":"⏳ Waiting for your friend to join…",
+    "⏳ مستني صاحبك يبدأ الماتش…":"⏳ Waiting for your friend to start…",
+    "الأوضة جاهزة — ابعت الكود أو اللينك لصاحبك.":"Room ready — send the code or link to your friend.",
+    "اتصلت بالأوضة ✅ مستني صاحبك يبدأ…":"Connected ✅ waiting for your friend to start…",
+    "بنعمل الأوضة…":"Creating room…","الاتصال رجع ✅":"Connection restored ✅",
+    "صاحبك خرج من الأوضة.":"Your friend left the room.",
+    "صاحبك خرج وقفل الأوضة — الماتش انتهى.":"Your friend closed the room — match over.",
+    "الاتصال بصاحبك اتقطع — الأوضة اتقفلت.":"Connection lost — room closed.",
+    "مش عارفين نوصل لخدمة الأونلاين دلوقتي — اتأكد من النت وجرّب تاني. اللعب المحلي شغال عادي.":
+      "Can't reach the online service right now — check your connection and try again. Local play still works.",
+    "الكود مش مظبوط — الكود 6 حروف/أرقام زي ما صاحبك بعتهولك.":
+      "That code doesn't look right — it's 6 characters, exactly as your friend sent it.",
+    "الأوضة دي فيها لاعبين خلاص — اطلب من صاحبك يعمل أوضة جديدة.":
+      "This room already has two players — ask your friend to create a new one.",
+    "مش لاقيين الأوضة دي — اتأكد من الكود، وإن صاحبك فاتح الأوضة ومستنيك.":
+      "Room not found — check the code and that your friend is waiting in the room."
+  };
+  /* أسماء الفرق والدوريات ترجع إنجليزي في وضع English */
+  try{
+    if(typeof TEAM_AR!=="undefined")
+      Object.keys(TEAM_AR).forEach(function(en){
+        if(!(TEAM_AR[en] in DICT)) DICT[TEAM_AR[en]]=en;
+      });
+  }catch(e){}
+  var LEAGUE_EN={"الدوري الإنجليزي":"Premier League","الدوري الإسباني":"La Liga",
+    "الدوري الإيطالي":"Serie A","الدوري الألماني":"Bundesliga","الدوري الفرنسي":"Ligue 1",
+    "دوري أبطال أوروبا":"Champions League","الدوري المصري":"Egyptian League",
+    "الدوري السعودي":"Saudi League","دوري أبطال أفريقيا":"CAF Champions League",
+    "كأس الكونفدرالية الأفريقية":"CAF Confederation Cup","الدوري الأوروبي":"Europa League",
+    "دوري المؤتمر الأوروبي":"Conference League","أمم أفريقيا":"AFCON",
+    "تصفيات كأس العالم — أفريقيا":"World Cup Qualifiers — Africa","وديات دولية":"International Friendlies",
+    "كأس إنجلترا":"FA Cup","كأس الرابطة الإنجليزية":"EFL Cup","كأس إسبانيا":"Copa del Rey",
+    "كأس إيطاليا":"Coppa Italia","كأس ألمانيا":"DFB-Pokal","كأس فرنسا":"Coupe de France",
+    "الدوري البرتغالي":"Portuguese League","الدوري الهولندي":"Dutch League",
+    "الدوري التركي":"Turkish League","تشامبيونشيب إنجلترا":"Championship"};
+  Object.keys(LEAGUE_EN).forEach(function(k){ DICT[k]=LEAGUE_EN[k]; });
+  var PATTERNS=[
+    [/^📅 ماتشات (.+)$/, function(m){ return "📅 Matches — "+translateLoose(m[1]); }],
+    [/^🏆 ترتيب (.+)$/, function(m){ return "🏆 Standings — "+translateLoose(m[1]); }],
+    [/^👟 هدافين (.+) وصناع اللعب$/, function(m){ return "👟 Top scorers & assists — "+translateLoose(m[1]); }],
+    [/^السؤال (\d+)\/(\d+) • (.+)$/, function(m){ return "Question "+m[1]+"/"+m[2]+" • "+translateLoose(m[3]); }],
+    [/^السؤال (\d+) من (\d+)$/, function(m){ return "Question "+m[1]+" of "+m[2]; }],
+    [/^الإجابة الصح: (.+)$/, function(m){ return "Correct answer: "+m[1]; }],
+    [/^✅ صح! \+(\d+)$/, function(m){ return "✅ Correct! +"+m[1]; }],
+    [/^✅ صح \+(\d+)$/, function(m){ return "✅ Correct +"+m[1]; }],
+    [/^(\d+) لاعيبة$/, function(m){ return m[1]+" players"; }],
+    [/^(\d+) أسئلة$/, function(m){ return m[1]+" questions"; }],
+    [/^دورك يا (.+)$/, function(m){ return "Your turn, "+m[1]; }],
+    [/^▶️ أنا (.+)$/, function(m){ return "▶️ I'm "+m[1]; }],
+    [/^آخر تحديث (.+)$/, function(m){ return "Updated "+m[1]; }],
+    [/^من (\d+) دقيقة$/, function(m){ return m[1]+" min ago"; }],
+    [/^من (\d+) ساعة$/, function(m){ return m[1]+"h ago"; }],
+    [/^من (\d+) يوم$/, function(m){ return m[1]+"d ago"; }],
+    [/^الإصدار v(\d+)$/, function(m){ return "Version v"+m[1]; }]
+  ];
+  function translateLoose(s){
+    return s.split(" • ").map(function(part){
+      return DICT[part.trim()]||part;
+    }).join(" • ");
+  }
+  function translateText(s){
+    var t=s.trim();
+    if(!t) return null;
+    if(DICT[t]) return s.replace(t, DICT[t]);
+    for(var i=0;i<PATTERNS.length;i++){
+      var m=t.match(PATTERNS[i][0]);
+      if(m) return s.replace(t, PATTERNS[i][1](m));
+    }
+    return null;
+  }
+  var lang="ar";
+  try{ lang=localStorage.getItem("grinta-lang")==="en"?"en":"ar"; }catch(e){}
+  var originals=new WeakMap();
+  var attrOriginals=new WeakMap();
+  var applying=false;
+  function skipNode(node){
+    var el=node.parentElement;
+    if(!el) return true;
+    return !!el.closest("#news,.news-full,.gq-question,.gq-opts,.mv-emoji,.chat-msgs,.dr-chat-list,script,style");
+  }
+  function translateTree(root){
+    if(lang!=="en"||!root) return;
+    applying=true;
+    try{
+      var walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var nodes=[];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function(node){
+        if(skipNode(node)) return;
+        if(!originals.has(node)) originals.set(node, node.nodeValue);
+        var out=translateText(originals.get(node));
+        if(out&&node.nodeValue!==out) node.nodeValue=out;
+      });
+      var els=root.querySelectorAll?root.querySelectorAll("[placeholder],[aria-label],[title]"):[];
+      els.forEach(function(el){
+        ["placeholder","aria-label","title"].forEach(function(attr){
+          var v=el.getAttribute(attr);
+          if(!v) return;
+          var store=attrOriginals.get(el)||{};
+          if(!(attr in store)){ store[attr]=v; attrOriginals.set(el,store); }
+          var out=translateText(store[attr]);
+          if(out&&el.getAttribute(attr)!==out) el.setAttribute(attr,out);
+        });
+      });
+    }finally{ applying=false; }
+  }
+  function restoreTree(){
+    applying=true;
+    try{
+      var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var nodes=[];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function(node){
+        if(originals.has(node)&&node.nodeValue!==originals.get(node))
+          node.nodeValue=originals.get(node);
+      });
+      document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+        var store=attrOriginals.get(el);
+        if(!store) return;
+        Object.keys(store).forEach(function(attr){
+          if(el.getAttribute(attr)!==store[attr]) el.setAttribute(attr,store[attr]);
+        });
+      });
+    }finally{ applying=false; }
+  }
+  function applyLang(next, persist){
+    lang=next==="en"?"en":"ar";
+    document.documentElement.lang=lang==="en"?"en":"ar";
+    document.documentElement.dir=lang==="en"?"ltr":"rtl";
+    document.body.classList.toggle("lang-en", lang==="en");
+    if(persist){ try{ localStorage.setItem("grinta-lang",lang); }catch(e){} }
+    var ar=document.getElementById("setLangAr"), en=document.getElementById("setLangEn");
+    if(ar) ar.classList.toggle("active", lang==="ar");
+    if(en) en.classList.toggle("active", lang==="en");
+    if(lang==="en") translateTree(document.body);
+    else restoreTree();
+  }
+  var observer=new MutationObserver(function(muts){
+    if(applying||lang!=="en") return;
+    muts.forEach(function(m){
+      if(m.type==="childList")
+        m.addedNodes.forEach(function(n){
+          if(n.nodeType===1) translateTree(n);
+          else if(n.nodeType===3&&!skipNode(n)){
+            if(!originals.has(n)) originals.set(n,n.nodeValue);
+            var out=translateText(originals.get(n));
+            if(out&&n.nodeValue!==out){ applying=true; n.nodeValue=out; applying=false; }
+          }
+        });
+      else if(m.type==="characterData"&&!skipNode(m.target)){
+        if(originals.has(m.target)&&
+           translateText(originals.get(m.target))===m.target.nodeValue) return;
+        originals.set(m.target, m.target.nodeValue);
+        var out2=translateText(m.target.nodeValue);
+        if(out2&&m.target.nodeValue!==out2){
+          applying=true; m.target.nodeValue=out2; applying=false;
+        }
+      }
+    });
+  });
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  var arBtn=document.getElementById("setLangAr"), enBtn=document.getElementById("setLangEn");
+  if(arBtn) arBtn.onclick=function(){ applyLang("ar",true); };
+  if(enBtn) enBtn.onclick=function(){ applyLang("en",true); };
+
+  /* ---------- التنقّل السفلي ---------- */
+  var tab="home";
+  try{ tab=localStorage.getItem("grinta-tab")||"home"; }catch(e){}
+  if(["home","games","feed"].indexOf(tab)<0) tab="home";
+  function setTab(next, push){
+    tab=next;
+    document.body.dataset.tab=tab;
+    document.querySelectorAll("[data-view]").forEach(function(el){
+      el.hidden=el.dataset.view.split(" ").indexOf(tab)<0;
+    });
+    document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
+      b.classList.toggle("active", b.dataset.tab===tab);
+    });
+    try{ localStorage.setItem("grinta-tab",tab); }catch(e){}
+    if(push){
+      try{ history.pushState({grintaTab:tab},"",location.href); }catch(e){}
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
+    b.onclick=function(){
+      var t=b.dataset.tab;
+      if(t==="chat"){
+        var c=document.getElementById("chatBtn"); if(c) c.click(); return;
+      }
+      if(t==="settings"){
+        var s=document.getElementById("settingsBtn"); if(s) s.click(); return;
+      }
+      setTab(t,true);
+    };
+  });
+  window.addEventListener("popstate", function(e){
+    var overlayOpen=document.querySelector(".gq-overlay:not([hidden]),.drawer:not([hidden]),.modal-back:not([hidden])");
+    if(overlayOpen) return; /* زرار الرجوع يقفل الطبقة الأول */
+    var t=e.state&&e.state.grintaTab;
+    if(t&&t!==tab) setTab(t,false);
+  });
+  setTab(tab,false);
+  applyLang(lang,false);
+  window.GrintaI18n={
+    lang:function(){ return lang; },
+    setLang:function(l){ applyLang(l,true); },
+    setTab:function(t){ setTab(t,true); },
+    tab:function(){ return tab; },
+    t:function(ar,en){ return lang==="en"?en:ar; }
+  };
+})();
+</script>
+
+<script>
 /* GRINTA-BACK-NAV: زرار الرجوع في الموبايل يرجع خطوة واحدة لورا
    (شات -> لعبة -> إعدادات -> الصفحة / مودال الماتش أو الخبر -> الصفحة)
    بدل ما يطلع من اللعبة أو التطبيق خالص. كل طبقة/شاشة بتتفتح
@@ -14969,7 +16515,10 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
     {id:"settingsDrawer",close:"settingsClose"},
     {id:"chatDrawer",    close:"chatClose"},
     {id:"drChatPanel",   close:"drChatClose",  parent:"draftOverlay"},
-    {id:"tmChatPanel",   close:"tmChatClose",  parent:"teamOverlay"}
+    {id:"tmChatPanel",   close:"tmChatClose",  parent:"teamOverlay"},
+    {id:"qoChatPanel",   close:"qoChatClose",  parent:"gameOverlay"},
+    {id:"moChatPanel",   close:"moChatClose",  parent:"movieOverlay"},
+    {id:"goChatPanel",   close:"goChatClose",  parent:"generalOverlay"}
   ];
   var byId = {};
   LAYERS.forEach(function(l){ byId[l.id] = l; });
