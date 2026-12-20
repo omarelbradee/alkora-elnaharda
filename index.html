@@ -1546,7 +1546,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v129</div>
+      <div class="set-note">الإصدار v130</div>
     </div>
   </aside>
 </div>
@@ -1962,11 +1962,24 @@ function registerEventTeams(league, event){
 }
 let modalZ = 110;
 function raiseModal(id){ const m = $(id); if(m) m.style.zIndex = ++modalZ; }
-let suppressHash = false;
+/* قفل المودال بالـ✕ كان بيرجع يفتحه أحيانًا (جليتش): فتح الماتش بيكتب
+   #match=... بـreplaceState على خطوة التاريخ اللي تحت المودال، وبعدين
+   نظام الرجوع بيزق خطوة للمودال. القفل اليدوي بيمسح الهاش من خطوة
+   المودال وبيستهلكها بـhistory.go(-1)، فبننزل على الخطوة اللي تحت
+   ولسه عليها #match=... فييجي hashchange ويعيد فتح الماتش اللي لسه
+   قافلينه. replaceState نفسه ما بيولّعش hashchange، فالحل: نسجّل
+   إننا لسه قافلين النوع ده، وأول hashchange راجع له بعد القفل على
+   طول يتنضّف هاشه ويتتجاهل بدل ما يفتح تاني. */
+let justClosedDeep = null; // {kind:"match"|"team", at}
 function setDeepHash(hash){
-  suppressHash = true;
   try { history.replaceState(history.state, "", hash ? "#" + hash : location.pathname + location.search); } catch(e){}
-  setTimeout(() => { suppressHash = false; }, 50);
+}
+function markDeepClosed(kind){ justClosedDeep = {kind, at:Date.now()}; }
+function consumeJustClosed(kind){
+  if(justClosedDeep && justClosedDeep.kind === kind && Date.now() - justClosedDeep.at < 2000){
+    justClosedDeep = null; return true;
+  }
+  return false;
 }
 async function shareDeepLink(kind, slug, id, title){
   const url = location.origin + location.pathname + "#" + kind + "=" +
@@ -2221,6 +2234,7 @@ async function openTeamPage(slug, id, name, logo){
   }
 }
 function closeTeamPage(){
+  if(openTeam || !$("teamModal").hidden) markDeepClosed("team");
   openTeam = null;
   $("teamModal").hidden = true;
   if(!$("matchModal") || $("matchModal").hidden) document.body.style.overflow = "";
@@ -2244,9 +2258,29 @@ function openTeamByName(name){
 function handleDeepLink(){
   let h = (location.hash || "").replace(/^#/, ""); try { h = decodeURIComponent(h); } catch(e) { return; }
   let m = h.match(/^match=([^/]+)\/(.+)$/);
-  if(m && LEAGUES.some(l => l.slug === m[1])){ openMatchDetails(m[1], m[2]); return; }
+  if(m && LEAGUES.some(l => l.slug === m[1])){
+    /* نفس الماتش مفتوح أصلًا: ما تعيدش فتحه/تحميله */
+    if(openMatch && openMatch.league === m[1] && String(openMatch.event) === String(m[2]) && !$("matchModal").hidden) return;
+    /* راجعين بخطوة التاريخ لهاش ماتش لسه قافلينه بالـ✕: نضّف وتجاهل */
+    if($("matchModal").hidden && consumeJustClosed("match")){
+      if(openTeam && !$("teamModal").hidden)
+        setDeepHash("team=" + encodeURIComponent(openTeam.slug) + "/" + encodeURIComponent(openTeam.id));
+      else setDeepHash("");
+      return;
+    }
+    openMatchDetails(m[1], m[2]); return;
+  }
   m = h.match(/^team=([^/]+)\/(.+)$/);
-  if(m && LEAGUES.some(l => l.slug === m[1])){ openTeamPage(m[1], m[2]); return; }
+  if(m && LEAGUES.some(l => l.slug === m[1])){
+    if(openTeam && openTeam.slug === m[1] && String(openTeam.id) === String(m[2]) && !$("teamModal").hidden) return;
+    if($("teamModal").hidden && consumeJustClosed("team")){
+      if(openMatch && !$("matchModal").hidden)
+        setDeepHash("match=" + encodeURIComponent(openMatch.league) + "/" + encodeURIComponent(openMatch.event));
+      else setDeepHash("");
+      return;
+    }
+    openTeamPage(m[1], m[2]); return;
+  }
   m = h.match(/^league=(.+)$/);
   if(m && LEAGUES.some(l => l.slug === m[1]) && selected !== m[1]){
     selected = m[1]; showExtraLeagues = showExtraLeagues || !!(LEAGUES.find(l => l.slug === m[1]) || {}).extra;
@@ -2254,7 +2288,7 @@ function handleDeepLink(){
     renderChips(); loadAll(true);
   }
 }
-window.addEventListener("hashchange", () => { if(!suppressHash) handleDeepLink(); });
+window.addEventListener("hashchange", handleDeepLink);
 
 
 /* ---------- الدوري المصري: مصدر بديل (مش موجود في مصدر باقي الدوريات) ---------- */
@@ -3636,6 +3670,7 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
   }
 }
 function closeMatchDetails(){
+  if(openMatch || !$("matchModal").hidden) markDeepClosed("match");
   openMatch = null;
   $("matchModal").hidden = true;
   if(!$("teamModal") || $("teamModal").hidden) document.body.style.overflow = "";
