@@ -1546,7 +1546,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v130</div>
+      <div class="set-note">الإصدار v132</div>
     </div>
   </aside>
 </div>
@@ -13685,7 +13685,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmBoard(current){
     return `<div class="mini-board">` + T.players.map((p, i) =>
-      `<span class="${i === current ? "cur" : ""}">${tmAvatar(i)} ${esc(p.name)} <b>${p.points}</b></span>`
+      `<span class="${i === current ? "cur" : ""}">${tmAvatar(i)} ${esc(p.name)} <b>${p.points} نقطة</b></span>`
     ).join("") + `</div>`;
   }
   function tmPitch(playerIdx, previewSize, view){
@@ -14208,13 +14208,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied.length > 1
           ? "تعادل بين " + tied.map(r => esc(r.name)).join(" و")
           : esc(top.name) + " كسب!"}</h3>
-        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • النقط وبعدها مجموع الصفة${T.attr.lower ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${T.attr.lower ? " (الأقل يكسب)" : ""}</div>
         <div class="gq-rank">${rank.map((r, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈","🥉","4️⃣"][i]}</span>
             <span class="gq-rname">${esc(r.name)}</span>
             <span class="gq-rmeta">مجموع ${esc(T.attr.label)}: ${r.attrSum}</span>
-            <span class="gq-rscore">${r.points}</span>
+            <span class="gq-rscore">${r.points} <span style="font-size:.8rem">نقطة</span></span>
           </div>`).join("")}</div>
         <div class="dr-squads">${squads}</div>
         <button class="gq-main" id="tmAgain" style="margin-top:16px">🔁 العب تاني</button>
@@ -14905,7 +14905,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmOnBoard(view){
     return `<div class="mini-board">` + view.players.map((p, i) =>
-      `<span class="${i === TO.myIdx ? "cur" : ""}">${QUIZ_AVATARS[i]} ${esc(p.name)} <b>${p.points}</b></span>`
+      `<span class="${i === TO.myIdx ? "cur" : ""}">${QUIZ_AVATARS[i]} ${esc(p.name)} <b>${p.points} نقطة</b></span>`
     ).join("") + `</div>`;
   }
   function tmOnRender(view){
@@ -15203,13 +15203,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied
           ? "تعادل بين " + r.winners.map(i => esc(view.players[i].name)).join(" و")
           : esc(view.players[r.winners[0]].name) + " كسب!"}</h3>
-        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • النقط وبعدها مجموع الصفة${view.attr.lower ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${view.attr.lower ? " (الأقل يكسب)" : ""}</div>
         <div class="gq-rank">${r.rank.map((row, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈"][i]}</span>
             <span class="gq-rname">${esc(row.name)}</span>
             <span class="gq-rmeta">مجموع ${esc(view.attr.label)}: ${row.attrSum}</span>
-            <span class="gq-rscore">${row.points}</span>
+            <span class="gq-rscore">${row.points} <span style="font-size:.8rem">نقطة</span></span>
           </div>`).join("")}</div>
         <div class="dr-squads">${squads}</div>
         ${TO.role === "host"
