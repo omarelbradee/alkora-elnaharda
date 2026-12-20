@@ -1209,7 +1209,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v96</div>
+      <div class="set-note">الإصدار v97</div>
     </div>
   </aside>
 </div>
@@ -17070,7 +17070,13 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
    السجل أو يجرب باسوردات ضعيفة على نسخة منه — عشان كده باسورد قوي ومش
    مستخدم في حتة تانية، ومفيش استرجاع لو نسيته. الحل الأقوى مستقبلًا سيرفر
    حسابات حقيقي (Cloudflare/Supabase) بحساب مجاني يعمله عمر بنفسه.
-   الرسايل نفسها مش مشفرة طرف-لطرف، وأي حد يعرف الـID يقدر يبعت طلب. */
+   الرسايل نفسها مش مشفرة طرف-لطرف، وأي حد يعرف الـID يقدر يبعت طلب.
+   حفظ الشات: شات الصحاب بيتحفظ (على الجهاز + نسخة مشفرة في حسابك)
+   بس لو الاتنين عاملين يوزر وباسورد؛ لو واحد فيهم ضيف/حساب اسم بس،
+   الرسايل بتفضل في الجلسة دي بس ومش بتتكتب في أي تخزين. شات أوض
+   الألعاب وأوضة الكود مش بيتحفظ أصلًا وبيختفي مع قفل الأوضة.
+   كل رسالة/طلب بيتبعت retained في topic لوحده، فلو صاحبك قافل
+   واتبعتله كذا رسالة، كلهم بيوصلوا لما يفتح مش آخر واحدة بس. */
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -17126,8 +17132,51 @@ function dispId(id){return "GR-"+id;}
 function makeId(){var c="";for(var i=0;i<6;i++)c+=CHARS[Math.floor(Math.random()*CHARS.length)];return c;}
 function friendById(id){for(var i=0;i<friends.length;i++)if(friends[i].id===id)return friends[i];return null;}
 function isOnline(id){var p=presence[id];return !!(p&&Date.now()-p.at<50000);}
+/* تاريخ محفوظ من قبل قاعدة «الاتنين بيوزر» مبيتمسحش فجأة مع التحديث:
+   بيكمل محفوظ لحد ما نعرف يقينًا إن الصاحب ضيف، وساعتها بيقف حفظه. */
+function markSavedHistory(){
+  friends.forEach(function(f){
+    if(f&&f.registered===undefined&&!f.username&&dms[f.id]&&dms[f.id].length)f.historySaved=true;});
+}
+markSavedHistory();
+var legacyHistory=Object.keys(dms).some(function(k){return dms[k]&&dms[k].length;});
+function meRegistered(){return !!(me&&me.username&&cloud);}
+function friendRegistered(f){return !!(f&&(f.username||f.registered===true));}
+function canSaveDm(fid){
+  var f=friendById(fid);if(!f||f.registered===false)return false;
+  if(meRegistered())return friendRegistered(f)||!!f.historySaved;
+  return legacyHistory&&!!f.historySaved;
+}
+function explicitGuestPair(fid){
+  var f=friendById(fid);
+  return (!meRegistered()&&!legacyHistory)||!!(f&&f.registered===false);
+}
+function savedDms(){
+  var out={};
+  Object.keys(dms).forEach(function(fid){
+    if(!canSaveDm(fid))return;
+    var keep=(dms[fid]||[]).filter(function(m){return m.keep!==false;});
+    if(keep.length)out[fid]=keep;
+  });
+  return out;
+}
+function savedUnread(){
+  var out={};
+  Object.keys(unread).forEach(function(fid){if(canSaveDm(fid)&&unread[fid])out[fid]=unread[fid];});
+  return out;
+}
+function learnFriend(id,name,username,registered){
+  var f=friendById(id);if(!f)return;
+  if(name)f.name=String(name).slice(0,20);
+  if(registered===true||username){
+    f.registered=true;
+    if(username)f.username=String(username).slice(0,40);
+  }else if(registered===false){
+    f.registered=false;delete f.username;delete f.historySaved;
+  }
+}
 function persist(){save("grintaAccount",me);save("grintaFriends",friends);save("grintaFriendReqs",reqs);
-  save("grintaDm",dms);save("grintaDmUnread",unread);save("grintaAcctSeen",seen.slice(-300));
+  save("grintaDm",savedDms());save("grintaDmUnread",savedUnread());save("grintaAcctSeen",seen.slice(-300));
   if(cloud&&me&&!restoring)scheduleSync();}
 function badge(){
   var n=reqs.inn.length;Object.keys(unread).forEach(function(k){n+=unread[k]||0;});
@@ -17174,9 +17223,19 @@ function displayUser(raw){
 function normUser(raw){var u=displayUser(raw);return u?u.toLowerCase():"";}
 async function userTopic(username){return "grinta/acct/v2/user/"+await sha256hex("grinta-user:"+username);}
 function vaultObj(){
-  var slim={};Object.keys(dms).forEach(function(k){slim[k]=(dms[k]||[]).slice(-30);});
+  var saved=savedDms(),slim={},total=0;
+  Object.keys(saved).forEach(function(k){slim[k]=saved[k].slice(-100);total+=slim[k].length;});
+  /* سقف إجمالي عشان سجل الحساب المشفر ميكبرش عن حد البروكرات */
+  while(total>300){
+    var oldestKey=null,oldestAt=Infinity;
+    Object.keys(slim).forEach(function(k){
+      if(slim[k].length&&(slim[k][0].at||0)<oldestAt){oldestAt=slim[k][0].at||0;oldestKey=k;}});
+    if(!oldestKey)break;
+    slim[oldestKey].shift();total--;
+    if(!slim[oldestKey].length)delete slim[oldestKey];
+  }
   return {me:{id:me.id,name:me.name,username:me.username||""},friends:friends,reqs:reqs,
-    dms:slim,unread:unread,updated:Date.now()};
+    dms:slim,unread:savedUnread(),updated:Date.now()};
 }
 async function buildRecord(){
   var master=unb64(cloud.key);
@@ -17256,6 +17315,7 @@ async function doRegister(usernameRaw,password,name){
   var keepId=me?me.id:makeId(); /* الحساب القديم بيحتفظ بنفس الـID والصحاب */
   me={id:keepId,name:name||usernameDisplay,username:usernameDisplay,created:(me&&me.created)||Date.now()};
   setSession(username,salt,verifier,master);
+  markSavedHistory();
   persist();
   var rec=await buildRecord();
   /* ننشر السجل حتى قبل ما اتصال الحساب يكمل */
@@ -17307,6 +17367,7 @@ async function doLogin(usernameRaw,password){
     friends=Array.isArray(vault.friends)?vault.friends:[];
     reqs=vault.reqs&&vault.reqs.inn?{inn:vault.reqs.inn||[],out:vault.reqs.out||[]}:{inn:[],out:[]};
     dms=vault.dms||{};unread=vault.unread||{};
+    markSavedHistory(); /* تاريخ راجع من الحساب مبيتمسحش لو حالة الصاحب لسه مش معروفة */
     setSession(username,rec.salt,rec.verifier,master);
     persist();restoring=false;
     afterAuth(me.name);
@@ -17317,7 +17378,7 @@ async function doLogin(usernameRaw,password){
 function doLogout(){
   formDraft={authUser:(me&&me.username)||""};formFocus=null;
   resetClients();
-  me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};presence={};
+  me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};presence={};legacyHistory=false;
   cloud=null;try{localStorage.removeItem("grintaCloud");}catch(e){}
   view={kind:"home",friendId:""};authMode="login";authErr="";authOk="تسجلت خروج 👋 حسابك وصحابك محفوظين، ادخل باليوزر والباسورد من أي جهاز.";
   persist();badge();render();
@@ -17337,7 +17398,8 @@ function loadMqtt(){
   });
   return mqttPromise;
 }
-function inboxTopic(to,from){return "grinta/acct/v1/"+to+"/inbox/"+from;}
+function inboxTopic(to,from,mid){
+  return "grinta/acct/v1/"+to+"/inbox/"+from+(mid?"/"+mid:"");}
 function presenceTopic(id){return "grinta/acct/v1/"+id+"/presence";}
 function publishAll(topic,payload,retain){
   var sent=0;
@@ -17347,14 +17409,17 @@ function publishAll(topic,payload,retain){
 function sendEvent(to,type,extra){
   if(!me)return 0;
   var ev={mid:me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
-    type:type,from:me.id,fromName:me.name,at:Date.now()};
+    type:type,from:me.id,fromName:me.name,fromUsername:me.username||"",
+    fromRegistered:meRegistered(),at:Date.now()};
   if(extra)Object.keys(extra).forEach(function(k){ev[k]=extra[k];});
   seenSet[ev.mid]=1;seen.push(ev.mid);persist();
-  return publishAll(inboxTopic(to,me.id),JSON.stringify(ev),true);
+  /* topic لوحده لكل حدث: كذا رسالة وصاحبك قافل = كلهم بيوصلوا لما يفتح */
+  return publishAll(inboxTopic(to,me.id,ev.mid),JSON.stringify(ev),true);
 }
 function publishPresence(){
   if(!me)return;
-  publishAll(presenceTopic(me.id),JSON.stringify({id:me.id,name:me.name,at:Date.now()}),true);
+  publishAll(presenceTopic(me.id),JSON.stringify({id:me.id,name:me.name,
+    username:me.username||"",registered:meRegistered(),at:Date.now()}),true);
 }
 function subscribeFriends(c){
   if(!c||!c.connected)return;
@@ -17372,7 +17437,9 @@ function connect(){
       clients.push(c);
       c.on("connect",function(){
         connected++;status="";publishPresence();scheduleSync();
-        try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
+        /* +/+ للرسايل الجديدة (topic لكل رسالة)، و+ لرسايل النسخ القديمة */
+        try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+/+",
+          "grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
         subscribeFriends(c);render();
       });
       c.on("message",function(topic,payload){onMessage(topic,payload);});
@@ -17382,53 +17449,77 @@ function connect(){
     setInterval(function(){publishPresence();renderPresenceDots();},20000);
   }).catch(function(){status="مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وافتح التطبيق تاني.";render();});
 }
-function clearRetained(fromId){
-  /* نمسح آخر حدث محفوظ بعد ما استلمناه عشان ميجيش تاني كل فتح */
-  publishAll(inboxTopic(me.id,fromId),"",true);
+function clearRetained(fromId,topic){
+  /* نمسح الحدث المحفوظ بعد ما استلمناه عشان ميجيش تاني كل فتح */
+  var prefix="grinta/acct/v1/"+me.id+"/inbox/";
+  var t=(topic&&topic.indexOf(prefix)===0)?topic:inboxTopic(me.id,fromId);
+  publishAll(t,"",true);
 }
 function addDm(fid,msg){
   if(!dms[fid])dms[fid]=[];
-  dms[fid].push(msg);if(dms[fid].length>100)dms[fid]=dms[fid].slice(-100);
+  if(msg.mid&&dms[fid].some(function(m){return m.mid===msg.mid;}))return false;
+  /* رسالة اتبعتت وحد فينا ضيف: مش هتتحفظ حتى لو اتسجل بعد كده */
+  if(msg.keep===undefined&&explicitGuestPair(fid))msg.keep=false;
+  dms[fid].push(msg);
+  dms[fid].sort(function(a,b){return (a.at||0)-(b.at||0);});
+  if(dms[fid].length>100)dms[fid]=dms[fid].slice(-100);
+  return true;
 }
 function onMessage(topic,payload){
   var text=payload.toString();if(!text)return;
   var data;try{data=JSON.parse(text);}catch(e){return;}
   if(topic.indexOf("/presence")>0&&data.id){
     presence[data.id]={name:String(data.name||"").slice(0,20),at:data.at||Date.now()};
-    var f=friendById(data.id);if(f&&data.name&&f.name!==data.name){f.name=String(data.name).slice(0,20);persist();}
+    if(friendById(data.id)){
+      learnFriend(data.id,data.name,data.username,
+        typeof data.registered==="boolean"?data.registered:undefined);
+      persist();
+    }
     renderPresenceDots();return;
   }
   if(!data.mid||!data.from||data.from===me.id)return;
   if(seenSet[data.mid])return;
   seenSet[data.mid]=1;seen.push(data.mid);
   var from=data.from,fromName=String(data.fromName||"صاحبك").slice(0,20);
+  var fromUser=String(data.fromUsername||"").slice(0,40);
+  var fromReg=typeof data.fromRegistered==="boolean"?data.fromRegistered:undefined;
   if(data.type==="friend-request"){
-    if(friendById(from)){sendEvent(from,"friend-accept",{});}
+    if(friendById(from)){learnFriend(from,fromName,fromUser,fromReg);sendEvent(from,"friend-accept",{});}
     else if(!reqs.inn.some(function(r){return r.id===from;})){
-      reqs.inn.push({id:from,name:fromName,at:data.at||Date.now()});
+      reqs.inn.push({id:from,name:fromName,username:fromUser,registered:fromReg,at:data.at||Date.now()});
       toast2("👋 طلب صداقة جديد",fromName+" عايز يضيفك في Grinta");
     }
-    clearRetained(from);
+    clearRetained(from,topic);
   }else if(data.type==="friend-accept"){
-    if(!friendById(from))friends.push({id:from,name:fromName,added:Date.now()});
+    if(!friendById(from))friends.push({id:from,name:fromName,username:fromUser,
+      registered:fromReg,added:Date.now()});
+    else learnFriend(from,fromName,fromUser,fromReg);
     reqs.out=reqs.out.filter(function(r){return r.id!==from;});
     reqs.inn=reqs.inn.filter(function(r){return r.id!==from;});
     clients.forEach(subscribeFriends);
     toast2("🎉 بقيتوا صحاب",fromName+" قبل طلب الصداقة");
-    clearRetained(from);
+    clearRetained(from,topic);
   }else if(data.type==="friend-reject"){
     reqs.out=reqs.out.filter(function(r){return r.id!==from;});
-    clearRetained(from);
+    clearRetained(from,topic);
   }else if(data.type==="dm"||data.type==="game-invite"){
-    if(!friendById(from)){persist();return;} /* رسايل من الصحاب بس */
-    if(data.type==="game-invite"&&Date.now()-(data.at||0)>2*3600*1000){clearRetained(from);persist();return;}
-    addDm(from,{mine:false,text:String(data.text||"").slice(0,500),at:data.at||Date.now(),
+    if(!friendById(from)){
+      /* رسالة وصلت قبل حدث القبول (ترتيب retained مش مضمون) وده حد
+         احنا باعتينله طلب: يبقى صاحبنا، مش غريب */
+      if(reqs.out.some(function(r){return r.id===from;})){
+        friends.push({id:from,name:fromName,username:fromUser,registered:fromReg,added:Date.now()});
+        reqs.out=reqs.out.filter(function(r){return r.id!==from;});
+        clients.forEach(subscribeFriends);
+      }else{clearRetained(from,topic);persist();return;} /* رسايل من الصحاب بس */
+    }else learnFriend(from,fromName,fromUser,fromReg);
+    if(data.type==="game-invite"&&Date.now()-(data.at||0)>2*3600*1000){clearRetained(from,topic);persist();return;}
+    var added=addDm(from,{mine:false,mid:data.mid,text:String(data.text||"").slice(0,500),at:data.at||Date.now(),
       game:data.game||"",code:data.code||"",invite:data.type==="game-invite"});
-    if(!(view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden)){
+    if(added&&!(view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden)){
       unread[from]=(unread[from]||0)+1;
       toast2(data.type==="game-invite"?"🎮 دعوة لعب":"💬 رسالة جديدة",fromName);
     }
-    clearRetained(from);
+    clearRetained(from,topic);
   }
   persist();badge();render();
 }
@@ -17559,7 +17650,7 @@ function render(){
       '<span class="grow"><b>'+esc(f.name)+'</b><div class="sub">'+(last?esc(last.text.slice(0,40)):'<span data-presence-txt="'+f.id+'">'+(isOnline(f.id)?"متصل دلوقتي 🟢":"مش متصل دلوقتي")+'</span>')+'</div></span>'+
       (unread[f.id]?'<span class="acct-badge">'+unread[f.id]+'</span>':"")+'<span>💬</span></button>';
   }).join("")+'</div>';
-  html+='</div><div class="set-note">الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية. آخر رسالة/طلب بيوصلوا لما صاحبك يفتح التطبيق.</div>';
+  html+='</div><div class="set-note">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>';
   box.innerHTML=html;
   $("acctCopyId").onclick=function(){
     if(navigator.clipboard)navigator.clipboard.writeText(dispId(me.id)).then(function(){toast2("📋 الـID اتنسخ",dispId(me.id));});
@@ -17621,7 +17712,8 @@ function render(){
   };
   box.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){
     var id=b.getAttribute("data-accept"),r=reqs.inn.filter(function(x){return x.id===id;})[0];
-    if(!friendById(id))friends.push({id:id,name:r?r.name:"صاحبك",added:Date.now()});
+    if(!friendById(id))friends.push({id:id,name:r?r.name:"صاحبك",
+      username:r?r.username||"":"",registered:r?r.registered:undefined,added:Date.now()});
     reqs.inn=reqs.inn.filter(function(x){return x.id!==id;});
     sendEvent(id,"friend-accept",{});clients.forEach(subscribeFriends);
     persist();badge();view={kind:"dm",friendId:id};render();
@@ -17657,6 +17749,11 @@ function renderDm(box){
     '<div class="set-note" style="margin-top:10px">🎮 ادعيه يلعب معاك أونلاين من هنا:</div><div class="acct-games">'+
     Object.keys(GAMES).map(function(k){return '<button data-invite-game="'+k+'">'+GAMES[k].label+'</button>';}).join("")+
     '</div></div>'+
+    '<div class="set-note" style="margin-top:8px">'+(canSaveDm(f.id)
+      ?"💾 الشات بينكم محفوظ — هتلاقيه هنا حتى لو فتحت من جهاز تاني بحسابك."
+      :explicitGuestPair(f.id)
+      ?"⚠️ الشات ده مش هيتحفظ — عشان يتحفظ لازم انتوا الاتنين تبقوا عاملين يوزر وباسورد."
+      :"💾 الشات هيتحفظ أول ما صاحبك يدخل بحسابه (يوزر وباسورد).")+'</div>'+
     '<div class="chat-msgs" id="acctDmMsgs">'+(msgs||'<div class="set-note">ابدأ الكلام مع '+esc(f.name)+' 👋</div>')+'</div>'+
     '<div class="chat-send"><input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">'+
     '<button id="acctDmSend">ابعت</button></div>'+
@@ -17701,7 +17798,10 @@ badge();render();
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
   _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
     register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,
-    setMqttLib:function(lib){window.mqtt=lib;}}};
+    setMqttLib:function(lib){window.mqtt=lib;},
+    canSaveDm:canSaveDm,savedDms:savedDms,addDm:addDm,onMessage:onMessage,
+    inboxTopic:inboxTopic,sendEvent:sendEvent,
+    state:function(){return {me:me,friends:friends,dms:dms,unread:unread};}}};
 })();
 </script>
 
