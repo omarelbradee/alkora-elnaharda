@@ -1577,7 +1577,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v136</div>
+      <div class="set-note">الإصدار v137</div>
     </div>
   </aside>
 </div>
@@ -9770,15 +9770,17 @@ const TEAM_ATTRS = [
   {key: "weight", label: "الأتقل يكسب (الوزن)", icon: "⚖️", group: "body", unit: " كجم"},
   {key: "weightLow", label: "الأخف يكسب (الوزن)", icon: "🪶", group: "body", unit: " كجم", lower: true}
 ];
-const TEAM_ATTR_GROUPS = {skill: "🃏 كروت FIFA/EA FC موثقة بس (اللي مالوش كارت موثق بره التحدي)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
+const TEAM_ATTR_GROUPS = {skill: "🃏 مهارات بأسلوب كروت FIFA/EA FC — كل اللاعيبة بتلعب", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
-/* تحديات موثقة بس: مهارات من كروت FIFA/EA FC الموثقة (TEAM_FIFA_CARDS)
-   وطول/وزن/سن موثقين. اللي مالوش رقم موثق قيمته null وبره التحدي خالص
-   — ممنوع أي رقم تقديري أو محسوب بمعادلة. */
+/* تحديات الطول/الوزن/السن موثقة بس: اللي مالوش رقم موثق قيمته null
+   وبره التحدي ده. تحديات المهارة مختلفة بطلب عمر: اللي ليه كارت
+   FIFA/EA FC موثق رقمه من الكارت بالظبط، واللي مالوش كارت بيلعب
+   برقم تقديري قريب جدًا من الواقع (teamEstimateSkill تحت) عشان محدش
+   يبقى بره التحدي وعدد اللاعيبة يفضل كبير. إحصائيات الموسم موثقة بس. */
 const TEAM_SKILL_KEYS = ["speed", "speedLow", "shooting", "passing", "dribbling", "defense", "physical", "ovr"];
 function teamIsSkillAttr(attrKey){ return TEAM_SKILL_KEYS.indexOf(attrKey) >= 0; }
-const TEAM_DOCUMENTED_KEYS = TEAM_SKILL_KEYS.concat(["height", "heightLow", "ageOld", "ageYoung", "weight", "weightLow"]);
+const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld", "ageYoung", "weight", "weightLow"];
 function teamIsDocumentedAttr(attrKey){ return TEAM_DOCUMENTED_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -12524,15 +12526,14 @@ Object.assign(TEAM_ALIASES, {"Jasper Cillessen":["ياسبر سيلسن","ياس
 "Andrew Robertson":["أندي روبرتسون","روبرتسون","andy robertson","andrew robertson"],"Lisandro Martinez":["ليساندرو مارتينيز","ليساندرو","lisandro martinez"]});
 const TEAM_EGY_CLUBS = ["الأهلي","الزمالك","بيراميدز","المصري","الإسماعيلي","الاتحاد السكندري","سموحة","إنبي","سيراميكا كليوباترا","البنك الأهلي","زد","فاركو","طلائع الجيش","حرس الحدود","غزل المحلة","مودرن سبورت","الجونة","بتروجيت","المقاولون العرب","الترسانة","دمياط","وادي دجلة","ميتلاند"];
 const TEAM_SAU_CLUBS = ["الهلال","النصر","الاتحاد","اتحاد جدة","الأهلي السعودي","القادسية","الشباب","التعاون","الاتفاق","نيوم","الفتح","الخليج","الفيحاء","الرياض","ضمك","الخلود","الحزم","الأخدود","النجمة","الوحدة","الرائد","العروبة","أبها","الطائي","العدالة","الباطن","الفيصلي"];
-/* كروت FIFA/EA FC موثقة بس — طلب عمر: مفيش أي تقدير.
-   القيم [OVR,PAC,SHO,PAS,DRI,DEF,PHY] من كارت EA FC 26 الأساسي
-   (Gold Rare/Non-Rare، والأساطير Icon أساسي وHazard Hero)، اتراجعت
-   2026-12-21 من صفحات الكروت (Futbin/Futwiz/FUT.GG). للحراس القيم
-   المركبة التفصيلية من صفحة الكارت، مش أرقام وش الكارت
-   (DIV/HAN/KIC/REF/SPD/POS) متسمية بأسماء تانية.
-   اللي مش في الجدول ده مالوش كارت موثق عندنا: مهاراته null وبره
-   تحديات المهارة خالص لحد ما يتضاف بكارت موثق. ممنوع تعديل أي رقم
-   هنا بسقف أو إزاحة أو معادلة. */
+/* كروت FIFA/EA FC موثقة — القيم [OVR,PAC,SHO,PAS,DRI,DEF,PHY] من كارت
+   EA FC 26 الأساسي (Gold Rare/Non-Rare، والأساطير Icon أساسي وHazard
+   Hero)، اتراجعت 2026-12-21 من صفحات الكروت (Futbin/Futwiz/FUT.GG).
+   للحراس القيم المركبة التفصيلية من صفحة الكارت، مش أرقام وش الكارت
+   (DIV/HAN/KIC/REF/SPD/POS) متسمية بأسماء تانية. اللي في الجدول ده
+   رقمه من الكارت زي ما هو بالظبط، ممنوع تعديله بسقف أو إزاحة.
+   اللي مش في الجدول بيلعب بتقدير قريب جدًا من الواقع
+   (teamEstimateSkill) بطلب عمر، عشان محدش يبقى بره التحدي. */
 const TEAM_FIFA_CARDS = {
 "Kylian Mbappe":[91,97,90,81,92,37,76],"Erling Haaland":[90,86,91,70,80,45,88],
 "Mohamed Salah":[91,89,88,86,90,45,76],"Vinicius Junior":[89,95,84,81,91,29,69],
@@ -12582,13 +12583,77 @@ const TEAM_FIFA_CARDS = {
 "Eden Hazard":[88,91,83,84,91,37,68],"Luis Figo":[89,89,84,86,90,38,77],
 "Ruud van Nistelrooy":[89,84,89,71,83,38,80]
 };
-function teamApplyFifaCard(attrs, latin){
-  TEAM_SKILL_KEYS.forEach(k => { attrs[k] = null; });
+/* تقدير مهارة قريب جدًا من الواقع للي مالوش كارت موثق (طلب عمر:
+   محدش بره التحدي). البروفايلات دي معايرة على الـ93 كارت الموثق
+   نفسهم: متوسط كل صفة حوالين التقييم العام لكل مركز، والمركز
+   التاني بيتمزج 30% (الظهير/الجناح/صانع الألعاب). التقييم الخام في
+   القاعدة أعلى من الكارت الحالي بنقطة أو اتنين عند النجوم، فبينزل
+   على قد الفرق ده عشان التقديري ما يكسبش الموثق ظلمًا. السن بيأثر
+   على سرعة الحاليين، والطول/الوزن الموثقين على القوة، واختلاف
+   فردي صغير ثابت لكل لاعب (±3، والسرعة ±5) عشان ما يبقاش كل اللي
+   في نفس المركز والتقييم نسخة واحدة. */
+const TEAM_SKILL_PROFILES = {
+  gk:  [-35, -62, -40, -50, -68, -30],
+  def: [-9, -31, -13, -11, 0, -5],
+  mid: [-19, -14, -1, -5, -10, -12],
+  cam: [-5, -5, -2, 1, -38, -18],
+  fwd: [-3, -1, -9, -2, -48, -10]
+};
+function teamSkillHash(str){
+  let h = 2166136261;
+  for(let i = 0; i < str.length; i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function teamEstimateSkill(attrs, latin, est){
+  est = est || {};
+  const raw = Number(est.ovr) || 76;
+  const retired = !!est.retired;
+  let ovr = raw - (retired ? (raw >= 90 ? 1 : 0)
+                           : (raw >= 88 ? 2 : raw >= 84 ? 1 : 0));
+  ovr = Math.max(60, Math.min(96, Math.round(ovr)));
+  const primary = TEAM_SKILL_PROFILES[est.primary] ? est.primary : "mid";
+  const prof = TEAM_SKILL_PROFILES[primary].slice();
+  const sec = est.secondary;
+  if(sec && sec !== primary && TEAM_SKILL_PROFILES[sec])
+    for(let i = 0; i < 6; i++)
+      prof[i] = prof[i] * 0.7 + TEAM_SKILL_PROFILES[sec][i] * 0.3;
+  const keys = ["speed", "shooting", "passing", "dribbling", "defense", "physical"];
+  const caps = [96, 95, 95, 96, 95, 94];
+  const age = (!retired && est.birthYear) ? 2026 - Number(est.birthYear) : null;
+  keys.forEach((k, i) => {
+    let v = ovr + prof[i];
+    v += k === "speed"
+      ? (teamSkillHash(latin + "|" + k) % 11) - 5
+      : (teamSkillHash(latin + "|" + k) % 7) - 3;
+    if(k === "speed" && age !== null && primary !== "gk")
+      v += age <= 23 ? 2 : age <= 29 ? 0 : age <= 32 ? -3 : age <= 35 ? -6 : -10;
+    if(k === "physical"){
+      const hgt = Number(est.height) || 0, wgt = Number(est.weight) || 0;
+      if(hgt >= 190) v += 3; else if(hgt >= 185) v += 2;
+      else if(hgt && hgt <= 170) v -= 3; else if(hgt && hgt <= 175) v -= 1;
+      if(wgt >= 90) v += 3; else if(wgt >= 85) v += 2;
+      else if(wgt && wgt <= 65) v -= 3; else if(wgt && wgt <= 70) v -= 1;
+      if(age !== null && age >= 34) v -= 2;
+    }
+    attrs[k] = Math.max(15, Math.min(caps[i], Math.round(v)));
+  });
+  attrs.speedLow = attrs.speed;
+  attrs.ovr = ovr;
+  attrs.skillEstimated = true;
+  return attrs;
+}
+function teamApplyFifaCard(attrs, latin, est){
   const c = TEAM_FIFA_CARDS[latin];
   if(c){
     attrs.ovr = c[0]; attrs.speed = c[1]; attrs.speedLow = c[1]; attrs.shooting = c[2];
     attrs.passing = c[3]; attrs.dribbling = c[4]; attrs.defense = c[5];
     attrs.physical = c[6];
+    attrs.skillEstimated = false;
+  } else {
+    teamEstimateSkill(attrs, latin, est);
   }
   return attrs;
 }
@@ -12616,8 +12681,8 @@ function teamBuildPlayers(raw){
     const positions = teamExpandPositions(r);
     const primary = r[2].split("/")[0];
     const attrs = {};
-    /* مهارات: كارت FIFA/EA FC موثق بس (teamApplyFifaCard تحت)،
-       واللي مالوش كارت موثق مهاراته null وبره تحديات المهارة. */
+    /* مهارات: كارت FIFA/EA FC موثق بالظبط لو موجود، وغير كده تقدير
+       قريب جدًا من الواقع — كل اللاعيبة بتلعب في تحديات المهارة. */
     /* إحصائيات دوري 2025-2026: موثقة فقط من overrides. مفيش تقدير خالص:
        اللي مالوش رقم موثق قيمته null وممنوع في جولات/شروط الموسم. */
     attrs.goalsLast = null; attrs.assistsLast = null; attrs.minutes = null;
@@ -12633,7 +12698,10 @@ function teamBuildPlayers(raw){
     }
     attrs.contribLast = (attrs.goalsLast != null && attrs.assistsLast != null)
       ? attrs.goalsLast + attrs.assistsLast : null;
-    teamApplyFifaCard(attrs, r[1]);
+    teamApplyFifaCard(attrs, r[1], {ovr: r[10], primary: primary,
+      secondary: r[2].split("/")[1], retired: !!r[6], height: heightKnown,
+      weight: TEAM_WEIGHT_OVERRIDES[r[1]] || null,
+      birthYear: TEAM_BIRTH_OVERRIDES[r[1]] || null});
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
     /* الأكبر سنًا: سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي */
     attrs.ageOld = birthKnown;
@@ -13068,8 +13136,9 @@ function teamLiveAdd(d, fromCache){
   const pNat = teamNatCanon(TEAM_LIVE_NAT[d.nationality] || d.nationality);
   const pClubs = (d.clubs || []).map(teamLiveClubAr);
   /* لاعب جاي من البحث اللحظي: مهاراته من كارت موثق لو اسمه في الجدول،
-     غير كده null وبره تحديات المهارة — مفيش أرقام افتراضية. */
-  teamApplyFifaCard(attrs, d.latin);
+     غير كده تقدير قريب من الواقع بمركزه — بيلعب عادي في المهارة. */
+  teamApplyFifaCard(attrs, d.latin, {ovr: 76, primary: primary,
+    retired: !!d.retired, birthYear: d.birthYear || null});
   attrs.height = null; attrs.heightLow = null; attrs.weight = null; attrs.weightLow = null;
   attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
   attrs.ageYoung = attrs.ageOld;
@@ -13077,7 +13146,7 @@ function teamLiveAdd(d, fromCache){
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
     primary: primary, nationality: pNat, league: d.league || "other",
     clubs: pClubs, retired: !!d.retired, foot: d.foot || "R",
-    ucl: false, wc: false, ovr: attrs.ovr || 75, attrs: attrs, /* ovr هنا ترتيب بحث داخلي بس، مش رقم معروض */
+    ucl: false, wc: false, ovr: attrs.ovr || 76, attrs: attrs, skillEstimated: !!attrs.skillEstimated,
     birthYear: d.birthYear || 1997, birthKnown: !!d.birthYear,
     heightKnown: false, age: 2026 - (d.birthYear || 1997),
     continent: TEAM_CONTINENT[pNat] || "غير معروف",
@@ -13424,8 +13493,6 @@ function teamValidate(player, posKey, cond, taken, attrKey, filters){
     return {ok: false, reason: player.ar + " معتزل، وإحصائيات 2025-2026 للحاليين بس — اختار لاعب لسه بيلعب."};
   if(teamIsSeasonAttr(attrKey) && player.attrs[attrKey] == null)
     return {ok: false, reason: "دورنا على رقم " + player.ar + " في إحصائية الموسم دي ولسه ما وصلناش لرقم موثق، ومش بنحط أرقام تقديرية — جرّب تاني أو اختار من الاقتراحات."};
-  if(teamIsSkillAttr(attrKey) && player.attrs[attrKey] == null)
-    return {ok: false, reason: "لسه ما عندناش كارت FIFA/EA FC موثق لـ" + player.ar + "، ومش بنحط أرقام تقديرية — اختار لاعب ليه كارت موثق من الاقتراحات."};
   if(teamIsDocumentedAttr(attrKey) && player.attrs[attrKey] == null)
     return {ok: false, reason: "لسه ما عندناش رقم موثق لـ" + player.ar + " في التحدي ده، ومش بنحط أرقام تقديرية — اختار لاعب تاني من الاقتراحات."};
   if(taken && taken.has(player.id))
@@ -13788,7 +13855,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           <div class="tm-filter-note ${fltPlayable ? "" : "bad"}">${fltPlayable
             ? `✅ متاح ${fltCounts.total} لاعب ضمن الفلاتر • أضيق مركز: ${TEAM_POS_LABEL[fltMinPos]} (${fltCounts[fltMinPos]})`
             : `⚠️ التركيبة دي ضيقة قوي على فريق ${T.setupSize} (${fltCounts.total} لاعب، وأضيق مركز ${TEAM_POS_LABEL[fltMinPos]} ${fltCounts[fltMinPos]} بس) — خفف فلتر، أو صغّر الفريق، أو غيّر صفة المقارنة عشان الماتش ما يعلّقش.`}</div>
-          ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، وتحديات كروت FIFA لسه مفيهاش حارس معتزل بكارت موثق، فالاتنين مقفولين مع المعتزلين بس — الأساطير الموثقة بتلعب في «الكل».</div>` : ""}
+          ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، فهي مقفولة مع المعتزلين بس — تحديات المهارة والطول والوزن والسن شغالة مع المعتزلين عادي.</div>` : ""}
         </div>
         <div class="gq-step"><span class="gq-stepno">4</span><h3>التحدي (صفة المقارنة)</h3></div>
         <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، وكل تحدي مكتوب عليه مين يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
@@ -13796,7 +13863,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           ${Object.keys(TEAM_ATTR_GROUPS).map(g =>
             `<div class="tm-attr-head" style="grid-column:1/-1">${TEAM_ATTR_GROUPS[g]}</div>` +
             TEAM_ATTRS.filter(a => a.group === g).map(a =>
-              `<button data-attr="${a.key}" ${flt.era === "retired" && (a.group === "season" || a.group === "skill") ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower && a.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</button>`).join("")
+              `<button data-attr="${a.key}" ${flt.era === "retired" && a.group === "season" ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower && a.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</button>`).join("")
           ).join("")}
         </div></div>
         <div class="gq-step"><span class="gq-stepno">5</span><h3>${nameCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
@@ -13807,7 +13874,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. وكل تحدي مكتوب عليه مين يكسب: الأطول أو الأقصر، الأتقل أو الأخف، الأكبر سنًا أو الأصغر سنًا، والأسرع أو الأبطأ. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام دي أرقام كروت FIFA/EA FC الموثقة زي ما هي بالظبط — اللي مالوش كارت موثق عندنا بره تحديات المهارة خالص، ومفيش أي رقم تقديري أو محسوب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. وكل تحدي مكتوب عليه مين يكسب: الأطول أو الأقصر، الأتقل أو الأخف، الأكبر سنًا أو الأصغر سنًا، والأسرع أو الأبطأ. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — في جولات الموسم مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع فيها، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام: اللي ليه كارت FIFA/EA FC موثق عندنا رقمه من الكارت زي ما هو بالظبط، واللي مالوش كارت موثق بيلعب برقم تقديري قريب جدًا من الواقع محسوب من تقييمه ومركزه وسنه وبنيته — محدش بره التحدي، وكل اللاعيبة بتلعب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
