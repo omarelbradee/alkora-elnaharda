@@ -863,6 +863,11 @@ button.tg-row:active{background:rgba(0,200,83,.1)}
 [dir="ltr"] .tg-add{padding:5px 14px 5px 5px}
 .tg-add input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font-family:inherit;font-size:1rem;direction:ltr;text-align:center;letter-spacing:2px;font-weight:900}
 .tg-add button{flex:0 0 auto;background:var(--green);color:#04150a;border:0;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:900;cursor:pointer}
+.tg-suggest{margin-top:8px;background:rgba(255,255,255,.045);border:1px solid rgba(0,200,83,.35);border-radius:18px;overflow:hidden}
+.tg-suggest-head{color:var(--muted);font-size:.8rem;font-weight:900;padding:10px 14px 2px}
+.tg-suggest .tg-row{cursor:default}
+.tg-suggest-empty{color:var(--muted);font-weight:700;font-size:.88rem;line-height:1.8;padding:8px 14px 12px}
+body.light .tg-suggest{background:#fff;border-color:rgba(0,150,70,.35)}
 .tg-pill-btn{border:0;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;cursor:pointer;background:var(--green);color:#04150a;flex:0 0 auto}
 .tg-pill-btn.alt{background:rgba(255,255,255,.1);color:var(--text)}
 /* مكان ثابت وواضح لطلبات الصداقة فوق الشات على طول، باين حتى لو مفيش طلبات */
@@ -1421,7 +1426,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v113</div>
+      <div class="set-note">الإصدار v114</div>
     </div>
   </aside>
 </div>
@@ -17682,7 +17687,12 @@ function scheduleSync(){
 }
 async function syncNow(){
   if(!cloud||!me||!connected)return;
-  try{var rec=await buildRecord();publishAll(await userTopic(cloud.username),JSON.stringify(rec),true);}catch(e){}
+  try{var rec=await buildRecord();publishAll(await userTopic(cloud.username),JSON.stringify(rec),true);
+    /* بطاقة دليل خفيفة (اسم + يوزرنيم + ID بس) عشان البحث بحروف من
+       اليوزرنيم يلاقيك — من غير أي بيانات تانية */
+    if(me.username)publishAll(await dirTopic(cloud.username),JSON.stringify(
+      {v:1,username:me.username,name:me.name,id:me.id,updated:Date.now()}),true);
+  }catch(e){}
 }
 /* نقرأ سجل اليوزر من البروكرات التلاتة: retained بيوصل أول ما نشترك */
 function fetchRegistry(username){
@@ -17737,6 +17747,96 @@ function lookupUsername(raw){
       name:String(rec.name||rec.usernameDisplay||"").slice(0,20),
       username:String(rec.usernameDisplay||displayUser(raw)).slice(0,40)};
   });
+}
+async function dirTopic(username){return "grinta/acct/v2/dir/"+await sha256hex("grinta-user:"+username);}
+/* بحث مرن باليوزرنيم: حروف منه بس تكفي، من غير ما تكتبه كامل.
+   بنطوي الحروف (كبيرة/صغيرة، همزات، ة/ه، ى/ي) وبنشيل المسافات،
+   والترتيب: مطابق، بيبدأ بيه، كلمة بتبدأ بيه، جواه، أو حروفه بالترتيب. */
+function foldUser(raw){
+  return String(raw||"").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f\u0640\u064b-\u0652]/g,"")
+    .replace(/[إأآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+}
+function compactUser(raw){return foldUser(raw).replace(/ /g,"");}
+function userMatchScore(query,username,name){
+  var q=foldUser(query),qc=q.replace(/ /g,"");
+  if(qc.length<2)return 0;
+  function scoreOf(text,penalty){
+    var t=foldUser(text),tc=t.replace(/ /g,"");
+    if(!tc)return 0;
+    if(tc===qc)return 100-penalty;
+    if(tc.indexOf(qc)===0)return 90-penalty-Math.min(9,tc.length-qc.length);
+    var toks=t.split(" ");
+    for(var i=0;i<toks.length;i++)if(toks[i].indexOf(qc)===0)return 80-penalty;
+    var at=tc.indexOf(qc);
+    if(at>0)return 70-penalty-Math.min(9,at);
+    if(qc.length>=3){ /* حروف البحث موجودة بالترتيب حتى لو مش ورا بعض */
+      var j=0;for(var k=0;k<tc.length&&j<qc.length;k++)if(tc[k]===qc[j])j++;
+      if(j===qc.length)return 50-penalty;
+    }
+    return 0;
+  }
+  return Math.max(scoreOf(username,0),scoreOf(name,15));
+}
+function rankUserCards(cards,query){
+  return (cards||[]).map(function(c){
+      return {card:c,score:userMatchScore(query,c.username,c.name)};})
+    .filter(function(x){return x.score>0;})
+    .sort(function(a,b){return (b.score-a.score)||
+      String(a.card.username).localeCompare(String(b.card.username));})
+    .slice(0,8).map(function(x){return x.card;});
+}
+var dirCache=null,dirCacheAt=0;
+try{var dc=JSON.parse(localStorage.getItem("grintaUserDir")||"null");
+  if(dc&&Array.isArray(dc.cards)){dirCache=dc.cards;dirCacheAt=dc.at||0;}}catch(e){}
+/* بنجيب بطاقات الدليل من البروكرات (retained) ونفلتر عندنا.
+   الكاش دقيقة، وبعدها تحديث في الخلفية. */
+function fetchDirectory(force){
+  if(!force&&dirCache&&Date.now()-dirCacheAt<60000)
+    return Promise.resolve({opened:1,cards:dirCache});
+  return loadMqtt().then(function(lib){
+    return new Promise(function(resolve){
+      var byUser={},opened=0,settled=0,finished=false,timers=[],temps=[];
+      function finish(){if(finished)return;finished=true;
+        timers.forEach(clearTimeout);
+        temps.forEach(function(c){try{c.end(true);}catch(e){}});
+        var cards=Object.keys(byUser).map(function(k){return byUser[k];});
+        if(opened&&cards.length){dirCache=cards;dirCacheAt=Date.now();
+          try{localStorage.setItem("grintaUserDir",
+            JSON.stringify({at:dirCacheAt,cards:cards.slice(0,500)}));}catch(e){}}
+        else if(opened&&!dirCache){dirCache=[];dirCacheAt=0;} /* فاضي: منكاشوش، نعيد المحاولة مع الكتابة */
+        resolve({opened:opened,cards:opened?cards:(dirCache||[])});}
+      function maybeFinish(){
+        if(finished||settled<BROKERS.length)return;
+        timers.push(setTimeout(finish,Object.keys(byUser).length?900:700));
+      }
+      BROKERS.forEach(function(url,idx){
+        var c,initialDone=false;
+        function settle(){if(initialDone)return;initialDone=true;settled++;maybeFinish();}
+        try{c=lib.connect(url,{clientId:"grinta-dir-"+idx+"-"+Math.random().toString(36).slice(2,10),
+          clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
+        catch(e){settle();return;}
+        temps.push(c);
+        c.on("connect",function(){opened++;
+          try{c.subscribe("grinta/acct/v2/dir/#",{qos:1});}catch(e){}settle();});
+        c.on("message",function(t,payload){
+          if(t.indexOf("grinta/acct/v2/dir/")!==0)return;
+          try{var r=JSON.parse(payload.toString());
+            var un=displayUser(r&&r.username),id=normId(r&&r.id);
+            if(!un||!id)return;
+            var key=normUser(un),old=byUser[key];
+            if(!old||(r.updated||0)>=(old.updated||0))
+              byUser[key]={username:un,name:String(r.name||un).slice(0,20),id:id,updated:r.updated||0};
+          }catch(e){}
+        });
+        c.on("error",settle);
+        c.on("close",settle);
+      });
+      timers.push(setTimeout(finish,4500));
+    });
+  }).catch(function(){return {opened:0,cards:dirCache||[]};});
 }
 function setSession(username,salt,verifier,master){
   cloud={username:username,salt:salt,verifier:verifier,key:b64(master)};
@@ -18426,7 +18526,8 @@ function render(){
     html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
   html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
     '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
-    '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Your Name) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
+    '<div id="acctSuggest"></div>'+
+    '<div class="tg-note">اكتب حروف من يوزرنيم صاحبك وهيظهرلك اقتراحات تختار منها، أو اكتب الـID بتاعه كامل. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
   var convs=sorted.filter(function(f){
     return (dms[f.id]&&dms[f.id].length)||unread[f.id]||isInChat(f.id);});
   html+='<div class="tg-sec">💬 المحادثات'+(convs.length?' ('+convs.length+')':"")+'</div><div class="tg-list" id="acctFriendList">';
@@ -18477,7 +18578,7 @@ function render(){
     (status?'<div class="tg-note" style="color:#ff8a8f">'+esc(status)+'</div>':"")+
     '</div></details>';
   html+='<details class="tg-fold"><summary>🔒 الحفظ والخصوصية</summary><div class="fold-body">'+
-    '<div class="tg-note" style="margin-top:0">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. علامات الرسايل زي واتساب: ✓ اتبعتت، ✓✓ وصلت، و✓✓ الزرقا اتشافت، وتحت اسم صاحبك بيبان لو هو جوه المحادثة أو خرج منها. تقدر تخفي إنك متصل من «حسابي وإعداداتي» أو من إعدادات التطبيق، وساعتها صحابك هيشوفوك مش متصل ومش هيبان إنك جوه المحادثة ولا إنك شفت الرسايل، والرسايل هتوصلك عادي. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>'+
+    '<div class="tg-note" style="margin-top:0">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. علامات الرسايل زي واتساب: ✓ اتبعتت، ✓✓ وصلت، و✓✓ الزرقا اتشافت، وتحت اسم صاحبك بيبان لو هو جوه المحادثة أو خرج منها. تقدر تخفي إنك متصل من «حسابي وإعداداتي» أو من إعدادات التطبيق، وساعتها صحابك هيشوفوك مش متصل ومش هيبان إنك جوه المحادثة ولا إنك شفت الرسايل، والرسايل هتوصلك عادي. اسمك واليوزرنيم بتاعك بيظهروا في بحث الأصحاب لما حد يكتب حروف من اليوزرنيم، عشان صحابك يلاقوك من غير الـID. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>'+
     '</div></details>';
   box.innerHTML=html;
   $("acctHideOnline").onclick=function(){
@@ -18579,15 +18680,89 @@ function render(){
       addBusy=false;
       if(found.id){requestFriend(found.id,found.name,found.username);return;}
       if(id){requestFriend(id,"","");return;}
-      render();
-      toast2(found.opened?"🔍 ملقيناش اليوزر ده":"⚠️ مش عارفين نوصل لخدمة الحسابات",
-        found.opened?"اتأكد من اليوزرنيم، أو ضيفه بالـID لو هو ضيف":"اتأكد من النت وحاول تاني، أو ضيفه بالـID");
+      /* مش مكتوب كامل؟ ندوّر بحروفه ونعرض اقتراحات يختار منها */
+      fetchDirectory(false).then(function(dir){
+        var matches=rankUserCards(dir.cards,raw);
+        render();
+        if(matches.length){
+          setTimeout(function(){renderSuggest(matches,raw,dir.opened);},30);
+          toast2("🔍 لقينا ناس قريبة من الاسم","اختار صاحبك من الاقتراحات 👇");
+        }else{
+          toast2(found.opened?"🔍 ملقيناش اليوزر ده":"⚠️ مش عارفين نوصل لخدمة الحسابات",
+            found.opened?"جرّب حروف تانية من اليوزرنيم، أو ضيفه بالـID لو هو ضيف":"اتأكد من النت وحاول تاني، أو ضيفه بالـID");
+        }
+      });
     }).catch(function(){
       addBusy=false;
       if(id)requestFriend(id,"","");
       else{render();toast2("⚠️ حصلت مشكلة","حاول تاني، أو ضيفه بالـID");}
     });
   }
+  /* اقتراحات وانت بتكتب: حروف من اليوزرنيم تكفي، من غير إعادة رسم
+     الشاشة عشان الكيبورد والتركيز ما يضيعوش */
+  var suggestToken=0,suggestTimer=null;
+  function suggestState(c){
+    if(c.id===me.id)return {label:"ده انت 😄",dis:true};
+    if(friendById(c.id))return {label:"صاحبك ✓",dis:true};
+    if(reqs.inn.some(function(r){return r.id===c.id;}))return {label:"اقبل طلبه",accept:true};
+    if(reqs.out.some(function(r){return r.id===c.id;}))return {label:"باعتله ⏳",dis:true};
+    return {label:"➕ ضيف"};
+  }
+  function renderSuggest(cards,query,opened){
+    var host=$("acctSuggest");if(!host)return;
+    var inp=$("acctAddId");
+    if(!inp||compactUser(inp.value)!==compactUser(query))return;
+    if(!cards.length){
+      host.innerHTML='<div class="tg-suggest"><div class="tg-suggest-empty">'+
+        (opened?"ملقيناش حد بالحروف دي 🔍 جرّب حروف تانية من اليوزرنيم، أو ضيفه بالـID لو هو ضيف"
+               :"مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت")+'</div></div>';
+      return;
+    }
+    host.innerHTML='<div class="tg-suggest"><div class="tg-suggest-head">🔍 قصدك حد من دول؟</div>'+
+      cards.map(function(c,i){
+        var st=suggestState(c);
+        return '<div class="tg-row">'+avaHtml(c.name,"",true)+
+          '<div class="grow"><div class="tg-row-name">'+esc(c.name)+'</div>'+
+          '<div class="tg-preview"><span dir="ltr">@'+esc(c.username)+'</span></div></div>'+
+          '<button class="tg-pill-btn'+(st.dis?" alt":"")+'" data-suggest="'+i+'"'+
+          (st.dis?" disabled":"")+'>'+st.label+'</button></div>';
+      }).join("")+'</div>';
+    host.querySelectorAll("[data-suggest]").forEach(function(b){
+      b.onclick=function(){
+        var c=cards[Number(b.getAttribute("data-suggest"))];if(!c)return;
+        var st=suggestState(c);
+        if(st.accept){openChatFromToast("",true);return;}
+        /* نتحقق من السجل الأصلي قبل الإرسال عشان بطاقة دليل مزيفة
+           ما تبعتش الطلب لشخص غلط */
+        if(addBusy)return;addBusy=true;b.disabled=true;b.textContent="بدوّر… ⏳";
+        lookupUsername(c.username).then(function(found){
+          addBusy=false;
+          if(found.id){requestFriend(found.id,found.name,found.username);return;}
+          if(!found.opened){requestFriend(c.id,c.name,c.username);return;}
+          render();toast2("🔍 اليوزر ده مش موجود","جرّب تختار حد تاني أو ضيفه بالـID");
+        }).catch(function(){addBusy=false;requestFriend(c.id,c.name,c.username);});
+      };
+    });
+  }
+  function runSuggest(){
+    var inp=$("acctAddId");if(!inp)return;
+    var raw=(inp.value||"").trim(),host=$("acctSuggest");
+    if(/^GR-/i.test(raw)||compactUser(raw).length<2){
+      suggestToken++;if(host)host.innerHTML="";return;
+    }
+    var token=++suggestToken;
+    if(dirCache)renderSuggest(rankUserCards(dirCache,raw),raw,1);
+    else if(host)host.innerHTML='<div class="tg-suggest"><div class="tg-suggest-empty">بدوّر… ⏳</div></div>';
+    fetchDirectory(false).then(function(found){
+      if(token!==suggestToken)return;
+      renderSuggest(rankUserCards(found.cards,raw),raw,found.opened);
+    });
+  }
+  $("acctAddId").addEventListener("input",function(){
+    if(suggestTimer)clearTimeout(suggestTimer);
+    suggestTimer=setTimeout(runSuggest,250);
+  });
+  if(compactUser(formDraft.acctAddId||"").length>=2)setTimeout(runSuggest,50);
   $("acctAddBtn").onclick=addFriend;
   $("acctAddId").addEventListener("keydown",function(e){if(e.key==="Enter")addFriend();});
   box.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){
@@ -18908,7 +19083,7 @@ window.grintaAccountShowHome=function(){
 };
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
   _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
-    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,lookupUsername:lookupUsername,
+    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,lookupUsername:lookupUsername,fetchDirectory:fetchDirectory,rankUserCards:rankUserCards,userMatchScore:userMatchScore,
     setMqttLib:function(lib){window.mqtt=lib;},
     canSaveDm:canSaveDm,savedDms:savedDms,addDm:addDm,onMessage:onMessage,
     hideOnline:hideOnline,publishPresence:publishPresence,isOnline:isOnline,
