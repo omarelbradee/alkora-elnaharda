@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <script>/* التبويب قبل أول رسم: من غيره كل الخانات بتظهر فوق بعض لحد ما سكربت التنقل اللي في آخر الملف يشتغل (جلتش الوميض) */
-(function(){var t="home";try{t=localStorage.getItem("grinta-tab")||"home";}catch(e){}
-if(["home","games","feed"].indexOf(t)<0)t="home";
+(function(){var t="home";try{localStorage.removeItem("grinta-tab");}catch(e){} /* الفتح دايمًا على الرئيسية، مفيش استرجاع لآخر خانة */
 var h=location.hash||"";
 if(/^#(quiz|draft|entish|movies|general)$/.test(h)||/[?&](room|troom|qroom|mroom|groom)=/.test(location.search||""))t="games";
 else if(h==="#feed")t="feed";
@@ -1088,7 +1087,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v66</div>
+      <div class="set-note">الإصدار v68</div>
     </div>
   </aside>
 </div>
@@ -2105,6 +2104,7 @@ function matchesQuery(league, e){
   return cs.some(c => teamSearchScore(query, c.team.displayName) >= 50);
 }
 
+function grintaOnHome(){ return (document.documentElement.dataset.tab||"home")==="home"; }
 function renderMatches(){
   renderDateNav();
   const items = allEvents.filter(x => matchesQuery(x.league, x.event)).slice().sort((a,b) => {
@@ -2113,7 +2113,7 @@ function renderMatches(){
     return (fa - fb) || (new Date(a.event.date) - new Date(b.event.date));
   });
   const live = isSelectedToday() ? items.filter(x => x.event.status?.type?.state === "in") : [];
-  $("liveSection").hidden = !live.length;
+  $("liveSection").hidden = !(live.length && grintaOnHome()); /* اللايف للرئيسية بس: التحديث كل 5 ثواني كان بيكشفه فوق الـFeed */
   if(live.length) $("liveMatches").innerHTML =
     `<div class="grid">${live.map(x => matchCard(x.league, x.event)).join("")}</div>`;
 
@@ -2672,7 +2672,7 @@ function zoneAr(desc){
 async function loadStandings(seq, force){
   const slug = selected === "all" ? "eng.1" : selected;
   const league = LEAGUES.find(l => l.slug === slug);
-  $("standingsSection").hidden = !!league.noStandings;
+  $("standingsSection").hidden = !!league.noStandings || !grintaOnHome();
   if(league.noStandings) return;
   $("standingsTitle").textContent = `🏆 ترتيب ${league.name}`;
   if(standingsInFlight && standingsInFlight.key === slug && !force) return standingsInFlight.promise;
@@ -2823,7 +2823,7 @@ function renderScorers(){
 async function loadScorers(seq){
   const slug = selected === "all" ? "eng.1" : selected;
   const league = LEAGUES.find(l => l.slug === slug);
-  $("scorersSection").hidden = !!league.noScorers;
+  $("scorersSection").hidden = !!league.noScorers || !grintaOnHome();
   if(league.noScorers) return;
   $("scorersTitle").textContent = `👟 هدافين ${league.name} وصناع اللعب`;
   if(league.source === "tsdb"){
@@ -2939,7 +2939,7 @@ function renderNews(){
   const sentinel = $("newsSentinel");
   if(sentinel && "IntersectionObserver" in window){
     newsObserver = new IntersectionObserver(entries => {
-      if(entries.some(e => e.isIntersecting)) window.newsMore();
+      if(entries.some(e => e.isIntersecting) && document.documentElement.dataset.tab==="feed") window.newsMore();
     }, {rootMargin: "600px"});
     newsObserver.observe(sentinel);
   }
@@ -16814,7 +16814,6 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
       el.hidden=!show;
     });
     markNav(tab);
-    try{ localStorage.setItem("grinta-tab",tab); }catch(e){}
     if(push){
       try{ history.pushState({grintaTab:tab},"",location.href); }catch(e){}
     }
