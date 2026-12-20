@@ -1154,7 +1154,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v82</div>
+      <div class="set-note">الإصدار v83</div>
     </div>
   </aside>
 </div>
@@ -6881,7 +6881,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <button class="gq-rules-toggle" id="drRulesToggle">${D.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
         ${D.showRules ? `
         <div class="dr-rules" style="margin-top:14px">
-          كل لاعب بيبني فريق من <b>5 لـ11 لاعب</b> على حسب ما تختاروا — جولة لكل مركز في التشكيلة، من المهاجم والأجنحة وصانع الألعاب والوسط والدفاع لحد الحارس.<br>
+          كل لاعب بيبني فريق من <b>5 لـ11 لاعب</b> على حسب ما تختاروا — جولة لكل مركز في التشكيلة، من المهاجم والأجنحة والوسط والدفاع لحد الحارس.<br>
           ⭐ <b>سؤال واحد للكل</b> في كل جولة عن النجم المعروض وحاجة مميزة فيه — أهدافه، أنديته، انتقالاته، لحظاته المشهورة وحاجات تانية كتير — وكل واحد بيجاوب <b>في السر</b> وهو ماسك الموبايل. مفيش أسئلة لوحدك ومفيش حد بيقعد يتفرج!<br>
           🏆 <b>الأقرب للإجابة الصح ياخد النجم</b>، والباقيين ياخدوا لاعيبة على حسب ترتيبهم: التاني كارت أضعف شوية، والتالت أضعف، والأخير <b>لاعب عادي</b>. يعني ترتيبك في السؤال هو اللي بيحدد كارتك.<br>
           ⚖️ <b>لو اتعادلتوا</b> في القرب، اللي جاي <b>السؤال الفيصل لكسر التعادل عن نفس النجم</b>: حقيقة محددة وصعبة وإجابته رقم مكتوب، والأقرب يحسمها. الأسئلة الرقمية إجابتها <b>رقم مكتوب والأقرب يكسب</b>، والاختيار من متعدد للأسئلة النظرية بس. لو فضلتوا متعادلين بعد ${DRAFT_TIE_MAX} أسئلة كسر تعادل، الأسرع في الإجابة يتقدم.<br>
@@ -8348,7 +8348,7 @@ const TEAM_FAMOUS_CLUBS = {};
   "لايبزيج","لايبزيغ","الإسماعيلي","المصري","الاتحاد السكندري","سموحة","إنبي","غزل المحلة",
   "المقاولون العرب","الشباب","القادسية","الاتفاق","التعاون","الفتح","نيوم","سلتيك","رينجرز",
   "الترجي","الوداد","الرجاء","ساو باولو"]].forEach((tier, i) =>
-  tier.forEach(c => { TEAM_FAMOUS_CLUBS[c] = [5, 2.5, 1][i]; }));
+  tier.forEach(c => { TEAM_FAMOUS_CLUBS[c] = [3.5, 2, 1][i]; }));
 const TEAM_FAMOUS_NATS = {};
 [["إسبانيا","فرنسا","ألمانيا","مصر","البرازيل","إنجلترا","إيطاليا","الأرجنتين","هولندا",
   "البرتغال","السعودية","المغرب","بلجيكا"],
@@ -8356,9 +8356,9 @@ const TEAM_FAMOUS_NATS = {};
   "كرواتيا","النرويج","نيجيريا","غانا","سويسرا","بولندا","تونس","ساحل العاج","كوت ديفوار",
   "النمسا","الكاميرون","أمريكا","الولايات المتحدة","أوكرانيا","ويلز","اليابان","المكسيك",
   "تشيكيا","اسكتلندا","أيرلندا","اليونان","المجر","كوريا الجنوبية","قطر","كندا","روسيا"]]
-  .forEach((tier, i) => tier.forEach(n => { TEAM_FAMOUS_NATS[n] = [2, 1][i]; }));
+  .forEach((tier, i) => tier.forEach(n => { TEAM_FAMOUS_NATS[n] = [1.6, 1][i]; }));
 const TEAM_POS_LABEL = {gk: "حارس مرمى", def: "مدافع", mid: "لاعب وسط",
-  cam: "صانع ألعاب", fwd: "مهاجم"};
+  cam: "لاعب وسط", fwd: "مهاجم"};
 /* فلاتر Grinta الخاصة: عصر + منطقة/دوري بس، بهوية اللعبة نفسها */
 const TEAM_FILTER_OPTIONS = {
   era: [["all","⚽ الكل"],["current","🟢 حاليين بس"],["retired","👴 معتزلين بس"]],
@@ -8398,7 +8398,7 @@ function teamPlayerInFilters(player, f){
 }
 function teamFilterCounts(f, attrKey){
   const season = teamIsSeasonAttr(attrKey);
-  const counts = {total: 0, gk: 0, def: 0, mid: 0, cam: 0, fwd: 0};
+  const counts = {total: 0, gk: 0, def: 0, mid: 0, fwd: 0};
   TEAM_PLAYERS.forEach(p => {
     if(!teamPlayerInFilters(p, f)) return;
     if(season && (p.retired || p.attrs[attrKey] == null)) return;
@@ -8417,13 +8417,13 @@ function teamFiltersPlayable(f, attrKey, size, players){
   const pl = Math.min(4, Math.max(2, Number(players) || 2));
   /* خانات كل مركز في التشكيلة: اللاعب اللي اتاخد ما يتكررش،
      فالـpool لازم يكفي كل الجولات وكل اللاعيبة من غير ما يخلص */
-  const slots = {5:{fwd:1,cam:1,mid:1,def:1,gk:1},6:{fwd:2,cam:1,mid:1,def:1,gk:1},
-    7:{fwd:2,cam:1,mid:1,def:2,gk:1},8:{fwd:3,cam:1,mid:1,def:2,gk:1},
-    9:{fwd:3,cam:1,mid:1,def:3,gk:1},10:{fwd:3,cam:1,mid:2,def:3,gk:1},
-    11:{fwd:3,cam:1,mid:2,def:4,gk:1}}[sz];
+  const slots = {5:{fwd:1,mid:2,def:1,gk:1},6:{fwd:2,mid:2,def:1,gk:1},
+    7:{fwd:2,mid:2,def:2,gk:1},8:{fwd:3,mid:2,def:2,gk:1},
+    9:{fwd:3,mid:2,def:3,gk:1},10:{fwd:3,mid:3,def:3,gk:1},
+    11:{fwd:3,mid:3,def:4,gk:1}}[sz];
   const def = TEAM_ATTRS.find(a => a.key === attrKey);
   if(def && def.gkOnly) return counts.gk >= Math.max(need, sz * pl);
-  return ["gk","def","mid","cam","fwd"].every(pos =>
+  return ["gk","def","mid","fwd"].every(pos =>
     counts[pos] >= Math.max(need, slots[pos] * pl));
 }
 function teamRandomAttr(f, rng, size, players){
@@ -9979,8 +9979,31 @@ const TEAM_PLAYERS_RAW = [
 ["أسان دياو", "Assane Diao", "fwd/cam", "السنغال", "ita", "كومو|ريال بيتيس", 0, "R", 0, 0, 78],
 ["فين يلتش", "Finn Jeltsch", "def", "ألمانيا", "ger", "شتوتجارت", 0, "R", 0, 0, 76],
 ["سعيد الملا", "Said El Mala", "cam/fwd", "ألمانيا", "ger", "كولن", 0, "R", 0, 0, 76],
-["إستيفاو", "Estevao Willian", "cam/fwd", "البرازيل", "eng", "تشيلسي|بالميراس", 0, "L", 0, 0, 82],
-["إيلي جونيور كروبي", "Eli Junior Kroupi", "fwd", "فرنسا", "eng", "بورنموث|لوريان", 0, "R", 0, 0, 77]
+["إيلي جونيور كروبي", "Eli Junior Kroupi", "fwd", "فرنسا", "eng", "بورنموث|لوريان", 0, "R", 0, 0, 77],
+["ياسبر سيلسن", "Jasper Cillessen", "gk", "هولندا", "other", "غو أهيد إيغلز|إن إي سي نيميخن|لاس بالماس|فالنسيا|برشلونة|أياكس", 0, "R", 1, 0, 80],
+["تيم كرول", "Tim Krul", "gk", "هولندا", "eng", "لوتون تاون|نورويتش سيتي|نيوكاسل يونايتد|أياكس", 1, "R", 0, 0, 80],
+["مارتن ستيكلنبرغ", "Maarten Stekelenburg", "gk", "هولندا", "other", "أياكس|إيفرتون|ساوثهامبتون|فولهام|روما", 1, "R", 1, 0, 82],
+["كاسبر شمايكل", "Kasper Schmeichel", "gk", "الدنمارك", "other", "سلتيك|أندرلخت|نيس|ليستر سيتي|مانشستر سيتي", 0, "R", 0, 0, 82],
+["كيلور نافاس", "Keylor Navas", "gk", "كوستاريكا", "other", "بوماس أونام|نيولز أولد بويز|باريس سان جيرمان|ريال مدريد|ليفانتي", 0, "R", 1, 0, 84],
+["دييغو لوبيز", "Diego Lopez", "gk", "إسبانيا", "esp", "رايو فايكانو|إسبانيول|ميلان|ريال مدريد|فياريال|إشبيلية", 1, "R", 1, 0, 83],
+["بيبي رينا", "Pepe Reina", "gk", "إسبانيا", "ita", "كومو|فياريال|لاتسيو|ميلان|نابولي|بايرن ميونخ|ليفربول|برشلونة", 1, "R", 0, 1, 84],
+["أسمير بيغوفيتش", "Asmir Begovic", "gk", "البوسنة والهرسك", "eng", "ليستر سيتي|إيفرتون|بورنموث|تشيلسي|ستوك سيتي", 0, "R", 0, 0, 79],
+["هيريلهو غوميز", "Heurelho Gomes", "gk", "البرازيل", "eng", "واتفورد|توتنهام|آيندهوفن", 1, "R", 0, 0, 80],
+["تيم هاوارد", "Tim Howard", "gk", "أمريكا", "other", "كولورادو رابيدز|إيفرتون|مانشستر يونايتد", 1, "R", 0, 0, 82],
+["براد غوزان", "Brad Guzan", "gk", "أمريكا", "other", "أتلانتا يونايتد|ميدلزبره|أستون فيلا", 1, "R", 0, 0, 79],
+["شاي غيفن", "Shay Given", "gk", "أيرلندا", "eng", "ستوك سيتي|أستون فيلا|مانشستر سيتي|نيوكاسل يونايتد", 1, "R", 0, 0, 83],
+["رومان بوركي", "Roman Burki", "gk", "سويسرا", "other", "سانت لويس سيتي|بوروسيا دورتموند|فرايبورج", 0, "R", 0, 0, 81],
+["ألفارو فاييس", "Alvaro Valles", "gk", "إسبانيا", "esp", "ريال بيتيس|لاس بالماس", 0, "R", 0, 0, 79],
+["دينكو هوركاس", "Dinko Horkas", "gk", "كرواتيا", "esp", "لاس بالماس|لوكوموتيفا زغرب", 0, "R", 0, 0, 77],
+["غونزالو كريتاز", "Gonzalo Crettaz", "gk", "الأرجنتين", "other", "إن إي سي نيميخن|كاستيون", 0, "R", 0, 0, 76],
+["ناثان آكي", "Nathan Ake", "def", "هولندا", "eng", "مانشستر سيتي|بورنموث|تشيلسي", 0, "L", 1, 0, 83],
+["ليساندرو مارتينيز", "Lisandro Martinez", "def", "الأرجنتين", "eng", "مانشستر يونايتد|أياكس", 0, "L", 0, 1, 84],
+["جو غوميز", "Joe Gomez", "def", "إنجلترا", "eng", "ليفربول|تشارلتون أثليتيك", 0, "R", 1, 0, 81],
+["جيوفاني ليوني", "Giovanni Leoni", "def", "إيطاليا", "eng", "ليفربول|بارما|سامبدوريا", 0, "R", 0, 0, 76],
+["غابرييل جيسوس", "Gabriel Jesus", "fwd/cam", "البرازيل", "eng", "أرسنال|مانشستر سيتي|بالميراس", 0, "R", 0, 0, 84],
+["جيمس ماديسون", "James Maddison", "cam", "إنجلترا", "eng", "توتنهام|ليستر سيتي|نورويتش سيتي", 0, "R", 0, 0, 84],
+["فرانسيسكو ترينكاو", "Francisco Trincao", "cam/fwd", "البرتغال", "other", "سبورتينغ لشبونة|برشلونة|ولفرهامبتون", 0, "L", 0, 0, 82],
+["فيديريكو كييزا", "Federico Chiesa", "cam/fwd", "إيطاليا", "eng", "ليفربول|يوفنتوس|فيورنتينا", 0, "R", 0, 0, 82]
 ];
 const TEAM_ATTR_OVERRIDES = {
   "Kylian Mbappe": {speed: 97}, "Erling Haaland": {speed: 92, shooting: 95, physical: 96},
@@ -10034,6 +10057,7 @@ const TEAM_ATTR_OFFSETS = {
 };
 /* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
+  "Jasper Cillessen": {goalsLast: 0, assistsLast: 0, minutes: 186, cleanSheets: 1},
   "Erling Haaland": {goalsLast: 27, assistsLast: 8, minutes: 2958},
   "Mohamed Salah": {goalsLast: 7, minutes: 2148},
   "Viktor Gyokeres": {goalsLast: 14, minutes: 2254},
@@ -11074,21 +11098,123 @@ Object.assign(TEAM_ALIASES, {
  "Mauro Icardi": ["إيكاردي", "Icardi"],
 });
 Object.assign(TEAM_ALIASES, {"Myles Lewis-Skelly": ["سكيلي", "مايلز لويس سكيلي", "myles lewis-skelly", "lewis-skelly"], "Nico O'Reilly": ["أورايلي", "نيكو أورايلي", "nico o'reilly", "o'reilly"], "Abdukodir Khusanov": ["خوسانوف", "عبد القادر خوسانوف", "abdukodir khusanov", "khusanov"], "Savinho": ["سافينيو", "savinho", "سافيو"], "Conor Bradley": ["برادلي", "كونور برادلي", "conor bradley", "bradley"], "Curtis Jones": ["جونز", "كورتيس جونز", "curtis jones", "jones"], "Malo Gusto": ["غوستو", "مالو غوستو", "malo gusto", "gusto"], "Jamie Gittens": ["غيتنز", "جيمي غيتنز", "jamie gittens", "gittens"], "Patrick Dorgu": ["دورغو", "باتريك دورغو", "patrick dorgu", "dorgu"], "Leny Yoro": ["يورو", "ليني يورو", "leny yoro", "yoro"], "Kobbie Mainoo": ["ماينو", "كوبي ماينو", "kobbie mainoo", "mainoo"], "Destiny Udogie": ["أودوغي", "ديستيني أودوغي", "destiny udogie", "udogie"], "Lucas Bergvall": ["بيرغفال", "لوكاس بيرغفال", "lucas bergvall", "bergvall"], "Brennan Johnson": ["جونسون", "برينان جونسون", "brennan johnson", "johnson"], "Lewis Hall": ["هول", "لويس هول", "lewis hall", "hall"], "Malick Thiaw": ["ثياو", "مالك ثياو", "malick thiaw", "thiaw"], "Amadou Onana": ["أونانا", "أمادو أونانا", "amadou onana", "onana"], "Donyell Malen": ["مالين", "دونييل مالين", "donyell malen", "malen"], "Ferland Mendy": ["ميندي", "فيرلاند ميندي", "ferland mendy", "mendy"], "Raul Asencio": ["أسينسيو", "راؤول أسينسيو", "raul asencio", "asencio"], "Gonzalo Garcia": ["غارسيا", "غونزالو غارسيا", "gonzalo garcia", "garcia"], "Eric Garcia": ["غارسيا", "إريك غارسيا", "eric garcia", "garcia"], "Marc Casado": ["كاسادو", "مارك كاسادو", "marc casado", "casado"], "Roony Bardghji": ["باردغجي", "روني باردغجي", "roony bardghji", "bardghji"], "Nahuel Molina": ["مولينا", "ناهويل مولينا", "nahuel molina", "molina"], "Koke": ["كوكي", "koke"], "Renato Veiga": ["فيغا", "ريناتو فيغا", "renato veiga", "veiga"], "Thomas Partey": ["بارتي", "توماس بارتي", "thomas partey", "partey"], "Nicolas Pepe": ["بيبي", "نيكولاس بيبي", "nicolas pepe", "pepe"], "Alex Berenguer": ["بيرينغير", "أليكس بيرينغير", "alex berenguer", "berenguer"], "Pablo Fornals": ["فورنالس", "بابلو فورنالس", "pablo fornals", "fornals"], "Cucho Hernandez": ["هيرنانديز", "كوتشو هيرنانديز", "cucho hernandez", "hernandez"], "Carlos Soler": ["سولير", "كارلوس سولير", "carlos soler", "soler"], "Bryan Zaragoza": ["سرقسطة", "بريان سرقسطة", "bryan zaragoza", "zaragoza"], "Isaac Romero": ["روميرو", "إسحاق روميرو", "isaac romero", "romero"], "Jose Gaya": ["غايا", "خوسيه غايا", "jose gaya", "gaya"], "Francesco Acerbi": ["أتشيربي", "فرانشيسكو أتشيربي", "francesco acerbi", "acerbi"], "Piotr Zielinski": ["زيلينسكي", "بيوتر زيلينسكي", "piotr zielinski", "zielinski"], "Davide Frattesi": ["فراتيسي", "دافيدي فراتيسي", "davide frattesi", "frattesi"], "Francesco Pio Esposito": ["إسبوزيتو", "فرانشيسكو بيو إسبوزيتو", "francesco pio esposito", "esposito"], "Leonardo Spinazzola": ["سبينازولا", "ليوناردو سبينازولا", "leonardo spinazzola", "spinazzola"], "Eljif Elmas": ["إلماس", "إليف إلماس", "eljif elmas", "elmas"], "Matteo Gabbia": ["غابيا", "ماتيو غابيا", "matteo gabbia", "gabbia"], "Ruben Loftus-Cheek": ["تشيك", "روبن لوفتوس تشيك", "ruben loftus-cheek", "loftus-cheek"], "Alexis Saelemaekers": ["ساليمايكيرس", "أليكسيس ساليمايكيرس", "alexis saelemaekers", "saelemaekers"], "Federico Gatti": ["غاتي", "فيديريكو غاتي", "federico gatti", "gatti"], "Arkadiusz Milik": ["ميليك", "أركاديوش ميليك", "arkadiusz milik", "milik"], "Gianluca Mancini": ["مانشيني", "جيانلوكا مانشيني", "gianluca mancini", "mancini"], "Stephan El Shaarawy": ["الشعراوي", "ستيفان الشعراوي", "stephan el shaarawy", "shaarawy", "el shaarawy"], "Evan Ferguson": ["فيرغسون", "إيفان فيرغسون", "evan ferguson", "ferguson"], "Pedro Rodriguez": ["رودريغيز", "بيدرو رودريغيز", "pedro rodriguez", "rodriguez", "بيدرو", "pedro"], "Giorgio Scalvini": ["سكالفيني", "جورجيو سكالفيني", "giorgio scalvini", "scalvini"], "Ciro Immobile": ["إيموبيلي", "تشيرو إيموبيلي", "ciro immobile", "immobile"], "Nicolo Zaniolo": ["زانيولو", "نيكولو زانيولو", "nicolo zaniolo", "zaniolo"], "Lennart Karl": ["كارل", "لينارت كارل", "lennart karl", "karl"], "Aleksandar Pavlovic": ["بافلوفيتش", "ألكسندر بافلوفيتش", "aleksandar pavlovic", "pavlovic"], "Raphael Guerreiro": ["غيريرو", "رافاييل غيريرو", "raphael guerreiro", "guerreiro"], "Emre Can": ["كان", "إيمري كان", "emre can", "can", "إيمري جان"], "Jobe Bellingham": ["بيلينغهام", "جوب بيلينغهام", "jobe bellingham", "bellingham", "جوب", "jobe"], "Fabio Silva": ["سيلفا", "فابيو سيلفا", "fabio silva", "silva"], "Lucas Vazquez": ["فاسكيز", "لوكاس فاسكيز", "lucas vazquez", "vazquez"], "Ernest Poku": ["بوكو", "إرنست بوكو", "ernest poku", "poku"], "Castello Lukeba": ["لوكيبا", "كاستيلو لوكيبا", "castello lukeba", "lukeba"], "David Raum": ["راوم", "دافيد راوم", "david raum", "raum"], "Yan Diomande": ["ديوماندي", "يان ديوماندي", "yan diomande", "diomande"], "Arthur Theate": ["ثيات", "آرثر ثيات", "arthur theate", "theate"], "Ansgar Knauff": ["كناوف", "أنسغار كناوف", "ansgar knauff", "knauff"], "Matthias Ginter": ["غينتر", "ماتياس غينتر", "matthias ginter", "ginter"], "Nadiem Amiri": ["أميري", "نديم أميري", "nadiem amiri", "amiri"], "Christian Eriksen": ["إريكسن", "كريستيان إريكسن", "christian eriksen", "eriksen"], "Fisnik Asllani": ["أسلاني", "فيسنيك أسلاني", "fisnik asllani", "asllani"], "Fabio Vieira": ["فييرا", "فابيو فييرا", "fabio vieira", "vieira"], "Illia Zabarnyi": ["زابارني", "إيليا زابارني", "illia zabarnyi", "zabarnyi"], "Senny Mayulu": ["مايولو", "سيني مايولو", "senny mayulu", "mayulu"], "Ibrahim Mbaye": ["مبايي", "إبراهيم مبايي", "ibrahim mbaye", "mbaye"], "Facundo Medina": ["ميدينا", "فاكوندو ميدينا", "facundo medina", "medina"], "Emerson Palmieri": ["بالميري", "إيمرسون بالميري", "emerson palmieri", "palmieri"], "Angel Gomes": ["غوميز", "أنجيل غوميز", "angel gomes", "gomes"], "Vanderson": ["فاندرسون", "vanderson"], "Lamine Camara": ["كامارا", "لامين كامارا", "lamine camara", "camara"], "Benjamin Andre": ["أندريه", "بنجامين أندريه", "benjamin andre", "andre"], "Matias Fernandez-Pardo": ["باردو", "ماتياس فرنانديز باردو", "matias fernandez-pardo", "fernandez-pardo"], "Nicolas Tagliafico": ["تاغليافيكو", "نيكولاس تاغليافيكو", "nicolas tagliafico", "tagliafico"], "Tyler Morton": ["مورتون", "تايلر مورتون", "tyler morton", "morton"], "Wesley Said": ["سعيد", "ويسلي سعيد", "wesley said", "said"], "Odsonne Edouard": ["إدوارد", "أودسون إدوارد", "odsonne edouard", "edouard"], "Breel Embolo": ["إيمبولو", "بريل إيمبولو", "breel embolo", "embolo"], "Joaquin Panichelli": ["بانيتشيلي", "خواكين بانيتشيلي", "joaquin panichelli", "panichelli"], "Moses Simon": ["سيمون", "موسى سيمون", "moses simon", "simon"], "Lassine Sinayoko": ["سينايوكو", "لاسين سينايوكو", "lassine sinayoko", "sinayoko"], "Luis Figo": ["فيغو", "لويس فيغو", "luis figo", "figo"], "Ruud Gullit": ["غوليت", "رود غوليت", "ruud gullit", "gullit"], "Frank Rijkaard": ["ريكارد", "فرانك ريكارد", "frank rijkaard", "rijkaard"], "Arjen Robben": ["روبن", "آريين روبن", "arjen robben", "robben"], "Robin van Persie": ["بيرسي", "روبن فان بيرسي", "robin van persie", "persie"], "Hakan Sukur": ["شوكور", "هاكان شوكور", "hakan sukur", "sukur"], "Arda Turan": ["توران", "أردا توران", "arda turan", "turan"], "Zico": ["زيكو", "zico"], "Socrates": ["سقراطيس", "socrates"], "Jairzinho": ["جايرزينيو", "jairzinho"], "Carlos Alberto Torres": ["توريس", "كارلوس ألبرتو توريس", "carlos alberto torres", "torres"], "Hernan Crespo": ["كريسبو", "هيرنان كريسبو", "hernan crespo", "crespo"], "Juan Sebastian Veron": ["فيرون", "خوان سيباستيان فيرون", "juan sebastian veron", "veron"], "Javier Zanetti": ["زانيتي", "خافيير زانيتي", "javier zanetti", "zanetti"], "Kenny Dalglish": ["دالغليش", "كيني دالغليش", "kenny dalglish", "dalglish"], "Ian Rush": ["راش", "إيان راش", "ian rush", "rush"], "Gary Lineker": ["لينيكر", "غاري لينيكر", "gary lineker", "lineker"], "Roberto Baggio": ["باجيو", "روبرتو باجيو", "roberto baggio", "baggio"], "Gianfranco Zola": ["زولا", "جانفرانكو زولا", "gianfranco zola", "zola"], "Christian Vieri": ["فييري", "كريستيان فييري", "christian vieri", "vieri"], "Fernando Morientes": ["مورينتس", "فيرناندو مورينتس", "fernando morientes", "morientes"], "David Trezeguet": ["تريزيغيه", "ديفيد تريزيغيه", "david trezeguet", "trezeguet"], "Nicolas Anelka": ["أنيلكا", "نيكولا أنيلكا", "nicolas anelka", "anelka"], "Dwight Yorke": ["يورك", "دوايت يورك", "dwight yorke", "yorke"], "Jay-Jay Okocha": ["أوكوشا", "جاي جاي أوكوشا", "jay-jay okocha", "okocha"], "Abedi Pele": ["بيليه", "عبيدي بيليه", "abedi pele", "pele"], "Roger Milla": ["ميلا", "روجيه ميلا", "roger milla", "milla"], "Henrik Larsson": ["لارسون", "هنريك لارسون", "henrik larsson", "larsson"], "Michael Owen": ["أوين", "مايكل أوين", "michael owen", "owen"], "Preben Elkjaer": ["إلكيير", "بريين إلكيير", "preben elkjaer", "elkjaer"], "Samu Aghehowa": ["أغيهوا", "سامو أغيهوا", "samu aghehowa", "aghehowa"], "Rodrigo Mora": ["مورا", "رودريغو مورا", "rodrigo mora", "mora"], "Luis Javier Suarez": ["سواريز", "لويس خافيير سواريز", "luis javier suarez", "suarez"], "Gabri Veiga": ["فيغا", "غابري فيغا", "gabri veiga", "veiga"], "Victor Froholdt": ["فرهولدت", "فيكتور فرهولدت", "victor froholdt", "froholdt"], "Anatoliy Trubin": ["تروبين", "أناتولي تروبين", "anatoliy trubin", "trubin"], "Tomas Araujo": ["أراوخو", "توماس أراوخو", "tomas araujo", "araujo"], "Georgiy Sudakov": ["سوداكوف", "جيورجي سوداكوف", "georgiy sudakov", "sudakov"], "Dodi Lukebakio": ["لوكيباكيو", "دودي لوكيباكيو", "dodi lukebakio", "lukebakio"], "Geovany Quenda": ["كويندا", "جيوفاني كويندا", "geovany quenda", "quenda"], "Ivan Perisic": ["بيريشيتش", "إيفان بيريشيتش", "ivan perisic", "perisic"], "Guus Til": ["تيل", "غوس تيل", "guus til", "til"], "Sergino Dest": ["ديست", "سيرجينيو ديست", "sergino dest", "dest"], "Ayase Ueda": ["أويدا", "أياسي أويدا", "ayase ueda", "ueda"], "Luciano Valente": ["فالينتي", "لوتشيانو فالينتي", "luciano valente", "valente"], "Wout Weghorst": ["فيغورست", "فاوت فيغورست", "wout weghorst", "weghorst"], "Oscar Gloukh": ["غلوخ", "أوسكار غلوخ", "oscar gloukh", "gloukh"], "Mika Godts": ["غودتس", "ميكا غودتس", "mika godts", "godts"], "Kees Smit": ["سميت", "كيس سميت", "kees smit", "smit"], "Sven Mijnans": ["ماينانس", "سفين ماينانس", "sven mijnans", "mijnans"], "Ilkay Gundogan": ["غوندوغان", "إيلكاي غوندوغان", "ilkay gundogan", "gundogan"], "Baris Alper Yilmaz": ["يلماز", "باريش ألبر يلماز", "baris alper yilmaz", "yilmaz"], "Gabriel Sara": ["سارا", "غابرييل سارا", "gabriel sara", "sara"], "Lucas Torreira": ["توريرا", "لوكاس توريرا", "lucas torreira", "torreira"], "Kerem Akturkoglu": ["أوغلو", "كريم أكتورك أوغلو", "kerem akturkoglu", "akturkoglu"], "Jhon Duran": ["دوران", "جون دوران", "jhon duran", "duran"], "Marco Asensio": ["أسينسيو", "ماركو أسينسيو", "marco asensio", "asensio"], "Tammy Abraham": ["أبراهام", "تامي أبراهام", "tammy abraham", "abraham"], "Paul Onuachu": ["أونواتشو", "بول أونواتشو", "paul onuachu", "onuachu"], "Ugurcan Cakir": ["تشاكير", "أوغورجان تشاكير", "ugurcan cakir", "cakir"], "Vitor Roque": ["روكي", "فيتور روكي", "vitor roque", "roque"], "Bruno Henrique": ["هنريكي", "برونو هنريكي", "bruno henrique", "henrique"], "Jorginho": ["جورجينيو", "jorginho"], "Yuri Alberto": ["ألبرتو", "يوري ألبرتو", "yuri alberto", "alberto"], "Hulk": ["هالك", "hulk"], "Kaio Jorge": ["جورجي", "كايو جورجي", "kaio jorge", "jorge"], "Matheus Pereira": ["بيريرا", "ماتيوس بيريرا", "matheus pereira", "pereira"], "Thiago Silva": ["سيلفا", "تياغو سيلفا", "thiago silva", "silva"], "Lucas Moura": ["مورا", "لوكاس مورا", "lucas moura", "moura"], "Raphael Veiga": ["فيغا", "رافائيل فيغا", "raphael veiga", "veiga"], "Franco Armani": ["أرماني", "فرانكو أرماني", "franco armani", "armani"], "Gonzalo Montiel": ["مونتييل", "غونزالو مونتييل", "gonzalo montiel", "montiel"], "Marcos Acuna": ["أكونيا", "ماركوس أكونيا", "marcos acuna", "acuna"], "Juan Fernando Quintero": ["كينتيرو", "خوان فرناندو كينتيرو", "juan fernando quintero", "quintero"], "Edinson Cavani": ["كافاني", "إدينسون كافاني", "edinson cavani", "cavani"], "Miguel Merentiel": ["ميرينتييل", "ميغيل ميرينتييل", "miguel merentiel", "merentiel"], "Adrian Martinez": ["مارتينيز", "أدريان مارتينيز", "adrian martinez", "martinez"], "Guido Carrillo": ["كاريو", "غيدو كاريو", "guido carrillo", "carrillo"], "Alejo Veliz": ["فيليز", "أليخو فيليز", "alejo veliz", "veliz"], "Gabriel Avalos": ["أفالوس", "غابرييل أفالوس", "gabriel avalos", "avalos"], "Tadeo Allende": ["أليندي", "تاديو أليندي", "tadeo allende", "allende"], "Emil Forsberg": ["فورسبرغ", "إميل فورسبرغ", "emil forsberg", "forsberg"], "Diego Rossi": ["روسي", "دييغو روسي", "diego rossi", "rossi"], "Jordan Morris": ["موريس", "جوردان موريس", "jordan morris", "morris"], "Hugo Cuypers": ["كويبرز", "هوغو كويبرز", "hugo cuypers", "cuypers"], "Petar Musa": ["موسى", "بيتار موسى", "petar musa", "musa"], "Diego Luna": ["لونا", "دييغو لونا", "diego luna", "luna"], "Christian Benteke": ["بنتيكي", "كريستيان بنتيكي", "christian benteke", "benteke"], "Martin Ojeda": ["أوخيدا", "مارتين أوخيدا", "martin ojeda", "ojeda"], "Brian White": ["وايت", "برايان وايت", "brian white", "white"], "Roger Martinez": ["مارتينيز", "روجر مارتينيز", "martinez", "roger martinez"], "Christopher Bonsu Baah": ["باه", "كريستوفر بونسو باه", "baah", "christopher bonsu baah"], "Jason Remeseiro": ["ريميسيرو", "جيسون ريميسيرو", "remeseiro", "jason remeseiro", "جيسون", "jason"], "Alvaro Medran": ["ميدران", "ألفارو ميدران", "medran", "alvaro medran"], "Teddy Okou": ["أوكو", "تيدي أوكو", "okou", "teddy okou"], "Christian Bassogog": ["باسوغوغ", "كريستيان باسوغوغ", "bassogog", "christian bassogog"], "Pedro Rebocho": ["ريبوخو", "بيدرو ريبوخو", "rebocho", "pedro rebocho"], "Mohammed Al-Kuwaykibi": ["الكويكبي", "محمد الكويكبي", "al-kuwaykibi", "mohammed al-kuwaykibi"], "Yassine Benzia": ["بنزية", "ياسين بنزية", "benzia", "yassine benzia"], "Hattan Bahebri": ["باهبري", "هتان باهبري", "bahebri", "hattan bahebri"], "Muhannad Shanqeeti": ["الشنقيطي", "مهند الشنقيطي", "shanqeeti", "muhannad shanqeeti"], "Khalid Al-Ghannam": ["الغنام", "خالد الغنام", "al-ghannam", "khalid al-ghannam"], "Sultan Mandash": ["مندش", "سلطان مندش", "mandash", "sultan mandash"], "Waleed Al-Ahmad": ["الأحمد", "وليد الأحمد", "al-ahmad", "waleed al-ahmad"], "Josh Brownhill": ["براونهيل", "جوش براونهيل", "brownhill", "josh brownhill"], "Ramiro Enrique": ["إنريكي", "راميرو إنريكي", "enrique", "ramiro enrique"], "Georgios Masouras": ["ماسوراس", "جيورجيوس ماسوراس", "masouras", "georgios masouras"], "Fashion Sakala": ["ساكالا", "فاشون ساكالا", "sakala", "fashion sakala"], "Mamadou Sylla": ["سيلا", "مامادو سيلا", "sylla", "mamadou sylla"], "Toze": ["توزي", "toze", "toze", "توزي"], "Sofiane Bendebka": ["دبكة", "سفيان بن دبكة", "bendebka", "sofiane bendebka"], "Mourad Batna": ["باتنا", "مراد باتنا", "batna", "mourad batna"], "Matias Vargas": ["فارغاس", "ماتياس فارغاس", "vargas", "matias vargas"], "Omar Al-Somah": ["السومة", "عمر السومة", "al-somah", "omar al-somah"], "Lazaro Vinicius": ["فينيسيوس", "لازارو فينيسيوس", "vinicius", "lazaro vinicius"], "Yakou Meite": ["ميتي", "ياكو ميتي", "meite", "yakou meite"], "Luciano Rodriguez": ["رودريغيز", "لوتشيانو رودريغيز", "rodriguez", "luciano rodriguez"], "Angelo Fulgini": ["فولجيني", "أنجيلو فولجيني", "fulgini", "angelo fulgini"], "Fabio Martins": ["مارتينز", "فابيو مارتينز", "martins", "fabio martins"], "Marek Rodak": ["روداك", "ماريك روداك", "rodak", "marek rodak"], "Kewin": ["كيوين", "kewin", "kewin"], "Milan Borjan": ["بوريان", "ميلان بوريان", "borjan", "milan borjan"], "Marcelo Grohe": ["غروهي", "مارسيلو غروهي", "grohe", "marcelo grohe"], "Mailson": ["مايلسون", "mailson"], "Christopher Smalling": ["سمولينغ", "كريس سمولينغ", "smalling", "christopher smalling"], "Ahmed Yasser Rayyan": ["ريان", "أحمد ياسر ريان", "rayyan", "ahmed yasser rayyan"], "Franck Boli": ["بولي", "فرانك بولي", "boli", "franck boli"], "Adham Hamed": ["حامد", "أدهم حامد", "hamed", "adham hamed"], "Shokry Naguib": ["نجيب", "شكري نجيب", "naguib", "shokry naguib"], "Sodiq Awujoola": ["أوجولا", "صادق أوجولا", "awujoola", "sodiq awujoola"], "John Ebuka": ["إيبوكا", "جون إيبوكا", "ebuka", "john ebuka"], "Fagrie Lakay": ["لاكاي", "فاجري لاكاي", "lakay", "fagrie lakay"], "Omar El Saeey": ["الساعي", "عمر الساعي", "saeey", "omar el saeey"], "Badr Mousa": ["موسى", "بدر موسى", "mousa", "badr mousa"], "Juan Alvina": ["ألفينا", "خوان ألفينا", "alvina", "juan alvina"], "Fady Farid": ["فريد", "فادي فريد", "farid", "fady farid"], "Mahmoud Diasty": ["دياستي", "محمود دياستي", "diasty", "mahmoud diasty"], "Mounder Temine": ["تيمين", "منذر تيمين", "temine", "mounder temine"], "Ismail Ouro-Agoro": ["أغورو", "إسماعيل أورو أغورو", "ouro-agoro", "ismail ouro-agoro"], "Amer Amer": ["عامر", "عامر عامر", "amer", "amer amer"], "Thomas Muller": ["مولر", "توماس مولر", "muller", "thomas muller"], "Marco Reus": ["رويس", "ماركو رويس", "reus", "marco reus"], "Denis Bouanga": ["بوانغا", "دينيس بوانغا", "bouanga", "denis bouanga"], "Riqui Puig": ["بويج", "ريكي بويج", "puig", "riqui puig"], "Hirving Lozano": ["لوزانو", "هيرفينغ لوزانو", "lozano", "hirving lozano"], "Anders Dreyer": ["دراير", "أندرس دراير", "dreyer", "anders dreyer"], "Evander": ["إيفاندر", "evander"], "Kevin Denkey": ["دينكي", "كيفن دينكي", "denkey", "kevin denkey"], "Wilfried Zaha": ["زاها", "ويلفريد زاها", "zaha", "wilfried zaha"], "Miguel Almiron": ["ألميرون", "ميغيل ألميرون", "almiron", "miguel almiron"], "Sam Surridge": ["سوريدج", "سام سوريدج", "surridge", "sam surridge"], "Hany Mukhtar": ["مختار", "هاني مختار", "mukhtar", "hany mukhtar"], "Carles Gil": ["جيل", "كارليس جيل", "gil", "carles gil"], "Albert Rusnak": ["روسناك", "ألبرت روسناك", "rusnak", "albert rusnak"], "Cristian Arango": ["أرانغو", "كريستيان أرانغو", "arango", "cristian arango"], "Jordi Alba": ["ألبا", "جوردي ألبا", "alba", "jordi alba"], "Amine Harit": ["حارث", "أمين حارث", "harit", "amine harit"], "Youcef Belaili": ["بلايلي", "يوسف بلايلي", "belaili", "youcef belaili"], "Wahbi Khazri": ["الخزري", "وهبي الخزري", "khazri", "wahbi khazri"], "Ferjani Sassi": ["ساسي", "فرجاني ساسي", "sassi", "ferjani sassi"], "Ibrahim Maza": ["مازة", "إبراهيم مازة", "maza", "ibrahim maza"], "Angel Di Maria": ["ماريا", "أنخيل دي ماريا", "maria", "angel di maria"], "James Rodriguez": ["رودريغيز", "جيمس رودريغيز", "rodriguez", "james rodriguez"], "Alexis Sanchez": ["سانشيز", "أليكسيس سانشيز", "sanchez", "alexis sanchez"], "Arturo Vidal": ["فيدال", "أرتورو فيدال", "vidal", "arturo vidal"], "Asamoah Gyan": ["جيان", "أسامواه جيان", "gyan", "asamoah gyan"], "Mahmoud El Khatib": ["الخطيب", "محمود الخطيب", "khatib", "mahmoud el khatib", "الخطيب", "بيبو", "el khatib"], "Hassan Shehata": ["شحاتة", "حسن شحاتة", "shehata", "hassan shehata"], "Hazem Emam": ["إمام", "حازم إمام", "emam", "hazem emam"], "Majed Abdullah": ["الله", "ماجد عبد الله", "abdullah", "majed abdullah", "ماجد", "majed"], "Sami Al Jaber": ["الجابر", "سامي الجابر", "jaber", "sami al jaber"], "Mohammed Al Shalhoub": ["الشلهوب", "محمد الشلهوب", "shalhoub", "mohammed al shalhoub"], "Yasser Al Qahtani": ["القحطاني", "ياسر القحطاني", "qahtani", "yasser al qahtani"], "Mohamed Al Deayea": ["الدعيع", "محمد الدعيع", "deayea", "mohamed al deayea"], "George Best": ["بيست", "جورج بيست", "best", "george best"], "Bobby Moore": ["مور", "بوبي مور", "moore", "bobby moore"], "Raymond Kopa": ["كوبا", "ريمون كوبا", "kopa", "raymond kopa"], "Gianni Rivera": ["ريفيرا", "جياني ريفيرا", "rivera", "gianni rivera"], "Gigi Riva": ["ريفا", "جيجي ريفا", "riva", "gigi riva"], "Rudi Voller": ["فولر", "رودي فولر", "voller", "rudi voller"], "Jurgen Klinsmann": ["كلينسمان", "يورغن كلينسمان", "klinsmann", "jurgen klinsmann"], "Dragan Stojkovic": ["ستويكوفيتش", "دراغان ستويكوفيتش", "stojkovic", "dragan stojkovic"], "Zvonimir Boban": ["بوبان", "زفونيمير بوبان", "boban", "zvonimir boban"], "Davor Suker": ["شوكر", "دافور شوكر", "suker", "davor suker"], "Brian Laudrup": ["لاودروب", "بريان لاودروب", "laudrup", "brian laudrup"], "Jean-Pierre Papin": ["بابان", "جان بيير بابان", "papin", "jean-pierre papin"], "David Ginola": ["جينولا", "ديفيد جينولا", "ginola", "david ginola"], "Youri Djorkaeff": ["دجوركاييف", "يوري دجوركاييف", "djorkaeff", "youri djorkaeff"], "Emmanuel Petit": ["بيتي", "إيمانويل بيتي", "petit", "emmanuel petit"], "Marcel Desailly": ["ديسايي", "مارسيل ديسايي", "desailly", "marcel desailly"], "Laurent Blanc": ["بلان", "لوران بلان", "blanc", "laurent blanc"], "Bebeto": ["بيبيتو", "bebeto"], "Careca": ["كاريكا", "careca"], "Dunga": ["دونغا", "dunga"], "Gilberto Silva": ["سيلفا", "جيلبرتو سيلفا", "silva", "gilberto silva"], "Maicon": ["مايكون", "maicon"], "Julio Cesar": ["سيزار", "جوليو سيزار", "cesar", "julio cesar"], "Robinho": ["روبينيو", "robinho"], "Adriano": ["أدريانو", "adriano"], "Mario Kempes": ["كيمبس", "ماريو كيمبس", "kempes", "mario kempes"], "Daniel Passarella": ["باساريلا", "دانييل باساريلا", "passarella", "daniel passarella"], "Claudio Caniggia": ["كانيجيا", "كلاوديو كانيجيا", "caniggia", "claudio caniggia"], "Fernando Redondo": ["ريدوندو", "فيرناندو ريدوندو", "redondo", "fernando redondo"], "Diego Simeone": ["سيميوني", "دييغو سيميوني", "simeone", "diego simeone"], "Pablo Aimar": ["أيمار", "بابلو أيمار", "aimar", "pablo aimar"], "Carlos Tevez": ["تيفيز", "كارلوس تيفيز", "tevez", "carlos tevez"], "Gonzalo Higuain": ["هيغواين", "غونزالو هيغواين", "higuain", "gonzalo higuain"], "Alvaro Recoba": ["ريكوبا", "ألفارو ريكوبا", "recoba", "alvaro recoba"], "Diego Godin": ["غودين", "دييغو غودين", "godin", "diego godin"], "Ivan Zamorano": ["زامورانو", "إيفان زامورانو", "zamorano", "ivan zamorano"]});
+Object.assign(TEAM_ALIASES, {"Jasper Cillessen":["ياسبر سيلسن","ياسبر سيليسن","سيلسن","سيليسن","jasper cillessen","cillessen"],
+"Tim Krul":["تيم كرول","كرول","tim krul"],"Kasper Schmeichel":["كاسبر شمايكل","شمايكل","kasper schmeichel"],
+"Keylor Navas":["كيلور نافاس","نافاس","keylor navas"],"Pepe Reina":["بيبي رينا","رينا","pepe reina"],
+"James Maddison":["جيمس ماديسون","ماديسون","james maddison","maddison"],"Gabriel Jesus":["غابرييل جيسوس","جيسوس","gabriel jesus"],
+"Andrew Robertson":["أندي روبرتسون","روبرتسون","andy robertson","andrew robertson"],"Lisandro Martinez":["ليساندرو مارتينيز","ليساندرو","lisandro martinez"]});
 const TEAM_EGY_CLUBS = ["الأهلي","الزمالك","بيراميدز","المصري","الإسماعيلي","الاتحاد السكندري","سموحة","إنبي","سيراميكا كليوباترا","البنك الأهلي","زد","فاركو","طلائع الجيش","حرس الحدود","غزل المحلة","مودرن سبورت","الجونة","بتروجيت","المقاولون العرب","الترسانة","دمياط","وادي دجلة","ميتلاند"];
 const TEAM_SAU_CLUBS = ["الهلال","النصر","الاتحاد","اتحاد جدة","الأهلي السعودي","القادسية","الشباب","التعاون","الاتفاق","نيوم","الفتح","الخليج","الفيحاء","الرياض","ضمك","الخلود","الحزم","الأخدود","النجمة","الوحدة","الرائد","العروبة","أبها","الطائي","العدالة","الباطن","الفيصلي"];
+/* تقييمات بأسلوب كروت EA FC (سرعة/تسديد/باصات/مراوغة/دفاع/قوة):
+   النجوم بقيم قريبة من كروتهم المعروفة، واللي مش في FIFA أو معتزل/أسطورة
+   تقدير منطقي من معرفتنا باللاعب ومركزه. دي تقييمات لعبة للمقارنة،
+   مش إحصائيات حقيقية ولا أرقام موسم. */
+const TEAM_EA_RATINGS = {
+"Kylian Mbappe":[97,90,80,92,36,78],"Erling Haaland":[88,91,65,80,45,88],
+"Mohamed Salah":[89,88,85,88,45,75],"Vinicius Junior":[95,82,78,90,29,68],
+"Lamine Yamal":[90,79,85,92,28,56],"Harry Kane":[66,92,84,83,47,83],
+"Robert Lewandowski":[75,89,79,86,44,84],"Alexander Isak":[88,89,72,86,38,72],
+"Lautaro Martinez":[82,88,76,86,52,80],"Ousmane Dembele":[95,88,83,93,36,64],
+"Cristiano Ronaldo":[77,88,76,80,34,74],"Lionel Messi":[85,89,90,94,33,64],
+"Neymar":[86,83,85,93,37,61],"Son Heung-min":[84,84,81,83,42,73],
+"Antoine Griezmann":[80,86,86,88,58,72],"Julian Alvarez":[82,85,80,86,52,72],
+"Victor Osimhen":[90,86,66,80,40,82],"Bukayo Saka":[85,79,80,86,50,70],
+"Phil Foden":[80,76,82,90,47,57],"Cole Palmer":[80,81,85,87,45,65],
+"Jamal Musiala":[88,76,80,92,43,61],"Florian Wirtz":[82,74,86,90,48,62],
+"Kevin De Bruyne":[72,86,92,87,64,78],"Bruno Fernandes":[74,82,89,83,69,77],
+"Jude Bellingham":[80,82,83,87,78,82],"Pedri":[81,68,85,91,70,66],
+"Rodri":[63,73,86,80,84,85],"Declan Rice":[71,68,79,80,84,84],
+"Martin Odegaard":[78,72,87,89,56,64],"Bernardo Silva":[72,72,85,90,62,64],
+"Luka Modric":[66,72,89,88,70,66],"Toni Kroos":[54,72,90,81,68,70],
+"Joshua Kimmich":[68,72,89,82,80,74],"Trent Alexander-Arnold":[76,66,89,80,79,70],
+"Virgil van Dijk":[78,60,71,72,89,86],"William Saliba":[78,43,62,66,85,80],
+"Ruben Dias":[62,42,66,65,88,84],"Gabriel Magalhaes":[65,48,60,64,86,82],
+"Antonio Rudiger":[76,52,61,64,84,84],"Marquinhos":[72,45,68,70,86,76],
+"Alessandro Bastoni":[68,42,72,68,85,76],"Jules Kounde":[78,45,70,72,84,78],
+"Achraf Hakimi":[95,68,80,84,76,71],"Alphonso Davies":[95,68,78,82,72,68],
+"Theo Hernandez":[93,72,76,80,72,78],"Nuno Mendes":[95,62,78,82,76,70],
+"Kyle Walker":[88,58,72,72,80,78],"Micky van de Ven":[94,45,62,66,82,80],
+"Sergio Ramos":[72,68,72,70,88,84],"Paolo Maldini":[82,55,74,72,92,80],
+"Alisson Becker":[52,25,85,46,20,78],"Ederson":[52,25,91,46,20,78],
+"Manuel Neuer":[58,25,90,55,25,80],"Thibaut Courtois":[46,25,76,40,20,82],
+"Gianluigi Donnarumma":[50,25,70,42,20,84],"Mike Maignan":[56,25,87,48,20,80],
+"Jan Oblak":[48,25,72,42,20,80],"Emiliano Martinez":[48,25,78,44,20,82],
+"Marc-Andre ter Stegen":[52,25,89,48,20,76],"David Raya":[54,25,82,46,20,74],
+"Jasper Cillessen":[48,25,74,42,20,74],"Zlatan Ibrahimovic":[74,90,82,86,42,88],
+"David Beckham":[72,82,92,80,58,70],"Ronaldinho":[88,86,90,94,38,72],
+"Zinedine Zidane":[76,82,90,91,62,78],"Xavi Hernandez":[66,66,92,86,66,64],
+"Andres Iniesta":[74,70,88,92,58,60],"Andrea Pirlo":[58,72,92,84,62,62],
+"Karim Adeyemi":[96,76,72,84,42,66],"Moussa Diaby":[95,74,76,86,36,60],
+"Lois Openda":[95,80,68,82,38,72],"Rafael Leao":[92,78,74,88,28,72],
+"Khvicha Kvaratskhelia":[88,78,80,90,36,68],"Raphinha":[90,82,82,88,42,68],
+"Rodrygo":[88,78,78,88,32,62],"Marcus Rashford":[90,82,76,84,38,72],
+"Darwin Nunez":[90,80,64,76,40,82],"Romelu Lukaku":[76,84,66,74,38,88],
+"Olivier Giroud":[52,84,70,72,44,82],"Didier Drogba":[80,88,74,80,48,90],
+"Gareth Bale":[92,86,82,88,52,78],"Eden Hazard":[86,82,86,92,36,66],
+"N'Golo Kante":[72,62,78,78,88,82],"Casemiro":[58,68,74,66,86,86],
+"Fabinho":[60,64,76,68,84,82],"Sergio Busquets":[52,58,86,74,82,76],
+"James Maddison":[76,78,84,86,48,64],"Gabriel Jesus":[84,80,74,84,44,70],
+"Federico Chiesa":[88,80,76,86,42,70],"Francisco Trincao":[84,74,78,86,36,62],
+"Andy Robertson":[80,58,78,76,80,72],"Andrew Robertson":[80,58,78,76,80,72],
+"Lisandro Martinez":[68,48,72,68,84,78],"Nathan Ake":[72,45,68,68,82,76],
+"Joe Gomez":[78,40,62,64,80,78],"Giovanni Leoni":[66,40,58,60,76,78]
+};
+function teamApplyEaRatings(attrs, primary, latin, ovr){
+  const ea = TEAM_EA_RATINGS[latin];
+  if(ea){
+    attrs.speed=ea[0]; attrs.shooting=ea[1]; attrs.passing=ea[2];
+    attrs.dribbling=ea[3]; attrs.defense=ea[4]; attrs.physical=ea[5];
+  } else {
+    /* كل اللاعيبة بنفس منطق الكروت حسب المركز والتقييم العام */
+    const o = ovr || 78;
+    if(primary === "gk"){
+      attrs.speed=Math.min(attrs.speed,62); attrs.shooting=Math.min(attrs.shooting,32);
+      attrs.dribbling=Math.min(attrs.dribbling,58); attrs.defense=Math.min(attrs.defense,30);
+      attrs.tackles=Math.min(attrs.tackles,32); attrs.heading=Math.min(attrs.heading,55);
+      attrs.freeKick=Math.min(attrs.freeKick,55);
+    } else if(primary === "def"){
+      attrs.shooting=Math.min(attrs.shooting, o>=86?72:66);
+      attrs.finishing=Math.min(attrs.finishing, o>=86?70:64);
+      attrs.dribbling=Math.min(attrs.dribbling,84);
+      attrs.defense=Math.max(attrs.defense, Math.min(90,o+2));
+    } else if(primary === "cam"){
+      attrs.defense=Math.min(attrs.defense,68); attrs.tackles=Math.min(attrs.tackles,70);
+      attrs.heading=Math.min(attrs.heading,78);
+    } else if(primary === "mid"){
+      attrs.shooting=Math.min(attrs.shooting,84);
+      attrs.defense=Math.min(attrs.defense,88);
+    } else if(primary === "fwd"){
+      attrs.defense=Math.min(attrs.defense,58); attrs.tackles=Math.min(attrs.tackles,60);
+      attrs.passing=Math.min(attrs.passing,88);
+    }
+  }
+  attrs.speed=Math.min(attrs.speed,97); attrs.shooting=Math.min(attrs.shooting,94);
+  attrs.passing=Math.min(attrs.passing,94); attrs.dribbling=Math.min(attrs.dribbling,96);
+  attrs.finishing = Math.max(30, Math.min(96,
+    primary === "gk" ? attrs.shooting
+    : Math.round(attrs.shooting + (primary === "fwd" ? 2 : primary === "def" ? -4 : 0))));
+  attrs.tackles = Math.max(25, Math.min(94, Math.round(attrs.defense - 3)));
+  attrs.passAcc = Math.max(58, Math.min(96, Math.round(attrs.passing * 0.55 + 38)));
+  return attrs;
+}
+const TEAM_FLEX_MID = ["Antoine Griezmann","Kylian Mbappe","Harry Kane","Lautaro Martinez",
+  "Julian Alvarez","Joao Felix","Kai Havertz","Gabriel Jesus","Roberto Firmino","Thomas Muller"];
 function teamExpandPositions(r){
   const pos = new Set(r[2].split("/"));
-  const primary = r[2].split("/")[0];
-  /* صانع الألعاب لاعب وسط متقدم: يتحسب وسط وصانع دائمًا */
-  if(pos.has("cam")){ pos.add("mid"); pos.add("cam"); }
-  /* الوسط المتقدم/البوكس تو بوكس يتحسب صانع كمان لو تقييمه عالي أو مركزه مركب */
-  if(primary === "mid" && (pos.has("cam") || r[10] >= 84)) pos.add("cam");
-  /* الجناح/المهاجم اللي بيلعب صانع يتحسب الاتنين */
-  if(pos.has("fwd") && pos.has("cam")){ pos.add("fwd"); pos.add("cam"); pos.add("mid"); }
-  if(primary === "fwd" && r[10] >= 86 && ["L","R"].indexOf(r[7]) >= 0 && r[2].indexOf("cam") >= 0) pos.add("cam");
+  /* صانع الألعاب مش مركز منفصل في انتش واجري: هو لاعب وسط */
+  if(pos.has("cam")){ pos.delete("cam"); pos.add("mid"); }
+  /* مهاجم/جناح بيقدر يلعب صانع ألعاب أحيانًا يتحسب وسط كمان،
+     من غير ما كل مهاجم صريح يبقى وسط */
+  if(pos.has("fwd") && TEAM_FLEX_MID.indexOf(r[1]) >= 0) pos.add("mid");
   /* الظهير الهجومي يتحسب مدافع ووسط */
   if(pos.has("def") && pos.has("mid")){ pos.add("def"); pos.add("mid"); }
   return Array.from(pos);
+}
+function teamFormation(size){
+  /* تشكيلة انتش واجري بس: خانة صانع الألعاب بقت خانة وسط */
+  return draftFormation(size).map(pos => pos.key === "cam"
+    ? {slot: "mid", key: "mid", label: "لاعب وسط", icon: "⚙️", line: "⚙️ خط الوسط"}
+    : pos);
 }
 function teamBuildPlayers(raw){
   return raw.map((r, idx) => {
@@ -11118,6 +11244,7 @@ function teamBuildPlayers(raw){
     }
     attrs.contribLast = (attrs.goalsLast != null && attrs.assistsLast != null)
       ? attrs.goalsLast + attrs.assistsLast : null;
+    teamApplyEaRatings(attrs, primary, r[1], r[10]);
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
     const birthYear = birthKnown || (r[6] ? 1975 : 1997);
     const flags = {};
@@ -11385,7 +11512,7 @@ function teamConditionPool(posKey, taken, attrKey, filters){
 const teamPoolCache = {};
 function teamPrefetchPools(attrKey, filters){
   if(!attrKey || attrKey === "random") return;
-  ["gk","def","mid","cam","fwd"].forEach((pos, i) => {
+  ["gk","def","mid","fwd"].forEach((pos, i) => {
     const key = pos + "|" + attrKey + "|" + teamFilterKey(filters);
     if(teamPoolCache[key]) return;
     setTimeout(() => {
@@ -11393,6 +11520,23 @@ function teamPrefetchPools(attrKey, filters){
         teamPoolCache[key] = teamConditionPool(pos, new Set(), attrKey, filters);
     }, i * 30);
   });
+}
+const TEAM_RECENT_CONDS_KEY = "grinta-entish-recent-conds-v1";
+let teamRecentCondsCache = null;
+function teamRecentConds(){
+  if(teamRecentCondsCache) return teamRecentCondsCache;
+  try {
+    const raw = JSON.parse(localStorage.getItem(TEAM_RECENT_CONDS_KEY) || "[]");
+    teamRecentCondsCache = Array.isArray(raw) ? raw.filter(x => typeof x === "string").slice(-60) : [];
+  } catch(e){ teamRecentCondsCache = []; }
+  return teamRecentCondsCache;
+}
+function teamRememberCond(key){
+  if(!key || key === "any:1") return;
+  const recent = teamRecentConds().filter(k => k !== key);
+  recent.push(key);
+  teamRecentCondsCache = recent.slice(-60);
+  try { localStorage.setItem(TEAM_RECENT_CONDS_KEY, JSON.stringify(teamRecentCondsCache)); } catch(e){}
 }
 function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filters){
   const cacheKey = posKey + "|" + (attrKey || "") + "|" + teamFilterKey(filters);
@@ -11408,6 +11552,25 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
   }
   let fresh = pool.filter(c => !(usedKeys && usedKeys.has(c.key)));
   if(fresh.length) pool = fresh;
+  /* ذاكرة عبر الماتشات: شرط ظهر في آخر ماتشات ما يرجعش على طول */
+  const recent = teamRecentConds();
+  const notRecent = pool.filter(c => recent.indexOf(c.key) < 0);
+  if(notRecent.length >= 8) pool = notRecent;
+  /* تنويع داخل الماتش: نفس عيلة الشرط ما تتكررش كتير */
+  const famOf = k => ["league","leaguePair","playedBig5","twoBigLeagues","threeBigLeagues"].indexOf(k) >= 0 ? "leagueFam"
+    : ["club","realBarca","ahlyZamalek","hilalNassr","egyptSaudi","egyAndSau"].indexOf(k) >= 0 ? "clubFam"
+    : ["nat","continent","arab","africanNT","europeanNT"].indexOf(k) >= 0 ? "natFam"
+    : ["ucl","wc","uclOrWc","ballon","ballonOrWc","uclAndWc","uclTwoClubs","wcFinal","continentalNT","leagueChamp","leagueTwoCountries"].indexOf(k) >= 0 ? "trophyFam" : k;
+  const famCount = {}, kindCount = {};
+  (usedKeys ? Array.from(usedKeys) : []).forEach(k => {
+    const kind = k.split(":")[0];
+    famCount[famOf(kind)] = (famCount[famOf(kind)] || 0) + 1;
+    kindCount[kind] = (kindCount[kind] || 0) + 1;
+  });
+  const varied = pool.filter(c =>
+    (famCount[famOf(c.kind)] || 0) < (famOf(c.kind) === "clubFam" ? 3 : 2) &&
+    (kindCount[c.kind] || 0) < 2);
+  if(varied.length >= 5) pool = varied;
   const notLast = pool.filter(c => c.kind !== lastKind);
   if(notLast.length >= 3) pool = notLast;
   const broad = ["current","right","left","europeanNT","africanNT","continent","arab"];
@@ -11417,7 +11580,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     if(noBroad.length >= 3) pool = noBroad;
   }
   const rand = rng || Math.random;
-  const kindWeight = {league: 7, playedBig5: 4, playedWC: 3, ucl: 3, leagueChamp: 3,
+  const kindWeight = {league: 4, playedBig5: 2.5, playedWC: 3, ucl: 3, leagueChamp: 3,
     twoBigLeagues: 3, realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, wc: 2.5,
     egyptSaudi: 2.5, uclOrWc: 2.5, journeyman: 2, goals10: 2, contrib15: 2,
     retired: 1.5, captain: 1.5, leaguePair: 1.5, wcFinal: 1.5, topScorer: 1.2,
@@ -11430,8 +11593,10 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     : c.kind === "nat" ? (TEAM_FAMOUS_NATS[c.value] || 0)
     : (kindWeight[c.kind] != null ? kindWeight[c.kind] : 1);
   let total = pool.reduce((n,c) => n + weight(c), 0), roll = rand() * total;
-  for(const c of pool){ roll -= weight(c); if(roll <= 0) return c; }
-  return pool[pool.length - 1];
+  let picked = pool[pool.length - 1];
+  for(const c of pool){ roll -= weight(c); if(roll <= 0){ picked = c; break; } }
+  teamRememberCond(picked.key);
+  return picked;
 }
 
 /* بحث حي فوري: القاعدة المحلية أولًا دايمًا، والجلب في الخلفية بمهلة قصيرة
@@ -11488,7 +11653,7 @@ function teamLiveAdd(d, fromCache){
       existing.clubs = d.clubs.map(c => (typeof teamLiveClubAr === "function" ? teamLiveClubAr(c) : c));
     return teamLiveApplySeason(existing, d.season);
   }
-  const posMap = {gk:["gk"], def:["def"], mid:["mid"], cam:["cam","mid"], fwd:["fwd"]};
+  const posMap = {gk:["gk"], def:["def"], mid:["mid"], cam:["mid"], fwd:["fwd"]};
   const primary = posMap[d.primary] ? d.primary : "mid";
   const attrs = {};
   TEAM_ATTRS.forEach(a => {
@@ -11502,7 +11667,7 @@ function teamLiveAdd(d, fromCache){
   const pNat = TEAM_LIVE_NAT[d.nationality] || d.nationality || "غير معروف";
   const pClubs = (d.clubs || []).map(teamLiveClubAr);
   attrs.ovr = 78;
-  attrs.passAcc = Math.max(62, Math.min(96, Math.round(attrs.passing * 0.55 + 38)));
+  teamApplyEaRatings(attrs, primary, d.latin, 78);
   attrs.height = null;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
@@ -11564,14 +11729,50 @@ function teamLiveClubAr(c){ return TEAM_LIVE_CLUB[c] || c; }
 const TEAM_AR_QUERY = {"ويفر":"Wieffer","بيرنيد":"Bernede","ايروجونام":"Iroegbunam","إيروغبونام":"Iroegbunam",
 "اوتشي":"Uche","أوتشي":"Uche","دياو":"Diao","يلتش":"Jeltsch","الملا":"El Mala","استيفاو":"Estevao",
 "إستيفاو":"Estevao","كروبي":"Kroupi","ماستانتونو":"Mastantuono","فولتمادا":"Woltemade","ولتمادا":"Woltemade",
-"اوزون":"Uzun","أوزون":"Uzun","كارل":"Lennart Karl","دياموندي":"Diomande","يامال":"Yamal"};
+"اوزون":"Uzun","أوزون":"Uzun","كارل":"Lennart Karl","دياموندي":"Diomande","يامال":"Yamal",
+"سيلسن":"Cillessen","سيليسن":"Cillessen","ياسبر سيلسن":"Jasper Cillessen","ياسبر سيليسن":"Jasper Cillessen"};
 function teamArabicToLatinQuery(q){
   const n = teamNorm(q);
+  /* أي اسم عربي معروف في القاعدة يتحل لاسمه الإنجليزي فورًا */
+  const local = TEAM_PLAYERS.find(p => teamNorm(p.ar) === n ||
+    (p.aliases || []).some(a => /[\u0600-\u06FF]/.test(a) && teamNorm(a) === n));
+  if(local) return local.latin;
   for(const k in TEAM_AR_QUERY) if(teamNorm(k) === n) return TEAM_AR_QUERY[k];
   for(const k in TEAM_AR_QUERY) if(n.indexOf(teamNorm(k)) >= 0) return TEAM_AR_QUERY[k];
-  /* نقل حرفي بسيط كحل أخير */
-  const map={"ا":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"o","ي":"i","ة":"a","ى":"a","ؤ":"o","ئ":"i"};
-  return n.split("").map(ch => map[ch] || ch).join("").replace(/\s+/g," ").trim();
+  return teamArabicVariants(q)[0] || "";
+}
+function teamArabicVariants(q){
+  const n = teamNorm(q);
+  const exact = teamArabicToLatinQuery.__exact;
+  const variants = [];
+  const push = v => { v = String(v || "").replace(/\s+/g," ").trim();
+    if(v && variants.indexOf(v) < 0) variants.push(v); };
+  const local = TEAM_PLAYERS.find(p => teamNorm(p.ar) === n ||
+    (p.aliases || []).some(a => /[\u0600-\u06FF]/.test(a) && teamNorm(a) === n));
+  if(local){ push(local.latin); return variants; }
+  for(const k in TEAM_AR_QUERY) if(teamNorm(k) === n){ push(TEAM_AR_QUERY[k]); return variants; }
+  /* نقل حرفي بعدة صيغ: ياسبر سيلسن -> yasbr silsn / jasper cillessen-like variants */
+  const mk = (ya, wa, ja, qa) => n.split(" ").map(word => {
+    let w = word;
+    if(w.startsWith("ال") && w.length > 3) w = "al" + w.slice(2);
+    return w.split("").map((ch, i) => {
+      if(ch === "ي") return i === 0 ? ya : "i";
+      if(ch === "و") return i === 0 ? wa : "o";
+      if(ch === "ج") return ja;
+      if(ch === "ق") return qa;
+      return {"ا":"a","ب":"b","ت":"t","ث":"th","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","ة":"a","ى":"a","ؤ":"o","ئ":"i"}[ch] || ch;
+    }).join("");
+  }).join(" ");
+  push(mk("y","w","j","q"));
+  push(mk("j","w","g","k"));
+  push(mk("y","o","j","k"));
+  /* صيغ شائعة: سيلسن/سيليسن وسين مضاعفة */
+  variants.slice().forEach(v => {
+    push(v.replace(/silsn/g,"cillessen").replace(/silisn/g,"cillessen")
+      .replace(/yasbr/g,"jasper").replace(/jasbr/g,"jasper"));
+    push(v.replace(/(.)\1+/g,"$1"));
+  });
+  return variants.slice(0, 4);
 }
 const TEAM_LIVE_NAT = {England:"إنجلترا",France:"فرنسا",Spain:"إسبانيا",Germany:"ألمانيا",
   Italy:"إيطاليا",Portugal:"البرتغال",Netherlands:"هولندا",Belgium:"بلجيكا",Brazil:"البرازيل",
@@ -11601,7 +11802,7 @@ Qatar:"قطر",Palestine:"فلسطين",Jordan:"الأردن",Iran:"إيران",
 Lebanon:"لبنان",Syria:"سوريا",Yemen:"اليمن",Uzbekistan:"أوزبكستان",China:"الصين",
 India:"الهند",Thailand:"تايلاند",Vietnam:"فيتنام",Indonesia:"إندونيسيا",Malaysia:"ماليزيا",
 Australia:"أستراليا","New Zealand":"نيوزيلندا","United States":"الولايات المتحدة"};
-function teamLiveFetchJson(url, ms){
+function teamLiveFetchJson(url, ms){ ms = ms || 2200;
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 1200) : null;
   return fetch(url, ctrl ? {signal: ctrl.signal} : {})
@@ -11613,7 +11814,7 @@ const TEAM_LIVE_LEAGUE = {"eng.1":"eng","esp.1":"esp","ita.1":"ita","ger.1":"ger
   "fra.1":"fra","ksa.1":"sau","egy.1":"egy"};
 function teamLiveEspnStats(athleteId, leagueSlug){
   return teamLiveFetchJson("https://sports.core.api.espn.com/v2/sports/soccer/leagues/" +
-    leagueSlug + "/seasons/2025/types/1/athletes/" + athleteId + "/statistics", 1200)
+    leagueSlug + "/seasons/2025/types/1/athletes/" + athleteId + "/statistics", 2200)
   .then(data => {
     const cats = data && data.splits && data.splits.categories;
     if(!cats) return null;
@@ -11631,16 +11832,35 @@ function teamLiveEspnStats(athleteId, leagueSlug){
   });
 }
 function teamLiveFetch(query, onDone){
+  const rawQ = String(query || "").trim();
+  /* اسم معروف محليًا (عربي أو إنجليزي) يرجع فورًا من غير شبكة */
+  const localHit = teamResolve(rawQ).player;
+  if(localHit){ if(onDone) onDone(localHit); return Promise.resolve(localHit); }
+  const queries = /[\u0600-\u06FF]/.test(rawQ)
+    ? teamArabicVariants(rawQ) : [rawQ];
+  if(!queries.length || queries[0].length < 3) return Promise.resolve(null);
+  if(queries.length > 1){
+    /* جرّب الصيغ بالتوازي وخد أول نتيجة حقيقية */
+    return Promise.race(queries.slice(0, 3).map(q =>
+      teamLiveFetchOne(q, onDone).then(p => p || new Promise(() => {})))
+      .concat([Promise.all(queries.slice(0, 3).map(q => teamLiveFetchOne(q, null)))
+        .then(list => { const p = list.find(Boolean) || null;
+          if(p && onDone) onDone(p); return p; })]));
+  }
+  return teamLiveFetchOne(queries[0], onDone);
+}
+function teamLiveFetchOne(query, onDone){
   let q = String(query || "").trim();
-  if(/[\u0600-\u06FF]/.test(q)) q = teamArabicToLatinQuery(q);
   if(q.length < 3) return Promise.resolve(null);
   const key = teamNorm(q);
   if(teamLivePending[key]) return teamLivePending[key];
   const tsdb = teamLiveFetchJson(
     "https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=" +
-    encodeURIComponent(q.replace(/ /g, "_")), 1200).then(data => {
-      const row = data && data.player && data.player[0];
-      if(!row || row.strSport !== "Soccer") return null;
+    encodeURIComponent(q.replace(/ /g, "_")), 2200).then(data => {
+      const rows = (data && data.player || []).filter(r => r.strSport === "Soccer");
+      const row = rows.find(r => teamMatchScore(teamNorm(q),
+        {ar: r.strPlayer, latin: r.strPlayer, aliases: [], _forms: null}) >= 55) || null;
+      if(!row) return null;
       const posTxt = String(row.strPosition || "").toLowerCase();
       return {latin: row.strPlayer,
         nationality: TEAM_LIVE_NAT[row.strNationality] || row.strNationality,
@@ -11654,16 +11874,18 @@ function teamLiveFetch(query, onDone){
         birthYear: row.dateBorn ? Number(String(row.dateBorn).slice(0, 4)) : null};
     });
   const espn = teamLiveFetchJson(
-    "https://site.web.api.espn.com/apis/search/v2?query=" + encodeURIComponent(q) + "&limit=5", 1200)
+    "https://site.web.api.espn.com/apis/search/v2?query=" + encodeURIComponent(q) + "&limit=5", 2200)
     .then(data => {
       const grp = data && data.results && data.results.find(r => r.type === "player");
       const hits = (grp && grp.contents || []).filter(c => c.sport === "soccer" && c.uid);
-      const hit = hits.find(c => teamNorm(c.displayName) === key) || hits[0];
+      const hit = hits.find(c => teamNorm(c.displayName) === key) ||
+        hits.find(c => teamMatchScore(key,
+          {ar: c.displayName, latin: c.displayName, aliases: [], _forms: null}) >= 55) || null;
       if(!hit) return null;
       const athleteId = String(hit.uid).split("a:")[1];
       if(!athleteId) return null;
       return teamLiveFetchJson(
-        "https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/" + athleteId, 1200)
+        "https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/" + athleteId, 2200)
       .then(detail => {
         const a = detail && detail.athlete;
         if(!a) return null;
@@ -11717,6 +11939,7 @@ function teamSearch(query, limit, posKey, filters){
   scored = scored.filter(x => x.score >= floor);
   const rank = x => x.score +
     (posKey && x.p.positions.indexOf(posKey) >= 0 ? 6 : 0) +
+    Math.max(0, (x.p.ovr || 75) - 75) * 0.2 +
     (x.p.live ? -3 : 0);
   return scored
     .sort((a, b) => rank(b) - rank(a) || b.p.ovr - a.p.ovr)
@@ -11849,7 +12072,7 @@ function teamOnlineCreateMatch(names, settings){
     phase: "lobby", size: size, time: [0,15,20,30,60,90].indexOf(Number(st.time)) >= 0 ? Number(st.time) : 30,
     attrKey: attrKey, suggestions: st.suggestions !== false,
     filters: teamNormalizeFilters(st.filters),
-    formation: draftFormation(size).slice().reverse(), round: 0, qid: 0,
+    formation: teamFormation(size).slice().reverse(), round: 0, qid: 0,
     attr: null, cond: null, usedConds: [], lastKind: "", taken: [],
     picks: [], reveal: null, deadline: 0,
     players: [0, 1].map(i => ({
@@ -11995,12 +12218,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function tmPitch(playerIdx, previewSize, view){
     const p = previewSize ? null : (view ? view.players[playerIdx] : T.players[playerIdx]);
     const formation = previewSize
-      ? draftFormation(previewSize).slice().reverse()
+      ? teamFormation(previewSize).slice().reverse()
       : (view ? view.formation : T.formation);
     const attrKey = view ? (view.attr && view.attr.key) : (T.attr && T.attr.key);
     const roundNow = view ? view.round : T.round;
     /* الملعب من فوق لتحت: هجوم، صناعة، وسط، دفاع، والحارس تحت خالص */
-    const lines = ["fwd", "cam", "mid", "def", "gk"];
+    const lines = ["fwd", "mid", "def", "gk"];
     const slotOrder = {rw: 0, st: 1, wg: 1, lw: 2, cam: 0, mid: 0, dm: 0,
       rb: 0, cb: 1, def: 1, lb: 2, gk: 0};
     const rows = lines.map(line => {
@@ -12074,7 +12297,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const fltPlayable = teamFiltersPlayable(flt,
       T.setupAttr === "random" ? "speed" : T.setupAttr, T.setupSize,
       T.setupCount === 0 || T.setupCount === 1 ? 2 : T.setupCount);
-    const fltMinPos = ["gk","def","mid","cam","fwd"]
+    const fltMinPos = ["gk","def","mid","fwd"]
       .reduce((a, b) => fltCounts[a] <= fltCounts[b] ? a : b);
     const filterGroup = (key, title, cols) => `
         <div class="tm-filter-title">${title}</div>
@@ -12145,7 +12368,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت. الأعلى يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب بيتحسب لاعب وسط كمان، والجناح بيتحسب صانع ومهاجم.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت. الأعلى يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
@@ -12179,7 +12402,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function tmStartMatch(){
     const solo = T.setupCount === 1;
     T.matchFilters = teamNormalizeFilters(T.setupFilters);
-    T.formation = draftFormation(T.setupSize).slice().reverse();
+    T.formation = teamFormation(T.setupSize).slice().reverse();
     if(T.setupAttr === "saves" || T.setupAttr === "cleanSheets")
       T.formation = T.formation.map(() => ({key: "gk", label: "حارس مرمى", icon: "🧤"}));
     T.attr = T.setupAttr === "random"
