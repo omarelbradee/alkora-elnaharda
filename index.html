@@ -878,6 +878,16 @@ button.tg-row:active{background:rgba(0,200,83,.1)}
 .tg-reqs .tg-list{margin:8px 0 4px;background:rgba(0,0,0,.18)}
 .tg-reqs-empty{color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.8;padding:4px 2px 8px}
 .tg-reqs-out{color:var(--muted);font-size:.82rem;font-weight:900;margin:12px 2px 0}
+/* خانة ثابتة لصحابي اللي عندي، باينة دايمًا حتى لو فاضية */
+.tg-friends{margin:2px 0 14px;background:rgba(255,255,255,.045);border:1.5px solid rgba(255,255,255,.1);border-radius:22px;padding:14px 14px 10px}
+.tg-friends-head{display:flex;align-items:center;gap:9px}
+.tg-friends-title{flex:1;min-width:0;font-weight:900;font-size:1.12rem}
+.tg-friends-count{flex:0 0 auto;background:rgba(255,255,255,.12);color:var(--text);border-radius:999px;min-width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:900;padding:0 8px}
+.tg-friends-sub{color:var(--muted);font-size:.83rem;font-weight:700;line-height:1.7;margin:3px 0 6px}
+.tg-friends .tg-list{margin:8px 0 4px;background:rgba(0,0,0,.18)}
+.tg-friends-empty{color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.8;padding:4px 2px 8px}
+body.light .tg-friends{background:#fff;border-color:rgba(11,39,69,.12)}
+body.light .tg-friends .tg-list{background:rgba(11,39,69,.05)}
 body.light .tg-reqs{background:linear-gradient(160deg,rgba(0,200,83,.12),#fff)}
 body.light .tg-reqs.has-reqs{background:linear-gradient(160deg,rgba(255,193,7,.22),#fff)}
 body.light .tg-reqs .tg-list{background:rgba(11,39,69,.05)}
@@ -933,6 +943,32 @@ details.tg-fold .fold-body{padding:2px 0 14px}
 .tg-dm #acctDmMsgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 6px}
 .tg-dm .tg-games{flex:0 0 auto;padding:8px 14px 2px}
 .tg-dm .chat-send{position:static;flex:0 0 auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+/* الرد بالضغط المطوّل + الستيكرات */
+.tg-dm .chat-msg{-webkit-touch-callout:none;touch-action:pan-y}
+.tg-dm .chat-msg.pressing{transform:scale(.97);filter:brightness(1.25)}
+.chat-msg.flash{animation:tgMsgFlash 1.2s ease}
+@keyframes tgMsgFlash{0%,100%{box-shadow:0 2px 8px rgba(0,0,0,.18)}30%{box-shadow:0 0 0 3px var(--gold)}}
+.tg-quote{display:block;width:100%;box-sizing:border-box;text-align:start;background:rgba(0,0,0,.22);border:0;border-inline-start:4px solid var(--gold);border-radius:10px;padding:6px 9px;margin-bottom:6px;color:inherit;font-family:inherit;cursor:pointer}
+.tg-quote .q-who{display:block;font-size:.74rem;font-weight:900;color:var(--gold)}
+.chat-msg.me .tg-quote .q-who{color:#5b4300}
+.tg-quote .q-txt{display:block;font-size:.84rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-msg.sticker{background:none!important;box-shadow:none;padding:2px 4px 0}
+.chat-msg.sticker .sticker-big{font-size:4.6rem;line-height:1.15;text-align:center;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.chat-msg.sticker .when{float:none;display:block;text-align:end;margin:0}
+.tg-reply-bar{flex:0 0 auto;display:flex;align-items:center;gap:9px;margin:6px 14px 0;background:rgba(255,193,7,.13);border:1px solid rgba(255,193,7,.45);border-radius:14px;padding:8px 12px}
+.tg-reply-bar .grow{flex:1;min-width:0}
+.tg-reply-bar .r-who{font-size:.76rem;font-weight:900;color:var(--gold)}
+.tg-reply-bar .r-txt{font-size:.88rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-reply-bar button{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--text);cursor:pointer;font-family:inherit}
+.tg-stickers{flex:0 0 auto;margin:6px 14px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px}
+.tg-stickers[hidden]{display:none}
+.tg-stickers h4{font-size:.86rem;font-weight:900;color:var(--muted);margin:2px 4px 8px}
+.tg-sticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.tg-sticker-grid button{background:none;border:0;border-radius:14px;padding:7px 2px 4px;cursor:pointer;font-family:inherit;color:var(--muted);font-size:.66rem;font-weight:800;line-height:1.3}
+.tg-sticker-grid button:active{background:rgba(0,200,83,.18);transform:scale(.94)}
+.tg-sticker-grid .st-emoji{display:block;font-size:2.15rem;line-height:1.2}
+.tg-dm .chat-send .sticker-btn{background:rgba(255,255,255,.09);color:var(--text);box-shadow:none;font-size:1.3rem}
+body.light .tg-stickers{background:#fff;border-color:rgba(11,39,69,.1)}
 .tg-remove{display:block;margin:2px 0 0;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:700;font-size:.88rem;cursor:pointer;padding:6px 2px;text-align:start}
 .tg-remove:active{color:#ff8a8f}
 body.light .tg-dm-menu{background:#fff;border-color:rgba(11,39,69,.12)}
@@ -1385,7 +1421,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v111</div>
+      <div class="set-note">الإصدار v113</div>
     </div>
   </aside>
 </div>
@@ -9336,14 +9372,15 @@ const TEAM_ATTRS = [
   {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026", icon: "🛡️", group: "season", unit: " كلين شيت", gkOnly: true},
   {key: "height", label: "الأطول يكسب (الطول)", icon: "📏", group: "body", unit: " سم"},
   {key: "heightLow", label: "الأقصر يكسب (الطول)", icon: "🤏", group: "body", unit: " سم", lower: true},
-  {key: "ageOld", label: "الأكبر سنًا يكسب (سنة الميلاد)", icon: "👴", group: "body", lower: true}
+  {key: "ageOld", label: "الأكبر سنًا يكسب (سنة الميلاد)", icon: "👴", group: "body", lower: true},
+  {key: "ageYoung", label: "الأصغر سنًا يكسب (سنة الميلاد)", icon: "🧒", group: "body"}
 ];
 const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
 /* تحديات موثقة بس (طول/وزن/سن من كروت FIFA/EA FC): اللي مالوش رقم موثق
    قيمته null وبره التحدي خالص — ممنوع أي رقم تقديري. */
-const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld"];
+const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld", "ageYoung"];
 function teamIsDocumentedAttr(attrKey){ return TEAM_DOCUMENTED_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -12251,7 +12288,7 @@ function teamBuildPlayers(raw){
     const attrs = {};
     /* قدرات: تقييم + إزاحة مركز فقط، من غير هاش عشوائي */
     TEAM_ATTRS.forEach(a => {
-      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ageOld","ovr"].indexOf(a.key) >= 0) return;
+      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ageOld","ageYoung","ovr"].indexOf(a.key) >= 0) return;
       const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
       attrs[a.key] = Math.max(40, Math.min(99, r[10] + off));
     });
@@ -12277,6 +12314,7 @@ function teamBuildPlayers(raw){
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
     /* الأكبر سنًا: سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي */
     attrs.ageOld = birthKnown;
+    attrs.ageYoung = birthKnown;
     const birthYear = birthKnown || (r[6] ? 1975 : 1997);
     const flags = {};
     Object.keys(TEAM_FLAGS).forEach(k => { flags[k] = TEAM_FLAGS[k].indexOf(r[1]) >= 0; });
@@ -12708,6 +12746,7 @@ function teamLiveAdd(d, fromCache){
   teamApplyEaRatings(attrs, primary, d.latin, 78);
   attrs.height = null; attrs.heightLow = null;
   attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
+  attrs.ageYoung = attrs.ageOld;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
     primary: primary, nationality: pNat, league: d.league || "other",
@@ -17244,7 +17283,9 @@ async function chJoin(code,preferredBroker){
   }
   if(!ok){ chHomeStatus("مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وجرّب تاني."); return; }
   CH.joined=true;
+  /* وانت جوه الأوضة هي بس اللي باينة — مفيش شات قديم فوقها ولا تحتها */
   $id("chatHome").hidden=true; $id("chatRoom").hidden=false;
+  var ah=$id("acctHome"); if(ah) ah.hidden=true;
   $id("chatRoomCode").textContent=CH.code;
   $id("chatMsgs").innerHTML="";
   chStatus("الأوضة جاهزة — ابعت اللينك لصاحبك ويدخل يكلمك 💬");
@@ -17256,6 +17297,7 @@ async function chJoin(code,preferredBroker){
 }
 function chLeave(silent){
   CH.gen++;
+  var wasJoined=CH.joined;
   if(CH.heartbeat) clearInterval(CH.heartbeat);
   if(CH.client){
     try{ chPublish("bye",{}); }catch(e){}
@@ -17263,15 +17305,37 @@ function chLeave(silent){
     try{ CH.client.end(true); }catch(e){}
     CH.client=null;
   }
-  CH.joined=false; CH.people={};
+  CH.joined=false; CH.people={}; CH.code=""; CH.unread=0;
+  if(window.grintaUpdateChatBadge) window.grintaUpdateChatBadge("room",0);
   $id("chatRoom").hidden=true; $id("chatHome").hidden=false;
+  var ah2=$id("acctHome"); if(ah2) ah2.hidden=false;
+  var msgsEl=$id("chatMsgs"); if(msgsEl) msgsEl.innerHTML="";
+  var codeEl=$id("chatRoomCode"); if(codeEl) codeEl.textContent="";
+  /* خرجت من الأوضة = ترجع لصفحة الشات الرئيسية، الأوضة القديمة ما تظهرش تاني */
+  if(wasJoined&&window.grintaAccountShowHome) window.grintaAccountShowHome();
   if(!silent) chHomeStatus("خرجت من الأوضة.");
   try{ history.replaceState(history.state,"",location.pathname); }catch(e){}
 }
-window.openGrintaChat=function(){ openDrawer("chatDrawer");
+window.openGrintaChat=function(){
+  openDrawer("chatDrawer");
+  try{ if(window.GrintaLoadMqtt) window.GrintaLoadMqtt().catch(function(){}); }catch(e){}
   /* بنصفر غير المقروء بتاع أوضة الكود بس، رسايل الصحاب بتفضل في البادج لحد ما تفتح المحادثة */
   CH.unread=0; window.grintaUpdateChatBadge("room",0);
-  if(window.grintaAccountOpened) window.grintaAccountOpened(); };
+  var keepView=!!window.__grintaChatKeepView; window.__grintaChatKeepView=false;
+  if(CH.joined){
+    /* لسه جوه الأوضة وما خرجتش: هي اللي تفتح، لوحدها */
+    $id("chatHome").hidden=true; $id("chatRoom").hidden=false;
+    var ah=$id("acctHome"); if(ah) ah.hidden=true;
+    return;
+  }
+  /* مش جوه أي أوضة: صفحة الشات الرئيسية على طول، مش محادثة/أوضة قديمة.
+     الاستثناء الوحيد: دوسة إشعار رسالة/طلب صداقة بتفتح قصدها على طول. */
+  $id("chatRoom").hidden=true; $id("chatHome").hidden=false;
+  var ah3=$id("acctHome"); if(ah3) ah3.hidden=false;
+  if(keepView){ if(window.grintaAccountOpened) window.grintaAccountOpened(); }
+  else if(window.grintaAccountShowHome) window.grintaAccountShowHome();
+  else if(window.grintaAccountOpened) window.grintaAccountOpened();
+};
 
 $id("chatClose").onclick=function(){ closeDrawer("chatDrawer"); };
 document.querySelector("[data-close-chat]").onclick=function(){ closeDrawer("chatDrawer"); };
@@ -17419,6 +17483,13 @@ var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, sho
 var formDraft={}, formFocus=null; /* اللي اتكتب مبيتمسحش لو الشاشة اترسمت تاني */
 var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","upPass2","acctNewPass","acctEditName","acctAddId","acctDmInput","acctSearch"];
 var renderPending=false; /* تحديث خلفي وصل وانت بتكتب: يتأجل لحد ما تخلص، عشان إعادة الرسم بتقفل الكيبورد في أندرويد */
+var replyDraft=null; /* {fid,mid,name,text} الرد اللي بيتحضر بالضغط المطوّل */
+var showStickers=false;
+/* ستيكرات مشهورة: إيموجي كبير بتعبير معروف، من غير صور خارجية */
+var STICKERS=[["😂","ضحك"],["🤣","موت ضحك"],["❤️","حب"],["🔥","نار"],["👏","برافو"],["😍","عشق"],
+["😎","كول"],["🤔","بيفكر"],["😱","صدمة"],["😭","عياط"],["🙏","يا رب"],["💪","قوة"],
+["⚽","كورة"],["🏆","كاس"],["👑","ملك"],["🐐","الأعظم"],["🎉","احتفال"],["🥳","هيصة"],
+["😴","نعسان"],["🤯","انفجار"],["👍","تمام"],["👎","لأ"],["🫡","تمام يا فندم"],["💯","مية مية"]];
 function typingInBox(box){var a=document.activeElement;
   return !!(box&&a&&box.contains(a)&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&!a.disabled);}
 function renderBackground(){if(typingInBox($("acctHome"))){renderPending=true;return;}render();}
@@ -17512,6 +17583,7 @@ var lastMsgAlertAt=0;
 function openChatFromToast(fid,toRequests){
   if(fid)view={kind:"dm",friendId:fid};else view={kind:"home",friendId:""};
   var drawer=$("chatDrawer"),btn=document.querySelector('.bottom-nav [data-tab="chat"]');
+  window.__grintaChatKeepView=true; /* دوسة إشعار: افتح قصدها مش الصفحة الرئيسية */
   if(drawer&&drawer.hidden&&btn)btn.click();
   else if(window.openGrintaChat)window.openGrintaChat();
   render();
@@ -17952,7 +18024,8 @@ function resendQueued(){
     (dms[f.id]||[]).forEach(function(m){
       if(m.mine&&m.status==="queued"&&m.mid){
         var sent=sendEvent(f.id,m.invite?"game-invite":"dm",
-          {mid:m.mid,text:m.text,game:m.game||"",code:m.code||""});
+          {mid:m.mid,text:m.text,game:m.game||"",code:m.code||"",
+           sticker:m.sticker||"",reply:m.reply||null});
         if(sent)m.status="sent";
       }
     });
@@ -17968,13 +18041,14 @@ function subscribeFriends(c){
   });
   if(topics.length)try{c.subscribe(topics,{qos:1});}catch(e){}
 }
+var connectTimersStarted=false;
 function connect(){
   if(!me||clients.length)return;
   loadMqtt().then(function(lib){
     BROKERS.forEach(function(url,idx){
       var c;
       try{c=lib.connect(url,{clientId:"grinta-acct-"+me.id+"-"+idx+"-"+Math.random().toString(36).slice(2,8),
-        clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:3000,protocolVersion:4,
+        clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:1500,protocolVersion:4,
         will:{topic:presenceTopic(me.id),payload:"",qos:1,retain:true}});}catch(e){return;}
       clients.push(c);
       c.on("connect",function(){
@@ -17988,9 +18062,22 @@ function connect(){
       c.on("close",function(){connected=Math.max(0,connected-1);renderBackground();});
       c.on("error",function(){});
     });
-    setInterval(function(){publishPresence();renderPresenceDots();},20000);
-    setInterval(function(){flushOutbox(false);},30000);
+    if(!connectTimersStarted){connectTimersStarted=true;
+      setInterval(function(){publishPresence();renderPresenceDots();},20000);
+      setInterval(function(){flushOutbox(false);},30000);}
   }).catch(function(){status="مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وافتح التطبيق تاني.";renderBackground();});
+}
+/* التأخير كان بييجي من اتصال واقع مستني دوره: أول ما تفتح الشات أو النت
+   يرجع أو التطبيق يرجع للواجهة، بنصحّي الاتصال ونبعت اللي مستني على طول */
+function chatWake(){
+  if(!me)return;
+  if(!clients.length){connect();return;}
+  var anyConnected=false;
+  clients.forEach(function(c){
+    if(c&&c.connected)anyConnected=true;
+    else if(c&&typeof c.reconnect==="function"){try{c.reconnect();}catch(e){}}
+  });
+  if(anyConnected){publishPresence();resendQueued();flushOutbox(true);}
 }
 function clearRetained(fromId,topic){
   /* نمسح الحدث المحفوظ بعد ما استلمناه عشان ميجيش تاني كل فتح */
@@ -18145,7 +18232,11 @@ function onMessage(topic,payload){
     }else learnFriend(from,fromName,fromUser,fromReg);
     if(data.type==="game-invite"&&Date.now()-(data.at||0)>2*3600*1000){clearRetained(from,topic);persist();return;}
     var added=addDm(from,{mine:false,mid:data.mid,text:String(data.text||"").slice(0,500),at:data.at||Date.now(),
-      game:data.game||"",code:data.code||"",invite:data.type==="game-invite"});
+      game:data.game||"",code:data.code||"",invite:data.type==="game-invite",
+      sticker:String(data.sticker||"").slice(0,16),
+      reply:(data.reply&&data.reply.mid)?{mid:String(data.reply.mid).slice(0,80),
+        name:String(data.reply.name||"").slice(0,20),
+        text:String(data.reply.text||"").slice(0,160)}:null});
     if(added){
       var looking=view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden&&!document.hidden;
       var stored=(dms[from]||[]).filter(function(m){return m.mid===data.mid;})[0];
@@ -18156,12 +18247,25 @@ function onMessage(topic,payload){
     }
     if(added&&!(view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden)){
       unread[from]=(unread[from]||0)+1;
-      msgAlert(from,fromName,data.text,data.type==="game-invite");
+      msgAlert(from,fromName,data.sticker?("🏷️ ستيكر "+data.sticker):data.text,data.type==="game-invite");
       badge(true);
     }
     clearRetained(from,topic);
   }
-  persist();badge();renderBackground();
+  persist();badge();
+  /* وانت فاتح المحادثة وبتكتب، الرسالة الجديدة وعلامات ✓✓ بيظهروا في
+     مكانهم على طول من غير إعادة رسم تقفل الكيبورد — التأجيل الكامل كان
+     بيخلي الرسالة تبان متأخرة لحد ما تطلع من خانة الكتابة */
+  if(view.kind==="dm"&&typingInBox($("acctHome"))&&!$("chatDrawer").hidden){
+    if((data.type==="dm"||data.type==="game-invite")&&from===view.friendId){
+      var storedMsg=(dms[from]||[]).filter(function(m){return m.mid===data.mid;})[0];
+      if(storedMsg&&appendDmBubble(from,storedMsg))return;
+    }
+    if((data.type==="dm-delivered"||data.type==="dm-seen")&&from===view.friendId){
+      updateDmTicks(from);return;
+    }
+  }
+  renderBackground();
 }
 /* ---------- UI ---------- */
 function timeStr(at){try{return new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(new Date(at));}catch(e){return "";}}
@@ -18290,18 +18394,48 @@ function render(){
     }).join("")+'</div>';
   }
   html+='</section>';
+  /* خانة معينة لصحابي اللي عندي: باينة دايمًا بعددها حتى لو فاضية،
+     والمتصلين الأول — دوس على أي صاحب يفتح محادثته على طول */
+  var friendsSorted=friends.slice().sort(function(a,b){
+    var oa=(isOnline(a.id)||isInChat(a.id))?0:1,ob=(isOnline(b.id)||isInChat(b.id))?0:1;
+    return (oa-ob)||String(a.name).localeCompare(String(b.name),"ar");
+  });
+  var onlineCount=friends.filter(function(f){return isOnline(f.id)||isInChat(f.id);}).length;
+  html+='<section class="tg-friends" id="acctFriends" aria-label="صحابي">'+
+    '<div class="tg-friends-head"><div class="tg-friends-title">👥 صحابي</div>'+
+    '<span class="tg-friends-count" aria-label="عدد صحابك">'+friends.length+'</span></div>'+
+    '<div class="tg-friends-sub">'+(friends.length
+      ?(onlineCount?onlineCount+" منهم متصل دلوقتي 🟢 — ":"")+"دوس على صاحبك وكلمه على طول"
+      :"صحابك اللي تقبلهم أو يقبلوك هيظهروا هنا على طول")+'</div>';
+  if(friends.length){
+    html+='<div class="tg-list">'+friendsSorted.map(function(f){
+      var un=unread[f.id]||0;
+      var st=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
+        :isOnline(f.id)?"🟢 متصل دلوقتي":"مش متصل دلوقتي";
+      return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+esc(String(f.name).toLowerCase())+'">'+
+        avaHtml(f.name,f.id)+
+        '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
+        '<div class="tg-preview" data-presence-txt="'+f.id+'">'+st+'</div></span>'+
+        (un?'<span class="tg-side"><span class="tg-unread">'+un+'</span></span>':"")+'</button>';
+    }).join("")+'</div>';
+  }else{
+    html+='<div class="tg-friends-empty">لسه مفيش صحاب هنا 👥 ضيف صاحبك باليوزرنيم أو الـID تحت 👇</div>';
+  }
+  html+='</section>';
   if(friends.length>1)
     html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
   html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
     '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
     '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Your Name) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
-  html+='<div class="tg-sec">💬 المحادثات'+(friends.length?' ('+friends.length+')':"")+'</div><div class="tg-list" id="acctFriendList">';
-  if(!friends.length)
-    html+='<div class="tg-empty"><span class="big">👥</span>لسه مفيش صحاب هنا<br>ضيف صاحبك باليوزرنيم أو الـID بتاعه فوق 👆</div>';
-  html+=sorted.map(function(f){
+  var convs=sorted.filter(function(f){
+    return (dms[f.id]&&dms[f.id].length)||unread[f.id]||isInChat(f.id);});
+  html+='<div class="tg-sec">💬 المحادثات'+(convs.length?' ('+convs.length+')':"")+'</div><div class="tg-list" id="acctFriendList">';
+  if(!convs.length)
+    html+='<div class="tg-empty"><span class="big">💬</span>لسه مفيش محادثات<br>اختار صاحب من خانة «صحابي» فوق وابدأ الكلام 👆</div>';
+  html+=convs.map(function(f){
     var last=(dms[f.id]||[]).slice(-1)[0],un=unread[f.id]||0;
     var preview=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
-      :last?((last.mine?"انت: ":"")+last.text)
+      :last?((last.mine?"انت: ":"")+dmMsgPreview(last))
       :(isOnline(f.id)?"متصل دلوقتي":"ابدأ الكلام معاه 👋");
     return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+esc(String(f.name).toLowerCase())+'">'+
       avaHtml(f.name,f.id)+
@@ -18495,6 +18629,125 @@ function render(){
     srch.addEventListener("input",applySearch);applySearch();
   }
 }
+
+/* فقاعة رسالة واحدة: نص/ستيكر/رد على رسالة — بتترسم في القائمة
+   وبتتزود في مكانها لما رسالة توصل وانت بتكتب، من غير إعادة رسم */
+function dmMsgPreview(m){
+  if(!m)return "";
+  if(m.sticker)return "🏷️ ستيكر "+m.sticker;
+  return String(m.text||"");
+}
+function dmBubbleHtml(m){
+  var btn="";
+  if(m.invite&&m.game&&m.code&&GAMES[m.game]){
+    btn='<button class="acct-invite" data-join-game="'+m.game+'" data-join-code="'+m.code+'" data-host="'+(m.mine?"1":"")+'">'+
+      (m.mine?"🏠 ادخل الأوضة واستنى صاحبك":"🎮 العب دلوقتي")+'</button>';
+  }
+  var quote="";
+  if(m.reply&&m.reply.mid){
+    quote='<button class="tg-quote" data-quote-mid="'+esc(m.reply.mid)+'" aria-label="الرسالة اللي بيرد عليها">'+
+      '<span class="q-who">↩️ '+esc(m.reply.name||"")+'</span>'+
+      '<span class="q-txt">'+esc(m.reply.text||"")+'</span></button>';
+  }
+  var body=m.sticker
+    ?'<div class="sticker-big" role="img" aria-label="ستيكر">'+esc(m.sticker)+'</div>'
+    :'<div>'+esc(m.text)+'</div>';
+  return '<div class="chat-msg'+(m.mine?" me":"")+(m.sticker?" sticker":"")+'"'+
+    (m.mid?' data-mid="'+esc(m.mid)+'"':"")+'>'+quote+body+btn+
+    '<span class="when">'+timeStr(m.at)+ticksHtml(m)+'</span></div>';
+}
+function appendDmBubble(fid,m){
+  var box=$("acctDmMsgs");
+  if(!box||view.kind!=="dm"||view.friendId!==fid)return false;
+  if(m.mid&&box.querySelector('[data-mid="'+CSS.escape(m.mid)+'"]'))return true;
+  var sys=box.querySelector(".chat-msg.sys");if(sys)sys.remove();
+  var nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<160;
+  box.insertAdjacentHTML("beforeend",dmBubbleHtml(m));
+  if(nearBottom||m.mine)box.scrollTop=box.scrollHeight;
+  return true;
+}
+function updateDmTicks(fid){
+  var box=$("acctDmMsgs");if(!box)return;
+  (dms[fid]||[]).forEach(function(m){
+    if(!m.mine||!m.mid)return;
+    var el=box.querySelector('[data-mid="'+CSS.escape(m.mid)+'"] .when');
+    if(el)el.innerHTML=timeStr(m.at)+ticksHtml(m);
+  });
+}
+function replyBarHtml(fid){
+  if(!replyDraft||replyDraft.fid!==fid)return "";
+  return '<div class="tg-reply-bar" id="acctReplyBar"><div class="grow">'+
+    '<div class="r-who">↩️ بترد على '+esc(replyDraft.name)+'</div>'+
+    '<div class="r-txt">'+esc(replyDraft.text)+'</div></div>'+
+    '<button id="acctReplyCancel" aria-label="إلغاء الرد">✕</button></div>';
+}
+function refreshReplyBar(fid){
+  var old=$("acctReplyBar");if(old)old.remove();
+  var html=replyBarHtml(fid);if(!html)return;
+  var send=document.querySelector(".tg-dm .chat-send");
+  if(send)send.insertAdjacentHTML("beforebegin",html);
+  var cancel=$("acctReplyCancel");
+  if(cancel)cancel.onclick=function(){replyDraft=null;refreshReplyBar(fid);
+    var inp=$("acctDmInput");if(inp)inp.focus();};
+}
+var lastReplyAt=0,lastReplyMid="";
+function startReply(fid,m){
+  if(!m||!m.mid)return;
+  if(lastReplyMid===m.mid&&Date.now()-lastReplyAt<1000)return;
+  lastReplyAt=Date.now();lastReplyMid=m.mid;
+  var f=friendById(fid);
+  replyDraft={fid:fid,mid:m.mid,name:m.mine?(me?me.name:"انت"):(f?f.name:"صاحبك"),
+    text:dmMsgPreview(m).slice(0,160)};
+  refreshReplyBar(fid);
+  try{if(navigator.vibrate)navigator.vibrate(35);}catch(e){}
+  var inp=$("acctDmInput");if(inp)inp.focus();
+}
+function bindDmGestures(box,f){
+  var list=$("acctDmMsgs");if(!list)return;
+  var timer=null,startX=0,startY=0,pressEl=null;
+  function cancelPress(){
+    if(timer){clearTimeout(timer);timer=null;}
+    if(pressEl){pressEl.classList.remove("pressing");pressEl=null;}
+  }
+  list.addEventListener("pointerdown",function(e){
+    if(e.target.closest("button"))return;
+    var el=e.target.closest(".chat-msg[data-mid]");if(!el)return;
+    cancelPress();pressEl=el;startX=e.clientX;startY=e.clientY;
+    el.classList.add("pressing");
+    timer=setTimeout(function(){
+      var mid=el.getAttribute("data-mid");
+      var m=(dms[f.id]||[]).filter(function(x){return x.mid===mid;})[0];
+      cancelPress();startReply(f.id,m);
+    },480);
+  });
+  list.addEventListener("pointermove",function(e){
+    if(timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancelPress();
+  });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+    list.addEventListener(ev,cancelPress);});
+  list.addEventListener("contextmenu",function(e){
+    var el=e.target.closest(".chat-msg[data-mid]");if(!el)return;
+    e.preventDefault();cancelPress();
+    var mid=el.getAttribute("data-mid");
+    var m=(dms[f.id]||[]).filter(function(x){return x.mid===mid;})[0];
+    startReply(f.id,m);
+  });
+  list.addEventListener("click",function(e){
+    var q=e.target.closest("[data-quote-mid]");
+    if(q){
+      var target=list.querySelector('[data-mid="'+CSS.escape(q.getAttribute("data-quote-mid"))+'"]');
+      if(target){target.scrollIntoView({behavior:"smooth",block:"center"});
+        target.classList.remove("flash");void target.offsetWidth;target.classList.add("flash");}
+      return;
+    }
+    var j=e.target.closest("[data-join-game]");
+    if(j&&GAMES[j.getAttribute("data-join-game")]){
+      var game=j.getAttribute("data-join-game"),code=j.getAttribute("data-join-code");
+      var host=j.getAttribute("data-host")==="1";
+      location.href=location.pathname+"?"+GAMES[game].param+"="+code+(host?"&host=1":"");
+    }
+  });
+}
 function renderDm(box){
   var f=friendById(view.friendId);
   if(!f){view={kind:"home",friendId:""};render();return;}
@@ -18502,15 +18755,7 @@ function renderDm(box){
   if(!$("chatDrawer").hidden&&!document.hidden){
     unread[f.id]=0;markSeenInDm(f.id);enterInChat(f.id);persist();badge();
   }
-  var msgs=(dms[f.id]||[]).map(function(m){
-    var btn="";
-    if(m.invite&&m.game&&m.code&&GAMES[m.game]){
-      btn='<button class="acct-invite" data-join-game="'+m.game+'" data-join-code="'+m.code+'" data-host="'+(m.mine?"1":"")+'">'+
-        (m.mine?"🏠 ادخل الأوضة واستنى صاحبك":"🎮 العب دلوقتي")+'</button>';
-    }
-    return '<div class="chat-msg'+(m.mine?" me":"")+'"><div>'+esc(m.text)+'</div>'+btn+
-      '<span class="when">'+timeStr(m.at)+ticksHtml(m)+'</span></div>';
-  }).join("");
+  var msgs=(dms[f.id]||[]).map(dmBubbleHtml).join("");
   box.innerHTML='<div class="tg-dm"><div class="tg-dm-head"><button class="tg-back" id="acctBack" aria-label="رجوع لصحابي">→</button>'+
     avaHtml(f.name,f.id,true)+
     '<div class="grow"><div class="tg-dm-name">'+esc(f.name)+'</div>'+
@@ -18528,7 +18773,13 @@ function renderDm(box){
     '<div class="tg-games">'+
     Object.keys(GAMES).map(function(k){return '<button data-invite-game="'+k+'">🎮 '+GAMES[k].label.replace(/^\S+\s/,"")+'</button>';}).join("")+
     '</div>'+
-    '<div class="chat-send"><input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">'+
+    replyBarHtml(f.id)+
+    '<div class="tg-stickers" id="acctStickers"'+(showStickers?"":" hidden")+'><h4>🏷️ ستيكرات مشهورة — دوس وابعت على طول</h4>'+
+    '<div class="tg-sticker-grid">'+STICKERS.map(function(st){
+      return '<button data-sticker="'+st[0]+'" aria-label="ستيكر '+st[1]+'"><span class="st-emoji">'+st[0]+'</span>'+st[1]+'</button>';
+    }).join("")+'</div></div>'+
+    '<div class="chat-send"><button class="sticker-btn" id="acctStickerBtn" aria-label="الستيكرات" aria-expanded="'+(showStickers?"true":"false")+'">😂</button>'+
+    '<input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة… (دوس مطوّل على رسالة للرد عليها)">'+
     '<button id="acctDmSend" aria-label="ابعت">➤</button></div></div>';
   var dmMsgs=$("acctDmMsgs");if(dmMsgs)dmMsgs.scrollTop=dmMsgs.scrollHeight;
   $("acctDmGear").onclick=function(e){
@@ -18542,31 +18793,59 @@ function renderDm(box){
       menu.hidden=true;$("acctDmGear").setAttribute("aria-expanded","false");
     }
   });
-  $("acctBack").onclick=function(){leaveInChat(false);view={kind:"home",friendId:""};render();};
+  $("acctBack").onclick=function(){leaveInChat(false);replyDraft=null;showStickers=false;
+    view={kind:"home",friendId:""};render();};
+  bindDmGestures(box,f);
+  refreshReplyBar(f.id);
   function sendDm(){
     var inp=$("acctDmInput"),text=inp.value.trim();if(!text)return;
-    inp.value="";
+    inp.value="";delete formDraft.acctDmInput;
     var mid=makeMid();
-    var sent=sendEvent(f.id,"dm",{mid:mid,text:text.slice(0,500)});
-    addDm(f.id,{mine:true,mid:mid,text:text,at:Date.now(),status:sent?"sent":"queued"});
-    persist();render();
+    var reply=(replyDraft&&replyDraft.fid===f.id)
+      ?{mid:replyDraft.mid,name:replyDraft.name,text:replyDraft.text}:null;
+    replyDraft=null;refreshReplyBar(f.id);
+    var sent=sendEvent(f.id,"dm",{mid:mid,text:text.slice(0,500),reply:reply});
+    var msg={mine:true,mid:mid,text:text,at:Date.now(),reply:reply,
+      status:sent?"sent":"queued"};
+    addDm(f.id,msg);persist();
+    if(!appendDmBubble(f.id,msg))render();
+    inp.focus();
     if(!sent)toast2("⏳ الرسالة هتوصل","لما الاتصال يرجع وصاحبك يفتح التطبيق");
   }
+  function sendSticker(emoji){
+    var mid=makeMid();
+    var reply=(replyDraft&&replyDraft.fid===f.id)
+      ?{mid:replyDraft.mid,name:replyDraft.name,text:replyDraft.text}:null;
+    replyDraft=null;refreshReplyBar(f.id);
+    showStickers=false;
+    var panel=$("acctStickers");if(panel)panel.hidden=true;
+    var sbtn=$("acctStickerBtn");if(sbtn)sbtn.setAttribute("aria-expanded","false");
+    /* text هو الإيموجي نفسه عشان النسخ القديمة تشوفه، وsticker بيخليه كبير هنا */
+    var sent=sendEvent(f.id,"dm",{mid:mid,text:emoji,sticker:emoji,reply:reply});
+    var msg={mine:true,mid:mid,text:emoji,sticker:emoji,at:Date.now(),reply:reply,
+      status:sent?"sent":"queued"};
+    addDm(f.id,msg);persist();
+    if(!appendDmBubble(f.id,msg))render();
+    if(!sent)toast2("⏳ الستيكر هيوصل","لما الاتصال يرجع وصاحبك يفتح التطبيق");
+  }
+  $("acctStickerBtn").onclick=function(){
+    showStickers=!showStickers;
+    var panel=$("acctStickers");if(panel)panel.hidden=!showStickers;
+    this.setAttribute("aria-expanded",showStickers?"true":"false");
+  };
+  box.querySelectorAll("[data-sticker]").forEach(function(b){
+    b.onclick=function(){sendSticker(b.getAttribute("data-sticker"));};});
   $("acctDmSend").onclick=sendDm;
   $("acctDmInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendDm();});
   box.querySelectorAll("[data-invite-game]").forEach(function(b){b.onclick=function(){
     var game=b.getAttribute("data-invite-game"),code=makeId(),mid=makeMid();
     var text="🎮 تعالى نلعب "+GAMES[game].label+" أونلاين!";
     var sentInv=sendEvent(f.id,"game-invite",{mid:mid,text:text,game:game,code:code});
-    addDm(f.id,{mine:true,mid:mid,text:text,at:Date.now(),game:game,code:code,invite:true,
-      status:sentInv?"sent":"queued"});
-    persist();render();
+    var invMsg={mine:true,mid:mid,text:text,at:Date.now(),game:game,code:code,invite:true,
+      status:sentInv?"sent":"queued"};
+    addDm(f.id,invMsg);persist();
+    if(!appendDmBubble(f.id,invMsg))render();
     toast2("🎮 الدعوة اتبعتت","دوس «ادخل الأوضة» واستنى صاحبك يقبل");
-  };});
-  box.querySelectorAll("[data-join-game]").forEach(function(b){b.onclick=function(){
-    var game=b.getAttribute("data-join-game"),code=b.getAttribute("data-join-code");
-    var host=b.getAttribute("data-host")==="1";
-    location.href=location.pathname+"?"+GAMES[game].param+"="+code+(host?"&host=1":"");
   };});
   $("acctRemoveFriend").onclick=function(){
     if(!confirm("متأكد إنك عايز تشيل "+f.name+" من صحابك؟\nالرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد."))return;
@@ -18612,13 +18891,21 @@ setInterval(function(){
 },15000);
 normalizeReqs();
 try{
-  window.addEventListener("online",function(){flushOutbox(true);});
+  window.addEventListener("online",function(){chatWake();});
   document.addEventListener("visibilitychange",function(){
-    if(!document.hidden)flushOutbox(true);});
+    if(!document.hidden)chatWake();});
 }catch(e){}
 badge();render();
 /* فتح درج الشات وانت واقف على محادثة: نرسمها عشان غير المقروء يتصفر وانت شايفها */
-window.grintaAccountOpened=function(){if(view.kind==="dm")render();};
+window.grintaAccountOpened=function(){chatWake();if(view.kind==="dm")render();};
+/* فتح الشات العادي = الصفحة الرئيسية دايمًا، مش محادثة قديمة */
+window.grintaAccountShowHome=function(){
+  leaveInChat(false);replyDraft=null;showStickers=false;
+  view={kind:"home",friendId:""};
+  chatWake();render();
+  var panel=$("chatDrawer")&&$("chatDrawer").querySelector(".drawer-panel");
+  if(panel)panel.scrollTop=0;
+};
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
   _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
     register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,lookupUsername:lookupUsername,
@@ -18631,6 +18918,10 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     sendReliable:sendReliable,flushOutbox:flushOutbox,normalizeReqs:normalizeReqs,
     killReqMids:killReqMids,isDeadReq:isDeadReq,dropOutbox:dropOutbox,
     outbox:function(){return outbox;},
+    dmBubbleHtml:dmBubbleHtml,dmMsgPreview:dmMsgPreview,STICKERS:STICKERS,
+    startReply:startReply,chatWake:chatWake,
+    replyDraft:function(){return replyDraft;},
+    view:function(){return view;},
     state:function(){return {me:me,friends:friends,reqs:reqs,dms:dms,unread:unread};}}};
 })();
 </script>
