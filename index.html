@@ -1148,6 +1148,37 @@ body:has(.modal-back:not([hidden]),.gq-overlay:not([hidden]),.drawer:not([hidden
 .news-q{margin-top:8px;background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.35);padding:8px 10px;border-radius:10px;font-weight:700;line-height:1.6}
 .news-explain{opacity:.94;line-height:1.75}
 .news-keypoints{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;margin:12px 0;line-height:1.8}
+/* تعليقات الـFeed */
+.fc-sec{margin:16px 0;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px;padding:14px}
+.fc-title{font-weight:900;font-size:1.1rem}
+.fc-status{color:var(--muted);font-size:.85rem;font-weight:700;margin-top:4px}
+.fc-list{display:grid;gap:12px;margin:12px 0;max-height:46svh;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:2px}
+.fc-empty{color:var(--muted);font-weight:700;line-height:1.7}
+.fc-item{display:flex;gap:10px;align-items:flex-start}
+.fc-ava{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.05rem}
+.fc-main{flex:1;min-width:0;background:rgba(255,255,255,.05);border-radius:14px;padding:9px 12px}
+.fc-item.own .fc-main{border:1px solid rgba(0,200,83,.45)}
+.fc-head{font-size:.9rem}
+.fc-user{color:var(--muted);font-size:.8rem}
+.fc-badge{background:rgba(0,200,83,.16);color:var(--green2);border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:900}
+.fc-time{color:var(--muted);font-size:.78rem;font-weight:700}
+.fc-del{background:none;border:0;cursor:pointer;font-size:.9rem;padding:2px 4px}
+.fc-text{line-height:1.75;overflow-wrap:break-word;margin-top:2px}
+.fc-composer{display:grid;gap:8px}
+.fc-as{font-weight:700;color:var(--muted);font-size:.9rem}
+.fc-name,.fc-textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1.5px solid transparent;border-radius:14px;padding:12px 14px;color:var(--text);font:inherit;outline:none;resize:vertical}
+.fc-name:focus,.fc-textarea:focus{border-color:var(--green)}
+.fc-row{display:flex;align-items:center;gap:10px}
+.fc-note{flex:1;color:var(--muted);font-size:.78rem;font-weight:700;line-height:1.6}
+.fc-send{background:var(--green);color:#04150a;border:0;border-radius:999px;padding:11px 22px;font:inherit;font-weight:900;cursor:pointer}
+.fc-send:disabled{opacity:.55;cursor:wait}
+.fc-err{background:rgba(230,57,70,.14);border:1px solid rgba(230,57,70,.5);color:#ffb3b8;border-radius:12px;padding:9px 12px;font-weight:800;font-size:.88rem}
+body.light .fc-sec{background:#fff}
+body.light .fc-main{background:rgba(11,39,69,.05)}
+body.light .fc-name,body.light .fc-textarea{background:rgba(11,39,69,.06)}
+body.light .fc-err{color:#b4232f}
+.news-act-comments{font-weight:900}
+
 /* strict bottom-nav isolation: hidden views must never leak (display:flex etc.) */
 [data-view][hidden],footer[data-view][hidden]{display:none!important}
 .bottom-nav button[aria-selected="true"]{background:var(--green);color:#04150a}
@@ -1546,7 +1577,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v132</div>
+      <div class="set-note">الإصدار v134</div>
     </div>
   </aside>
 </div>
@@ -4188,6 +4219,7 @@ function renderNews(){
       <div class="news-actions">
         <button type="button" class="news-act${newsSaved.has(newsKeyOf(x.a)) ? " on" : ""}" data-news-save="${x.i}">${newsSaved.has(newsKeyOf(x.a)) ? "🔖 محفوظ" : "🔖 احفظ"}</button>
         <button type="button" class="news-act" data-news-hide="${x.i}">🙈 مش مهتم</button>
+        <button type="button" class="news-act news-act-comments" data-news-comments="${x.i}">💬 التعليقات</button>
       </div>
       <div class="news-hint">👆 اضغط لقراءة الخبر كامل</div></div>
     </article>`;
@@ -4500,8 +4532,10 @@ function openNews(i){
       : `<p>${esc(a.headline)}</p>`}</div>` +
     (full.length < 220 ? `<p class="news-meta">ℹ️ ده كل النص اللي وصلنا في التغذية — الخبر الأصلي ملخص قصير، فعرضنا كل المتاح من غير ما نزود من عندنا.</p>` : "") +
     `<div class="news-q">${esc(a.question || newsQuestion(a))}</div>` +
+    `<div id="newsComments"></div>` +
     (related.length ? `<div class="news-keypoints"><strong>📰 أخبار قريبة</strong>${related.map(y=>`<div class="news-card" data-news="${y.i}" tabindex="0" role="button" style="margin-top:8px"><div class="news-body"><h3>${esc(y.x.headline)}</h3><div class="news-meta">🕐 ${esc(timeAgo(y.x.published))}</div></div></div>`).join("")}</div>` : "");
   $("newsModal").hidden = false;
+  if(window.GrintaFeedComments) window.GrintaFeedComments.open(a);
   $("newsModal").querySelector(".modal").scrollTop = 0;
   document.body.style.overflow = "hidden";
 }
@@ -4520,6 +4554,13 @@ document.addEventListener("click", e => {
       else newsHidden.add(k);
       persistNewsPrefs(); renderNews();
     }
+    return;
+  }
+  const commentsBtn = e.target.closest("[data-news-comments]");
+  if(commentsBtn){
+    e.stopPropagation();
+    openNews(Number(commentsBtn.dataset.newsComments));
+    if(window.GrintaFeedComments) window.GrintaFeedComments.scrollSoon();
     return;
   }
   const card = e.target.closest(".news-card[data-news]");
@@ -9710,15 +9751,10 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
 const TEAM_ATTRS = [
   {key: "speed", label: "السرعة", icon: "⚡", group: "skill"},
   {key: "shooting", label: "التسديد", icon: "🎯", group: "skill"},
-  {key: "finishing", label: "الإنهاء", icon: "🥅", group: "skill"},
   {key: "passing", label: "التمرير", icon: "🎩", group: "skill"},
-  {key: "passAcc", label: "دقة الباص %", icon: "🧭", group: "skill", unit: "%"},
   {key: "dribbling", label: "المراوغة", icon: "🌀", group: "skill"},
   {key: "defense", label: "الدفاع", icon: "🧱", group: "skill"},
-  {key: "tackles", label: "الافتكاك", icon: "✂️", group: "skill"},
   {key: "physical", label: "القوة البدنية", icon: "💪", group: "skill"},
-  {key: "freeKick", label: "الضربات الحرة", icon: "🏆", group: "skill"},
-  {key: "heading", label: "ضربات الرأس", icon: "🦁", group: "skill"},
   {key: "ovr", label: "التقييم العام", icon: "⭐", group: "skill"},
   {key: "minutes", label: "دقائق الدوري 2025-2026", icon: "⏱️", group: "season", unit: " دقيقة"},
   {key: "goalsLast", label: "أهداف الدوري 2025-2026", icon: "⚽", group: "season", unit: " هدف"},
@@ -9733,12 +9769,15 @@ const TEAM_ATTRS = [
   {key: "weight", label: "الأتقل يكسب (الوزن)", icon: "⚖️", group: "body", unit: " كجم"},
   {key: "weightLow", label: "الأخف يكسب (الوزن)", icon: "🪶", group: "body", unit: " كجم", lower: true}
 ];
-const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
+const TEAM_ATTR_GROUPS = {skill: "🃏 كروت FIFA/EA FC موثقة بس (اللي مالوش كارت موثق بره التحدي)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
-/* تحديات موثقة بس (طول/وزن/سن من كروت FIFA/EA FC): اللي مالوش رقم موثق
-   قيمته null وبره التحدي خالص — ممنوع أي رقم تقديري. */
-const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld", "ageYoung", "weight", "weightLow"];
+/* تحديات موثقة بس: مهارات من كروت FIFA/EA FC الموثقة (TEAM_FIFA_CARDS)
+   وطول/وزن/سن موثقين. اللي مالوش رقم موثق قيمته null وبره التحدي خالص
+   — ممنوع أي رقم تقديري أو محسوب بمعادلة. */
+const TEAM_SKILL_KEYS = ["speed", "shooting", "passing", "dribbling", "defense", "physical", "ovr"];
+function teamIsSkillAttr(attrKey){ return TEAM_SKILL_KEYS.indexOf(attrKey) >= 0; }
+const TEAM_DOCUMENTED_KEYS = TEAM_SKILL_KEYS.concat(["height", "heightLow", "ageOld", "ageYoung", "weight", "weightLow"]);
 function teamIsDocumentedAttr(attrKey){ return TEAM_DOCUMENTED_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -9850,7 +9889,7 @@ function teamFiltersPlayable(f, attrKey, size, players){
 function teamRandomAttr(f, rng, size, players){
   const rand = rng || Math.random;
   const cands = TEAM_ATTRS.filter(a => !a.gkOnly && teamFiltersPlayable(f, a.key, size, players));
-  const pool = cands.length ? cands : TEAM_ATTRS.filter(a => !a.gkOnly && a.group === "skill");
+  const pool = cands.length ? cands : TEAM_ATTRS.filter(a => a.group === "body");
   return pool[Math.floor(rand() * pool.length)];
 }
 /* [عربي, Latin, مركز, جنسية, دوري رئيسي, أندية لعب لها, معتزل, قدم, أبطال, كأس عالم, تقييم] */
@@ -11426,56 +11465,6 @@ const TEAM_PLAYERS_RAW = [
 ["فرانسيسكو ترينكاو", "Francisco Trincao", "cam/fwd", "البرتغال", "other", "سبورتينغ لشبونة|برشلونة|ولفرهامبتون", 0, "L", 0, 0, 82],
 ["فيديريكو كييزا", "Federico Chiesa", "cam/fwd", "إيطاليا", "eng", "ليفربول|يوفنتوس|فيورنتينا", 0, "R", 0, 0, 82]
 ];
-const TEAM_ATTR_OVERRIDES = {
-  "Kylian Mbappe": {speed: 97}, "Erling Haaland": {speed: 92, shooting: 95, physical: 96},
-  "Lionel Messi": {dribbling: 97, passing: 95, freeKick: 92, shooting: 92},
-  "Cristiano Ronaldo": {shooting: 96, heading: 95, speed: 90, freeKick: 88},
-  "David Beckham": {freeKick: 96, passing: 94},
-  "Mohamed Salah": {speed: 93, dribbling: 92},
-  "Vinicius Junior": {speed: 96, dribbling: 94},
-  "Alphonso Davies": {speed: 96}, "Kyle Walker": {speed: 94},
-  "Virgil van Dijk": {defense: 93, physical: 92, heading: 90},
-  "Manuel Neuer": {passing: 90}, "Ederson": {passing: 92},
-  "Kevin De Bruyne": {passing: 96, shooting: 88},
-  "Toni Kroos": {passing: 95}, "Andrea Pirlo": {passing: 95, freeKick: 90},
-  "Xavi Hernandez": {passing: 96}, "Andres Iniesta": {dribbling: 95, passing: 94},
-  "Ronaldinho": {dribbling: 97, freeKick: 92}, "Neymar": {dribbling: 96, speed: 92},
-  "Eden Hazard": {dribbling: 95}, "Gareth Bale": {speed: 95, shooting: 90},
-  "Harry Kane": {shooting: 94, passing: 88, heading: 88},
-  "Robert Lewandowski": {shooting: 95, heading: 88},
-  "Zlatan Ibrahimovic": {shooting: 93, physical: 92, heading: 90},
-  "Didier Drogba": {physical: 93, heading: 90},
-  "Sergio Ramos": {defense: 92, heading: 90},
-  "Paolo Maldini": {defense: 96}, "Roberto Carlos": {speed: 92, freeKick: 92},
-  "Lamine Yamal": {dribbling: 94, speed: 92},
-  "Jamal Musiala": {dribbling: 94}, "Romelu Lukaku": {physical: 94},
-  "Olivier Giroud": {heading: 90}, "Harry Maguire": {heading: 88},
-  "Marc-Andre ter Stegen": {passing: 88}, "Trent Alexander-Arnold": {passing: 92, freeKick: 88},
-  "Jude Bellingham": {physical: 88, dribbling: 90},
-  "Rodri": {passing: 90, defense: 88}, "N'Golo Kante": {defense: 90, speed: 84}
-};
-Object.assign(TEAM_ATTR_OVERRIDES, {
-  "Zlatan Ibrahimovic": {speed:78, dribbling:88, shooting:93, physical:92, heading:90, finishing:94},
-  "David Beckham": {speed:76, dribbling:84, passing:96, freeKick:97},
-  "Micky van de Ven": {speed:94},
-  "Lionel Messi": {speed:88, dribbling:97, passing:95, freeKick:92, shooting:92},
-  "Mohamed Salah": {speed:90, dribbling:92},
-  "Erling Haaland": {speed:90, shooting:95, physical:96},
-  "Harry Kane": {speed:78}, "Robert Lewandowski": {speed:82},
-  "Romelu Lukaku": {speed:82}, "Olivier Giroud": {speed:72},
-  "Toni Kroos": {speed:72}, "Andrea Pirlo": {speed:70},
-  "Xavi Hernandez": {speed:74}, "Kevin De Bruyne": {speed:82, passing:96, shooting:88},
-  "Didier Drogba": {speed:84}, "Harry Maguire": {speed:74},
-  "Manuel Neuer": {speed:65, passing:90}, "Ederson": {speed:63, passing:92},
-  "Alisson Becker": {speed:66}, "Mohamed El Shenawy": {speed:64}
-});
-const TEAM_ATTR_OFFSETS = {
-  gk:  {speed: -25, shooting: -45, finishing: -45, passing: -5, passAcc: -8, dribbling: -30, defense: 2, tackles: -25, physical: 0, freeKick: -35, heading: -20},
-  def: {speed: -6, shooting: -18, finishing: -20, passing: -4, passAcc: -2, dribbling: -12, defense: 4, tackles: 5, physical: 3, freeKick: -10, heading: 3},
-  mid: {speed: -4, shooting: -6, finishing: -8, passing: 4, passAcc: 4, dribbling: 1, defense: -2, tackles: 3, physical: -2, freeKick: 0, heading: -6},
-  cam: {speed: -1, shooting: -2, finishing: -2, passing: 4, passAcc: 3, dribbling: 4, defense: -18, tackles: -15, physical: -8, freeKick: 3, heading: -12},
-  fwd: {speed: 3, shooting: 4, finishing: 5, passing: -2, passAcc: -4, dribbling: 3, defense: -28, tackles: -25, physical: -1, freeKick: 0, heading: 1}
-};
 /* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
   "Jasper Cillessen": {goalsLast: 0, assistsLast: 0, minutes: 186, cleanSheets: 1},
@@ -11838,7 +11827,9 @@ Object.assign(TEAM_BIRTH_OVERRIDES, {"Guillaume Restes":2005,"Dennis Seimen":200
 Object.assign(TEAM_HEIGHT_OVERRIDES, {"Ryan Giggs":180,"Paul Scholes":168,
 "Jamie Carragher":185,"Tony Adams":191,"Sepp Maier":183,"Igor Akinfeev":186,
 "Mikel Oyarzabal":181,"Lucas Chevalier":188,"Joan Garcia":191,"Marc Guehi":182,
-"Micky van de Ven":193,"Jorrel Hato":182,"Leny Yoro":190});
+"Micky van de Ven":193,"Jorrel Hato":182,"Leny Yoro":190,
+/* فيغو 180 وفان نيستلروي 188: أطوال موثقة من بروفايلاتهم (ويكيبيديا/11v11) */
+"Luis Figo":180,"Ruud van Nistelrooy":188});
 /* أوزان موثقة من كروت EA FC 26 (FIFPlay FC 26، وRamos/Reina من CMTracker FC 26،
    وAguero من FUT.GG Icon) — اللي مش هنا مالوش وزن موثق وبره تحدي الوزن، مفيش تقدير. */
 const TEAM_WEIGHT_OVERRIDES = {"Achraf Hakimi": 73, "Aleksandar Mitrovic": 90, "Alessandro Bastoni": 75, "Alessandro Nesta": 79, "Alex Meret": 82, "Alexander Isak": 77, "Alexander Sorloth": 94, "Alexis Mac Allister": 72, "Alisson Becker": 91, "Alphonso Davies": 77, "Andre Onana": 93, "Andrea Pirlo": 67, "Andres Iniesta": 68, "Andrew Robertson": 64, "Ante Budimir": 75, "Antoine Griezmann": 67, "Antonio Rudiger": 85, "Artem Dovbyk": 78, "Ashley Cole": 66, "Aurelien Tchouameni": 81, "Bart Verbruggen": 89, "Benjamin Sesko": 86, "Bernardo Silva": 65, "Bradley Barcola": 70, "Bruno Fernandes": 69, "Bruno Guimaraes": 74, "Bukayo Saka": 65, "Cafu": 75, "Carles Puyol": 80, "Casemiro": 84, "Chris Wood": 92, "Claude Makelele": 70, "Cristian Romero": 79, "Cristiano Ronaldo": 85, "Dani Carvajal": 73, "David Raya": 75, "Dayot Upamecano": 90, "Dean Huijsen": 87, "Declan Rice": 80, "Denzel Dumfries": 80, "Diogo Costa": 84, "Dusan Vlahovic": 88, "Eder Militao": 79, "Ederson": 86, "Edin Dzeko": 80, "Edouard Mendy": 86, "Eduardo Camavinga": 77, "Edwin van der Sar": 83, "Emiliano Martinez": 88, "Enzo Fernandez": 76, "Erling Haaland": 94, "Fabian Ruiz": 70, "Fabinho": 78, "Fabio Cannavaro": 74, "Federico Dimarco": 76, "Federico Valverde": 74, "Florian Wirtz": 71, "Franco Baresi": 70, "Frank Lampard": 89, "Frenkie de Jong": 74, "Gabriel Magalhaes": 87, "Gavi": 70, "Geronimo Rulli": 84, "Gianluigi Buffon": 82, "Gianluigi Donnarumma": 90, "Giorgi Mamardashvili": 88, "Gleison Bremer": 84, "Gregor Kobel": 88, "Hakan Calhanoglu": 69, "Harry Kane": 86, "Harry Maguire": 100, "Hugo Lloris": 82, "Ibrahima Konate": 95, "Iker Casillas": 80, "Ivan Toney": 76, "Jamal Musiala": 72, "James Trafford": 90, "Jan Oblak": 87, "Joan Garcia": 79, "Joao Neves": 66, "John Stones": 80, "Jonathan Tah": 94, "Jordan Pickford": 77, "Jorge Campos": 65, "Jorrel Hato": 76, "Joshua Kimmich": 75, "Josko Gvardiol": 80, "Jude Bellingham": 75, "Jules Kounde": 75, "Julian Alvarez": 71, "Kalidou Koulibaly": 89, "Karim Benzema": 81, "Kevin De Bruyne": 75, "Khvicha Kvaratskhelia": 70, "Kim Min-jae": 81, "Kyle Walker": 83, "Kylian Mbappe": 75, "Lamine Yamal": 72, "Lautaro Martinez": 72, "Leny Yoro": 75, "Lev Yashin": 82, "Lionel Messi": 67, "Lucas Chevalier": 84, "Luis Suarez": 86, "Luka Modric": 67, "Malcom": 74, "Manuel Neuer": 93, "Marc Guehi": 82, "Marc-Andre ter Stegen": 85, "Marcelo": 75, "Marcelo Brozovic": 72, "Marcus Thuram": 80, "Mark Flekken": 87, "Marquinhos": 75, "Martin Odegaard": 68, "Martin Zubimendi": 74, "Mateo Retegui": 86, "Michele Di Gregorio": 82, "Micky van de Ven": 86, "Mike Maignan": 89, "Mohamed Salah": 72, "Moises Caicedo": 73, "N'Golo Kante": 70, "Nacho Fernandez": 76, "Neymar": 68, "Nick Woltemade": 90, "Nicolo Barella": 68, "Noussair Mazraoui": 65, "Nuno Mendes": 70, "Oliver Baumann": 82, "Oliver Kahn": 90, "Olivier Giroud": 91, "Ousmane Dembele": 67, "Paolo Maldini": 83, "Patrick Vieira": 83, "Patrik Schick": 87, "Pau Cubarsi": 75, "Paul Pogba": 84, "Paul Scholes": 71, "Paulo Dybala": 75, "Pedri": 60, "Pepe Reina": 92, "Peter Gulacsi": 86, "Peter Schmeichel": 92, "Petr Cech": 90, "Philipp Lahm": 65, "Rafael Leao": 81, "Raphinha": 68, "Rio Ferdinand": 87, "Riyad Mahrez": 67, "Robert Lewandowski": 81, "Roberto Carlos": 69, "Robin Le Normand": 80, "Rodri": 82, "Rodrygo": 64, "Romelu Lukaku": 94, "Ronald Araujo": 79, "Ronaldo Nazario": 78, "Ruben Dias": 82, "Ruben Neves": 83, "Ryan Gravenberch": 77, "Sadio Mane": 69, "Sandro Tonali": 79, "Scott McTominay": 88, "Senne Lammens": 92, "Sergej Milinkovic-Savic": 95, "Sergio Aguero": 70, "Sergio Busquets": 74, "Sergio Ramos": 82, "Serhou Guirassy": 82, "Son Heung-min": 78, "Stanislav Lobotka": 68, "Steven Gerrard": 83, "Theo Hernandez": 81, "Thibaut Courtois": 96, "Tijjani Reijnders": 73, "Toni Kroos": 78, "Trent Alexander-Arnold": 69, "Unai Simon": 89, "Victor Osimhen": 77, "Viktor Gyokeres": 94, "Vinicius Junior": 73, "Virgil van Dijk": 92, "Vitinha": 64, "William Saliba": 85, "Wojciech Szczesny": 90, "Wout Weghorst": 84, "Xavi Hernandez": 67, "Yann Sommer": 77, "Yassine Bounou": 78, "Yaya Toure": 90, "Zlatan Ibrahimovic": 95};
@@ -12532,96 +12523,72 @@ Object.assign(TEAM_ALIASES, {"Jasper Cillessen":["ياسبر سيلسن","ياس
 "Andrew Robertson":["أندي روبرتسون","روبرتسون","andy robertson","andrew robertson"],"Lisandro Martinez":["ليساندرو مارتينيز","ليساندرو","lisandro martinez"]});
 const TEAM_EGY_CLUBS = ["الأهلي","الزمالك","بيراميدز","المصري","الإسماعيلي","الاتحاد السكندري","سموحة","إنبي","سيراميكا كليوباترا","البنك الأهلي","زد","فاركو","طلائع الجيش","حرس الحدود","غزل المحلة","مودرن سبورت","الجونة","بتروجيت","المقاولون العرب","الترسانة","دمياط","وادي دجلة","ميتلاند"];
 const TEAM_SAU_CLUBS = ["الهلال","النصر","الاتحاد","اتحاد جدة","الأهلي السعودي","القادسية","الشباب","التعاون","الاتفاق","نيوم","الفتح","الخليج","الفيحاء","الرياض","ضمك","الخلود","الحزم","الأخدود","النجمة","الوحدة","الرائد","العروبة","أبها","الطائي","العدالة","الباطن","الفيصلي"];
-/* تقييمات بأسلوب كروت EA FC (سرعة/تسديد/باصات/مراوغة/دفاع/قوة):
-   النجوم بقيم قريبة من كروتهم المعروفة، واللي مش في FIFA أو معتزل/أسطورة
-   تقدير منطقي من معرفتنا باللاعب ومركزه. دي تقييمات لعبة للمقارنة،
-   مش إحصائيات حقيقية ولا أرقام موسم. */
-const TEAM_EA_RATINGS = {
-"Kylian Mbappe":[97,90,80,92,36,78],"Erling Haaland":[88,91,65,80,45,88],
-"Mohamed Salah":[89,88,85,88,45,75],"Vinicius Junior":[95,82,78,90,29,68],
-"Lamine Yamal":[90,79,85,92,28,56],"Harry Kane":[66,92,84,83,47,83],
-"Robert Lewandowski":[75,89,79,86,44,84],"Alexander Isak":[88,89,72,86,38,72],
-"Lautaro Martinez":[82,88,76,86,52,80],"Ousmane Dembele":[95,88,83,93,36,64],
-"Cristiano Ronaldo":[77,88,76,80,34,74],"Lionel Messi":[85,89,90,94,33,64],
-"Neymar":[86,83,85,93,37,61],"Son Heung-min":[84,84,81,83,42,73],
-"Antoine Griezmann":[80,86,86,88,58,72],"Julian Alvarez":[82,85,80,86,52,72],
-"Victor Osimhen":[90,86,66,80,40,82],"Bukayo Saka":[85,79,80,86,50,70],
-"Phil Foden":[80,76,82,90,47,57],"Cole Palmer":[80,81,85,87,45,65],
-"Jamal Musiala":[88,76,80,92,43,61],"Florian Wirtz":[82,74,86,90,48,62],
-"Kevin De Bruyne":[72,86,92,87,64,78],"Bruno Fernandes":[74,82,89,83,69,77],
-"Jude Bellingham":[80,82,83,87,78,82],"Pedri":[81,68,85,91,70,66],
-"Rodri":[63,73,86,80,84,85],"Declan Rice":[71,68,79,80,84,84],
-"Martin Odegaard":[78,72,87,89,56,64],"Bernardo Silva":[72,72,85,90,62,64],
-"Luka Modric":[66,72,89,88,70,66],"Toni Kroos":[54,72,90,81,68,70],
-"Joshua Kimmich":[68,72,89,82,80,74],"Trent Alexander-Arnold":[76,66,89,80,79,70],
-"Virgil van Dijk":[78,60,71,72,89,86],"William Saliba":[78,43,62,66,85,80],
-"Ruben Dias":[62,42,66,65,88,84],"Gabriel Magalhaes":[65,48,60,64,86,82],
-"Antonio Rudiger":[76,52,61,64,84,84],"Marquinhos":[72,45,68,70,86,76],
-"Alessandro Bastoni":[68,42,72,68,85,76],"Jules Kounde":[78,45,70,72,84,78],
-"Achraf Hakimi":[95,68,80,84,76,71],"Alphonso Davies":[95,68,78,82,72,68],
-"Theo Hernandez":[93,72,76,80,72,78],"Nuno Mendes":[95,62,78,82,76,70],
-"Kyle Walker":[88,58,72,72,80,78],"Micky van de Ven":[94,45,62,66,82,80],
-"Sergio Ramos":[72,68,72,70,88,84],"Paolo Maldini":[82,55,74,72,92,80],
-"Alisson Becker":[52,25,85,46,20,78],"Ederson":[52,25,91,46,20,78],
-"Manuel Neuer":[58,25,90,55,25,80],"Thibaut Courtois":[46,25,76,40,20,82],
-"Gianluigi Donnarumma":[50,25,70,42,20,84],"Mike Maignan":[56,25,87,48,20,80],
-"Jan Oblak":[48,25,72,42,20,80],"Emiliano Martinez":[48,25,78,44,20,82],
-"Marc-Andre ter Stegen":[52,25,89,48,20,76],"David Raya":[54,25,82,46,20,74],
-"Jasper Cillessen":[48,25,74,42,20,74],"Zlatan Ibrahimovic":[74,90,82,86,42,88],
-"David Beckham":[72,82,92,80,58,70],"Ronaldinho":[88,86,90,94,38,72],
-"Zinedine Zidane":[76,82,90,91,62,78],"Xavi Hernandez":[66,66,92,86,66,64],
-"Andres Iniesta":[74,70,88,92,58,60],"Andrea Pirlo":[58,72,92,84,62,62],
-"Karim Adeyemi":[96,76,72,84,42,66],"Moussa Diaby":[95,74,76,86,36,60],
-"Lois Openda":[95,80,68,82,38,72],"Rafael Leao":[92,78,74,88,28,72],
-"Khvicha Kvaratskhelia":[88,78,80,90,36,68],"Raphinha":[90,82,82,88,42,68],
-"Rodrygo":[88,78,78,88,32,62],"Marcus Rashford":[90,82,76,84,38,72],
-"Darwin Nunez":[90,80,64,76,40,82],"Romelu Lukaku":[76,84,66,74,38,88],
-"Olivier Giroud":[52,84,70,72,44,82],"Didier Drogba":[80,88,74,80,48,90],
-"Gareth Bale":[92,86,82,88,52,78],"Eden Hazard":[86,82,86,92,36,66],
-"N'Golo Kante":[72,62,78,78,88,82],"Casemiro":[58,68,74,66,86,86],
-"Fabinho":[60,64,76,68,84,82],"Sergio Busquets":[52,58,86,74,82,76],
-"James Maddison":[76,78,84,86,48,64],"Gabriel Jesus":[84,80,74,84,44,70],
-"Federico Chiesa":[88,80,76,86,42,70],"Francisco Trincao":[84,74,78,86,36,62],
-"Andy Robertson":[80,58,78,76,80,72],"Andrew Robertson":[80,58,78,76,80,72],
-"Lisandro Martinez":[68,48,72,68,84,78],"Nathan Ake":[72,45,68,68,82,76],
-"Joe Gomez":[78,40,62,64,80,78],"Giovanni Leoni":[66,40,58,60,76,78]
+/* كروت FIFA/EA FC موثقة بس — طلب عمر: مفيش أي تقدير.
+   القيم [OVR,PAC,SHO,PAS,DRI,DEF,PHY] من كارت EA FC 26 الأساسي
+   (Gold Rare/Non-Rare، والأساطير Icon أساسي وHazard Hero)، اتراجعت
+   2026-12-21 من صفحات الكروت (Futbin/Futwiz/FUT.GG). للحراس القيم
+   المركبة التفصيلية من صفحة الكارت، مش أرقام وش الكارت
+   (DIV/HAN/KIC/REF/SPD/POS) متسمية بأسماء تانية.
+   اللي مش في الجدول ده مالوش كارت موثق عندنا: مهاراته null وبره
+   تحديات المهارة خالص لحد ما يتضاف بكارت موثق. ممنوع تعديل أي رقم
+   هنا بسقف أو إزاحة أو معادلة. */
+const TEAM_FIFA_CARDS = {
+"Kylian Mbappe":[91,97,90,81,92,37,76],"Erling Haaland":[90,86,91,70,80,45,88],
+"Mohamed Salah":[91,89,88,86,90,45,76],"Vinicius Junior":[89,95,84,81,91,29,69],
+"Lamine Yamal":[89,85,81,86,90,23,53],"Harry Kane":[89,64,92,83,82,48,82],
+"Robert Lewandowski":[88,74,89,79,85,44,84],"Alexander Isak":[88,83,89,73,85,39,76],
+"Lautaro Martinez":[88,81,88,75,84,51,83],"Ousmane Dembele":[90,91,88,83,93,50,69],
+"Cristiano Ronaldo":[85,76,88,76,80,34,76],"Lionel Messi":[86,78,85,85,90,33,64],
+"Neymar":[83,76,79,85,88,37,53],"Son Heung-min":[85,84,84,81,83,42,73],
+"Antoine Griezmann":[85,77,86,85,88,59,73],"Julian Alvarez":[87,85,87,81,87,57,79],
+"Victor Osimhen":[87,92,84,65,81,42,84],"Bukayo Saka":[88,84,82,85,88,60,73],
+"Phil Foden":[85,81,81,82,89,57,57],"Cole Palmer":[87,75,83,87,87,50,65],
+"Jamal Musiala":[88,80,82,80,90,66,65],"Florian Wirtz":[89,80,82,88,90,54,67],
+"Kevin De Bruyne":[87,66,83,92,84,65,72],"Bruno Fernandes":[87,67,83,89,83,65,75],
+"Jude Bellingham":[90,80,86,83,90,78,85],"Pedri":[89,77,73,85,91,78,77],
+"Rodri":[90,65,80,86,84,86,85],"Declan Rice":[87,72,73,84,80,83,83],
+"Martin Odegaard":[87,68,79,88,87,67,65],"Bernardo Silva":[84,61,78,83,89,71,65],
+"Luka Modric":[83,68,74,86,86,70,62],"Joshua Kimmich":[89,72,74,89,84,83,79],
+"Trent Alexander-Arnold":[86,76,72,89,80,80,74],"Virgil van Dijk":[90,73,60,72,72,90,87],
+"William Saliba":[87,77,39,68,72,87,83],"Gabriel Magalhaes":[88,64,44,64,65,88,84],
+"Ruben Dias":[86,59,39,69,69,86,84],"Antonio Rudiger":[86,79,55,72,70,84,86],
+"Jules Kounde":[87,84,47,74,79,86,84],"Marquinhos":[87,78,56,75,74,89,80],
+"Alessandro Bastoni":[87,74,46,75,76,88,82],"Achraf Hakimi":[89,92,79,82,83,82,79],
+"Alphonso Davies":[84,94,66,78,85,74,76],"Karim Adeyemi":[81,96,76,72,82,36,69],
+"Lois Openda":[83,95,81,69,81,31,80],"Theo Hernandez":[84,90,76,78,83,79,83],
+"Nuno Mendes":[86,95,65,76,82,80,77],"Kyle Walker":[79,80,64,75,76,77,78],
+"Micky van de Ven":[82,90,49,64,72,82,80],"Moussa Diaby":[84,95,75,77,87,44,54],
+"N'Golo Kante":[85,77,65,73,80,85,79],"Fabinho":[82,53,69,78,77,81,80],
+"Rafael Leao":[84,93,78,80,86,28,75],"Khvicha Kvaratskhelia":[87,86,80,83,88,58,78],
+"Raphinha":[89,91,84,85,87,53,75],"Rodrygo":[85,88,80,79,87,31,64],
+"Marcus Rashford":[80,87,82,77,80,33,63],"Darwin Nunez":[79,88,79,72,76,49,82],
+"Romelu Lukaku":[84,79,82,75,75,41,84],"Olivier Giroud":[79,48,80,71,73,41,79],
+"Casemiro":[80,36,74,76,69,80,76],"Lisandro Martinez":[81,67,59,75,75,81,80],
+"Sergio Busquets":[80,35,61,76,77,77,73],"James Maddison":[84,67,81,86,85,58,64],
+"Gabriel Jesus":[80,81,79,74,86,39,71],"Federico Chiesa":[81,87,80,75,83,44,68],
+"Andrew Robertson":[82,74,61,80,77,79,75],"Joe Gomez":[79,74,29,70,71,79,73],
+"Giovanni Leoni":[69,53,27,42,52,71,68],"Francisco Trincao":[82,80,80,79,84,40,71],
+"Nathan Ake":[83,72,53,72,75,84,74],"Alisson Becker":[89,54,24,48,38,17,57],
+"Ederson":[85,63,29,54,43,21,62],"Manuel Neuer":[84,32,26,49,41,18,60],
+"Thibaut Courtois":[89,48,24,30,29,17,53],"Gianluigi Donnarumma":[89,53,22,33,36,19,57],
+"Mike Maignan":[87,63,26,51,42,21,62],"Jan Oblak":[88,48,21,38,31,20,60],
+"Emiliano Martinez":[85,56,26,50,39,22,61],"David Raya":[87,61,27,49,38,18,36],
+"Paolo Maldini":[92,85,55,74,69,95,82],"Zlatan Ibrahimovic":[91,84,93,82,90,46,89],
+"David Beckham":[88,80,85,92,85,66,80],"Ronaldinho":[93,91,89,90,95,38,80],
+"Zinedine Zidane":[94,83,90,94,94,73,84],"Xavi Hernandez":[91,80,78,92,91,69,70],
+"Andres Iniesta":[92,83,80,91,92,62,66],"Andrea Pirlo":[90,73,79,93,89,69,66],
+"Didier Drogba":[89,87,90,74,80,44,87],"Gareth Bale":[88,95,89,84,89,65,79],
+"Eden Hazard":[88,91,83,84,91,37,68],"Luis Figo":[89,89,84,86,90,38,77],
+"Ruud van Nistelrooy":[89,84,89,71,83,38,80]
 };
-function teamApplyEaRatings(attrs, primary, latin, ovr){
-  const ea = TEAM_EA_RATINGS[latin];
-  if(ea){
-    attrs.speed=ea[0]; attrs.shooting=ea[1]; attrs.passing=ea[2];
-    attrs.dribbling=ea[3]; attrs.defense=ea[4]; attrs.physical=ea[5];
-  } else {
-    /* كل اللاعيبة بنفس منطق الكروت حسب المركز والتقييم العام */
-    const o = ovr || 78;
-    if(primary === "gk"){
-      attrs.speed=Math.min(attrs.speed,62); attrs.shooting=Math.min(attrs.shooting,32);
-      attrs.dribbling=Math.min(attrs.dribbling,58); attrs.defense=Math.min(attrs.defense,30);
-      attrs.tackles=Math.min(attrs.tackles,32); attrs.heading=Math.min(attrs.heading,55);
-      attrs.freeKick=Math.min(attrs.freeKick,55);
-    } else if(primary === "def"){
-      attrs.shooting=Math.min(attrs.shooting, o>=86?72:66);
-      attrs.finishing=Math.min(attrs.finishing, o>=86?70:64);
-      attrs.dribbling=Math.min(attrs.dribbling,84);
-      attrs.defense=Math.max(attrs.defense, Math.min(90,o+2));
-    } else if(primary === "cam"){
-      attrs.defense=Math.min(attrs.defense,68); attrs.tackles=Math.min(attrs.tackles,70);
-      attrs.heading=Math.min(attrs.heading,78);
-    } else if(primary === "mid"){
-      attrs.shooting=Math.min(attrs.shooting,84);
-      attrs.defense=Math.min(attrs.defense,88);
-    } else if(primary === "fwd"){
-      attrs.defense=Math.min(attrs.defense,58); attrs.tackles=Math.min(attrs.tackles,60);
-      attrs.passing=Math.min(attrs.passing,88);
-    }
+function teamApplyFifaCard(attrs, latin){
+  TEAM_SKILL_KEYS.forEach(k => { attrs[k] = null; });
+  const c = TEAM_FIFA_CARDS[latin];
+  if(c){
+    attrs.ovr = c[0]; attrs.speed = c[1]; attrs.shooting = c[2];
+    attrs.passing = c[3]; attrs.dribbling = c[4]; attrs.defense = c[5];
+    attrs.physical = c[6];
   }
-  attrs.speed=Math.min(attrs.speed,97); attrs.shooting=Math.min(attrs.shooting,94);
-  attrs.passing=Math.min(attrs.passing,94); attrs.dribbling=Math.min(attrs.dribbling,96);
-  attrs.finishing = Math.max(30, Math.min(96,
-    primary === "gk" ? attrs.shooting
-    : Math.round(attrs.shooting + (primary === "fwd" ? 2 : primary === "def" ? -4 : 0))));
-  attrs.tackles = Math.max(25, Math.min(94, Math.round(attrs.defense - 3)));
-  attrs.passAcc = Math.max(58, Math.min(96, Math.round(attrs.passing * 0.55 + 38)));
   return attrs;
 }
 const TEAM_FLEX_MID = ["Antoine Griezmann","Kylian Mbappe","Harry Kane","Lautaro Martinez",
@@ -12648,14 +12615,8 @@ function teamBuildPlayers(raw){
     const positions = teamExpandPositions(r);
     const primary = r[2].split("/")[0];
     const attrs = {};
-    /* قدرات: تقييم + إزاحة مركز فقط، من غير هاش عشوائي */
-    TEAM_ATTRS.forEach(a => {
-      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ageOld","ageYoung","weight","weightLow","ovr"].indexOf(a.key) >= 0) return;
-      const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
-      attrs[a.key] = Math.max(40, Math.min(99, r[10] + off));
-    });
-    attrs.ovr = r[10];
-    attrs.passAcc = Math.max(62, Math.min(96, Math.round(attrs.passing * 0.55 + 38)));
+    /* مهارات: كارت FIFA/EA FC موثق بس (teamApplyFifaCard تحت)،
+       واللي مالوش كارت موثق مهاراته null وبره تحديات المهارة. */
     /* إحصائيات دوري 2025-2026: موثقة فقط من overrides. مفيش تقدير خالص:
        اللي مالوش رقم موثق قيمته null وممنوع في جولات/شروط الموسم. */
     attrs.goalsLast = null; attrs.assistsLast = null; attrs.minutes = null;
@@ -12664,7 +12625,6 @@ function teamBuildPlayers(raw){
     /* الطول الموثق بس؛ اللي مش موثق null وبره تحدي الطول — مفيش تقدير */
     attrs.height = heightKnown;
     attrs.heightLow = heightKnown;
-    Object.assign(attrs, TEAM_ATTR_OVERRIDES[r[1]] || {});
     Object.assign(attrs, TEAM_SEASON_OVERRIDES[r[1]] || {});
     if(r[6]){ /* معتزل: مالوش إحصائيات موسم 2025-2026 أصلًا */
       attrs.goalsLast = null; attrs.assistsLast = null; attrs.minutes = null;
@@ -12672,7 +12632,7 @@ function teamBuildPlayers(raw){
     }
     attrs.contribLast = (attrs.goalsLast != null && attrs.assistsLast != null)
       ? attrs.goalsLast + attrs.assistsLast : null;
-    teamApplyEaRatings(attrs, primary, r[1], r[10]);
+    teamApplyFifaCard(attrs, r[1]);
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
     /* الأكبر سنًا: سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي */
     attrs.ageOld = birthKnown;
@@ -13102,13 +13062,13 @@ function teamLiveAdd(d, fromCache){
       return;
     }
     if(teamIsDocumentedAttr(a.key)) { attrs[a.key] = null; return; }
-    const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
-    attrs[a.key] = Math.max(40, Math.min(99, 78 + off));
+    attrs[a.key] = null;
   });
   const pNat = teamNatCanon(TEAM_LIVE_NAT[d.nationality] || d.nationality);
   const pClubs = (d.clubs || []).map(teamLiveClubAr);
-  attrs.ovr = 78;
-  teamApplyEaRatings(attrs, primary, d.latin, 78);
+  /* لاعب جاي من البحث اللحظي: مهاراته من كارت موثق لو اسمه في الجدول،
+     غير كده null وبره تحديات المهارة — مفيش أرقام افتراضية. */
+  teamApplyFifaCard(attrs, d.latin);
   attrs.height = null; attrs.heightLow = null; attrs.weight = null; attrs.weightLow = null;
   attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
   attrs.ageYoung = attrs.ageOld;
@@ -13116,7 +13076,7 @@ function teamLiveAdd(d, fromCache){
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
     primary: primary, nationality: pNat, league: d.league || "other",
     clubs: pClubs, retired: !!d.retired, foot: d.foot || "R",
-    ucl: false, wc: false, ovr: 78, attrs: attrs,
+    ucl: false, wc: false, ovr: attrs.ovr || 75, attrs: attrs, /* ovr هنا ترتيب بحث داخلي بس، مش رقم معروض */
     birthYear: d.birthYear || 1997, birthKnown: !!d.birthYear,
     heightKnown: false, age: 2026 - (d.birthYear || 1997),
     continent: TEAM_CONTINENT[pNat] || "غير معروف",
@@ -13393,10 +13353,11 @@ function teamLiveFetchOne(query, onDone){
   return promise;
 }
 teamLiveLoadCache();
-function teamSearch(query, limit, posKey, filters){
+function teamSearch(query, limit, posKey, filters, attrKey){
   const q = teamNorm(query);
   if(q.length < 2) return [];
-  let scored = TEAM_PLAYERS.filter(p => teamPlayerInFilters(p, filters))
+  let scored = TEAM_PLAYERS.filter(p => teamPlayerInFilters(p, filters) &&
+      (!teamIsDocumentedAttr(attrKey) || p.attrs[attrKey] != null))
     .map(p => ({p: p, score: teamMatchScore(q, p)}))
     .filter(x => x.score >= 48);
   if(!scored.length) return [];
@@ -13442,10 +13403,11 @@ function teamFindExact(input){
 function teamPlayerById(id){
   return TEAM_PLAYERS.find(p => p.id === Number(id)) || null;
 }
-function teamFuzzySuggestions(input, limit, posKey, filters){
+function teamFuzzySuggestions(input, limit, posKey, filters, attrKey){
   const q = teamNorm(input);
   if(q.length < 2) return [];
-  return TEAM_PLAYERS.filter(p => teamPlayerInFilters(p, filters))
+  return TEAM_PLAYERS.filter(p => teamPlayerInFilters(p, filters) &&
+      (!teamIsDocumentedAttr(attrKey) || p.attrs[attrKey] != null))
     .map(p => ({p: p, score: teamMatchScore(q, p)}))
     .filter(x => x.score >= 55)
     .sort((a, b) => (b.score + (posKey && b.p.positions.indexOf(posKey) >= 0 ? 6 : 0)) -
@@ -13461,6 +13423,8 @@ function teamValidate(player, posKey, cond, taken, attrKey, filters){
     return {ok: false, reason: player.ar + " معتزل، وإحصائيات 2025-2026 للحاليين بس — اختار لاعب لسه بيلعب."};
   if(teamIsSeasonAttr(attrKey) && player.attrs[attrKey] == null)
     return {ok: false, reason: "دورنا على رقم " + player.ar + " في إحصائية الموسم دي ولسه ما وصلناش لرقم موثق، ومش بنحط أرقام تقديرية — جرّب تاني أو اختار من الاقتراحات."};
+  if(teamIsSkillAttr(attrKey) && player.attrs[attrKey] == null)
+    return {ok: false, reason: "لسه ما عندناش كارت FIFA/EA FC موثق لـ" + player.ar + "، ومش بنحط أرقام تقديرية — اختار لاعب ليه كارت موثق من الاقتراحات."};
   if(teamIsDocumentedAttr(attrKey) && player.attrs[attrKey] == null)
     return {ok: false, reason: "لسه ما عندناش رقم موثق لـ" + player.ar + " في التحدي ده، ومش بنحط أرقام تقديرية — اختار لاعب تاني من الاقتراحات."};
   if(taken && taken.has(player.id))
@@ -13823,7 +13787,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           <div class="tm-filter-note ${fltPlayable ? "" : "bad"}">${fltPlayable
             ? `✅ متاح ${fltCounts.total} لاعب ضمن الفلاتر • أضيق مركز: ${TEAM_POS_LABEL[fltMinPos]} (${fltCounts[fltMinPos]})`
             : `⚠️ التركيبة دي ضيقة قوي على فريق ${T.setupSize} (${fltCounts.total} لاعب، وأضيق مركز ${TEAM_POS_LABEL[fltMinPos]} ${fltCounts[fltMinPos]} بس) — خفف فلتر، أو صغّر الفريق، أو غيّر صفة المقارنة عشان الماتش ما يعلّقش.`}</div>
-          ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، فهي مقفولة مع المعتزلين.</div>` : ""}
+          ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، وتحديات كروت FIFA لسه مفيهاش حارس معتزل بكارت موثق، فالاتنين مقفولين مع المعتزلين بس — الأساطير الموثقة بتلعب في «الكل».</div>` : ""}
         </div>
         <div class="gq-step"><span class="gq-stepno">4</span><h3>التحدي (صفة المقارنة)</h3></div>
         <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، والأعلى يكسب إلا لو مكتوب الأقل يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
@@ -13831,7 +13795,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           ${Object.keys(TEAM_ATTR_GROUPS).map(g =>
             `<div class="tm-attr-head" style="grid-column:1/-1">${TEAM_ATTR_GROUPS[g]}</div>` +
             TEAM_ATTRS.filter(a => a.group === g).map(a =>
-              `<button data-attr="${a.key}" ${flt.era === "retired" && a.group === "season" ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
+              `<button data-attr="${a.key}" ${flt.era === "retired" && (a.group === "season" || a.group === "skill") ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
           ).join("")}
         </div></div>
         <div class="gq-step"><span class="gq-stepno">5</span><h3>${nameCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
@@ -13842,7 +13806,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. الأعلى يكسب إلا لو مكتوب الأقل يكسب (الأقصر والأخف والأكبر سنًا). إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. الأعلى يكسب إلا لو مكتوب الأقل يكسب (الأقصر والأخف والأكبر سنًا). إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام دي أرقام كروت FIFA/EA FC الموثقة زي ما هي بالظبط — اللي مالوش كارت موثق عندنا بره تحديات المهارة خالص، ومفيش أي رقم تقديري أو محسوب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
@@ -13864,7 +13828,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     ["era","region"].forEach(key =>
       seg("tmFilter_" + key, b => {
         T.setupFilters[key] = b.dataset.filter;
-        if(T.setupFilters.era === "retired" && teamIsSeasonAttr(T.setupAttr))
+        if(T.setupFilters.era === "retired" &&
+           (teamIsSeasonAttr(T.setupAttr) || teamIsSkillAttr(T.setupAttr)))
           T.setupAttr = "random";
       }));
     seg("tmAttrSeg", b => { T.setupAttr = b.dataset.attr; });
@@ -14041,7 +14006,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const box = $("tmSugs");
     if(!box) return;
     if(!T.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
-    const results = teamSearch(value, 6, tmPos().key, T.matchFilters);
+    const results = teamSearch(value, 6, tmPos().key, T.matchFilters, T.attr && T.attr.key);
     if(results.length && teamMatchScore(teamNorm(value), results[0]) >= 84)
       teamLiveFillMissing(results[0], T.attr && T.attr.key);
     box.innerHTML = results.map(p =>
@@ -14114,7 +14079,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       player = res.player;
       if(!player){
         const err = $("tmErr");
-        const near = (res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, tmPos().key, T.matchFilters))
+        const near = (res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, tmPos().key, T.matchFilters, T.attr && T.attr.key))
           .filter(p => teamPlayerInFilters(p, T.matchFilters));
         if(err) err.textContent = near.length
           ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
@@ -15051,7 +15016,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         const box = $("tmOnSugs");
         if(!box) return;
         if(!view.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
-        const resultsOn = teamSearch(value, 6, pos.key, view.filters);
+        const resultsOn = teamSearch(value, 6, pos.key, view.filters, view.attr && view.attr.key);
         if(resultsOn.length && teamMatchScore(teamNorm(value), resultsOn[0]) >= 84)
           teamLiveFillMissing(resultsOn[0], view.attr && view.attr.key);
         box.innerHTML = resultsOn.map(p =>
@@ -15113,7 +15078,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           }
           player = res.player;
           if(!player){
-            const near = (res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, pos.key, view.filters))
+            const near = (res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, pos.key, view.filters, view.attr && view.attr.key))
               .filter(p => teamPlayerInFilters(p, view.filters));
             $("tmOnErr").textContent = near.length
               ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
@@ -20935,6 +20900,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     "انتقالات 🔁":"Transfers 🔁","منتخبات 🏆":"National teams 🏆","إصابات 🚑":"Injuries 🚑",
     "🔄 تحديث":"🔄 Refresh","⭐ الخبر الرئيسي":"⭐ Top story",
     "👆 اضغط لقراءة الخبر كامل":"👆 Tap to read the full story",
+    "💬 التعليقات":"💬 Comments",
     "مفيش أخبار في القسم ده دلوقتي.":"No stories in this category right now.",
     /* الإعدادات والشات */
     "كل اختياراتك هنا بتتخزن على جهازك انت بس، ومش بتظهر عند حد تاني.":
@@ -21377,6 +21343,377 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     syncLayer(layer);
   });
   window.GrintaBack = { stack:function(){ return stack.map(function(s){ return s.id + ":" + s.kind; }); } };
+})();
+</script>
+<script>
+/* GRINTA-FEED-COMMENTS: تعليقات عامة على أخبار الـFeed.
+   كل تعليق بيتحفظ retained في topic لوحده على نفس بروكرات MQTT/WSS
+   العامة بتاعة الحسابات والأوض (التلاتة مع بعض)، فالتعليق يوصل لأي حد
+   يفتح نفس الخبر من أي موبايل ويفضل موجود بعد ما تقفل. الخبر بيتميز
+   بهاش من عنوانه المنضّف، فالتعليقات بتفضل مربوطة بيه حتى لو ترتيبه
+   في الـFeed اتغير.
+   الهوية: لو عامل حساب يوزر/باسورد بنعلّق باسمك واليوزر بتاعك، ولو
+   ضيف بتكتب اسمك مرة وبيتحفظ على الجهاز. مفيش باسورد ولا بيانات
+   حساسة بتتبعت هنا خالص — الاسم ونص التعليق بس، وهم عامين أصلًا.
+   بطارية: مفيش اتصال غير لما قسم التعليقات يبان قدامك جوه الخبر،
+   والاتصال بيتقفل أول ما تقفل الخبر.
+   حدود صريحة: البروكرات عامة من غير صلاحيات ولا إشراف، فأي حد يقدر
+   يكتب باسم غيره أو يمسح تعليق مش بتاعه لو عرف الـtopic — دي تعليقات
+   كاجوال زي الشات، مش نظام تعليقات بسيرفر خاص. النص بيتهرّب HTML
+   دايمًا ومفيش لينكات بتتفعّل جوه التعليقات. */
+(function(){
+"use strict";
+var BROKERS=["wss://broker.hivemq.com:8884/mqtt",
+  "wss://mqtt.eclipseprojects.io:443/mqtt",
+  "wss://broker.emqx.io:8084/mqtt"];
+var MAXLEN=500, MAXSHOW=200;
+var S={gen:0,headline:"",hash:"",topic:"",items:{},clients:[],connected:0,
+  started:false,loading:false,error:"",sending:false,lastSent:0,ready:null,observer:null};
+function $(id){return document.getElementById(id);}
+function esc(t){return String(t==null?"":t).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function en(){try{return localStorage.getItem("grinta-lang")==="en";}catch(e){return false;}}
+function t(ar,enTxt){return en()?enTxt:ar;}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function normHeadline(s){
+  return String(s||"").toLowerCase()
+    .replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
+    .replace(/ى/g,"ي").replace(/[^؀-ۿa-z0-9 ]/g," ")
+    .replace(/\s+/g," ").trim().slice(0,140);
+}
+function fnv(str){
+  var h1=0x811c9dc5,h2=0x01000193;
+  for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);
+    h1=Math.imul(h1^c,0x01000193)>>>0; h2=Math.imul(h2+c,0x85ebca6b)>>>0;}
+  return ("0000000"+h1.toString(16)).slice(-8)+("0000000"+h2.toString(16)).slice(-8);
+}
+function hashNews(a){
+  var key="grinta-feed-comment:"+normHeadline(a&&a.headline);
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(key))
+      .then(function(buf){
+        return Array.prototype.map.call(new Uint8Array(buf),function(b){
+          return ("0"+b.toString(16)).slice(-2);}).join("").slice(0,24);
+      }).catch(function(){return fnv(key)+fnv(key+"#2");});
+  }
+  return Promise.resolve(fnv(key)+fnv(key+"#2"));
+}
+function identity(){
+  var me=null;
+  try{ if(window.GrintaAccount&&window.GrintaAccount.me) me=window.GrintaAccount.me(); }catch(e){}
+  if(!me||!me.id) me=load("grintaAccount",null);
+  if(me&&me.id&&me.name)
+    return {id:String(me.id),name:String(me.name).slice(0,40),
+      username:me.username?String(me.username).slice(0,40):"",account:true};
+  var gid="";
+  try{gid=localStorage.getItem("grintaFeedGuestId")||"";
+    if(!gid){gid="g"+Math.random().toString(36).slice(2,12);
+      localStorage.setItem("grintaFeedGuestId",gid);}}catch(e){gid="guest";}
+  var gname=""; try{gname=localStorage.getItem("grintaFeedName")||"";}catch(e){}
+  return {id:gid,name:gname.slice(0,40),username:"",account:false};
+}
+function avaColor(name){
+  var cols=["#00c853","#f5b301","#2f9e44","#1971c2","#e8590c","#7048e8","#0ca678","#d6336c"];
+  var h=0,s=String(name||"?");
+  for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  return cols[h%cols.length];
+}
+function timeTxt(at){
+  var mins=Math.max(0,Math.round((Date.now()-at)/60000));
+  if(mins<1)return t("دلوقتي","now");
+  if(mins<60)return t("من "+mins+" دقيقة",mins+" min ago");
+  var hrs=Math.round(mins/60);
+  if(hrs<24)return t("من "+hrs+" ساعة",hrs+"h ago");
+  var days=Math.round(hrs/24);
+  return t("من "+days+" يوم",days+"d ago");
+}
+function sortedItems(){
+  return Object.keys(S.items).map(function(k){return S.items[k];})
+    .sort(function(a,b){return a.at-b.at;}).slice(-MAXSHOW);
+}
+function count(){return Object.keys(S.items).length;}
+function cacheCount(){
+  if(!S.hash)return;
+  var counts=load("grintaFeedCounts",{});
+  if(!counts||typeof counts!=="object")counts={};
+  counts[S.hash]=count();
+  var keys=Object.keys(counts);
+  if(keys.length>300)keys.slice(0,keys.length-300).forEach(function(k){delete counts[k];});
+  save("grintaFeedCounts",counts);
+  document.querySelectorAll("[data-fc-count]").forEach(function(el){
+    if(el.getAttribute("data-fc-count")===S.hash)
+      el.textContent=count()?" ("+count()+")":"";
+  });
+}
+function renderList(){
+  var box=$("fcList"), title=$("fcTitle"), status=$("fcStatus");
+  if(title)title.textContent="💬 "+t("التعليقات","Comments")+(count()?" ("+count()+")":"");
+  if(status)status.textContent=S.error||(S.loading?t("بنحمّل التعليقات…","Loading comments…"):"");
+  if(!box)return;
+  var me=identity();
+  var items=sortedItems();
+  if(!items.length){
+    box.innerHTML='<div class="fc-empty">'+(S.loading
+      ? t("ثواني وبنفتح التعليقات…","Opening comments…")
+      : t("لسه مفيش تعليقات — كن أول واحد يقول رأيه 👇","No comments yet — be the first to share your take 👇"))+"</div>";
+    return;
+  }
+  box.innerHTML=items.map(function(c){
+    var own=c.authorId===me.id;
+    return '<div class="fc-item'+(own?" own":"")+'">'+
+      '<div class="fc-ava" style="background:'+avaColor(c.name)+'">'+esc(String(c.name||"؟").trim().slice(0,1)||"؟")+"</div>"+
+      '<div class="fc-main"><div class="fc-head"><b>'+esc(c.name)+"</b>"+
+      (c.username?' <span class="fc-user" dir="ltr">@'+esc(c.username)+"</span>":"")+
+      (c.account?' <span class="fc-badge">'+t("حساب Grinta","Grinta account")+"</span>":"")+
+      ' <span class="fc-time">'+esc(timeTxt(c.at))+"</span>"+
+      (c.pending?' <span class="fc-time">⏳ '+t("بيتبعت…","sending…")+"</span>":"")+
+      (own?' <button type="button" class="fc-del" data-fc-del="'+esc(c.id)+'" aria-label="'+
+        t("امسح تعليقي","Delete my comment")+'">🗑️</button>':"")+
+      '</div><div class="fc-text">'+esc(c.text)+"</div></div></div>";
+  }).join("");
+}
+function renderShell(){
+  var root=$("newsComments");
+  if(!root)return;
+  var me=identity();
+  root.innerHTML=
+    '<section class="fc-sec" aria-label="'+t("التعليقات","Comments")+'">'+
+    '<div class="fc-title" id="fcTitle">💬 '+t("التعليقات","Comments")+"</div>"+
+    '<div class="fc-status" id="fcStatus"></div>'+
+    '<div class="fc-list" id="fcList"></div>'+
+    '<div class="fc-composer">'+
+    (me.account
+      ? '<div class="fc-as">'+t("بتعلّق باسم","Commenting as")+" <b>"+esc(me.name)+"</b>"+
+        (me.username?' <span dir="ltr">@'+esc(me.username)+"</span>":"")+"</div>"
+      : '<input id="fcName" class="fc-name" maxlength="40" autocomplete="name" placeholder="'+
+        t("اسمك اللي هيظهر على التعليق","Your name on the comment")+'" value="'+esc(me.name)+'">')+
+    '<textarea id="fcText" class="fc-textarea" maxlength="'+MAXLEN+'" rows="2" placeholder="'+
+      t("اكتب تعليقك… رأيك إيه يا كابتن؟","Write your comment… what's your take?")+'"></textarea>'+
+    '<div class="fc-row"><span class="fc-note">'+
+      t("التعليقات عامة وبتظهر لكل اللي بيفتح الخبر","Comments are public for everyone opening this story")+
+      '</span><button type="button" class="fc-send" id="fcSend">'+t("علّق 💬","Comment 💬")+"</button></div>"+
+    '<div class="fc-err" id="fcErr" hidden></div>'+
+    "</div></section>";
+  renderList();
+  var send=$("fcSend");
+  if(send)send.onclick=function(){submit();};
+  var ta=$("fcText");
+  if(ta)ta.addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit();}
+  });
+  var list=$("fcList");
+  if(list)list.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-fc-del]"):null;
+    if(btn)removeComment(btn.getAttribute("data-fc-del"));
+  });
+}
+function setErr(msg){
+  var el=$("fcErr");
+  if(!el)return;
+  el.hidden=!msg; el.textContent=msg||"";
+}
+function validate(raw,idFromTopic){
+  if(!raw||typeof raw!=="object")return null;
+  var id=String(raw.id||"");
+  if(!/^[a-z0-9]{8,32}$/i.test(id)||id!==idFromTopic)return null;
+  var text=String(raw.text||"").replace(/\s+/g," ").trim().slice(0,MAXLEN);
+  var name=String(raw.name||"").replace(/\s+/g," ").trim().slice(0,40);
+  var at=Number(raw.at)||0;
+  if(!text||!name||!at||at>Date.now()+24*3600*1000)return null;
+  return {id:id,text:text,name:name,
+    username:String(raw.username||"").slice(0,40),
+    authorId:String(raw.authorId||"").slice(0,40),
+    account:raw.account===true,at:at};
+}
+function outbox(){var o=load("grintaFeedOutbox",[]);return Array.isArray(o)?o:[];}
+function queue(topic,payload){
+  var o=outbox().filter(function(x){return x.topic!==topic;});
+  o.push({topic:topic,payload:payload,at:Date.now()});
+  save("grintaFeedOutbox",o.slice(-20));
+}
+function unqueue(topic){
+  save("grintaFeedOutbox",outbox().filter(function(x){return x.topic!==topic;}));
+}
+function publish(topic,payload){
+  var sent=0;
+  S.clients.forEach(function(c){
+    if(!c||!c.connected)return;
+    try{
+      c.publish(topic,payload,{qos:1,retain:true},function(err){
+        if(!err){unqueue(topic);
+          var id=topic.split("/").pop();
+          if(S.items[id]&&S.items[id].pending){delete S.items[id].pending;renderList();}}
+      });
+      sent++;
+    }catch(e){}
+  });
+  if(!sent)queue(topic,payload);
+  return sent;
+}
+function flushOutbox(){
+  outbox().forEach(function(x){
+    if(x&&x.topic&&typeof x.payload==="string")publish(x.topic,x.payload);
+  });
+}
+function disconnect(){
+  S.gen++;
+  if(S.observer){try{S.observer.disconnect();}catch(e){} S.observer=null;}
+  S.clients.forEach(function(c){try{c.end(true);}catch(e){}});
+  S.clients=[];S.connected=0;S.started=false;S.loading=false;
+}
+function connect(){
+  if(S.started||!S.topic)return;
+  S.started=true;S.loading=true;S.error="";renderList();
+  var gen=S.gen;
+  var settled=false;
+  var grace=setTimeout(function(){
+    if(gen!==S.gen)return;
+    S.loading=false;
+    if(!S.connected&&!count())
+      S.error=t("مش عارفين نوصّل للتعليقات دلوقتي — اتأكد من النت وافتح الخبر تاني.",
+        "Can't reach comments right now — check your connection and reopen the story.");
+    renderList();
+  },6000);
+  if(!window.GrintaLoadMqtt){clearTimeout(grace);S.loading=false;
+    S.error=t("التعليقات مش متاحة دلوقتي.","Comments are unavailable right now.");renderList();return;}
+  window.GrintaLoadMqtt().then(function(lib){
+    if(gen!==S.gen)return;
+    BROKERS.forEach(function(url,idx){
+      var client;
+      try{
+        client=lib.connect(url,{
+          clientId:"grinta-feed-"+Math.random().toString(36).slice(2,12)+"-"+idx,
+          clean:true,connectTimeout:8000,reconnectPeriod:5000});
+      }catch(e){return;}
+      S.clients.push(client);
+      client.on("connect",function(){
+        if(gen!==S.gen)return;
+        S.connected++;
+        try{client.subscribe(S.topic+"/#",{qos:1});}catch(e){}
+        flushOutbox();
+        if(!settled){settled=true;
+          setTimeout(function(){if(gen===S.gen){S.loading=false;S.error="";renderList();}},1200);}
+      });
+      client.on("message",function(topic,payload){
+        if(gen!==S.gen)return;
+        var prefix=S.topic+"/";
+        if(topic.indexOf(prefix)!==0)return;
+        var id=topic.slice(prefix.length);
+        if(!payload||!payload.length){
+          if(S.items[id]){delete S.items[id];renderList();cacheCount();}
+          return;
+        }
+        var raw=null;
+        try{raw=JSON.parse(payload.toString());}catch(e){return;}
+        var c=validate(raw,id);
+        if(!c)return;
+        var prev=S.items[id];
+        S.items[id]=c;
+        if(prev&&prev.pending&&c.authorId===identity().id)delete S.items[id].pending;
+        renderList();cacheCount();
+      });
+      client.on("close",function(){if(gen===S.gen&&S.connected>0)S.connected--;});
+      client.on("error",function(){});
+    });
+  }).catch(function(){
+    if(gen!==S.gen)return;
+    clearTimeout(grace);S.loading=false;S.started=false;
+    S.error=t("مش عارفين نوصّل للتعليقات دلوقتي — اتأكد من النت وجرّب تاني.",
+      "Can't reach comments right now — check your connection and try again.");
+    renderList();
+  });
+}
+function submit(){
+  if(S.sending)return;
+  var ta=$("fcText"), nameEl=$("fcName");
+  var text=ta?ta.value.replace(/\s+/g," ").trim():"";
+  var me=identity();
+  var name=me.account?me.name:(nameEl?nameEl.value.replace(/\s+/g," ").trim().slice(0,40):me.name);
+  if(!name){setErr(t("اكتب اسمك الأول عشان التعليق يظهر بيه.","Write your name first so it shows on the comment."));
+    if(nameEl)nameEl.focus();return;}
+  if(!text){setErr(t("اكتب تعليقك الأول 💬","Write your comment first 💬"));
+    if(ta)ta.focus();return;}
+  if(Date.now()-S.lastSent<3000){
+    setErr(t("استنى ثواني بين كل تعليق والتاني.","Wait a few seconds between comments."));return;}
+  setErr("");
+  if(!me.account){try{localStorage.setItem("grintaFeedName",name);}catch(e){}}
+  S.sending=true;
+  var sendBtn=$("fcSend"); if(sendBtn)sendBtn.disabled=true;
+  Promise.resolve(S.ready).then(function(){
+    var id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    var c={id:id,text:text.slice(0,MAXLEN),name:name,username:me.username||"",
+      authorId:me.id,account:!!me.account,at:Date.now()};
+    S.items[id]=Object.assign({},c,{pending:true});
+    S.lastSent=Date.now();
+    if(ta)ta.value="";
+    renderList();cacheCount();
+    connect();
+    publish(S.topic+"/"+id,JSON.stringify(Object.assign({v:1},c)));
+    var list=$("fcList");
+    if(list)list.scrollTop=list.scrollHeight;
+  }).catch(function(){
+    setErr(t("حصلت مشكلة — جرّب تاني.","Something went wrong — try again."));
+  }).finally(function(){
+    S.sending=false;
+    var b=$("fcSend"); if(b)b.disabled=false;
+  });
+}
+function removeComment(id){
+  var c=S.items[id];
+  if(!c||c.authorId!==identity().id)return;
+  if(!window.confirm(t("تمسح تعليقك؟","Delete your comment?")))return;
+  delete S.items[id];
+  renderList();cacheCount();
+  Promise.resolve(S.ready).then(function(){
+    connect();
+    publish(S.topic+"/"+id,"");
+  });
+}
+function open(a){
+  disconnect();
+  S.items={};S.error="";S.headline=(a&&a.headline)||"";S.hash="";S.topic="";
+  renderShell();
+  S.ready=hashNews(a).then(function(hash){
+    S.hash=hash;S.topic="grinta/feed/v1/"+hash+"/c";
+    var counts=load("grintaFeedCounts",{});
+    var title=$("fcTitle");
+    if(title&&counts&&counts[hash])title.textContent="💬 "+t("التعليقات","Comments")+" ("+counts[hash]+")";
+    return S.topic;
+  });
+  /* الاتصال بس لما القسم يبان فعلًا — قراءة الخبر لوحدها ما تسحبش بطارية */
+  var root=$("newsComments");
+  if(root&&"IntersectionObserver" in window){
+    S.observer=new IntersectionObserver(function(entries){
+      if(entries.some(function(e){return e.isIntersecting;})){
+        if(S.observer)S.observer.disconnect();
+        Promise.resolve(S.ready).then(connect);
+      }
+    },{threshold:0.05});
+    S.observer.observe(root);
+  }else{
+    Promise.resolve(S.ready).then(connect);
+  }
+}
+function scrollSoon(){
+  setTimeout(function(){
+    var root=$("newsComments");
+    if(root){try{root.scrollIntoView({behavior:"smooth",block:"start"});}
+      catch(e){root.scrollIntoView();}}
+  },80);
+}
+/* قفل الخبر = قفل اتصال التعليقات على طول */
+try{
+  var modal=$("newsModal");
+  if(modal&&"MutationObserver" in window){
+    new MutationObserver(function(){if(modal.hidden)disconnect();})
+      .observe(modal,{attributes:true,attributeFilter:["hidden"]});
+  }
+}catch(e){}
+window.GrintaFeedComments={open:open,scrollSoon:scrollSoon,disconnect:disconnect,
+  _test:{hashNews:hashNews,normHeadline:normHeadline,validate:validate,
+    state:function(){return S;},connect:connect,submit:submit,
+    removeComment:removeComment,identity:identity}};
 })();
 </script>
 </body>
