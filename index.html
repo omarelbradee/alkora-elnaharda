@@ -14756,7 +14756,7 @@ document.addEventListener("keydown",function(e){
 
 /* ---------- الشات: أوض بكود دعوة (نفس نقل MQTT/WSS) ---------- */
 var CH={client:null,code:"",name:"",clientId:"c"+Math.random().toString(36).slice(2,12),
-  seq:0,seen:{},people:{},brokerIdx:0,gen:0,heartbeat:null,unread:0,joined:false};
+  seq:0,seen:{},people:{},brokerIdx:0,inviteBroker:-1,gen:0,heartbeat:null,unread:0,joined:false};
 var CH_BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt"];
 var CH_CDN="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
 function chStatus(t){ var el=$id("chatStatus"); if(el) el.textContent=t||""; }
@@ -14870,6 +14870,7 @@ async function chJoin(code,preferredBroker){
   CH.code=String(code||"").trim().toUpperCase();
   if(CH.code.length!==6){ chHomeStatus("الكود 6 حروف وأرقام — اتأكد منه وجرّب تاني."); return; }
   var gen=++CH.gen;
+  CH.people={}; CH.seen={};
   chHomeStatus("بنوصلك بالأوضة…");
   var order=[0,1,2];
   if(preferredBroker>=0&&preferredBroker<3) order=[preferredBroker].concat(order.filter(function(i){ return i!==preferredBroker; }));
@@ -14878,7 +14879,7 @@ async function chJoin(code,preferredBroker){
     try{ await chConnect(order[i],gen); ok=true; break; }catch(e){ if(gen!==CH.gen) return; }
   }
   if(!ok){ chHomeStatus("مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وجرّب تاني."); return; }
-  CH.joined=true; CH.people={}; CH.seen={};
+  CH.joined=true;
   $id("chatHome").hidden=true; $id("chatRoom").hidden=false;
   $id("chatRoomCode").textContent=CH.code;
   $id("chatMsgs").innerHTML="";
@@ -14910,7 +14911,7 @@ $id("chatClose").onclick=function(){ closeDrawer("chatDrawer"); };
 document.querySelector("[data-close-chat]").onclick=function(){ closeDrawer("chatDrawer"); };
 try{ $id("chatName").value=localStorage.getItem("grintaChatName")||""; }catch(e){}
 $id("chatCreate").onclick=function(){ chJoin(chMakeCode(),-1); };
-$id("chatJoin").onclick=function(){ chJoin($id("chatJoinCode").value,-1); };
+$id("chatJoin").onclick=function(){ chJoin($id("chatJoinCode").value,CH.inviteBroker); };
 $id("chatJoinCode").addEventListener("keydown",function(e){ if(e.key==="Enter") $id("chatJoin").click(); });
 $id("chatLeave").onclick=function(){ chLeave(false); };
 function chSend(){
@@ -14938,8 +14939,10 @@ try{
   var invite=(params.get("chat")||"").trim().toUpperCase();
   if(invite.length===6){
     $id("chatJoinCode").value=invite;
+    CH.inviteBroker=parseInt(params.get("b"),10);
+    if(!(CH.inviteBroker>=0&&CH.inviteBroker<3)) CH.inviteBroker=-1;
     window.openGrintaChat();
-    if($id("chatName").value.trim()) chJoin(invite,parseInt(params.get("b"),10));
+    if($id("chatName").value.trim()) chJoin(invite,CH.inviteBroker);
     else chHomeStatus("صاحبك دعاك لأوضة شات 💬 اكتب اسمك ودوس دخول الأوضة.");
   }
 }catch(e){}
