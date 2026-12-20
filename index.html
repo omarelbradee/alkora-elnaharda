@@ -1209,7 +1209,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v95</div>
+      <div class="set-note">الإصدار v96</div>
     </div>
   </aside>
 </div>
@@ -17094,6 +17094,31 @@ var presence={}; /* id -> {name,at} */
 var clients=[], connected=0, view={kind:"home",friendId:""}, status="";
 var cloud=load("grintaCloud",null); /* {username,salt,verifier,key} على الجهاز بس */
 var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, showUpgrade=false, showChangePass=false;
+var formDraft={}, formFocus=null; /* اللي اتكتب مبيتمسحش لو الشاشة اترسمت تاني */
+var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","upPass2","acctNewPass","acctEditName","acctAddId"];
+function captureForm(box){
+  if(!box)return;
+  DRAFT_IDS.forEach(function(id){var el=$(id);if(el&&box.contains(el))formDraft[id]=el.value;});
+  var a=document.activeElement;
+  if(a&&a.id&&DRAFT_IDS.indexOf(a.id)>=0&&box.contains(a)){
+    formFocus={id:a.id,start:null,end:null};
+    try{formFocus.start=a.selectionStart;formFocus.end=a.selectionEnd;}catch(e){}
+  }
+}
+function restoreForm(box){
+  if(!box)return;
+  DRAFT_IDS.forEach(function(id){var el=$(id);
+    if(el&&box.contains(el)&&Object.prototype.hasOwnProperty.call(formDraft,id))el.value=formDraft[id];});
+  if(formFocus){
+    var el=$(formFocus.id);
+    if(el&&box.contains(el)&&!el.disabled){
+      try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(e2){}}
+      if(formFocus.start!=null){try{el.setSelectionRange(formFocus.start,formFocus.end);}catch(e){}}
+    }
+    formFocus=null;
+  }
+}
+function clearAuthPasswords(){delete formDraft.authPass;delete formDraft.authPass2;delete formDraft.upPass;delete formDraft.upPass2;delete formDraft.acctNewPass;}
 var restoring=false, syncTimer=null;
 function normId(raw){var c=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.indexOf("GR")===0)c=c.slice(2);
   return /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(c)?c:"";}
@@ -17140,7 +17165,13 @@ async function vaultDecrypt(master,vault){
   var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(vault.iv)},await aesKey(master),unb64(vault.data));
   return JSON.parse(new TextDecoder().decode(plain));
 }
-function normUser(raw){var u=String(raw||"").trim().toLowerCase();return /^[a-z0-9_]{3,20}$/.test(u)?u:"";}
+function displayUser(raw){
+  var u=String(raw||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().replace(/\s+/g," ");
+  if(!u||u.length>40||!/[\p{L}\p{N}]/u.test(u))return "";
+  if(!/^[\p{L}\p{N} _.'-]+$/u.test(u))return "";
+  return u;
+}
+function normUser(raw){var u=displayUser(raw);return u?u.toLowerCase():"";}
 async function userTopic(username){return "grinta/acct/v2/user/"+await sha256hex("grinta-user:"+username);}
 function vaultObj(){
   var slim={};Object.keys(dms).forEach(function(k){slim[k]=(dms[k]||[]).slice(-30);});
@@ -17149,7 +17180,7 @@ function vaultObj(){
 }
 async function buildRecord(){
   var master=unb64(cloud.key);
-  return {v:2,username:cloud.username,name:me.name,id:me.id,salt:cloud.salt,
+  return {v:2,username:cloud.username,usernameDisplay:me.username||cloud.username,name:me.name,id:me.id,salt:cloud.salt,
     verifier:cloud.verifier,vault:await vaultEncrypt(master,vaultObj()),updated:Date.now()};
 }
 function scheduleSync(){
@@ -17165,28 +17196,35 @@ function fetchRegistry(username){
   return new Promise(function(resolve){
     userTopic(username).then(function(topic){
       loadMqtt().then(function(lib){
-        var records=[],opened=0,finished=false,timers=[];
+        var records=[],opened=0,settled=0,finished=false,timers=[];
         var temps=[];
         function finish(){if(finished)return;finished=true;
           timers.forEach(clearTimeout);
           temps.forEach(function(c){try{c.end(true);}catch(e){}});
           resolve({records:records,opened:opened});}
+        function maybeFinish(){
+          if(finished||settled<BROKERS.length)return;
+          /* كل البروكرات ردت: مهلة قصيرة لرسالة retained بدل انتظار ثابت طويل */
+          timers.push(setTimeout(finish,records.length?350:800));
+        }
         BROKERS.forEach(function(url,idx){
-          var c;
+          var c,initialDone=false;
+          function settle(){if(initialDone)return;initialDone=true;settled++;maybeFinish();}
           try{c=lib.connect(url,{clientId:"grinta-auth-"+idx+"-"+Math.random().toString(36).slice(2,10),
             clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
-          catch(e){return;}
+          catch(e){settle();return;}
           temps.push(c);
-          c.on("connect",function(){opened++;try{c.subscribe(topic,{qos:1});}catch(e){}});
+          c.on("connect",function(){opened++;try{c.subscribe(topic,{qos:1});}catch(e){}settle();});
           c.on("message",function(t,payload){
             if(t!==topic)return;
             try{var r=JSON.parse(payload.toString());
-              if(r&&r.v===2&&r.username===username&&r.salt&&r.verifier&&r.vault){
+              if(r&&r.v===2&&normUser(r.username)===username&&r.salt&&r.verifier&&r.vault){
                 records.push(r);
-                timers.push(setTimeout(finish,900)); /* نستنى نسخ باقي البروكرات */
+                timers.push(setTimeout(finish,700)); /* نستنى نسخ باقي البروكرات */
               }}catch(e){}
           });
-          c.on("error",function(){});
+          c.on("error",settle);
+          c.on("close",settle);
         });
         timers.push(setTimeout(finish,4500));
       }).catch(function(){resolve({records:[],opened:0});});
@@ -17206,7 +17244,9 @@ function afterAuth(name){
   var cn=$("chatName");if(cn)cn.value=name;
   resetClients();connect();badge();render();scheduleSync();
 }
-async function doRegister(username,password,name){
+async function doRegister(usernameRaw,password,name){
+  var usernameDisplay=displayUser(usernameRaw),username=normUser(usernameRaw);
+  if(!username)throw new Error("اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي.");
   var found=await fetchRegistry(username);
   if(!found.opened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
   if(found.records.length)throw new Error("اليوزر ده متاخد 😕 جرّب اسم تاني، أو ادخل بيه لو ده حسابك.");
@@ -17214,7 +17254,7 @@ async function doRegister(username,password,name){
   var master=await deriveMaster(username,password,salt);
   var verifier=await verifierOf(master,username);
   var keepId=me?me.id:makeId(); /* الحساب القديم بيحتفظ بنفس الـID والصحاب */
-  me={id:keepId,name:name||username,username:username,created:(me&&me.created)||Date.now()};
+  me={id:keepId,name:name||usernameDisplay,username:usernameDisplay,created:(me&&me.created)||Date.now()};
   setSession(username,salt,verifier,master);
   persist();
   var rec=await buildRecord();
@@ -17222,25 +17262,33 @@ async function doRegister(username,password,name){
   var topic=await userTopic(username);
   await new Promise(function(resolve){
     loadMqtt().then(function(lib){
-      var done=0;
+      var done=0,finished=false;
+      function finish(){if(finished)return;finished=true;resolve();}
+      function oneDone(){if(++done>=BROKERS.length)finish();}
       BROKERS.forEach(function(url,idx){
-        var c;
+        var c,clientDone=false;
+        function clientFinish(){if(clientDone)return;clientDone=true;try{c.end(true);}catch(e){}oneDone();}
         try{c=lib.connect(url,{clientId:"grinta-reg-"+idx+"-"+Math.random().toString(36).slice(2,10),
           clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
-        catch(e){if(++done>=BROKERS.length)resolve();return;}
+        catch(e){oneDone();return;}
         c.on("connect",function(){
-          try{c.publish(topic,JSON.stringify(rec),{qos:1,retain:true},function(){
-            try{c.end(true);}catch(e){} if(++done>=BROKERS.length)resolve();});}
-          catch(e){if(++done>=BROKERS.length)resolve();}
+          try{c.publish(topic,JSON.stringify(rec),{qos:1,retain:true},function(err){
+            clientFinish();
+            if(!err)setTimeout(finish,250); /* أول تأكيد كفاية، والمزامنة بعد الدخول بتنشر للباقي */
+          });}
+          catch(e){clientFinish();}
         });
-        c.on("error",function(){try{c.end(true);}catch(e){} if(++done>=BROKERS.length)resolve();});
+        c.on("error",clientFinish);
+        c.on("close",clientFinish);
       });
-      setTimeout(resolve,6000);
+      setTimeout(finish,4000);
     }).catch(resolve);
   });
   afterAuth(me.name);
 }
-async function doLogin(username,password){
+async function doLogin(usernameRaw,password){
+  var usernameDisplay=displayUser(usernameRaw),username=normUser(usernameRaw);
+  if(!username)throw new Error("اكتب اليوزرنيم بتاعك زي ما عملته.");
   var found=await fetchRegistry(username);
   if(!found.opened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
   if(!found.records.length)throw new Error("مفيش حساب باليوزر ده — اتأكد من الاسم أو اعمل حساب جديد.");
@@ -17252,8 +17300,10 @@ async function doLogin(username,password){
     var vault;
     try{vault=await vaultDecrypt(master,rec.vault);}catch(e){continue;}
     restoring=true;
-    me={id:(vault.me&&vault.me.id)||rec.id,name:(vault.me&&vault.me.name)||rec.name||username,
-      username:username,created:Date.now()};
+    var savedDisplay=(vault.me&&displayUser(vault.me.username))||displayUser(rec.usernameDisplay)||usernameDisplay;
+    if(normUser(savedDisplay)!==username)savedDisplay=usernameDisplay;
+    me={id:(vault.me&&vault.me.id)||rec.id,name:(vault.me&&vault.me.name)||rec.name||savedDisplay,
+      username:savedDisplay,created:Date.now()};
     friends=Array.isArray(vault.friends)?vault.friends:[];
     reqs=vault.reqs&&vault.reqs.inn?{inn:vault.reqs.inn||[],out:vault.reqs.out||[]}:{inn:[],out:[]};
     dms=vault.dms||{};unread=vault.unread||{};
@@ -17265,6 +17315,7 @@ async function doLogin(username,password){
   throw new Error("الباسورد مش صح 🔐 اتأكد منه وحاول تاني — ومفيش استرجاع لو نسيته.");
 }
 function doLogout(){
+  formDraft={authUser:(me&&me.username)||""};formFocus=null;
   resetClients();
   me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};presence={};
   cloud=null;try{localStorage.removeItem("grintaCloud");}catch(e){}
@@ -17272,13 +17323,19 @@ function doLogout(){
   persist();badge();render();
 }
 /* ---------- MQTT ---------- */
+var mqttPromise=null;
 function loadMqtt(){
   if(window.mqtt&&window.mqtt.connect)return Promise.resolve(window.mqtt);
-  return new Promise(function(res,rej){
-    var t=setTimeout(function(){rej(new Error("t"));},10000),sc=document.createElement("script");
-    sc.src=CDN;sc.onload=function(){clearTimeout(t);window.mqtt?res(window.mqtt):rej(new Error("m"));};
-    sc.onerror=function(){clearTimeout(t);rej(new Error("l"));};document.head.appendChild(sc);
+  if(mqttPromise)return mqttPromise;
+  mqttPromise=new Promise(function(res,rej){
+    var t=setTimeout(function(){mqttPromise=null;rej(new Error("t"));},10000),sc=document.createElement("script");
+    sc.src=CDN;sc.onload=function(){clearTimeout(t);
+      if(window.mqtt&&window.mqtt.connect)res(window.mqtt);
+      else{mqttPromise=null;rej(new Error("m"));}};
+    sc.onerror=function(){clearTimeout(t);mqttPromise=null;rej(new Error("l"));};
+    document.head.appendChild(sc);
   });
+  return mqttPromise;
 }
 function inboxTopic(to,from){return "grinta/acct/v1/"+to+"/inbox/"+from;}
 function presenceTopic(id){return "grinta/acct/v1/"+id+"/presence";}
@@ -17388,61 +17445,60 @@ function renderPresenceDots(){
 }
 function render(){
   var box=$("acctHome");if(!box)return;
+  captureForm(box);
   if(!me){
     var reg=authMode==="register";
     box.innerHTML='<div class="acct-card"><div class="acct-hero"><div class="big">👤</div>'+
       '<h3>حسابك في Grinta</h3>'+
       '<div class="acct-help">يوزر وباسورد بس — من غير جوجل — وتدخل بيهم من أي موبايل أو لاب، وتلاقي نفس الـID وصحابك وشاتك.</div></div>'+
-      '<div class="acct-tabs"><button id="authTabLogin" class="'+(reg?"":"active")+'">دخول</button>'+
-      '<button id="authTabRegister" class="'+(reg?"active":"")+'">حساب جديد</button></div>'+
+      '<div class="acct-tabs"><button id="authTabLogin" '+(authBusy?"disabled ":"")+'class="'+(reg?"":"active")+'">دخول</button>'+
+      '<button id="authTabRegister" '+(authBusy?"disabled ":"")+'class="'+(reg?"active":"")+'">حساب جديد</button></div>'+
       (reg?'<label class="acct-label" for="authName">اسمك اللي هيظهر لصحابك</label>'+
-        '<div class="acct-field"><input id="authName" maxlength="20" autocomplete="name" placeholder="مثال: عمر"></div>':"")+
-      '<label class="acct-label" for="authUser">اليوزر (بالإنجليزي)</label>'+
-      '<div class="acct-field"><input id="authUser" class="ltr" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="omar_10"></div>'+
-      '<div class="acct-help">3 لـ20 حرف إنجليزي صغير أو رقم أو _</div>'+
+        '<div class="acct-field"><input id="authName" maxlength="20" autocomplete="name" '+(authBusy?"disabled":"")+' placeholder="مثال: عمر"></div>':"")+
+      '<label class="acct-label" for="authUser">اليوزرنيم</label>'+
+      '<div class="acct-field"><input id="authUser" class="ltr" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" '+(authBusy?"disabled":"")+' placeholder="Omar Elbradee"></div>'+
+      '<div class="acct-help">اكتبه زي ما تحب، بمسافات عادي — مثال: Omar Elbradee. الحروف الكبيرة والصغيرة مش هتفرق وقت الدخول.</div>'+
       '<label class="acct-label" for="authPass">الباسورد</label>'+
-      '<div class="acct-field"><input id="authPass" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="••••••••">'+
+      '<div class="acct-field"><input id="authPass" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="'+(reg?"new-password":"current-password")+'" '+(authBusy?"disabled":"")+' placeholder="••••••••">'+
       '<button class="eye" id="authEye" aria-label="اظهر الباسورد">'+(showPass?"🙈":"👁️")+'</button></div>'+
       (reg?'<label class="acct-label" for="authPass2">اكتب الباسورد تاني</label>'+
-        '<div class="acct-field"><input id="authPass2" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
+        '<div class="acct-field"><input id="authPass2" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="new-password" '+(authBusy?"disabled":"")+' placeholder="••••••••"></div>'+
         '<div class="acct-help">اختار باسورد قوي ومش مستخدمه في أي حتة تانية — الباسورد مش بيتحفظ عندنا، ومفيش استرجاع لو نسيته.</div>':"")+
       (authErr?'<div class="acct-err">'+esc(authErr)+'</div>':"")+
       (authOk?'<div class="acct-ok">'+esc(authOk)+'</div>':"")+
       '<button class="acct-main" id="authGo" '+(authBusy?"disabled":"")+'>'+
         (authBusy?"ثواني… ⏳":reg?"اعمل حسابي ✅":"ادخل 🚀")+'</button>'+
       '<div class="acct-help" style="text-align:center;margin-top:10px">بياناتك بتتشفر بباسوردك قبل ما تتحفظ بره الجهاز 🔐</div></div>';
-    $("authTabLogin").onclick=function(){authMode="login";authErr="";render();};
-    $("authTabRegister").onclick=function(){authMode="register";authErr="";render();};
+    $("authTabLogin").onclick=function(){if(authBusy)return;authMode="login";authErr="";formFocus={id:"authUser"};render();};
+    $("authTabRegister").onclick=function(){if(authBusy)return;authMode="register";authErr="";formFocus={id:"authName"};render();};
     $("authEye").onclick=function(){
-      var u=$("authUser").value,pw=$("authPass").value;
-      var nm=$("authName")?$("authName").value:"",pw2=$("authPass2")?$("authPass2").value:"";
-      showPass=!showPass;render();
-      $("authUser").value=u;$("authPass").value=pw;
-      if($("authName"))$("authName").value=nm;
-      if($("authPass2"))$("authPass2").value=pw2;
+      if(authBusy)return;
+      showPass=!showPass;formFocus={id:"authPass"};render();
     };
     function submit(){
       if(authBusy)return;
-      var username=normUser($("authUser").value),password=$("authPass").value||"";
+      var username=displayUser($("authUser").value),password=$("authPass").value||"";
       authErr="";authOk="";
       if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome أو حدّث التطبيق.";render();return;}
-      if(!username){authErr="اليوزر لازم 3 لـ20 حرف إنجليزي صغير أو رقم أو _ (مثال: omar_10)";render();return;}
-      if(password.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل، والأحسن أطول من كده.";render();return;}
+      if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Omar Elbradee";formFocus={id:"authUser"};render();return;}
+      if(password.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل، والأحسن أطول من كده.";formFocus={id:"authPass"};render();return;}
       var name="";
       if(reg){
-        if(password!==($("authPass2").value||"")){authErr="الباسوردين مش زي بعض — اكتبهم زي بعض بالظبط.";render();return;}
+        if(password!==($("authPass2").value||"")){authErr="الباسوردين مش زي بعض — اكتبهم زي بعض بالظبط.";formFocus={id:"authPass2"};render();return;}
         name=($("authName").value||"").trim().slice(0,20)||username;
       }
       authBusy=true;render();
       (reg?doRegister(username,password,name):doLogin(username,password))
-        .then(function(){authBusy=false;authErr="";
+        .then(function(){authBusy=false;authErr="";clearAuthPasswords();delete formDraft.authName;
           toast2(reg?"🎉 حسابك جاهز يا "+me.name:"👋 أهلًا بيك يا "+me.name,"الـID بتاعك "+dispId(me.id));render();})
-        .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";render();});
+        .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";
+          formFocus={id:/متاخد|مفيش حساب|يوزر/.test(authErr)?"authUser":"authPass"};render();});
     }
     $("authGo").onclick=submit;
     box.querySelectorAll("input").forEach(function(inp){
       inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
     });
+    restoreForm(box);
     return;
   }
   if(view.kind==="dm"){renderDm(box);return;}
@@ -17466,8 +17522,9 @@ function render(){
       :'<div class="acct-ok">حسابك ده على الجهاز ده بس. فعّل يوزر وباسورد عشان تدخل بيه من أي جهاز — وهتحتفظ بنفس الـID وصحابك.</div>'+
        '<button class="acct-main" id="acctUpgradeBtn">فعّل الدخول من أي جهاز 🚀</button>'+
        (showUpgrade
-         ?'<label class="acct-label" for="upUser">اليوزر (بالإنجليزي)</label>'+
-          '<div class="acct-field"><input id="upUser" class="ltr" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="omar_10"></div>'+
+         ?'<label class="acct-label" for="upUser">اليوزرنيم</label>'+
+          '<div class="acct-field"><input id="upUser" class="ltr" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Omar Elbradee"></div>'+
+          '<div class="acct-help">بمسافات عادي، والحروف الكبيرة والصغيرة مش هتفرق وقت الدخول.</div>'+
           '<label class="acct-label" for="upPass">الباسورد</label>'+
           '<div class="acct-field"><input id="upPass" class="ltr" type="password" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
           '<label class="acct-label" for="upPass2">اكتب الباسورد تاني</label>'+
@@ -17525,30 +17582,31 @@ function render(){
   if($("acctChangePassBtn"))$("acctChangePassBtn").onclick=function(){showChangePass=!showChangePass;authErr="";render();};
   if($("acctChangePassGo"))$("acctChangePassGo").onclick=function(){
     var pw=$("acctNewPass").value||"";
-    if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";render();return;}
+    if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";formFocus={id:"acctNewPass"};render();return;}
     authBusy=true;authErr="";render();
     (async function(){
       var salt=b64(crypto.getRandomValues(new Uint8Array(16)));
       var master=await deriveMaster(cloud.username,pw,salt);
       setSession(cloud.username,salt,await verifierOf(master,cloud.username),master);
       await syncNow();
-    })().then(function(){authBusy=false;showChangePass=false;render();
+    })().then(function(){authBusy=false;showChangePass=false;clearAuthPasswords();render();
       toast2("🔐 الباسورد اتغير","ادخل بيه من أي جهاز من دلوقتي");})
       .catch(function(){authBusy=false;authErr="حصلت مشكلة — حاول تاني.";render();});
   };
   if($("acctUpgradeBtn"))$("acctUpgradeBtn").onclick=function(){showUpgrade=!showUpgrade;authErr="";render();};
   if($("acctUpgradeGo"))$("acctUpgradeGo").onclick=function(){
-    var username=normUser($("upUser").value),pw=$("upPass").value||"";
+    var username=displayUser($("upUser").value),pw=$("upPass").value||"";
     authErr="";
     if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome.";render();return;}
-    if(!username){authErr="اليوزر لازم 3 لـ20 حرف إنجليزي صغير أو رقم أو _";render();return;}
-    if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";render();return;}
-    if(pw!==($("upPass2").value||"")){authErr="الباسوردين مش زي بعض.";render();return;}
+    if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Omar Elbradee";formFocus={id:"upUser"};render();return;}
+    if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";formFocus={id:"upPass"};render();return;}
+    if(pw!==($("upPass2").value||"")){authErr="الباسوردين مش زي بعض.";formFocus={id:"upPass2"};render();return;}
     authBusy=true;render();
     doRegister(username,pw,me.name)
-      .then(function(){authBusy=false;showUpgrade=false;render();
+      .then(function(){authBusy=false;showUpgrade=false;clearAuthPasswords();render();
         toast2("🎉 حسابك بقى يشتغل من أي جهاز","نفس الـID "+dispId(me.id));})
-      .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";render();});
+      .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";
+        formFocus={id:/متاخد|يوزر/.test(authErr)?"upUser":"upPass"};render();});
   };
   $("acctAddBtn").onclick=function(){
     var id=normId($("acctAddId").value);
@@ -17576,6 +17634,7 @@ function render(){
   box.querySelectorAll("[data-open-dm]").forEach(function(b){b.onclick=function(){
     view={kind:"dm",friendId:b.getAttribute("data-open-dm")};render();
   };});
+  restoreForm(box);
 }
 function renderDm(box){
   var f=friendById(view.friendId);
@@ -17640,7 +17699,7 @@ if(me){
 }
 badge();render();
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
-  _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,
+  _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
     register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,
     setMqttLib:function(lib){window.mqtt=lib;}}};
 })();
