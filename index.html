@@ -972,12 +972,13 @@ body.light .tg-reply-btn{background:rgba(11,39,69,.08)}
 .tg-reply-bar button{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--text);cursor:pointer;font-family:inherit}
 .tg-stickers{flex:0 0 auto;margin:6px 14px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px}
 .tg-stickers[hidden]{display:none}
-.tg-stickers h4{font-size:.86rem;font-weight:900;color:var(--muted);margin:2px 4px 8px}
 .tg-sticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .tg-sticker-grid button{background:none;border:0;border-radius:14px;padding:7px 2px 4px;cursor:pointer;font-family:inherit;color:var(--muted);font-size:.66rem;font-weight:800;line-height:1.3}
 .tg-sticker-grid button:active{background:rgba(0,200,83,.18);transform:scale(.94)}
 .tg-sticker-grid .st-emoji{display:block;font-size:2.15rem;line-height:1.2}
-.tg-dm .chat-send .sticker-btn{background:rgba(255,255,255,.09);color:var(--text);box-shadow:none;font-size:1.3rem}
+.chat-send .sticker-btn{width:auto;min-width:92px;padding:0 13px;border-radius:999px;background:linear-gradient(150deg,#ffd54f,#ffb300);color:#231a00;box-shadow:0 8px 20px rgba(255,193,7,.35);font-size:.95rem;white-space:nowrap}
+#chatRoom .tg-stickers{margin-inline:0}
+body.light .chat-send .sticker-btn{background:linear-gradient(150deg,#ffd54f,#ffb300);color:#231a00}
 body.light .tg-stickers{background:#fff;border-color:rgba(11,39,69,.1)}
 .tg-remove{display:block;margin:2px 0 0;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:700;font-size:.88rem;cursor:pointer;padding:6px 2px;text-align:start}
 .tg-remove:active{color:#ff8a8f}
@@ -1431,7 +1432,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v115</div>
+      <div class="set-note">الإصدار v117</div>
     </div>
   </aside>
 </div>
@@ -1463,7 +1464,10 @@ input,button,select,textarea{max-width:100%}
       <div class="set-note" id="chatStatus"></div>
       <div class="chat-people" id="chatPeople"></div>
       <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="tg-stickers" id="chatStickers" hidden>
+      <div class="tg-sticker-grid"><button data-room-sticker="😂" aria-label="ستيكر ضحك"><span class="st-emoji">😂</span></button><button data-room-sticker="🤣" aria-label="ستيكر موت ضحك"><span class="st-emoji">🤣</span></button><button data-room-sticker="❤️" aria-label="ستيكر حب"><span class="st-emoji">❤️</span></button><button data-room-sticker="🔥" aria-label="ستيكر نار"><span class="st-emoji">🔥</span></button><button data-room-sticker="👏" aria-label="ستيكر برافو"><span class="st-emoji">👏</span></button><button data-room-sticker="😍" aria-label="ستيكر عشق"><span class="st-emoji">😍</span></button><button data-room-sticker="😎" aria-label="ستيكر جامد"><span class="st-emoji">😎</span></button><button data-room-sticker="🥳" aria-label="ستيكر احتفال"><span class="st-emoji">🥳</span></button><button data-room-sticker="👑" aria-label="ستيكر ملك"><span class="st-emoji">👑</span></button><button data-room-sticker="🐐" aria-label="ستيكر الأعظم"><span class="st-emoji">🐐</span></button><button data-room-sticker="🏆" aria-label="ستيكر كاس"><span class="st-emoji">🏆</span></button><button data-room-sticker="⚽" aria-label="ستيكر كورة"><span class="st-emoji">⚽</span></button><button data-room-sticker="💪" aria-label="ستيكر قوة"><span class="st-emoji">💪</span></button><button data-room-sticker="🙏" aria-label="ستيكر يا رب"><span class="st-emoji">🙏</span></button><button data-room-sticker="😱" aria-label="ستيكر صدمة"><span class="st-emoji">😱</span></button><button data-room-sticker="🤔" aria-label="ستيكر تفكير"><span class="st-emoji">🤔</span></button><button data-room-sticker="😴" aria-label="ستيكر نوم"><span class="st-emoji">😴</span></button><button data-room-sticker="🥺" aria-label="ستيكر زعل"><span class="st-emoji">🥺</span></button><button data-room-sticker="😡" aria-label="ستيكر غضب"><span class="st-emoji">😡</span></button><button data-room-sticker="👍" aria-label="ستيكر تمام"><span class="st-emoji">👍</span></button><button data-room-sticker="👎" aria-label="ستيكر لأ"><span class="st-emoji">👎</span></button><button data-room-sticker="🎉" aria-label="ستيكر مبروك"><span class="st-emoji">🎉</span></button><button data-room-sticker="💯" aria-label="ستيكر مية مية"><span class="st-emoji">💯</span></button><button data-room-sticker="🫡" aria-label="ستيكر تحية"><span class="st-emoji">🫡</span></button></div></div>
       <div class="chat-send">
+        <button class="sticker-btn" id="chatStickerBtn" aria-label="الستيكرات" aria-expanded="false">😂 ستيكرات</button>
         <input id="chatInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">
         <button id="chatSend" aria-label="ابعت">➤</button>
       </div>
@@ -17196,16 +17200,16 @@ function chRenderPeople(){
   names.unshift(CH.name+" (انت)");
   $id("chatPeople").innerHTML=names.map(function(n){ return "<span>🟢 "+esc2(n)+"</span>"; }).join("");
 }
-function chAddMsg(name,text,at,me,sys){
+function chAddMsg(name,text,at,me,sys,sticker){
   var box=$id("chatMsgs"); if(!box) return;
   var div=document.createElement("div");
-  div.className="chat-msg"+(me?" me":"")+(sys?" sys":"");
+  div.className="chat-msg"+(me?" me":"")+(sys?" sys":"")+(sticker?" sticker":"");
   if(sys){ div.textContent=text; }
   else{
     var who=document.createElement("span"); who.className="who"; who.textContent=me?"انت":(name||"ضيف");
     var when=document.createElement("span"); when.className="when";
     try{ when.textContent=new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(new Date(at||Date.now())); }catch(e){}
-    var body=document.createElement("div"); body.textContent=text;
+    var body=document.createElement("div"); if(sticker)body.className="sticker-big"; body.textContent=sticker||text;
     div.appendChild(who); div.appendChild(when); div.appendChild(body);
   }
   box.appendChild(div);
@@ -17243,7 +17247,7 @@ function chOnMessage(topic,payload){
   if(data.type==="msg"){
     CH.people[data.id]={name:String(data.name||"ضيف").slice(0,20),at:Date.now()};
     chRenderPeople();
-    chAddMsg(data.name,String(data.text||"").slice(0,500),data.at,false,false);
+    chAddMsg(data.name,String(data.text||"").slice(0,500),data.at,false,false,String(data.sticker||"").slice(0,16));
   }
 }
 function chConnect(brokerIdx,gen){
@@ -17297,7 +17301,7 @@ async function chJoin(code,preferredBroker){
   $id("chatHome").hidden=true; $id("chatRoom").hidden=false;
   var ah=$id("acctHome"); if(ah) ah.hidden=true;
   $id("chatRoomCode").textContent=CH.code;
-  $id("chatMsgs").innerHTML="";
+  $id("chatMsgs").innerHTML=""; chHideStickers();
   chStatus("الأوضة جاهزة — ابعت اللينك لصاحبك ويدخل يكلمك 💬");
   chRenderPeople();
   chAddMsg("","أهلًا بيك في الأوضة يا "+CH.name+" 👋 ابعت لينك الدعوة لصاحبك.",Date.now(),false,true);
@@ -17315,7 +17319,7 @@ function chLeave(silent){
     try{ CH.client.end(true); }catch(e){}
     CH.client=null;
   }
-  CH.joined=false; CH.people={}; CH.code=""; CH.unread=0;
+  CH.joined=false; CH.people={}; CH.code=""; CH.unread=0; chHideStickers();
   if(window.grintaUpdateChatBadge) window.grintaUpdateChatBadge("room",0);
   $id("chatRoom").hidden=true; $id("chatHome").hidden=false;
   var ah2=$id("acctHome"); if(ah2) ah2.hidden=false;
@@ -17360,6 +17364,15 @@ function chSend(){
   chPublish("msg",{text:text.slice(0,500)});
   chAddMsg(CH.name,text,Date.now(),true,false);
 }
+function chHideStickers(){ var p=$id("chatStickers"); if(p)p.hidden=true;
+  var b=$id("chatStickerBtn"); if(b)b.setAttribute("aria-expanded","false"); }
+$id("chatStickerBtn").onclick=function(){ var p=$id("chatStickers"); if(!p)return;
+  p.hidden=!p.hidden; this.setAttribute("aria-expanded",p.hidden?"false":"true");
+  if(!p.hidden){ var panel=p.closest(".drawer-panel"); if(panel)panel.scrollTop=panel.scrollHeight; } };
+document.querySelectorAll("[data-room-sticker]").forEach(function(b){
+  b.onclick=function(){ if(!CH.joined)return; var emoji=b.getAttribute("data-room-sticker");
+    chHideStickers(); chPublish("msg",{text:emoji,sticker:emoji});
+    chAddMsg(CH.name,emoji,Date.now(),true,false,emoji); }; });
 $id("chatSend").onclick=chSend;
 $id("chatInput").addEventListener("keydown",function(e){ if(e.key==="Enter") chSend(); });
 $id("chatCopy").onclick=async function(){
@@ -17495,7 +17508,7 @@ var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","u
 var renderPending=false; /* تحديث خلفي وصل وانت بتكتب: يتأجل لحد ما تخلص، عشان إعادة الرسم بتقفل الكيبورد في أندرويد */
 var replyDraft=null; /* {fid,mid,name,text} الرد اللي بيتحضر من أيقونة الرد جنب الرسالة */
 var showStickers=false;
-/* ستيكرات مشهورة: إيموجي كبير بتعبير معروف، من غير صور خارجية */
+/* ستيكرات: إيموجي كبير، من غير صور خارجية */
 var STICKERS=[["😂","ضحك"],["🤣","موت ضحك"],["❤️","حب"],["🔥","نار"],["👏","برافو"],["😍","عشق"],
 ["😎","كول"],["🤔","بيفكر"],["😱","صدمة"],["😭","عياط"],["🙏","يا رب"],["💪","قوة"],
 ["⚽","كورة"],["🏆","كاس"],["👑","ملك"],["🐐","الأعظم"],["🎉","احتفال"],["🥳","هيصة"],
@@ -18937,12 +18950,12 @@ function renderDm(box){
     Object.keys(GAMES).map(function(k){return '<button data-invite-game="'+k+'">🎮 '+GAMES[k].label.replace(/^\S+\s/,"")+'</button>';}).join("")+
     '</div>'+
     replyBarHtml(f.id)+
-    '<div class="tg-stickers" id="acctStickers"'+(showStickers?"":" hidden")+'><h4>🏷️ ستيكرات مشهورة — دوس وابعت على طول</h4>'+
+    '<div class="tg-stickers" id="acctStickers"'+(showStickers?"":" hidden")+'>'+
     '<div class="tg-sticker-grid">'+STICKERS.map(function(st){
-      return '<button data-sticker="'+st[0]+'" aria-label="ستيكر '+st[1]+'"><span class="st-emoji">'+st[0]+'</span>'+st[1]+'</button>';
+      return '<button data-sticker="'+st[0]+'" aria-label="ستيكر '+st[1]+'"><span class="st-emoji">'+st[0]+'</span></button>';
     }).join("")+'</div></div>'+
-    '<div class="chat-send"><button class="sticker-btn" id="acctStickerBtn" aria-label="الستيكرات" aria-expanded="'+(showStickers?"true":"false")+'">😂</button>'+
-    '<input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة… (علامة ↩ جنب الرسالة للرد عليها)">'+
+    '<div class="chat-send"><button class="sticker-btn" id="acctStickerBtn" aria-label="الستيكرات" aria-expanded="'+(showStickers?"true":"false")+'">😂 ستيكرات</button>'+
+    '<input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">'+
     '<button id="acctDmSend" aria-label="ابعت">➤</button></div></div>';
   var dmMsgs=$("acctDmMsgs");if(dmMsgs)dmMsgs.scrollTop=dmMsgs.scrollHeight;
   $("acctDmGear").onclick=function(e){
