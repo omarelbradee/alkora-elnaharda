@@ -1495,10 +1495,10 @@ const jsonCache = new Map();
 async function cachedJSON(url, ttlMs, force, opts){
   const hit = jsonCache.get(url);
   if(!force && hit && hit.data !== undefined && Date.now() - hit.at < ttlMs) return hit.data;
-  if(hit && hit.promise) return hit.promise; // طلب شغال لنفس الرابط: نركب عليه بدل ما نكرر
+  if(hit && hit.promise && (!force || hit.forced)) return hit.promise; // طلب شغال لنفس الرابط: نركب عليه بدل ما نكرر (إلا لو البولينج طالب تحديث فوري والطلب القديم مش فوري)
   const promise = fetchJSON(url, opts).then(data => { jsonCache.set(url, {at:Date.now(), data}); return data; })
     .catch(e => { if(hit && hit.data !== undefined) return hit.data; jsonCache.delete(url); throw e; });
-  jsonCache.set(url, {at:hit ? hit.at : 0, data:hit ? hit.data : undefined, promise});
+  jsonCache.set(url, {at:hit ? hit.at : 0, data:hit ? hit.data : undefined, promise, forced: !!force});
   return promise;
 }
 const STAGE_AR = {
@@ -1857,7 +1857,12 @@ const TSDB = "https://www.thesportsdb.com/api/v1/json/123/";
 /* طلبات المصدر البديل بتتسلسل بهدوء عشان حد المعدل (429) ما يوقعش الترتيب والماتشات */
 let tsdbQueue = Promise.resolve();
 let lastTsdbAt = 0;
-function fetchTsdbJSON(url){
+function fetchTsdbJSON(url, urgent){
+  if(urgent){ // بولينج لايف: ما يستناش طابور الترتيب/الجولات، بس نحجز مكانه في التباعد
+    const wait = Math.max(0, 350 - (Date.now() - lastTsdbAt));
+    lastTsdbAt = Date.now() + wait;
+    return (async () => { if(wait) await sleepMs(wait); return fetchJSON(url, {cache:"no-store"}); })();
+  }
   const run = async () => {
     const wait = Math.max(0, 350 - (Date.now() - lastTsdbAt));
     if(wait) await sleepMs(wait);
@@ -1978,16 +1983,24 @@ async function fetchTsdbEvents(league){
   tsdbPoolCache.set(league.slug, {at: hit ? hit.at : 0, events: hit ? hit.events : null, promise});
   return promise;
 }
-async function fetchTsdbDateEvents(league, iso){
+async function fetchTsdbDateEvents(league, iso, fresh){
   const byId = new Map();
-  const addRaw = e => { if(e && e.idEvent && !byId.has(e.idEvent)) byId.set(e.idEvent, tsdbEvent(e)); };
+  const addRaw = e => { if(e && e.idEvent) byId.set(String(e.idEvent), tsdbEvent(e)); }; // الطازة يكسب دايمًا
   const addConverted = e => { if(e && e.id && !byId.has(String(e.id).replace(/^tsdb-/, ""))) byId.set(String(e.id).replace(/^tsdb-/, ""), e); };
+  if(fresh){ // بولينج لايف (أهلي/مصري كبير): طلب يوم واحد عاجل، من غير كاش الـ5 دقايق
+    const data = await fetchTsdbJSON(TSDB + "eventsday.php?d=" + iso + "&l=" + league.tsdbId, true);
+    (data.events || []).forEach(addRaw);
+    const out = [...byId.values()].filter(e => eventCairoISO(e) === iso);
+    if(out.length) return out;
+    // لو اليوم فاضي (ماتش عابر نص الليل) نكمل بالطريقة العادية تحت
+  }
   // يوم المصدر قد يختلف عن يوم القاهرة حوالين نص الليل، فنجيب اليوم واللي قبله ونفلتر بتوقيت القاهرة
+  const poolJob = fetchTsdbEvents(league).then(evs => evs.forEach(addConverted)).catch(() => {});
+  await poolJob; // البول الأول، وبعده بيانات اليوم الطازة بتغطي عليه
   const dayJobs = [addDaysISO(iso,-1), iso].map(d =>
     fetchTsdbJSON(TSDB + "eventsday.php?d=" + d + "&l=" + league.tsdbId)
       .then(data => (data.events || []).forEach(addRaw)).catch(() => {}));
-  const poolJob = fetchTsdbEvents(league).then(evs => evs.forEach(addConverted)).catch(() => {});
-  await Promise.allSettled(dayJobs.concat(poolJob));
+  await Promise.allSettled(dayJobs);
   return [...byId.values()].filter(e => eventCairoISO(e) === iso);
 }
 async function fetchLeagueScoreboard(league){
@@ -1995,7 +2008,7 @@ async function fetchLeagueScoreboard(league){
   return fetchJSON(API + league.slug + "/scoreboard");
 }
 async function fetchLeagueDateEvents(league, iso, includePrev, force, opts){
-  if(league.source === "tsdb") return fetchTsdbDateEvents(league, iso);
+  if(league.source === "tsdb") return fetchTsdbDateEvents(league, iso, !!force);
   // تاريخ المصدر قد يكون اليوم اللي قبل يوم القاهرة للماتشات بعد نص الليل
   const days = (includePrev === false ? [iso] : [addDaysISO(iso,-1), iso]).map(d => d.replace(/-/g, ""));
   const ttl = iso === cairoISODate() ? 45e3 : 10*60e3;
@@ -2063,6 +2076,13 @@ async function loadMatches(seq){
   const settled = await Promise.allSettled(jobs);
   if(seq !== matchLoadSeq || iso !== selectedDate) return;
   const results = collect(settled);
+  // البولينج ممكن يكون حدّث النتيجة أثناء تحميلنا البطيء: ما نرجعش لورا أبدًا
+  const goalsOf = e => (((e.competitions||[])[0]||{}).competitors||[]).reduce((a,c)=>a+(parseInt(c.score,10)||0),0);
+  const stateRank = e => ({pre:0,in:1,post:2}[e.status?.type?.state] ?? 0);
+  results.forEach((r,i) => {
+    const cur = allEvents.find(x => x.league.slug === r.league.slug && String(x.event.id) === String(r.event.id));
+    if(cur && (goalsOf(cur.event) > goalsOf(r.event) || stateRank(cur.event) > stateRank(r.event))) results[i] = cur;
+  });
   if(!results.length && settled.length && settled.every(r => r.status === "rejected")) throw new Error("all failed");
   allEvents = results;
   renderMatches();
@@ -2305,7 +2325,7 @@ const BIG_MATCH_TEAMS = new Set(["Arsenal","Manchester City","Manchester United"
   "Real Madrid","Barcelona","FC Barcelona","Atlético Madrid","Atletico Madrid",
   "Paris Saint-Germain","Bayern Munich","FC Bayern Munich","Borussia Dortmund","Bayer Leverkusen",
   "Inter","Inter Milan","Internazionale","AC Milan","Milan","Juventus","Napoli","Roma",
-  "Al Ahly","Al-Ahly","Al Ahly SC","الأهلي","Zamalek","الزمالك","Pyramids","بيراميدز",
+  "Al Ahly","Al-Ahly","Al Ahly SC","Al Ahly FC","الأهلي","Zamalek","Zamalek SC","الزمالك","Pyramids","Pyramids FC","بيراميدز","Raja Club Athletic","Raja CA","Raja Casablanca","Wydad AC","Wydad Casablanca",
   "Al Hilal","Al Nassr","Al Ittihad","الهلال","النصر","الاتحاد"]);
 const BIG_MATCH_LEAGUES = new Set(["uefa.champions","uefa.europa","caf.champions","caf.confed","caf.nations"]);
 function isBigGoalMatch(league, event){
@@ -3827,10 +3847,10 @@ const BIG_TEAMS = new Set([
   "Borussia Dortmund","Paris Saint-Germain","PSG","Internazionale","Inter Milan","Inter",
   "AC Milan","Milan","Juventus","Napoli","SSC Napoli","Atlético Madrid","Atletico Madrid",
   "Newcastle United","Bayer Leverkusen","RB Leipzig","Atalanta","Roma","AS Roma",
-  "Al Ahly","Al Ahly SC","Zamalek","Zamalek SC","Pyramids","Pyramids FC",
-  "Al Hilal","Al Nassr","Al Ittihad","Al Ahli","Al Shabab",
-  "Mamelodi Sundowns","Wydad Casablanca","Raja Casablanca","TP Mazembe",
-  "Esperance Sportive de Tunis","Al Hilal Omdurman","Orlando Pirates","Egypt","Morocco","Algeria","Senegal","Nigeria"
+  "Al Ahly","Al Ahly SC","Al Ahly FC","Al-Ahly","Zamalek","Zamalek SC","Pyramids","Pyramids FC",
+  "Al Hilal","Al Nassr","Al Ittihad","Al Ahli","Al Ahli Saudi","Al Shabab",
+  "Mamelodi Sundowns","Wydad Casablanca","Wydad AC","Raja Casablanca","Raja Club Athletic","Raja CA","TP Mazembe",
+  "Esperance Sportive de Tunis","Espérance de Tunis","Al Hilal Omdurman","Orlando Pirates","Egypt","Morocco","Algeria","Senegal","Nigeria"
 ]);
 const DERBIES = [
   ["Al Ahly","Al Ahly SC","Zamalek"],["Real Madrid","Barcelona"],["Real Madrid","Atlético Madrid"],
@@ -4002,7 +4022,7 @@ let lastDetailsAt = 0;
    باقي اللايف كل 5 ثواني، قرب البداية كل 10 ثواني، والمصدر البديل كل دقيقة.
    من غير كاش متصفح (المصدر بيبعت max-age ثواني فكان بيأخر الهدف)،
    ومن غير تداخل طلبات، وبتهدئة تدريجية لو المصدر رد بخطأ/429. */
-const POLL_FAST_MS = 1500, POLL_LIVE_MS = 5000, POLL_SOON_MS = 10000, POLL_TSDB_MS = 60000;
+const POLL_FAST_MS = 1500, POLL_LIVE_MS = 5000, POLL_SOON_MS = 10000;
 const leaguePollState = new Map(); // slug -> {nextAt, inFlight, fails}
 function leaguePollPlan(nowMs){
   const plans = [];
@@ -4021,20 +4041,26 @@ function leaguePollPlan(nowMs){
       const tier = ms => { if(!interval || ms < interval) interval = ms; };
       if(st === "in"){
         if(followed || fav || open){ tier(POLL_FAST_MS); priority = Math.max(priority, 3); }
-        else if(big || bigTeam || selected === league.slug){ tier(POLL_FAST_MS); priority = Math.max(priority, 2); }
+        else if(big || bigTeam || selected === league.slug){
+          tier(POLL_FAST_MS);
+          // الأهلي/الكونفدرالية/المصري/السعودي الكبار أولوية قصوى: ما يتنزلوش لسرعة أقل
+          priority = Math.max(priority, ["caf.confed","caf.champions","egy.1","ksa.1"].includes(league.slug) ? 3 : 2);
+        }
         else { tier(POLL_LIVE_MS); priority = Math.max(priority, 1); }
       } else if(st === "pre" && (followed || fav || big || bigTeam)){
         const mins = (new Date(x.event.date).getTime() - nowMs) / 60000;
         if(mins <= 15 && mins >= -20) tier(POLL_SOON_MS);
       }
     });
-    if(interval && league.source === "tsdb") interval = POLL_TSDB_MS;
+    // المصري الكبير (أهلي/زمالك/بيراميدز) بولينج سريع زي أوروبا، مش كل دقيقة؛
+    // ماتشات مصري عادية لايف كل 15 ثانية عشان حد معدل المصدر البديل
+    if(interval && league.source === "tsdb" && priority < 2) interval = 15000;
     if(interval) plans.push({league, interval, priority});
   });
   /* حد أقصى لدوريين سريعين في نفس الوقت عشان ما نضغطش على المصدر */
   plans.filter(pl => pl.interval === POLL_FAST_MS)
     .sort((a,b) => b.priority - a.priority)
-    .slice(2).forEach(pl => { pl.interval = POLL_LIVE_MS; });
+    .slice(3).forEach(pl => { pl.interval = POLL_LIVE_MS; });
   return plans;
 }
 function openMatchScoreSig(){
@@ -4086,8 +4112,8 @@ async function pollLeague(league, interval){
     }
   }catch(e){
     state.fails++;
-    let backoff = Math.min(60000, interval * Math.pow(2, state.fails));
-    if(e && e.status === 429) backoff = Math.max(backoff, 30000);
+    let backoff = Math.min(20000, interval * Math.pow(2, state.fails));
+    if(e && e.status === 429) backoff = Math.max(backoff, 10000);
     if(e && e.retryAfterMs) backoff = Math.max(backoff, Math.min(e.retryAfterMs, 120000));
     state.nextAt = Date.now() + backoff;
   }finally{
