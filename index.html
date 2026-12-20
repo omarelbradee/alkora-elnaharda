@@ -1385,7 +1385,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v110</div>
+      <div class="set-note">الإصدار v111</div>
     </div>
   </aside>
 </div>
@@ -17354,7 +17354,62 @@ var reqs=load("grintaFriendReqs",{inn:[],out:[]});
 var dms=load("grintaDm",{});
 var unread=load("grintaDmUnread",{});
 var seen=load("grintaAcctSeen",[]);
+if(!Array.isArray(seen))seen=[];
 var seenSet={}; seen.forEach(function(x){seenSet[x]=1;});
+/* صندوق صادر موثوق: طلبات الصداقة والقبول والرفض والإلغاء بتفضل محفوظة
+   وبتتبعت تاني لحد ما يوصل تأكيد استلام من الطرف التاني، فطلب اتبعت
+   والنت واقع أو التطبيق اتقفل بسرعة مبيضيعش. كل مدخل مربوط بصاحب
+   الحساب (owner) فحساب مبيبعتش طلبات حساب تاني على نفس الجهاز. */
+var outbox=load("grintaEventOutbox",[]);
+if(!Array.isArray(outbox))outbox=[];
+/* طلبات اترفضت/اتلغت: بنفتكر الـmid بتاعها فإعادة إرسال نفس الطلب
+   القديم ميرجعش يظهر تاني بعد الرفض، وطلب جديد خالص يظهر عادي.
+   مربوطة بالحساب برضو: {ownerId:[mid,...]} */
+var deadReqs=load("grintaDeadReqs",{});
+if(!deadReqs||typeof deadReqs!=="object"||Array.isArray(deadReqs))deadReqs={};
+function seenKey(mid){return (me?me.id:"")+"|"+mid;}
+function seenHas(mid){return !!(seenSet[seenKey(mid)]||seenSet[mid]);}
+function seenAdd(mid){var k=seenKey(mid);if(!seenSet[k]){seenSet[k]=1;seen.push(k);}}
+function saveOutbox(){save("grintaEventOutbox",outbox.slice(-200));}
+function deadList(){if(!me)return[];if(!Array.isArray(deadReqs[me.id]))deadReqs[me.id]=[];return deadReqs[me.id];}
+function isDeadReq(mid){return deadList().indexOf(mid)>=0;}
+function killReqMids(mids){
+  if(!me||!mids)return;
+  var list=deadList();
+  (Array.isArray(mids)?mids:[mids]).forEach(function(m){
+    if(m&&list.indexOf(m)<0)list.push(m);});
+  deadReqs[me.id]=list.slice(-300);
+  save("grintaDeadReqs",deadReqs);
+}
+/* تنضيف من غير لغبطة: طلب واحد بس لكل شخص في كل اتجاه، ولو بقينا
+   صحاب الطلب بيختفي من الناحيتين. كل حساب لوحده لأن الحالة بتتبدل
+   كلها مع الدخول، والصادر/المرفوض مربوطين بالـowner. */
+function normalizeReqs(){
+  if(!reqs||typeof reqs!=="object")reqs={inn:[],out:[]};
+  if(!Array.isArray(reqs.inn))reqs.inn=[];
+  if(!Array.isArray(reqs.out))reqs.out=[];
+  if(!Array.isArray(friends))friends=[];
+  var seenF={};
+  friends=friends.filter(function(f){
+    if(!f||!f.id||seenF[f.id])return false;seenF[f.id]=1;return true;});
+  function dedupe(list){
+    var byId={},order=[];
+    list.forEach(function(r){
+      if(!r||!r.id||(me&&r.id===me.id)||friendById(r.id))return;
+      if(byId[r.id]){
+        var keep=byId[r.id];
+        if(r.name&&!keep.name)keep.name=r.name;
+        if(r.username&&!keep.username)keep.username=r.username;
+        if(r.delivered)keep.delivered=true;
+        if(r.mid&&!(keep.mids||[]).includes(r.mid)){
+          keep.mids=(keep.mids||[]).concat([r.mid]).slice(-20);}
+      }else{byId[r.id]=r;order.push(r);}
+    });
+    return order;
+  }
+  reqs.inn=dedupe(reqs.inn).slice(-200);
+  reqs.out=dedupe(reqs.out);
+}
 var presence={}; /* id -> {name,at} */
 var chatPresence={}; /* id -> {state:"in"|"out",at} صاحبك جوه المحادثة ولا خرج */
 var currentInChat=""; /* الصاحب اللي أنا فاتح محادثته دلوقتي */
@@ -17441,7 +17496,8 @@ function learnFriend(id,name,username,registered){
   }
 }
 function persist(){save("grintaAccount",me);save("grintaFriends",friends);save("grintaFriendReqs",reqs);
-  save("grintaDm",savedDms());save("grintaDmUnread",savedUnread());save("grintaAcctSeen",seen.slice(-300));
+  save("grintaDm",savedDms());save("grintaDmUnread",savedUnread());save("grintaAcctSeen",seen.slice(-1000));
+  saveOutbox();save("grintaDeadReqs",deadReqs);
   if(cloud&&me&&!restoring)scheduleSync();}
 try{window.addEventListener("grinta-prefs-changed",function(){if(cloud&&me&&!restoring)scheduleSync();});}catch(e){}
 function badge(pulse){
@@ -17679,6 +17735,7 @@ async function doLogin(usernameRaw,password){
     if(await verifierOf(master,username)!==rec.verifier)continue;
     var vault;
     try{vault=await vaultDecrypt(master,rec.vault);}catch(e){continue;}
+    var prevMeId=me?me.id:"",prevFriends=friends,prevReqs=reqs;
     restoring=true;
     var savedDisplay=(vault.me&&displayUser(vault.me.username))||displayUser(rec.usernameDisplay)||usernameDisplay;
     if(normUser(savedDisplay)!==username)savedDisplay=usernameDisplay;
@@ -17686,6 +17743,17 @@ async function doLogin(usernameRaw,password){
       username:savedDisplay,created:Date.now()};
     friends=Array.isArray(vault.friends)?vault.friends:[];
     reqs=vault.reqs&&vault.reqs.inn?{inn:vault.reqs.inn||[],out:vault.reqs.out||[]}:{inn:[],out:[]};
+    /* نفس الحساب على نفس الجهاز: ندمج اللي عندنا مع نسخة الحساب فطلب
+       وصل هنا ولسه متزامنش ميضيعش. حساب تاني: حالته لوحده خالص. */
+    if(prevMeId&&prevMeId===me.id){
+      (prevFriends||[]).forEach(function(f){
+        if(f&&f.id&&!friendById(f.id))friends.push(f);});
+      ((prevReqs&&prevReqs.inn)||[]).forEach(function(r){
+        if(r&&r.id&&!reqs.inn.some(function(x){return x.id===r.id;}))reqs.inn.push(r);});
+      ((prevReqs&&prevReqs.out)||[]).forEach(function(r){
+        if(r&&r.id&&!reqs.out.some(function(x){return x.id===r.id;}))reqs.out.push(r);});
+    }
+    normalizeReqs();
     dms=vault.dms||{};unread=vault.unread||{};
     /* المفضلة والإعدادات بترجع مع الحساب على أي جهاز */
     if(vault.prefs){
@@ -17742,12 +17810,68 @@ function publishAll(topic,payload,retain){
 function sendEvent(to,type,extra){
   if(!me)return 0;
   var ev={mid:(extra&&extra.mid)||(me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)),
-    type:type,from:me.id,fromName:me.name,fromUsername:me.username||"",
+    type:type,to:to,from:me.id,fromName:me.name,fromUsername:me.username||"",
     fromRegistered:meRegistered(),at:Date.now()};
   if(extra)Object.keys(extra).forEach(function(k){ev[k]=extra[k];});
-  seenSet[ev.mid]=1;seen.push(ev.mid);persist();
+  seenAdd(ev.mid);persist();
   /* topic لوحده لكل حدث: كذا رسالة وصاحبك قافل = كلهم بيوصلوا لما يفتح */
   return publishAll(inboxTopic(to,me.id,ev.mid),JSON.stringify(ev),true);
+}
+/* ---------- إرسال موثوق لطلبات الصداقة والقبول والرفض والإلغاء ---------- */
+var RELIABLE={"friend-request":1,"friend-accept":1,"friend-reject":1,"friend-request-cancel":1};
+function outboxEntry(to,type){
+  for(var i=0;i<outbox.length;i++){
+    var e=outbox[i];
+    if(e&&me&&e.owner===me.id&&e.to===to&&e.type===type)return e;
+  }
+  return null;
+}
+function dropOutbox(to,type){
+  var before=outbox.length;
+  outbox=outbox.filter(function(e){
+    return !(e&&me&&e.owner===me.id&&e.to===to&&(!type||e.type===type));});
+  if(outbox.length!==before)saveOutbox();
+}
+function publishOutboxEntry(e){
+  if(!me||!e||e.owner!==me.id)return 0;
+  var ev={mid:e.mid,type:e.type,to:e.to,from:me.id,fromName:me.name,
+    fromUsername:me.username||"",fromRegistered:meRegistered(),at:e.at};
+  if(e.refMid)ev.refMid=e.refMid;
+  seenAdd(e.mid);
+  var sent=publishAll(inboxTopic(e.to,me.id,e.mid),JSON.stringify(ev),true);
+  if(sent){e.lastTry=Date.now();e.tries=(e.tries||0)+1;saveOutbox();}
+  return sent;
+}
+/* نفس الطلب لنفس الشخص بيستخدم نفس الـmid، فإعادة الإرسال عمرها ما
+   تعمل طلبين ولا لغبطة عند الطرف التاني — بيوصله طلب واحد بس. */
+function sendReliable(to,type,refMid){
+  if(!me||!to)return 0;
+  var e=outboxEntry(to,type);
+  if(!e){
+    e={owner:me.id,mid:me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+      to:to,type:type,at:Date.now(),lastTry:0,tries:0};
+    if(refMid)e.refMid=refMid;
+    outbox.push(e);saveOutbox();
+  }else if(refMid&&!e.refMid){e.refMid=refMid;saveOutbox();}
+  return publishOutboxEntry(e);
+}
+/* طلبات قديمة اتبعتت قبل الإصلاح ولسه «مستني يقبل» من غير تأكيد وصول:
+   نرجع نبعتها لوحدنا عشان اللي ضاع في الطريق يوصل. */
+function ensurePendingRequests(){
+  if(!me)return;
+  normalizeReqs();
+  reqs.out.forEach(function(r){
+    if(!r.delivered&&!outboxEntry(r.id,"friend-request"))
+      sendReliable(r.id,"friend-request");
+  });
+}
+function flushOutbox(force){
+  if(!me||!connected)return;
+  ensurePendingRequests();
+  outbox.slice().forEach(function(e){
+    if(!e||e.owner!==me.id)return;
+    if(force||Date.now()-(e.lastTry||0)>25000)publishOutboxEntry(e);
+  });
 }
 function hideOnline(){try{return localStorage.getItem("grintaHideOnline")==="1";}catch(e){return false;}}
 var presenceHiddenCleared=false;
@@ -17858,13 +17982,14 @@ function connect(){
         /* +/+ للرسايل الجديدة (topic لكل رسالة)، و+ لرسايل النسخ القديمة */
         try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+/+",
           "grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
-        subscribeFriends(c);resendQueued();renderBackground();
+        subscribeFriends(c);resendQueued();flushOutbox(true);renderBackground();
       });
       c.on("message",function(topic,payload){onMessage(topic,payload);});
       c.on("close",function(){connected=Math.max(0,connected-1);renderBackground();});
       c.on("error",function(){});
     });
     setInterval(function(){publishPresence();renderPresenceDots();},20000);
+    setInterval(function(){flushOutbox(false);},30000);
   }).catch(function(){status="مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وافتح التطبيق تاني.";renderBackground();});
 }
 function clearRetained(fromId,topic){
@@ -17916,31 +18041,87 @@ function onMessage(topic,payload){
     renderPresenceDots();return;
   }
   if(!data.mid||!data.from||data.from===me.id)return;
-  if(seenSet[data.mid])return;
-  seenSet[data.mid]=1;seen.push(data.mid);
+  /* الحدث لازم يكون جاي لصندوق حسابي أنا، ومن نفس اللي في الـtopic —
+     فطلبات حساب مبتتلخبطش مع حساب تاني دخل على نفس الجهاز */
+  var inboxM=topic.match(/\/acct\/v1\/([^/]+)\/inbox\/([^/]+)(?:\/|$)/);
+  if(inboxM&&(inboxM[1]!==me.id||inboxM[2]!==data.from))return;
+  if(data.to&&data.to!==me.id)return;
+  var isDup=seenHas(data.mid);
+  seenAdd(data.mid);
+  /* تأكيد الاستلام بيتبعت حتى لو الحدث مكرر، عشان اللي بيبعت يوقف
+     إعادة الإرسال وميعملش لغبطة */
+  if(RELIABLE[data.type])sendEvent(data.from,"event-ack",{ref:data.mid,refType:data.type});
+  if(isDup&&data.type!=="friend-request"){clearRetained(data.from,topic);persist();return;}
   var from=data.from,fromName=String(data.fromName||"صاحبك").slice(0,20);
   var fromUser=String(data.fromUsername||"").slice(0,40);
   var fromReg=typeof data.fromRegistered==="boolean"?data.fromRegistered:undefined;
-  if(data.type==="friend-request"){
-    if(friendById(from)){learnFriend(from,fromName,fromUser,fromReg);sendEvent(from,"friend-accept",{});}
-    else if(!reqs.inn.some(function(r){return r.id===from;})){
-      reqs.inn.push({id:from,name:fromName,username:fromUser,registered:fromReg,at:data.at||Date.now()});
-      try{showGoalToast("👋 طلب صداقة جديد",fromName+" عايز يضيفك في Grinta","دوس عشان تقبل أو ترفض","","",
-        {tag:"freq-"+from,className:"msg-toast",ms:10000,avatar:String(fromName||"؟").slice(0,1),
-         avatarBg:avaColor(fromName),onClick:function(){openChatFromToast("",true);}});}catch(e){}
+  if(data.type==="event-ack"){
+    var acked=outbox.filter(function(e){
+      return e&&e.owner===me.id&&e.mid===data.ref;})[0];
+    if(acked){
+      outbox=outbox.filter(function(e){return e!==acked;});saveOutbox();
+      if(acked.type==="friend-request"){
+        var row=reqs.out.filter(function(r){return r.id===acked.to;})[0];
+        if(row)row.delivered=true;
+      }
     }
     clearRetained(from,topic);
+  }else if(data.type==="friend-request"){
+    if(isDeadReq(data.mid)){
+      /* نفس الطلب اللي اترفض/اتلغى قبل كده: تأكيد بس، وميرجعش يظهر */
+    }else if(friendById(from)){
+      learnFriend(from,fromName,fromUser,fromReg);
+      sendReliable(from,"friend-accept");
+    }else if(reqs.out.some(function(r){return r.id===from;})){
+      /* احنا الاتنين بعتنا لبعض: يبقى صحاب على طول من غير لغبطة */
+      friends.push({id:from,name:fromName,username:fromUser,
+        registered:fromReg,added:Date.now()});
+      reqs.out=reqs.out.filter(function(r){return r.id!==from;});
+      reqs.inn=reqs.inn.filter(function(r){return r.id!==from;});
+      dropOutbox(from,"friend-request");
+      sendReliable(from,"friend-accept");
+      clients.forEach(subscribeFriends);
+      toast2("🎉 بقيتوا صحاب",fromName+" كان باعتلك طلب هو كمان");
+    }else{
+      var existing=reqs.inn.filter(function(r){return r.id===from;})[0];
+      if(existing){
+        /* طلب واحد بس لكل شخص مهما اتبعت كام مرة: نحدّث بياناته بس */
+        existing.name=fromName||existing.name;
+        if(fromUser)existing.username=fromUser;
+        if(fromReg!==undefined)existing.registered=fromReg;
+        existing.mid=data.mid;
+        existing.mids=((existing.mids||[]).concat([data.mid])).slice(-20);
+      }else{
+        reqs.inn.push({id:from,name:fromName,username:fromUser,registered:fromReg,
+          at:data.at||Date.now(),mid:data.mid,mids:[data.mid]});
+        if(!isDup)try{showGoalToast("👋 طلب صداقة جديد",fromName+" عايز يضيفك في Grinta","دوس عشان تقبل أو ترفض","","",
+          {tag:"freq-"+from,className:"msg-toast",ms:10000,avatar:String(fromName||"؟").slice(0,1),
+           avatarBg:avaColor(fromName),onClick:function(){openChatFromToast("",true);}});}catch(e){}
+      }
+    }
+    normalizeReqs();
+    clearRetained(from,topic);
   }else if(data.type==="friend-accept"){
-    if(!friendById(from))friends.push({id:from,name:fromName,username:fromUser,
+    var wasPending=reqs.out.some(function(r){return r.id===from;});
+    var isNewFriend=!friendById(from);
+    if(isNewFriend)friends.push({id:from,name:fromName,username:fromUser,
       registered:fromReg,added:Date.now()});
     else learnFriend(from,fromName,fromUser,fromReg);
     reqs.out=reqs.out.filter(function(r){return r.id!==from;});
     reqs.inn=reqs.inn.filter(function(r){return r.id!==from;});
+    dropOutbox(from,"friend-request");
     clients.forEach(subscribeFriends);
-    toast2("🎉 بقيتوا صحاب",fromName+" قبل طلب الصداقة");
+    if(isNewFriend||wasPending)toast2("🎉 بقيتوا صحاب",fromName+" قبل طلب الصداقة");
     clearRetained(from,topic);
   }else if(data.type==="friend-reject"){
     reqs.out=reqs.out.filter(function(r){return r.id!==from;});
+    dropOutbox(from,"friend-request");
+    clearRetained(from,topic);
+  }else if(data.type==="friend-request-cancel"){
+    var cancelled=reqs.inn.filter(function(r){return r.id===from;})[0];
+    if(cancelled)killReqMids((cancelled.mids||[]).concat([cancelled.mid]));
+    if(data.refMid)killReqMids([data.refMid]);
+    reqs.inn=reqs.inn.filter(function(r){return r.id!==from;});
     clearRetained(from,topic);
   }else if(data.type==="dm-delivered"||data.type==="dm-seen"){
     if(friendById(from)&&Array.isArray(data.mids)){
@@ -18104,7 +18285,8 @@ function render(){
     html+='<div class="tg-reqs-out">⏳ طلبات بعتها ('+reqs.out.length+')</div><div class="tg-list">'+reqs.out.map(function(r){
       return '<div class="tg-row">'+avaHtml(r.name||dispId(r.id),"",true)+
       '<div class="grow"><div class="tg-row-name">'+esc(r.name||dispId(r.id))+'</div>'+
-      '<div class="tg-preview">مستني يقبل…'+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+'</div></div></div>';
+      '<div class="tg-preview">'+(r.delivered?"وصل الطلب ✅ مستني يقبل…":"بيتبعت… هيوصل أول ما النت يرجع")+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+'</div></div>'+
+      '<button class="tg-pill-btn alt" data-cancel-req="'+r.id+'">إلغاء</button></div>';
     }).join("")+'</div>';
   }
   html+='</section>';
@@ -18223,13 +18405,23 @@ function render(){
   function requestFriend(id,name,username){
     if(id===me.id){toast2("😄 ده حسابك انت");return;}
     if(friendById(id)){toast2("👥 ده صاحبك أصلًا");return;}
-    if(reqs.out.some(function(r){return r.id===id;})){toast2("⏳ بعتله طلب قبل كده","مستني يقبل");return;}
     if(reqs.inn.some(function(r){return r.id===id;})){toast2("👋 هو باعتلك طلب","اقبله من قسم طلبات الصداقة فوق في الشات");return;}
-    var sent=sendEvent(id,"friend-request",{});
-    reqs.out.push({id:id,name:name||"",username:username||"",at:Date.now()});
+    var existingOut=reqs.out.filter(function(r){return r.id===id;})[0];
+    if(existingOut){
+      /* دوسة تانية = إعادة إرسال نفس الطلب للتأكيد، مش طلب جديد */
+      if(name&&!existingOut.name)existingOut.name=name;
+      if(username&&!existingOut.username)existingOut.username=username;
+      var resent=sendReliable(id,"friend-request");
+      delete formDraft.acctAddId;persist();render();
+      toast2(existingOut.delivered?"✅ الطلب وصله قبل كده":"📨 بعتنا الطلب تاني للتأكيد",
+        resent?"مستني يقبل — هيظهر عنده في طلبات الصداقة":"هيتبعت لوحده أول ما النت يرجع");
+      return;
+    }
+    var sent=sendReliable(id,"friend-request");
+    reqs.out.push({id:id,name:name||"",username:username||"",at:Date.now(),delivered:false});
     delete formDraft.acctAddId;persist();render();
-    toast2(sent?"📨 طلب الصداقة اتبعت":"📨 الطلب اتسجل",
-      (name?name+" • ":"")+"هيوصله لما يفتح التطبيق ويقبل");
+    toast2(sent?"📨 طلب الصداقة اتبعت":"📨 الطلب اتسجل وهيتبعت لوحده",
+      (name?name+" • ":"")+"هيظهر عنده في طلبات الصداقة لما يفتح التطبيق");
   }
   function addFriend(){
     if(addBusy)return;
@@ -18269,13 +18461,24 @@ function render(){
     if(!friendById(id))friends.push({id:id,name:r?r.name:"صاحبك",
       username:r?r.username||"":"",registered:r?r.registered:undefined,added:Date.now()});
     reqs.inn=reqs.inn.filter(function(x){return x.id!==id;});
-    sendEvent(id,"friend-accept",{});clients.forEach(subscribeFriends);
+    sendReliable(id,"friend-accept");clients.forEach(subscribeFriends);
     persist();badge();view={kind:"dm",friendId:id};render();
   };});
   box.querySelectorAll("[data-reject]").forEach(function(b){b.onclick=function(){
     var id=b.getAttribute("data-reject");
+    var r=reqs.inn.filter(function(x){return x.id===id;})[0];
+    if(r)killReqMids((r.mids||[]).concat([r.mid]));
     reqs.inn=reqs.inn.filter(function(x){return x.id!==id;});
-    sendEvent(id,"friend-reject",{});persist();badge();render();
+    sendReliable(id,"friend-reject",r?r.mid:"");persist();badge();render();
+  };});
+  box.querySelectorAll("[data-cancel-req]").forEach(function(b){b.onclick=function(){
+    var id=b.getAttribute("data-cancel-req");
+    var entry=outboxEntry(id,"friend-request");
+    reqs.out=reqs.out.filter(function(x){return x.id!==id;});
+    dropOutbox(id,"friend-request");
+    sendReliable(id,"friend-request-cancel",entry?entry.mid:"");
+    persist();badge();render();
+    toast2("↩️ الطلب اتلغى","مش هيظهر عنده في طلبات الصداقة");
   };});
   box.querySelectorAll("[data-open-dm]").forEach(function(b){b.onclick=function(){
     view={kind:"dm",friendId:b.getAttribute("data-open-dm")};render();
@@ -18369,6 +18572,7 @@ function renderDm(box){
     if(!confirm("متأكد إنك عايز تشيل "+f.name+" من صحابك؟\nالرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد."))return;
     leaveInChat(false);
     friends=friends.filter(function(x){return x.id!==f.id;});
+    dropOutbox(f.id);
     delete dms[f.id];delete unread[f.id];persist();badge();
     view={kind:"home",friendId:""};render();
   };
@@ -18406,6 +18610,12 @@ setInterval(function(){
   }
   renderPresenceDots();
 },15000);
+normalizeReqs();
+try{
+  window.addEventListener("online",function(){flushOutbox(true);});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)flushOutbox(true);});
+}catch(e){}
 badge();render();
 /* فتح درج الشات وانت واقف على محادثة: نرسمها عشان غير المقروء يتصفر وانت شايفها */
 window.grintaAccountOpened=function(){if(view.kind==="dm")render();};
@@ -18418,7 +18628,10 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     ticksHtml:ticksHtml,isInChat:isInChat,inChatText:inChatText,
     chatPresence:function(){return chatPresence;},
     inboxTopic:inboxTopic,sendEvent:sendEvent,
-    state:function(){return {me:me,friends:friends,dms:dms,unread:unread};}}};
+    sendReliable:sendReliable,flushOutbox:flushOutbox,normalizeReqs:normalizeReqs,
+    killReqMids:killReqMids,isDeadReq:isDeadReq,dropOutbox:dropOutbox,
+    outbox:function(){return outbox;},
+    state:function(){return {me:me,friends:friends,reqs:reqs,dms:dms,unread:unread};}}};
 })();
 </script>
 
