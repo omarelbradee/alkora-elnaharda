@@ -66,7 +66,7 @@ main{max-width:1100px;margin:auto;padding:18px 16px 40px}
 .hero{
   background:radial-gradient(600px 220px at 85% -40px,rgba(0,200,83,.35),transparent),
              linear-gradient(135deg,var(--navy2),#062b1e);
-  border:1px solid var(--border);border-radius:20px;padding:26px 22px;margin-bottom:18px;
+  border:1px solid var(--border);border-radius:20px;padding:26px 22px;margin-top:28px;
 }
 .hero h1{font-size:clamp(1.6rem,5vw,2.4rem);font-weight:900}
 .hero h1 em{color:var(--green2);font-style:normal}
@@ -93,6 +93,13 @@ main{max-width:1100px;margin:auto;padding:18px 16px 40px}
 .suggest button:last-child{border-bottom:0}.suggest button:hover{background:rgba(0,200,83,.12)}
 .suggest .sg-kind{color:var(--gold);font-size:.78rem;white-space:nowrap}.suggest .sg-sub{color:var(--muted);font-size:.8rem;font-weight:600}
 .fav-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fav-bar .fav-label{font-weight:900;color:var(--gold)}
+.date-nav{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:0 0 14px}
+.date-nav button{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:10px 14px;font-family:inherit;font-weight:900;cursor:pointer}
+.date-nav button:hover{border-color:var(--green)}
+.date-nav .today-btn{background:var(--green);color:#04150a;border-color:var(--green)}
+.date-current{flex:1;min-width:210px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.date-current .date-label{font-weight:900;color:var(--green2)}
+.date-current input{background:var(--navy2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:7px 9px;font-family:inherit;font-weight:800;color-scheme:dark}
 .tv-line{color:var(--muted);font-size:.85rem;font-weight:700;text-align:center;margin-top:6px}
 .form-dots{display:inline-flex;gap:3px;direction:ltr}.form-dots i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.62rem;font-weight:900;color:#04150a}
 .form-dots .W{background:var(--green2)}.form-dots .D{background:#b0bec5}.form-dots .L{background:#ff5252;color:#fff}
@@ -613,15 +620,6 @@ footer .fb-btn{margin:0 0 14px}
 </header>
 
 <main>
-  <div class="hero">
-    <h1>كل الكورة الأوروبية <em>في مكان واحد</em> 🔥</h1>
-    <p>الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا — نتائج لايف وأهداف وتشكيلات بتوقيت القاهرة، والعب درافت الأساطير وانتش واجري أونلاين ضد صحابك.</p>
-    <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
-    <button class="install-btn" id="installBtn" hidden>📱 ثبّت «Grinta» كتطبيق على موبايلك</button>
-    <button class="goal-alert-btn" id="goalAlertBtn" aria-pressed="false">🔔 تنبيهات الأهداف</button>
-    <div class="goal-alert-note">تنبيه فوري لما فريق كبير يسجل في الماتشات المهمة — التنبيهات شغالة والتطبيق مفتوح.</div>
-  </div>
-
   <section class="games-zone" id="games">
     <h2>🎮 منطقة الألعاب</h2>
     <div class="games-grid">
@@ -661,7 +659,16 @@ footer .fb-btn{margin:0 0 14px}
   </section>
 
   <section>
-    <h2 id="matchesTitle">📅 الماتشات</h2>
+    <h2 id="matchesTitle">📅 ماتشات انهاردة</h2>
+    <div class="date-nav" aria-label="اختيار تاريخ الماتشات">
+      <button type="button" id="prevDateBtn">◀ اليوم اللي قبله</button>
+      <div class="date-current">
+        <span class="date-label" id="selectedDateLabel">انهاردة</span>
+        <input type="date" id="datePicker" aria-label="اختار تاريخ الماتشات">
+      </div>
+      <button type="button" id="nextDateBtn">اليوم اللي بعده ▶</button>
+      <button type="button" class="today-btn" id="todayBtn" hidden>ارجع لانهاردة</button>
+    </div>
     <div id="matches"><div class="state"><div class="spinner"></div>بنحمّل الماتشات…</div></div>
   </section>
 
@@ -700,6 +707,15 @@ footer .fb-btn{margin:0 0 14px}
       </div>
     </div>
   </section>
+
+  <div class="hero">
+    <h1>كل الكورة الأوروبية <em>في مكان واحد</em> 🔥</h1>
+    <p>الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا — نتائج لايف وأهداف وتشكيلات بتوقيت القاهرة، والعب درافت الأساطير وانتش واجري أونلاين ضد صحابك.</p>
+    <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
+    <button class="install-btn" id="installBtn" hidden>📱 ثبّت «Grinta» كتطبيق على موبايلك</button>
+    <button class="goal-alert-btn" id="goalAlertBtn" aria-pressed="false">🔔 تنبيهات الأهداف</button>
+    <div class="goal-alert-note">تنبيه فوري لما فريق كبير يسجل في الماتشات المهمة — التنبيهات شغالة والتطبيق مفتوح.</div>
+  </div>
 </main>
 
 <div class="modal-back" id="matchModal" hidden>
@@ -965,12 +981,74 @@ function ymd(d){
   const get = t => parts.find(x => x.type === t).value;
   return get("year") + get("month") + get("day");
 }
+/* ---------- تاريخ الماتشات: انهاردة بتوقيت القاهرة افتراضيًا ---------- */
+function cairoISODate(d){
+  const v = ymd(d || new Date());
+  return v.slice(0,4) + "-" + v.slice(4,6) + "-" + v.slice(6,8);
+}
+function addDaysISO(iso, delta){
+  const [y,m,d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d + delta, 12));
+  return dt.toISOString().slice(0,10);
+}
+function isValidISODate(iso){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ""))) return false;
+  const [y,m,d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m-1, d, 12));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m-1 && dt.getUTCDate() === d;
+}
+let selectedDate = cairoISODate();
+const isSelectedToday = () => selectedDate === cairoISODate();
+function selectedDateLabelText(){
+  const today = cairoISODate();
+  const rel = selectedDate === today ? "انهاردة"
+    : selectedDate === addDaysISO(today,-1) ? "امبارح"
+    : selectedDate === addDaysISO(today,1) ? "بكره" : "";
+  const [y,m,d] = selectedDate.split("-").map(Number);
+  const pretty = cairo(new Date(Date.UTC(y,m-1,d,12)), {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  return (rel ? rel + " • " : "") + pretty;
+}
+function renderDateNav(){
+  const label = $("selectedDateLabel"), picker = $("datePicker"), todayBtn = $("todayBtn");
+  if(label) label.textContent = selectedDateLabelText();
+  if(picker && picker.value !== selectedDate) picker.value = selectedDate;
+  if(todayBtn) todayBtn.hidden = isSelectedToday();
+  const title = $("matchesTitle");
+  if(title){
+    const league = selected === "all" ? null : LEAGUES.find(l => l.slug === selected);
+    title.textContent = "📅 ماتشات " + (league ? league.name + " • " : "") + selectedDateLabelText();
+  }
+}
+function setSelectedDate(iso){
+  if(!isValidISODate(iso) || iso === selectedDate){ renderDateNav(); return; }
+  selectedDate = iso;
+  renderDateNav();
+  refreshMatches(true);
+}
+const eventCairoISO = e => {
+  const d = new Date(e && e.date);
+  return isFinite(d) ? cairoISODate(d) : "";
+};
 const norm = s => String(s||"").toLowerCase()
   .replace(/[\u064B-\u0652\u0640]/g,"")
   .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
 
 /* ---------- الدوري المصري: مصدر بديل (مش موجود في مصدر باقي الدوريات) ---------- */
 const TSDB = "https://www.thesportsdb.com/api/v1/json/123/";
+/* طلبات المصدر البديل بتتسلسل بهدوء عشان حد المعدل (429) ما يوقعش الترتيب والماتشات */
+let tsdbQueue = Promise.resolve();
+let lastTsdbAt = 0;
+function fetchTsdbJSON(url){
+  const run = async () => {
+    const wait = Math.max(0, 350 - (Date.now() - lastTsdbAt));
+    if(wait) await sleepMs(wait);
+    lastTsdbAt = Date.now();
+    return fetchJSON(url);
+  };
+  const p = tsdbQueue.then(run, run);
+  tsdbQueue = p.catch(() => {});
+  return p;
+}
 function tsdbEvent(e){
   const status = String(e.strStatus || "NS").toUpperCase();
   const state = status === "FT" || status === "AET" || status === "PEN" ? "post"
@@ -987,29 +1065,29 @@ function tsdbEvent(e){
 }
 const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 function seasonStr(){ const now=new Date(), y=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1; return y+"-"+(y+1); }
-async function tsdbRound(league, round, season){
+async function tsdbRound(league, round, season, maxAttempts){
   const key = "grintaRound|" + league.tsdbId + "|" + season + "|" + round;
   try{
     const c = JSON.parse(localStorage.getItem(key) || "null");
     if(c && Date.now() - c.at < (c.done ? 7*864e5 : 10*60e3)) return c.events;
   }catch(e){}
   let lastErr;
-  for(let a=0;a<3;a++){
+  for(let a=0;a<(maxAttempts||4);a++){
     try{
-      const data = await fetchJSON(TSDB + "eventsround.php?id=" + league.tsdbId + "&r=" + round + "&s=" + season);
+      const data = await fetchTsdbJSON(TSDB + "eventsround.php?id=" + league.tsdbId + "&r=" + round + "&s=" + season);
       const events = data.events || [];
       const done = events.length && events.every(e => ["FT","AET","PEN"].includes(String(e.strStatus||"").toUpperCase()));
       try{ localStorage.setItem(key, JSON.stringify({at:Date.now(), done, events})); }catch(e){}
       return events;
-    }catch(e){ lastErr=e; await sleepMs(900*(a+1)); }
+    }catch(e){ lastErr=e; await sleepMs(1200*(a+1)); }
   }
   throw lastErr;
 }
 let egyCurrentRound = null;
-async function fetchTsdbEvents(league){
+async function fetchTsdbEventsUncached(league){
   const settled = await Promise.allSettled([
-    fetchJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId),
-    fetchJSON(TSDB + "eventspastleague.php?id=" + league.tsdbId)
+    fetchTsdbJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId),
+    fetchTsdbJSON(TSDB + "eventspastleague.php?id=" + league.tsdbId)
   ]);
   const seen = new Set(), out = [], raw = [];
   settled.forEach(r => {
@@ -1027,15 +1105,60 @@ async function fetchTsdbEvents(league){
         const evs = await tsdbRound(league, r, seasonStr());
         evs.forEach(e => { if(!seen.has(e.idEvent)){ seen.add(e.idEvent); out.push(tsdbEvent(e)); } });
       }catch(e){}
-      await sleepMs(250);
     }
   }
   if(!out.length && settled.every(r => r.status === "rejected")) throw new Error("egy failed");
   return out;
 }
+const tsdbPoolCache = new Map();
+async function fetchTsdbEvents(league){
+  const hit = tsdbPoolCache.get(league.slug);
+  if(hit && Date.now() - hit.at < 5*60e3) return hit.events;
+  if(hit && hit.promise) return hit.promise;
+  const promise = fetchTsdbEventsUncached(league).then(events => {
+    tsdbPoolCache.set(league.slug, {at: Date.now(), events});
+    return events;
+  }).catch(e => {
+    if(hit && hit.events) return hit.events;
+    tsdbPoolCache.delete(league.slug);
+    throw e;
+  });
+  tsdbPoolCache.set(league.slug, {at: hit ? hit.at : 0, events: hit ? hit.events : null, promise});
+  return promise;
+}
+async function fetchTsdbDateEvents(league, iso){
+  const byId = new Map();
+  const addRaw = e => { if(e && e.idEvent && !byId.has(e.idEvent)) byId.set(e.idEvent, tsdbEvent(e)); };
+  const addConverted = e => { if(e && e.id && !byId.has(String(e.id).replace(/^tsdb-/, ""))) byId.set(String(e.id).replace(/^tsdb-/, ""), e); };
+  // يوم المصدر قد يختلف عن يوم القاهرة حوالين نص الليل، فنجيب اليوم واللي قبله ونفلتر بتوقيت القاهرة
+  const dayJobs = [addDaysISO(iso,-1), iso].map(d =>
+    fetchTsdbJSON(TSDB + "eventsday.php?d=" + d + "&l=" + league.tsdbId)
+      .then(data => (data.events || []).forEach(addRaw)).catch(() => {}));
+  const poolJob = fetchTsdbEvents(league).then(evs => evs.forEach(addConverted)).catch(() => {});
+  await Promise.allSettled(dayJobs.concat(poolJob));
+  return [...byId.values()].filter(e => eventCairoISO(e) === iso);
+}
 async function fetchLeagueScoreboard(league){
   if(league.source === "tsdb") return {events: await fetchTsdbEvents(league)};
   return fetchJSON(API + league.slug + "/scoreboard");
+}
+async function fetchLeagueDateEvents(league, iso, includePrev){
+  if(league.source === "tsdb") return fetchTsdbDateEvents(league, iso);
+  // تاريخ المصدر قد يكون اليوم اللي قبل يوم القاهرة للماتشات بعد نص الليل
+  const days = (includePrev === false ? [iso] : [addDaysISO(iso,-1), iso]).map(d => d.replace(/-/g, ""));
+  const settled = await Promise.allSettled(days.map(d => fetchJSON(API + league.slug + "/scoreboard?dates=" + d)));
+  const seen = new Set(), out = [];
+  settled.forEach(r => {
+    if(r.status !== "fulfilled") return;
+    (r.value.events || []).forEach(e => {
+      if(seen.has(e.id)) return;
+      const sameDay = eventCairoISO(e) === iso;
+      const liveCrossingMidnight = iso === cairoISODate() && e.status?.type?.state === "in";
+      if(sameDay || liveCrossingMidnight){ seen.add(e.id); out.push(e); }
+    });
+  });
+  if(!out.length && settled.every(r => r.status === "rejected")) throw new Error("date fetch failed");
+  return out;
 }
 
 /* ---------- chips ---------- */
@@ -1052,38 +1175,37 @@ function renderChips(){
 }
 
 /* ---------- matches ---------- */
+let matchLoadSeq = 0;
 async function loadMatches(seq){
   const leagues = selected === "all" ? LEAGUES : LEAGUES.filter(l => l.slug === selected);
-  let results = [];
-  if(selected === "all"){
-    // default scoreboard per league = live + next matchday
-    const settled = await Promise.allSettled(leagues.map(l => fetchLeagueScoreboard(l)));
-    settled.forEach((s,i) => {
-      if(s.status === "fulfilled") (s.value.events||[]).forEach(e => results.push({league:leagues[i], event:e}));
-    });
-    if(!results.length && settled.every(s => s.status === "rejected")) throw new Error("all failed");
-  } else {
-    // one league: last 4 days + next 7 days, one request per day
-    const days = [];
-    for(let i=-4;i<=7;i++){ const d=new Date(); d.setDate(d.getDate()+i); days.push(ymd(d)); }
-    const settled = leagues[0].source === "tsdb"
-      ? await Promise.allSettled([fetchLeagueScoreboard(leagues[0])])
-      : await Promise.allSettled(days.map(d => fetchJSON(API + selected + "/scoreboard?dates=" + d)));
-    const seen = new Set();
-    settled.forEach(s => {
-      if(s.status === "fulfilled") (s.value.events||[]).forEach(e => {
-        if(!seen.has(e.id)){ seen.add(e.id); results.push({league:leagues[0], event:e}); }
-      });
-    });
-    if(!results.length && settled.every(s => s.status === "rejected")) throw new Error("all failed");
-  }
-  if(seq !== loadSeq) return;
+  const iso = selectedDate;
+  const settled = await Promise.allSettled(leagues.map(l => fetchLeagueDateEvents(l, iso)));
+  if(seq !== matchLoadSeq || iso !== selectedDate) return;
+  const results = [];
+  settled.forEach((r,i) => {
+    if(r.status === "fulfilled") r.value.forEach(e => results.push({league:leagues[i], event:e}));
+  });
+  if(!results.length && settled.length && settled.every(r => r.status === "rejected")) throw new Error("all failed");
   results.sort((a,b) => new Date(a.event.date) - new Date(b.event.date));
   allEvents = results;
   renderMatches();
-  checkGoalAlerts(results);
+  if(iso === cairoISODate()) checkGoalAlerts(results);
 }
-
+async function refreshMatches(showLoading){
+  const seq = ++matchLoadSeq;
+  if(showLoading){
+    $("liveSection").hidden = true;
+    $("matches").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل ماتشات ${esc(selectedDateLabelText())}…</div>`;
+  }
+  try{
+    await loadMatches(seq);
+  }catch(e){
+    if(seq === matchLoadSeq && (showLoading || !allEvents.length)){
+      $("liveSection").hidden = true;
+      errorBox($("matches"), "مش عارفين نجيب ماتشات التاريخ ده دلوقتي، شكله النت مهنج.", () => refreshMatches(true));
+    }
+  }
+}
 function scorersHTML(comp, home, away){
   const goals = (comp.details||[]).filter(d => d.scoringPlay);
   if(!goals.length) return "";
@@ -1220,12 +1342,13 @@ function matchesQuery(league, e){
 }
 
 function renderMatches(){
+  renderDateNav();
   const items = allEvents.filter(x => matchesQuery(x.league, x.event)).slice().sort((a,b) => {
     const fa = ((a.event.competitions||[])[0]?.competitors||[]).some(c=>isFav(c.team.displayName)) ? 0 : 1;
     const fb = ((b.event.competitions||[])[0]?.competitors||[]).some(c=>isFav(c.team.displayName)) ? 0 : 1;
-    return fa - fb;
+    return (fa - fb) || (new Date(a.event.date) - new Date(b.event.date));
   });
-  const live = items.filter(x => x.event.status?.type?.state === "in");
+  const live = isSelectedToday() ? items.filter(x => x.event.status?.type?.state === "in") : [];
   $("liveSection").hidden = !live.length;
   if(live.length) $("liveMatches").innerHTML =
     `<div class="grid">${live.map(x => matchCard(x.league, x.event)).join("")}</div>`;
@@ -1234,11 +1357,10 @@ function renderMatches(){
   const mainItems = live.length ? items.filter(x => x.event.status?.type?.state !== "in") : items;
   if(!mainItems.length){
     box.innerHTML = live.length ? "" :
-      `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده" : "في الفترة دي"}… جرّب دوري تاني أو امسح البحث.</div>`;
+      `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده " : ""}في ${esc(selectedDateLabelText())}… جرّب اليوم اللي قبله أو اللي بعده من فوق.</div>`;
     return;
   }
   if(selected === "all"){
-    $("matchesTitle").textContent = "📅 ماتشات الجولة الجاية واللايف";
     box.innerHTML = LEAGUES.map(l => {
       const mine = mainItems.filter(x => x.league.slug === l.slug);
       if(!mine.length) return "";
@@ -1247,17 +1369,9 @@ function renderMatches(){
     }).join("");
   } else {
     const l = LEAGUES.find(x => x.slug === selected);
-    $("matchesTitle").textContent = `📅 ماتشات ${l.name}`;
-    const groups = [
-      ["✅ نتائج آخر أيام", mainItems.filter(x => x.event.status?.type?.state === "post").slice().reverse()],
-      ["🗓️ الماتشات الجاية", mainItems.filter(x => x.event.status?.type?.state !== "post")]
-    ];
-    box.innerHTML = groups.map(([title, list]) => list.length
-      ? `<div class="league-title">${title}</div><div class="grid">${list.map(x => matchCard(l, x.event)).join("")}</div>`
-      : "").join("");
+    box.innerHTML = `<div class="grid">${mainItems.map(x => matchCard(l, x.event)).join("")}</div>`;
   }
 }
-
 /* ---------- match details: events + lineups ---------- */
 const POS_AR = {
   "G":"حارس مرمى","GK":"حارس مرمى","CD":"قلب دفاع","CB":"قلب دفاع","LB":"ظهير أيسر","RB":"ظهير أيمن",
@@ -1543,92 +1657,137 @@ document.addEventListener("keydown", e => {
 $("modalClose").onclick = closeMatchDetails;
 
 /* ---------- standings ---------- */
-async function loadStandings(seq){
+let standingsReqSeq = 0;
+let standingsInFlight = null; // {key, promise}
+function egyStandingsRowsHTML(list){
+  return list.map((t,i) => `<tr>
+    <td><span class="num">${i+1}</span></td>
+    <td class="team-cell">${t.badge?`<img src="${esc(t.badge)}" alt="" loading="lazy" onerror="this.style.display='none'">`:""}${esc(TEAM_AR[t.n]||t.n)} <button class="fav-star" data-favteam="${esc(t.n)}" title="تابع الفريق">${isFav(t.n)?"⭐":"☆"}</button></td>
+    <td><span class="num">${t.p}</span></td><td><span class="num">${t.w}</span></td>
+    <td><span class="num">${t.d}</span></td><td><span class="num">${t.l}</span></td>
+    <td><span class="num">${t.gf-t.ga>0?"+"+(t.gf-t.ga):t.gf-t.ga}</span></td>
+    <td class="pts"><span class="num">${t.pts}</span></td>
+    <td><span class="form-dots">${(t.form||[]).slice(-5).map(f=>`<i class="${f}">${f==="W"?"ف":f==="D"?"ت":"خ"}</i>`).join("")}</span></td></tr>`).join("");
+}
+function tsdbTableRowsHTML(table){
+  return (table || []).map(r => `<tr>
+    <td><span class="num">${esc(r.intRank)}</span></td>
+    <td class="team-cell">${r.strBadge ? `<img src="${esc(r.strBadge)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[r.strTeam] || r.strTeam)} <button class="fav-star" data-favteam="${esc(r.strTeam)}" title="تابع الفريق">${isFav(r.strTeam)?"⭐":"☆"}</button></td>
+    <td><span class="num">${esc(r.intPlayed)}</span></td><td><span class="num">${esc(r.intWin)}</span></td>
+    <td><span class="num">${esc(r.intDraw)}</span></td><td><span class="num">${esc(r.intLoss)}</span></td>
+    <td><span class="num">${esc(r.intGoalDifference)}</span></td><td class="pts"><span class="num">${esc(r.intPoints)}</span></td><td></td></tr>`).join("");
+}
+function renderTsdbStandings(rows, note){
+  $("standings").innerHTML = rows
+    ? `<div style="overflow-x:auto"><table><thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>+/-</th><th>نقاط</th><th>آخر 5</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      (note ? `<div class="state" style="padding:12px;margin-top:10px">${esc(note)}</div>` : "")
+    : `<div class="state">الترتيب مش متاح دلوقتي.<br><button class="retry" onclick="loadStandings(0,true)">حاول تاني</button></div>`;
+  $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = () => { toggleFav(b.dataset.favteam); loadStandings(0); });
+  if(rows) $("standings").dataset.loaded = "1";
+}
+async function loadStandings(seq, force){
   const slug = selected === "all" ? "eng.1" : selected;
   const league = LEAGUES.find(l => l.slug === slug);
   $("standingsTitle").textContent = `🏆 ترتيب ${league.name}`;
-  if(league.source === "tsdb"){
-    const season = seasonStr();
-    let rows = "";
-    if(league.slug === "egy.1"){
-      /* ترتيب كامل محسوب من نتائج كل الجولات اللي خلصت */
-      try{
-        if(!egyCurrentRound){
-          const nx = await fetchJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId);
-          egyCurrentRound = parseInt(((nx.events||[])[0]||{}).intRound, 10) || 12;
-        }
-        const tab = {};
-        for(let r=1; r<egyCurrentRound; r++){
-          const evs = await tsdbRound(league, r, season);
-          evs.forEach(e => {
-            if(e.intHomeScore == null || String(e.strStatus).toUpperCase() !== "FT") return;
-            [[e.strHomeTeam,+e.intHomeScore,+e.intAwayScore,e.strHomeTeamBadge],
-             [e.strAwayTeam,+e.intAwayScore,+e.intHomeScore,e.strAwayTeamBadge]].forEach(([n,gf,ga,badge]) => {
-              const t = tab[n] = tab[n] || {n,badge,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]};
-              t.p++; t.gf+=gf; t.ga+=ga;
-              if(gf>ga){t.w++;t.pts+=3;t.form.push("W");} else if(gf===ga){t.d++;t.pts++;t.form.push("D");}
-              else {t.l++;t.form.push("L");}
+  if(standingsInFlight && standingsInFlight.key === slug && !force) return standingsInFlight.promise;
+  const req = ++standingsReqSeq;
+  const stillCurrent = () => req === standingsReqSeq && (selected === "all" ? "eng.1" : selected) === slug;
+  const work = (async () => {
+    if(league.source === "tsdb"){
+      const season = seasonStr();
+      const cacheKey = "grintaStandings|" + slug + "|" + season;
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(cacheKey) || "null"); } catch(e){}
+      const cachedRows = cached ? (cached.list ? egyStandingsRowsHTML(cached.list) : tsdbTableRowsHTML(cached.table)) : "";
+      if(cachedRows){
+        if(stillCurrent()) renderTsdbStandings(cachedRows, cached.note || "");
+        if(!force && Date.now() - (cached.at || 0) < (cached.note ? 2*60e3 : 10*60e3)) return; // كاش حديث: ما نضربش المصدر كل دقيقة
+      }
+      let rows = "", note = "", cachePayload = null;
+      if(league.slug === "egy.1"){
+        try{
+          if(!egyCurrentRound){
+            const nx = await fetchTsdbJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId);
+            egyCurrentRound = parseInt(((nx.events||[])[0]||{}).intRound, 10) || 12;
+          }
+          const tab = {};
+          let okRounds = 0, failedRounds = 0;
+          // الجولة الحالية كمان (الماتشات اللي خلصت منها بس)، وفشل جولة ما يرميش الجدول كله
+          for(let r=1; r<=egyCurrentRound; r++){
+            let evs;
+            try{ evs = await tsdbRound(league, r, season, 2); okRounds++; }
+            catch(e){ failedRounds++; continue; }
+            evs.forEach(e => {
+              const st = String(e.strStatus || "").toUpperCase();
+              if(e.intHomeScore == null || e.intHomeScore === "" || e.intAwayScore == null || e.intAwayScore === "") return;
+              if(!["FT","AET","PEN"].includes(st)) return;
+              [[e.strHomeTeam,+e.intHomeScore,+e.intAwayScore,e.strHomeTeamBadge],
+               [e.strAwayTeam,+e.intAwayScore,+e.intHomeScore,e.strAwayTeamBadge]].forEach(([n,gf,ga,badge]) => {
+                if(!n || !isFinite(gf) || !isFinite(ga)) return;
+                const t = tab[n] = tab[n] || {n,badge,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]};
+                if(!t.badge && badge) t.badge = badge;
+                t.p++; t.gf+=gf; t.ga+=ga;
+                if(gf>ga){t.w++;t.pts+=3;t.form.push("W");} else if(gf===ga){t.d++;t.pts++;t.form.push("D");}
+                else {t.l++;t.form.push("L");}
+              });
             });
-          });
-          await sleepMs(200);
+          }
+          const list = Object.values(tab).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+          if(list.length >= 10 && okRounds){
+            rows = egyStandingsRowsHTML(list);
+            if(failedRounds) note = "الترتيب محسوب من الجولات المتاحة دلوقتي، ولسه بنكمّل باقي الجولات.";
+            cachePayload = {at: Date.now(), list, note};
+          }
+        }catch(e){}
+      }
+      if(!rows){
+        let data = {}; try { data = await fetchTsdbJSON(TSDB + "lookuptable.php?l=" + league.tsdbId + "&s=" + season); } catch(e){}
+        if((data.table || []).length){
+          rows = tsdbTableRowsHTML(data.table);
+          cachePayload = {at: Date.now(), table: data.table};
         }
-        const list = Object.values(tab).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
-        if(list.length >= 10) rows = list.map((t,i) => `<tr>
-          <td><span class="num">${i+1}</span></td>
-          <td class="team-cell">${t.badge?`<img src="${esc(t.badge)}" alt="" loading="lazy" onerror="this.style.display='none'">`:""}${esc(TEAM_AR[t.n]||t.n)} <button class="fav-star" data-favteam="${esc(t.n)}" title="تابع الفريق">${isFav(t.n)?"⭐":"☆"}</button></td>
-          <td><span class="num">${t.p}</span></td><td><span class="num">${t.w}</span></td>
-          <td><span class="num">${t.d}</span></td><td><span class="num">${t.l}</span></td>
-          <td><span class="num">${t.gf-t.ga>0?"+"+(t.gf-t.ga):t.gf-t.ga}</span></td>
-          <td class="pts"><span class="num">${t.pts}</span></td>
-          <td><span class="form-dots">${t.form.slice(-5).map(f=>`<i class="${f}">${f==="W"?"ف":f==="D"?"ت":"خ"}</i>`).join("")}</span></td></tr>`).join("");
-      }catch(e){}
+      }
+      if(rows && cachePayload){
+        try { localStorage.setItem(cacheKey, JSON.stringify(cachePayload)); } catch(e){}
+      }
+      if(!stillCurrent()) return;
+      if(rows) renderTsdbStandings(rows, note);
+      else if(cachedRows) renderTsdbStandings(cachedRows, "ده آخر ترتيب وصلنا له، وبنحاول نحدّثه.");
+      else renderTsdbStandings("", "");
+      return;
     }
-    if(!rows){
-      let data = {}; try { data = await fetchJSON(TSDB + "lookuptable.php?l=" + league.tsdbId + "&s=" + season); } catch(e){}
-      if(seq !== loadSeq) return;
-      rows = (data.table || []).map(r => `<tr>
-        <td><span class="num">${esc(r.intRank)}</span></td>
-        <td class="team-cell">${r.strBadge ? `<img src="${esc(r.strBadge)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[r.strTeam] || r.strTeam)}</td>
-        <td><span class="num">${esc(r.intPlayed)}</span></td><td><span class="num">${esc(r.intWin)}</span></td>
-        <td><span class="num">${esc(r.intDraw)}</span></td><td><span class="num">${esc(r.intLoss)}</span></td>
-        <td><span class="num">${esc(r.intGoalDifference)}</span></td><td class="pts"><span class="num">${esc(r.intPoints)}</span></td><td></td></tr>`).join("");
-    }
-    if(seq !== loadSeq) return;
-    $("standings").innerHTML = rows
-      ? `<div style="overflow-x:auto"><table><thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>+/-</th><th>نقاط</th><th>آخر 5</th></tr></thead><tbody>${rows}</tbody></table></div>`
-      : `<div class="state">الترتيب مش متاح دلوقتي.</div>`;
-    $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = () => { toggleFav(b.dataset.favteam); loadStandings(loadSeq); });
+    const data = await fetchJSON(API2 + slug + "/standings");
+    if(!stillCurrent()) return;
+    const groups = (data.children && data.children.length) ? data.children : [data];
+    const stat = (e, name) => {
+      const s = (e.stats||[]).find(s => s.name === name);
+      return s ? (s.displayValue ?? s.value ?? "-") : "-";
+    };
+    $("standings").innerHTML = groups.map(g => {
+      const entries = (g.standings && g.standings.entries) || [];
+      if(!entries.length) return "";
+      const rows = entries.map((e,i) => `<tr>
+        <td><span class="num">${esc(stat(e,"rank") !== "-" && stat(e,"rank") !== "" ? stat(e,"rank") : i+1)}</span></td>
+        <td class="team-cell">${e.team.logos?.[0]?.href ? `<img src="${esc(e.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(e.team.displayName)}" title="تابع الفريق">${isFav(e.team.displayName)?"⭐":"☆"}</button></td>
+        <td><span class="num">${esc(stat(e,"gamesPlayed"))}</span></td>
+        <td><span class="num">${esc(stat(e,"wins"))}</span></td>
+        <td><span class="num">${esc(stat(e,"ties"))}</span></td>
+        <td><span class="num">${esc(stat(e,"losses"))}</span></td>
+        <td><span class="num">${esc(stat(e,"pointDifferential"))}</span></td>
+        <td class="pts"><span class="num">${esc(stat(e,"points"))}</span></td>
+      </tr>`).join("");
+      return `${groups.length > 1 && g.name ? `<div class="league-title">${esc(String(g.name).replace(/^Group\s+/i,"المجموعة "))}</div>` : ""}
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>+/-</th><th>نقاط</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>`;
+    }).join("") || `<div class="state">الترتيب مش متاح دلوقتي.</div>`;
+    $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = () => { toggleFav(b.dataset.favteam); loadStandings(0); });
     $("standings").dataset.loaded = "1";
-    return;
-  }
-  const data = await fetchJSON(API2 + slug + "/standings");
-  if(seq !== loadSeq) return;
-  const groups = (data.children && data.children.length) ? data.children : [data];
-  const stat = (e, name) => {
-    const s = (e.stats||[]).find(s => s.name === name);
-    return s ? (s.displayValue ?? s.value ?? "-") : "-";
-  };
-  $("standings").innerHTML = groups.map(g => {
-    const entries = (g.standings && g.standings.entries) || [];
-    if(!entries.length) return "";
-    const rows = entries.map((e,i) => `<tr>
-      <td><span class="num">${esc(stat(e,"rank") !== "-" && stat(e,"rank") !== "" ? stat(e,"rank") : i+1)}</span></td>
-      <td class="team-cell">${e.team.logos?.[0]?.href ? `<img src="${esc(e.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(e.team.displayName)}" title="تابع الفريق">${isFav(e.team.displayName)?"⭐":"☆"}</button></td>
-      <td><span class="num">${esc(stat(e,"gamesPlayed"))}</span></td>
-      <td><span class="num">${esc(stat(e,"wins"))}</span></td>
-      <td><span class="num">${esc(stat(e,"ties"))}</span></td>
-      <td><span class="num">${esc(stat(e,"losses"))}</span></td>
-      <td><span class="num">${esc(stat(e,"pointDifferential"))}</span></td>
-      <td class="pts"><span class="num">${esc(stat(e,"points"))}</span></td>
-    </tr>`).join("");
-    return `${groups.length > 1 && g.name ? `<div class="league-title">${esc(String(g.name).replace(/^Group\s+/i,"المجموعة "))}</div>` : ""}
-      <div style="overflow-x:auto"><table>
-        <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>+/-</th><th>نقاط</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table></div>`;
-  }).join("") || `<div class="state">الترتيب مش متاح دلوقتي.</div>`;
-  $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = () => { toggleFav(b.dataset.favteam); loadStandings(loadSeq); });
-  $("standings").dataset.loaded = "1";
+  })();
+  standingsInFlight = {key: slug, promise: work};
+  try { return await work; }
+  finally { if(standingsInFlight && standingsInFlight.promise === work) standingsInFlight = null; }
 }
 
 
@@ -2017,17 +2176,19 @@ let liveSig = "";
 let lastDetailsAt = 0;
 let lastEgyPollAt = 0;
 async function pollLiveScores(){
-  if(document.hidden || !allEvents.length) return;
+  if(document.hidden || !allEvents.length || !isSelectedToday()) return;
   // لو التنبيهات شغالة نتابع كل الدوريات الكبيرة حتى لو مختار دوري واحد
   let leagues = (selected === "all" || goalAlertsOn) ? LEAGUES : LEAGUES.filter(l => l.slug === selected);
   if(Date.now() - lastEgyPollAt < 60000) leagues = leagues.filter(l => l.source !== "tsdb");
   else if(leagues.some(l => l.source === "tsdb")) lastEgyPollAt = Date.now();
-  const settled = await Promise.allSettled(leagues.map(l => fetchLeagueScoreboard(l)));
+  const includePrev = allEvents.some(x => x.event.status?.type?.state === "in" && eventCairoISO(x.event) !== selectedDate);
+  const settled = await Promise.allSettled(leagues.map(l => fetchLeagueDateEvents(l, selectedDate, includePrev)));
+  if(!isSelectedToday()) return;
   let changed = false;
   const fetched = [];
   settled.forEach((s, i) => {
     if(s.status !== "fulfilled") return;
-    (s.value.events || []).forEach(ev => {
+    (s.value || []).forEach(ev => {
       fetched.push({league: leagues[i], event: ev});
       const idx = allEvents.findIndex(x => x.league.slug === leagues[i].slug && String(x.event.id) === String(ev.id));
       if(idx >= 0) allEvents[idx] = {league: leagues[i], event: ev};
@@ -2068,9 +2229,9 @@ async function loadAll(showLoading){
     if(!$("news").dataset.loaded) $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
   }
   const jobs = [
-    loadMatches(seq).catch(() => { if(seq === loadSeq && (showLoading || !allEvents.length)){ $("liveSection").hidden = true; errorBox($("matches"), "مش عارفين نجيب الماتشات دلوقتي، شكله النت مهنج.", () => loadAll(true)); } }),
+    (showLoading || isSelectedToday()) ? refreshMatches(showLoading) : Promise.resolve(),
     loadScorers(seq).catch(() => { if(seq === loadSeq) $("scorers").innerHTML = `<div class="state">الهدافين مش بيتحملوا دلوقتي.</div>`; }),
-    loadStandings(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("standings").dataset.loaded)) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadAll(true)); }),
+    loadStandings(seq).catch(() => { if(seq === loadSeq && !$("standings").dataset.loaded) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadStandings(0,true)); }),
     loadNews(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("news").dataset.loaded)) errorBox($("news"), "الأخبار مش بتتحمّل دلوقتي.", () => loadAll(true)); })
   ];
   await Promise.allSettled(jobs);
@@ -2128,6 +2289,11 @@ function renderSuggest(q){
 document.addEventListener("click", e => { if(!e.target.closest(".search-wrap")) $("suggest").hidden = true; });
 
 $("search").addEventListener("input", e => { query = e.target.value.trim(); renderMatches(); renderSuggest(query); });
+$("prevDateBtn").onclick = () => setSelectedDate(addDaysISO(selectedDate,-1));
+$("nextDateBtn").onclick = () => setSelectedDate(addDaysISO(selectedDate,1));
+$("todayBtn").onclick = () => setSelectedDate(cairoISODate());
+$("datePicker").onchange = e => setSelectedDate(e.target.value);
+renderDateNav();
 renderFavBar();
 renderChips();
 loadAll(false);
