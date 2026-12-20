@@ -1239,7 +1239,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v99</div>
+      <div class="set-note">الإصدار v100</div>
     </div>
   </aside>
 </div>
@@ -9244,14 +9244,15 @@ const TEAM_ATTRS = [
   {key: "saves", label: "تصديات الدوري 2025-2026", icon: "🧤", group: "season", unit: " تصدي", gkOnly: true},
   {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026", icon: "🛡️", group: "season", unit: " كلين شيت", gkOnly: true},
   {key: "height", label: "الأطول يكسب (الطول)", icon: "📏", group: "body", unit: " سم"},
-  {key: "heightLow", label: "الأقصر يكسب (الطول)", icon: "🤏", group: "body", unit: " سم", lower: true}
+  {key: "heightLow", label: "الأقصر يكسب (الطول)", icon: "🤏", group: "body", unit: " سم", lower: true},
+  {key: "ageOld", label: "الأكبر سنًا يكسب (سنة الميلاد)", icon: "👴", group: "body", lower: true}
 ];
 const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
 /* تحديات موثقة بس (طول/وزن/سن من كروت FIFA/EA FC): اللي مالوش رقم موثق
    قيمته null وبره التحدي خالص — ممنوع أي رقم تقديري. */
-const TEAM_DOCUMENTED_KEYS = ["height", "heightLow"];
+const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld"];
 function teamIsDocumentedAttr(attrKey){ return TEAM_DOCUMENTED_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -11168,6 +11169,8 @@ const TEAM_BIRTH_OVERRIDES = {
   "Sergio Aguero": 1988
 
 };
+/* سنوات ميلاد موثقة إضافية لتحدي الأكبر سنًا (مشاهير كل مركز) */
+Object.assign(TEAM_BIRTH_OVERRIDES, {"Dino Zoff":1942,"Fabien Barthez":1971,"Jens Lehmann":1969,"Julio Cesar":1979,"Gregor Kobel":1997,"Santiago Canizares":1969,"Rustu Recber":1973,"Vitor Baia":1969,"Samir Handanovic":1984,"Diogo Costa":1999,"Mohamed Al Deayea":1972,"Unai Simon":1997,"Steve Mandanda":1985,"Rene Higuita":1966,"Jorge Campos":1966,"Peter Gulacsi":1990,"Koen Casteels":1992,"Keylor Navas":1986,"Pepe Reina":1982,"Andre Onana":1996,"Franz Beckenbauer":1945,"Franco Baresi":1960,"Bobby Moore":1941,"Lilian Thuram":1972,"Frank Rijkaard":1962,"Pepe":1983,"Fernando Hierro":1968,"Lucio":1978,"Giorgio Chiellini":1984,"Nemanja Vidic":1981,"Javier Zanetti":1973,"Marcel Desailly":1968,"Daniel Passarella":1953,"Leonardo Bonucci":1987,"Raphael Varane":1993,"Ricardo Carvalho":1978,"Carlos Alberto Torres":1944,"Laurent Blanc":1965,"Maicon":1981,"Diego Godin":1986,"Dani Carvajal":1992,"Antonio Rudiger":1993,"Eder Militao":1998,"Jules Kounde":1998,"Gleison Bremer":1997,"Lothar Matthaus":1961,"Vitinha":2000,"Nicolo Barella":1997,"Joshua Kimmich":1995,"Joao Neves":2004,"Roy Keane":1971,"Michael Ballack":1976,"Clarence Seedorf":1976,"Fernando Redondo":1969,"Moises Caicedo":2001,"Bruno Guimaraes":1997,"Sandro Tonali":2000,"Aurelien Tchouameni":2000,"Frenkie de Jong":1997,"Hakan Calhanoglu":1994,"Fabian Ruiz":1996,"Martin Zubimendi":1999,"Tijjani Reijnders":1998,"Edgar Davids":1973,"Javier Mascherano":1984,"Juan Sebastian Veron":1975,"Zvonimir Boban":1968,"Dunga":1963,"Diego Simeone":1970,"Ryan Gravenberch":2002,"Eduardo Camavinga":2002,"Gennaro Gattuso":1978,"Esteban Cambiasso":1980,"Fernandinho":1985,"Emmanuel Petit":1970,"Gilberto Silva":1976,"Stanislav Lobotka":1994,"Ruben Neves":1997,"Scott McTominay":1996,"Bobby Charlton":1937,"Luis Figo":1972,"Michael Laudrup":1964,"Ruud Gullit":1962,"Zico":1953,"Gianni Rivera":1943,"Pavel Nedved":1972,"Gheorghe Hagi":1965,"Roberto Baggio":1967,"Wesley Sneijder":1984,"Socrates":1954,"Dragan Stojkovic":1965,"Paulo Dybala":1993,"Christian Pulisic":1998,"Rafael Leao":1999,"Luis Diaz":1997,"Rui Costa":1972,"Deco":1977,"Gianfranco Zola":1966,"Youri Djorkaeff":1968,"Pablo Aimar":1979,"Eberechi Eze":1998,"Rayan Cherki":2003,"Rafael van der Vaart":1983,"Jay-Jay Okocha":1973,"Alfredo Di Stefano":1926,"Garrincha":1933,"Eusebio":1942,"Gerd Muller":1945,"Ferenc Puskas":1927,"George Best":1946,"Hristo Stoichkov":1966,"David Villa":1981,"Karl-Heinz Rummenigge":1955,"Gabriel Batistuta":1969,"Andriy Shevchenko":1976,"Raymond Kopa":1931,"Eric Cantona":1966,"Alan Shearer":1970,"Fernando Torres":1984,"Just Fontaine":1933,"Hugo Sanchez":1958,"Ruud van Nistelrooy":1976,"Arjen Robben":1984,"Kenny Dalglish":1951,"Mahmoud El Khatib":1954,"Gigi Riva":1944,"Jurgen Klinsmann":1964,"Mario Kempes":1954});
 const TEAM_HEIGHT_OVERRIDES = {
   "Thibaut Courtois": 200, "Erling Haaland": 194, "Virgil van Dijk": 195,
   "Manuel Neuer": 193, "Gianluigi Donnarumma": 196, "Peter Crouch": 201,
@@ -12157,7 +12160,7 @@ function teamBuildPlayers(raw){
     const attrs = {};
     /* قدرات: تقييم + إزاحة مركز فقط، من غير هاش عشوائي */
     TEAM_ATTRS.forEach(a => {
-      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ovr"].indexOf(a.key) >= 0) return;
+      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ageOld","ovr"].indexOf(a.key) >= 0) return;
       const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
       attrs[a.key] = Math.max(40, Math.min(99, r[10] + off));
     });
@@ -12181,6 +12184,8 @@ function teamBuildPlayers(raw){
       ? attrs.goalsLast + attrs.assistsLast : null;
     teamApplyEaRatings(attrs, primary, r[1], r[10]);
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
+    /* الأكبر سنًا: سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي */
+    attrs.ageOld = birthKnown;
     const birthYear = birthKnown || (r[6] ? 1975 : 1997);
     const flags = {};
     Object.keys(TEAM_FLAGS).forEach(k => { flags[k] = TEAM_FLAGS[k].indexOf(r[1]) >= 0; });
@@ -12611,6 +12616,7 @@ function teamLiveAdd(d, fromCache){
   attrs.ovr = 78;
   teamApplyEaRatings(attrs, primary, d.latin, 78);
   attrs.height = null; attrs.heightLow = null;
+  attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
     primary: primary, nationality: pNat, league: d.league || "other",
