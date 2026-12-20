@@ -661,7 +661,7 @@ footer .fb-btn{margin:0 0 14px}
 
   <section class="no-football" id="movies">
     <h2>🎬 لو ملكش في الكورة تعالى</h2>
-    <p class="lead">مش بتتفرج على كورة؟ ولا يهمك! على <strong>Grinta</strong> فيه ألعاب للي ملكش في الكورة: <strong>أسئلة أفلام وممثلين</strong> — بطولة مين، ومين أخد أوسكار، وخمّن الفيلم من الإيموجي — و<strong>أسئلة عامة</strong> في الجغرافيا والتاريخ والعلوم والأدب واللغة ببنك أسئلة ضخم مش هيتكرر عليك. العب لوحدك أو ضد صحابك على نفس الموبايل.</p>
+    <p class="lead">مش بتتفرج على كورة؟ ولا يهمك! على <strong>Grinta</strong> فيه ألعاب للي ملكش في الكورة: <strong>أسئلة أفلام وممثلين</strong> — بطولة مين، ومين أخد أوسكار، وخمّن الفيلم من الإيموجي — و<strong>أسئلة عامة</strong> في الجغرافيا والتاريخ والعلوم والأدب واللغة بأسئلة متدرجة من السهل للصعب. العب لوحدك أو ضد صحابك على نفس الموبايل.</p>
     <div class="games-grid">
       <div class="game-card movies">
         <div class="gc-icon">🎥</div>
@@ -673,9 +673,8 @@ footer .fb-btn{margin:0 0 14px}
       <div class="game-card general" id="general">
         <div class="gc-icon">🧠</div>
         <h3>🧠 أسئلة عامة</h3>
-        <p>جغرافيا وعواصم وتاريخ وعلوم وفضاء وأدب وفن وحيوانات ولغة — بنك أسئلة ضخم، والأسئلة مش هتتكرر عليك لحد ما تخلّصه كله.</p>
+        <p>جغرافيا وعواصم وتاريخ وعلوم وفضاء وأدب وفن وحيوانات ولغة — أسئلة منطقية متدرجة من السهل للصعب.</p>
         <div class="gc-chips"><span class="gc-chip">👤 لوحدك</span><span class="gc-chip">👥 2-4</span><span class="gc-chip">⏱️ 20 ثانية</span><span class="gc-chip" id="gkCountChip">❓ آلاف الأسئلة</span></div>
-        <div class="gk-card-progress" id="gkCardProgress"></div>
         <button class="gc-play" id="generalBtn">▶️ العب</button>
       </div>
     </div>
@@ -10983,58 +10982,58 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const currencies=[...new Set(countries.map(c=>c[2]).filter(Boolean))];
     const continents=[...new Set(countries.map(c=>c[3]))];
     const capCount={};capitals.forEach(c=>capCount[norm(c)]=(capCount[norm(c)]||0)+1);
+    const HARD_CAP_OK=new Set(["الكاميرون","تشاد","مدغشقر","موزمبيق","زامبيا","سلوفاكيا","الجبل الأسود","مقدونيا الشمالية","باراغواي","أوكرانيا","بيلاروسيا","بلغاريا","رومانيا","صربيا","كرواتيا","المجر","فنلندا","النرويج","الدنمارك","أيرلندا","البرتغال","النمسا","سويسرا","بلجيكا","هولندا","بولندا","التشيك"]);
+    const REV_CAP_OK=new Set(["أديس أبابا","نيروبي","أبوجا","هانوي","مانيلا","جاكرتا","بانكوك","أنقرة","طهران","بغداد","دمشق","بيروت","عمان","الخرطوم","طرابلس","الرباط","تونس","الجزائر","الرياض","الدوحة","مسقط","المنامة","صنعاء","بكين","طوكيو","نيودلهي","إسلام آباد","كابول","باريس","لندن","روما","مدريد","برلين","أثينا","موسكو","كييف","وارسو","فيينا","أمستردام","بروكسل","لشبونة","دبلن","ستوكهولم","أوسلو","هلسنكي","كوبنهاغن","براغ","بودابست","بوخارست","صوفيا","بلغراد","زغرب","واشنطن","أوتاوا","مكسيكو سيتي","برازيليا","بوينس آيرس","سانتياغو","ليما","بوغوتا","كانبرا","ويلينغتون","بريتوريا","أكرا","داكار","كمبالا","دار السلام","دودوما","لوساكا","هراري","لواندا","مابوتو","ياوندي","نجامينا","أنتاناناريفو"]);
+    const CUR_OK=new Set(["روبية هندية","ليرة تركية","دولار كندي","دولار أسترالي","وون كوري جنوبي","يوان","ين","جنيه إسترليني","فرنك سويسري","كرونة سويدية","كرونة نرويجية","كرونة دنماركية","روبل روسي","روبية باكستانية","تاكا بنغلاديشي","بات تايلاندي","رينغيت ماليزي","دولار سنغافوري","بيزو مكسيكي","ريال برازيلي","بيزو أرجنتيني","راند جنوب أفريقي","نايرا","شلن كيني","سيدي غاني","روبية إندونيسية","بيزو فلبيني","دونغ فيتنامي"]);
     for(const c of countries){
       const name=c[0],cap=c[1],cur=c[2],cont=c[3],d=c[4];
-      add("عواصم",d,"ايه عاصمة "+name+"؟",cap,pickWrong(capitals,cap),
-        "عاصمة "+name+" هي "+cap+"، وهي دولة في "+cont+".");
-      if(capCount[norm(cap)]===1)
-        add("عواصم",d,cap+" هي عاصمة أنهي دولة؟",name,pickWrong(countryNames,name),
+      if(d!=="h"||HARD_CAP_OK.has(name))
+        add("عواصم",d,"ايه عاصمة "+name+"؟",cap,pickWrong(capitals,cap),
+          "عاصمة "+name+" هي "+cap+"، وهي دولة في "+cont+".");
+      if(capCount[norm(cap)]===1&&(d==="e"||REV_CAP_OK.has(cap)))
+        add("عواصم",d==="e"?"m":"h",cap+" هي عاصمة أنهي دولة؟",name,pickWrong(countryNames,name),
           cap+" هي عاصمة "+name+" في "+cont+".");
-      if(cur)
-        add("دول وعملات",d,"ايه عملة "+name+"؟",cur,pickWrong(currencies,cur),
+      if(cur&&(d==="e"||CUR_OK.has(cur)))
+        add("دول وعملات",d==="e"?"e":"m","ايه عملة "+name+"؟",cur,pickWrong(currencies,cur),
           "عملة "+name+" هي "+cur+"، وعاصمتها "+cap+".");
-      add("جغرافيا",d==="h"?"m":"e",name+" موجودة في أنهي قارة؟",cont,pickWrong(continents,cont),
-        name+" موجودة في "+cont+"، وعاصمتها "+cap+".");
-    }
-    const states=G.usStates||[];
-    const stateNames=states.map(s=>s[0]),stateCaps=states.map(s=>s[1]);
-    const stateCapCount={};stateCaps.forEach(c=>stateCapCount[norm(c)]=(stateCapCount[norm(c)]||0)+1);
-    for(const s of states){
-      add("عواصم",s[2],"ايه عاصمة ولاية "+s[0]+" الأمريكية؟",s[1],pickWrong(stateCaps,s[1]),
-        "عاصمة ولاية "+s[0]+" هي "+s[1]+".");
-      if(stateCapCount[norm(s[1])]===1)
-        add("عواصم",s[2],s[1]+" هي عاصمة أنهي ولاية أمريكية؟",s[0],pickWrong(stateNames,s[0]),
-          s[1]+" هي عاصمة ولاية "+s[0]+" الأمريكية.");
+      if(d!=="h")
+        add("جغرافيا","e",name+" موجودة في أنهي قارة؟",cont,pickWrong(continents,cont),
+          name+" موجودة في "+cont+"، وعاصمتها "+cap+".");
     }
     const landmarks=G.landmarks||[];
     const lmCities=[...new Set(landmarks.map(l=>l[1]))];
     const lmCountries=[...new Set(landmarks.map(l=>l[2]).concat(countryNames))];
     for(const l of landmarks){
-      add("جغرافيا",l[3],l[0]+" موجود في أنهي مدينة؟",l[1],pickWrong(lmCities,l[1]),
-        l[0]+" موجود في "+l[1]+"، "+l[2]+".");
+      if(l[3]==="e"&&norm(l[0])!==norm(l[1]))
+        add("جغرافيا","m",l[0]+" موجود في أنهي مدينة؟",l[1],pickWrong(lmCities,l[1]),
+          l[0]+" موجود في "+l[1]+"، "+l[2]+".");
       add("جغرافيا",l[3],l[0]+" موجود في أنهي دولة؟",l[2],pickWrong(lmCountries,l[2]),
         l[0]+" موجود في "+l[1]+"، "+l[2]+".");
     }
     const rivers=G.rivers||[];
     const riverNames=rivers.map(r=>r[0]);
     const riverMouths=[...new Set(rivers.map(r=>r[2]))];
+    const RIVER_MOUTH_OK=new Set(["النيل","الأمازون","المسيسيبي","الدانوب","الأردن","دجلة","الفرات","الغانج","الراين","الفولغا","اليانغتسي","الكونغو","النيجر","زامبيزي","السين","التايمز","السند","الميكونغ"]);
     for(const r of rivers){
-      add("أنهار وجبال",r[3],"نهر "+r[0]+" بيصب فين؟",r[2],pickWrong(riverMouths,r[2]),
-        "نهر "+r[0]+" في "+r[1]+" وبيصب في "+r[2]+".");
-      add("أنهار وجبال",r[3],"نهر "+r[0]+" موجود في أنهي قارة؟",r[1],pickWrong(continents,r[1]),
-        "نهر "+r[0]+" موجود في "+r[1]+" وبيصب في "+r[2]+".");
+      if(RIVER_MOUTH_OK.has(r[0]))
+        add("أنهار وجبال",r[3]==="e"?"m":"h","نهر "+r[0]+" بيصب فين؟",r[2],pickWrong(riverMouths,r[2]),
+          "نهر "+r[0]+" في "+r[1]+" وبيصب في "+r[2]+".");
+      if(r[3]!=="h")
+        add("أنهار وجبال","e","نهر "+r[0]+" موجود في أنهي قارة؟",r[1],pickWrong(continents,r[1]),
+          "نهر "+r[0]+" موجود في "+r[1]+" وبيصب في "+r[2]+".");
     }
     const mountains=G.mountains||[];
     const mtLocs=[...new Set(mountains.map(m=>m[1]))];
+    const MT_OK=new Set(["إفرست","كي 2","كيلمنجارو","فوجي","جبل سيناء","سانت كاترين","مون بلان","ماترهورن","إلبروس","أرارات","دماوند","أكونكاغوا","دنالي","طوبقال","جبل النور","جبل عرفات","الألب","الأطلس","الهيمالايا","الأنديز","روكي","زاغروس","طوروس","البرانس","كاربات","القوقاز","فيزوف","إتنا"]);
     for(const m of mountains){
+      if(!MT_OK.has(m[0]))continue;
       add("أنهار وجبال",m[3],"جبل "+m[0]+" موجود فين؟",m[1],pickWrong(mtLocs,m[1]),
-        "جبل "+m[0]+" موجود في "+m[1]+" وارتفاعه حوالي "+m[2]+" متر.");
-      add("أنهار وجبال",m[3],"ارتفاع جبل "+m[0]+" حوالي كام متر؟",String(m[2]),numWrong(m[2],Math.max(100,Math.round(m[2]/12))),
-        "ارتفاع جبل "+m[0]+" حوالي "+m[2]+" متر، وهو موجود في "+m[1]+".");
+        "جبل "+m[0]+" موجود في "+m[1]+".");
     }
     const seas=G.seas||[];
     const seaLocs=seas.map(s=>s[1]);
     for(const s of seas){
+      if(s[2]==="h"||s[0]==="البحر الأبيض")continue;
       add("جغرافيا",s[2],s[0]+" موجود فين؟",s[1],pickWrong(seaLocs,s[1]),
         s[0]+" "+s[1]+".");
     }
@@ -11042,21 +11041,24 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     /* --- علوم وفضاء وحيوانات ونباتات وجسم الإنسان --- */
     const elements=S.elements||[];
     const elNames=elements.map(e=>e[1]),elSyms=elements.map(e=>e[0]);
+    const EL_OK=new Set(["H","He","C","N","O","Na","Mg","Al","P","S","Cl","K","Ca","Fe","Cu","Zn","Ag","Au","Pb","Hg","U","I","Sn","Pt","Si","Br"]);
     for(const e of elements){
-      add("علوم",e[3],"الرمز الكيميائي لعنصر "+e[1]+" ايه؟",e[0],pickWrong(elSyms,e[0]),
-        "رمز عنصر "+e[1]+" هو "+e[0]+" وعدده الذري "+e[2]+".");
-      add("علوم",e[3],"الرمز "+e[0]+" بيرمز لعنصر ايه؟",e[1],pickWrong(elNames,e[1]),
-        "الرمز "+e[0]+" بيرمز لعنصر "+e[1]+" وعدده الذري "+e[2]+".");
-      add("علوم",e[3],"العدد الذري لعنصر "+e[1]+" كام؟",String(e[2]),numWrong(e[2],Math.max(1,Math.round(e[2]/6))),
-        "العدد الذري لعنصر "+e[1]+" ("+e[0]+") هو "+e[2]+".");
+      if(!EL_OK.has(e[0]))continue;
+      const d=["Hg","U","I","Sn","Pt","Br"].includes(e[0])?"h":e[3];
+      add("علوم",d,"الرمز الكيميائي لعنصر "+e[1]+" ايه؟",e[0],pickWrong([...EL_OK],e[0]),
+        "رمز عنصر "+e[1]+" هو "+e[0]+".");
+      add("علوم",d==="e"?"m":"h","الرمز "+e[0]+" بيرمز لعنصر ايه؟",e[1],pickWrong(elements.filter(x=>EL_OK.has(x[0])).map(x=>x[1]),e[1]),
+        "الرمز "+e[0]+" بيرمز لعنصر "+e[1]+".");
     }
     const compounds=S.compounds||[];
     const compNames=compounds.map(c=>c[0]),compForms=compounds.map(c=>c[1]);
     for(const c of compounds){
+      if(c[2]==="h")continue;
       add("علوم",c[2],"الصيغة الكيميائية لـ"+c[0]+" ايه؟",c[1],pickWrong(compForms,c[1]),
         "الصيغة الكيميائية لـ"+c[0]+" هي "+c[1]+".");
-      add("علوم",c[2],"الصيغة "+c[1]+" دي صيغة ايه؟",c[0],pickWrong(compNames,c[0]),
-        "الصيغة "+c[1]+" هي صيغة "+c[0]+".");
+      if(c[2]==="e")
+        add("علوم","m","الصيغة "+c[1]+" دي صيغة ايه؟",c[0],pickWrong(compNames,c[0]),
+          "الصيغة "+c[1]+" هي صيغة "+c[0]+".");
     }
     const planets=S.planets||[];
     const planetNames=planets.map(p=>p[0]);
@@ -11068,9 +11070,6 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         "كوكب "+p[0]+" هو الكوكب "+ordAr[p[1]-1]+" من الشمس، وهو كوكب "+p[2]+".");
       add("فضاء",p[4],"أنهي كوكب هو الكوكب "+ordAr[p[1]-1]+" من الشمس؟",p[0],pickWrong(planetNames,p[0]),
         "الكوكب "+ordAr[p[1]-1]+" من الشمس هو "+p[0]+".");
-      add("فضاء",p[4],"كوكب "+p[0]+" نوعه ايه؟",p[2],
-        pickWrong(["صخري","غازي عملاق","جليدي عملاق","كوكب قزم"],p[2]),
-          "كوكب "+p[0]+" كوكب "+p[2]+"، وترتيبه "+ordAr[p[1]-1]+" من الشمس.");
       add("فضاء",p[4],"أنهي كوكب معروف إنه "+p[3]+"؟",p[0],pickWrong(planetNames,p[0]),
         "كوكب "+p[0]+" معروف إنه "+p[3]+".");
     }
@@ -11079,23 +11078,23 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const animalClasses=[...new Set(animals.map(a=>a[1]))];
     const animalDiets=[...new Set(animals.map(a=>a[2]))];
     const animalHabitats=[...new Set(animals.map(a=>a[3]))];
+    const ANIMAL_HAB_OK=new Set(["الدب القطبي","الكنغر","الباندا العملاقة","البطريق","البطريق الإمبراطور","الجمل","الزرافة","الفيل الأفريقي","الأسد","النمر","البومة","الخفاش","الحوت الأزرق","الدولفين","القرش","السلحفاة البحرية","الكوالا","الباندا الحمراء","الذئب","الثعلب القطبي","الرنة","فرس النهر","التمساح","الغوريلا","الشمبانزي","اللاما","الألبكة","البيسون","الموظ","الوعل"]);
     for(const a of animals){
       add("حيوانات",a[4],a[0]+" بيتصنف من أنهي مجموعة؟",a[1],pickWrong(animalClasses,a[1]),
-        a[0]+" من "+a[1]+"، وهو "+a[2]+" وبيعيش غالبًا في "+a[3]+".");
-      if(animalDiets.length>=4)
-        add("حيوانات",a[4],a[0]+" بياكل ايه أساسًا؟",a[2],pickWrong(animalDiets,a[2]),
+        a[0]+" من "+a[1]+"، وهو "+a[2]+".");
+      if(!/عوالق|لافقاريات|رحيق|قشريات صغيرة|طحالب/.test(a[2]))
+        add("حيوانات",a[4],a[0]+" بياكل ايه أساسًا؟",a[2],pickWrong(["آكل لحوم","آكل أعشاب","آكل كل شيء","آكل حشرات","آكل أسماك"],a[2]),
           a[0]+" "+a[2]+"، وهو من "+a[1]+".");
-      add("حيوانات",a[4],a[0]+" بيعيش غالبًا فين؟",a[3],pickWrong(animalHabitats,a[3]),
-        a[0]+" بيعيش غالبًا في "+a[3]+"، وهو من "+a[1]+".");
+      if(ANIMAL_HAB_OK.has(a[0]))
+        add("حيوانات",a[4]==="e"?"e":"m",a[0]+" بيعيش غالبًا فين؟",a[3],pickWrong(animalHabitats,a[3]),
+          a[0]+" بيعيش غالبًا في "+a[3]+"، وهو من "+a[1]+".");
     }
     const plants=S.plants||[];
     const plantOrigins=[...new Set(plants.map(p=>p[1]))];
     const plantNames=plants.map(p=>p[0]);
     for(const p of plants){
-      add("نباتات",p[3],p[0]+" أصله أو نوعه ايه؟",p[1],pickWrong(plantOrigins,p[1]),
-        p[0]+" "+p[1]+"، و"+p[2]+".");
       add("نباتات",p[3],"أنهي نبات أو فاكهة معروف إن "+p[2]+"؟",p[0],pickWrong(plantNames,p[0]),
-        p[0]+" معروف إن "+p[2]+"، وهو "+p[1]+".");
+        p[0]+" معروف إن "+p[2]+".");
     }
     for(const h of (S.body||[]))
       add("جسم الإنسان",h[4],h[0],h[1],h[2],h[3]);
@@ -11112,7 +11111,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       add("أدب",a[2],"مين مؤلف «"+a[0]+"»؟",a[1],pickWrong(authorNames,a[1]),
         "«"+a[0]+"» من تأليف "+a[1]+".");
       const otherBooks=authors.filter(x=>norm(x[1])!==norm(a[1])).map(x=>x[0]);
-      add("أدب",a[2],"أنهي عمل من دول من تأليف "+a[1]+"؟",a[0],pickWrong(otherBooks,a[0]),
+      if(a[2]!=="h")add("أدب",a[2]==="e"?"m":"h","أنهي عمل من دول من تأليف "+a[1]+"؟",a[0],pickWrong(otherBooks,a[0]),
         "«"+a[0]+"» من تأليف "+a[1]+".");
     }
     const inventors=C.inventors||[];
@@ -11121,7 +11120,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       add("مخترعين",i[2],"مين مخترع "+i[0]+"؟",i[1],pickWrong(invNames,i[1]),
         i[0]+" من اختراع "+i[1]+".");
       const otherInv=inventors.filter(x=>norm(x[1])!==norm(i[1])).map(x=>x[0]);
-      add("اختراعات",i[2],"أنهي اختراع من دول عمله "+i[1]+"؟",i[0],pickWrong(otherInv,i[0]),
+      if(i[2]!=="h")add("اختراعات",i[2]==="e"?"m":"h","أنهي اختراع من دول عمله "+i[1]+"؟",i[0],pickWrong(otherInv,i[0]),
         i[1]+" هو مخترع "+i[0]+".");
     }
     const artists=C.artists||[];
@@ -11130,31 +11129,24 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       add("فن",a[2],"مين صاحب عمل «"+a[0]+"»؟",a[1],pickWrong(artistNames,a[1]),
         "«"+a[0]+"» من أعمال "+a[1]+".");
       const otherWorks=artists.filter(x=>norm(x[1])!==norm(a[1])).map(x=>x[0]);
-      add("فن",a[2],"أنهي عمل من دول عمله "+a[1]+"؟",a[0],pickWrong(otherWorks,a[0]),
+      if(a[2]!=="h")add("فن",a[2]==="e"?"m":"h","أنهي عمل من دول عمله "+a[1]+"؟",a[0],pickWrong(otherWorks,a[0]),
         "«"+a[0]+"» من أعمال "+a[1]+".");
     }
     const history=C.history||[];
     const histEvents=history.map(h=>h[0]);
     const histYearCount={};history.forEach(h=>histYearCount[h[1]]=(histYearCount[h[1]]||0)+1);
     for(const h of history){
-      add("تاريخ",h[2],h[0]+" حصل سنة كام؟",fmtYear(h[1]),yearWrong(h[1]),
+      add("تاريخ",h[2]==="e"||h[2]===1?"m":"h",h[0]+" حصل سنة كام؟",fmtYear(h[1]),yearWrong(h[1]),
         h[0]+" حصل سنة "+fmtYear(h[1])+".");
-      if(histYearCount[h[1]]===1)
-        add("تاريخ",h[2],"ايه اللي حصل سنة "+fmtYear(h[1])+"؟",h[0],pickWrong(histEvents,h[0]),
-          "سنة "+fmtYear(h[1])+" حصل: "+h[0]+".");
+      /* من غير سؤال معكوس: «ايه اللي حصل سنة كذا» سؤال غريب */
     }
     const nobel=C.nobel||[];
     const nobelFields=[...new Set(nobel.map(n=>n[1]))];
     const nobelNames=nobel.map(n=>n[0]);
     const nobelCombo={};nobel.forEach(n=>{const k=norm(n[1])+"|"+n[2];nobelCombo[k]=(nobelCombo[k]||0)+1;});
     for(const n of nobel){
-      add("جوائز",n[3],n[0]+" أخد جائزة نوبل في أنهي مجال؟",n[1],pickWrong(nobelFields,n[1]),
+      add("جوائز",n[3],n[0]+" أخد جائزة نوبل في أنهي مجال؟",n[1],pickWrong(nobelFields,n[1],/كوري/.test(n[0])?["فيزياء","كيمياء"]:/باولينغ/.test(n[0])?["كيمياء","سلام"]:[]),
         n[0]+" أخد جائزة نوبل في "+n[1]+" سنة "+n[2]+".");
-      add("جوائز",n[3],n[0]+" أخد جائزة نوبل سنة كام؟",String(n[2]),yearWrong(n[2]),
-        n[0]+" أخد جائزة نوبل في "+n[1]+" سنة "+n[2]+".");
-      if(nobelCombo[norm(n[1])+"|"+n[2]]===1)
-        add("جوائز",n[3],"مين أخد جائزة نوبل في "+n[1]+" سنة "+n[2]+"؟",n[0],pickWrong(nobelNames,n[0]),
-          n[0]+" أخد جائزة نوبل في "+n[1]+" سنة "+n[2]+".");
     }
     const scientists=C.scientists||[];
     const sciFields=[...new Set(scientists.map(s=>s[1]))];
@@ -11162,12 +11154,11 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     for(const s of scientists){
       add("علوم",s[3],"العالم "+s[0]+" مشهور في أنهي مجال؟",s[1],pickWrong(sciFields,s[1]),
         s[0]+" عالم "+s[2]+" مشهور في "+s[1]+".");
-      add("علوم",s[3],"العالم "+s[0]+" جنسيته ايه؟",s[2],pickWrong(sciNats,s[2]),
-        s[0]+" عالم "+s[2]+" مشهور في "+s[1]+".");
+      /* الجنسية سؤال جانبي غريب، المجال هو السؤال الطبيعي */
     }
     const antonyms=C.antonyms||[];
     const antWords=[...new Set(antonyms.flatMap(p=>[p[0],p[1]]))];
-    for(const p of antonyms){
+    for(const p of antonyms){ if(p[2]==="h"||p[2]===3)continue;
       add("لغة",p[2],"ايه عكس كلمة «"+p[0]+"»؟",p[1],pickWrong(antWords,p[1],[p[0]]),
         "عكس «"+p[0]+"» هو «"+p[1]+"».");
       add("لغة",p[2],"ايه عكس كلمة «"+p[1]+"»؟",p[0],pickWrong(antWords,p[0],[p[1]]),
@@ -11175,7 +11166,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     const synonyms=C.synonyms||[];
     const synWords=[...new Set(synonyms.flatMap(p=>[p[0],p[1]]))];
-    for(const p of synonyms){
+    for(const p of synonyms){ if(p[2]==="h"||p[2]===3)continue;
       add("لغة",p[2],"ايه مرادف كلمة «"+p[0]+"»؟",p[1],pickWrong(synWords,p[1],[p[0]]),
         "مرادف «"+p[0]+"» هو «"+p[1]+"».");
       add("لغة",p[2],"ايه مرادف كلمة «"+p[1]+"»؟",p[0],pickWrong(synWords,p[0],[p[1]]),
@@ -11184,7 +11175,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const plurals=C.plurals||[];
     const pluralForms=plurals.map(p=>p[1]),singularForms=plurals.map(p=>p[0]);
     const pluralCount={};pluralForms.forEach(p=>pluralCount[norm(p)]=(pluralCount[norm(p)]||0)+1);
-    for(const p of plurals){
+    for(const p of plurals){ if(p[2]==="h"||p[2]===3)continue;
       add("لغة",p[2],"ايه جمع كلمة «"+p[0]+"»؟",p[1],pickWrong(pluralForms,p[1]),
         "جمع «"+p[0]+"» هو «"+p[1]+"».");
       if(pluralCount[norm(p[1])]===1)
@@ -11205,51 +11196,41 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
 
   const POOL=buildPool();
   const POOL_IDS=new Set(POOL.map(q=>q.id));
-  const SEEN_KEY="grinta-gk-seen-v1";
-  const CYCLE_KEY="grinta-gk-cycle-v1";
-  function loadSeen(){
+  /* التكرار مسموح على المدى الطويل، بس ممنوع يتكرر سؤال من آخر 5 أدوار (50 سؤال) */
+  const RECENT_KEY="grinta-gk-recent-v1";
+  const RECENT_MAX=50;
+  function loadRecent(){
     try{
-      const raw=JSON.parse(localStorage.getItem(SEEN_KEY)||"[]");
-      if(!Array.isArray(raw))return new Set();
-      return new Set(raw.filter(id=>POOL_IDS.has(id)));
-    }catch(e){return new Set();}
+      const raw=JSON.parse(localStorage.getItem(RECENT_KEY)||"[]");
+      if(!Array.isArray(raw))return [];
+      return raw.filter(id=>POOL_IDS.has(id)).slice(-RECENT_MAX);
+    }catch(e){return [];}
   }
-  function saveSeen(seen){
-    try{localStorage.setItem(SEEN_KEY,JSON.stringify([...seen]));}catch(e){}
-  }
-  function cycleNo(){
-    try{return Math.max(1,parseInt(localStorage.getItem(CYCLE_KEY)||"1",10)||1);}catch(e){return 1;}
-  }
-  function progressText(){
-    const seen=loadSeen();
-    return "شفت "+seen.size+" من "+POOL.length+" سؤال";
+  function saveRecent(ids){
+    try{localStorage.setItem(RECENT_KEY,JSON.stringify(ids.slice(-RECENT_MAX)));}catch(e){}
   }
   function pickQuestions(){
-    let seen=loadSeen();
-    let unseen=POOL.filter(q=>!seen.has(q.id));
-    let reset=false;
-    if(unseen.length<10){
-      /* خلّص البنك كله: دورة جديدة من الأول */
-      seen=new Set();saveSeen(seen);
-      try{localStorage.setItem(CYCLE_KEY,String(cycleNo()+1));}catch(e){}
-      unseen=POOL.slice();reset=true;
-    }
-    const quota={e:4,m:4,h:2},got={e:0,m:0,h:0},cats={},picked=[],pickedIds=new Set();
+    const recent=new Set(loadRecent());
+    let available=POOL.filter(q=>!recent.has(q.id));
+    if(available.length<10)available=POOL.slice();
+    const quota={e:4,m:3,h:3},got={e:0,m:0,h:0},cats={},picked=[],pickedIds=new Set();
     function tryAdd(q,catCap,useQuota){
       if(picked.length>=10||pickedIds.has(q.id))return false;
       if(useQuota&&got[q.diff]>=quota[q.diff])return false;
       if(catCap&&(cats[q.cat]||0)>=catCap)return false;
+      if((q.cat==="لغة"||q.cat==="تاريخ")&&(cats[q.cat]||0)>=1)return false;
       picked.push(q);pickedIds.add(q.id);got[q.diff]++;cats[q.cat]=(cats[q.cat]||0)+1;return true;
     }
-    const shuffled=shuffle(unseen);
+    const shuffled=shuffle(available);
     for(const cap of [2,3,0])
       for(const q of shuffled)tryAdd(q,cap,true);
-    /* آخر الدورة ممكن الصعوبات ما تكملش: كمّل من اللي فاضل من غير تكرار */
     for(const cap of [3,0])
       for(const q of shuffled)tryAdd(q,cap,false);
     const order={e:0,m:1,h:2};
     picked.sort((a,b)=>order[a.diff]-order[b.diff]);
-    return {questions:picked,reset:reset};
+    /* سجّل أسئلة الدور ده في آخر 50 عشان ما تتكررش في الخمس أدوار الجايين */
+    saveRecent(loadRecent().concat(picked.map(q=>q.id)));
+    return {questions:picked};
   }
 
   const AVATARS=["🧠","🌍","📚","🔬"];
@@ -11262,16 +11243,14 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function setup(){
     clearTimers();M=null;
-    const seen=loadSeen();
-    const left=POOL.length-seen.size;
     $("generalBody").innerHTML=
-    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🧠 أسئلة عامة</h3><p>أسئلة اختيار من متعدد في الجغرافيا والعواصم والتاريخ والعلوم والفضاء والأدب والفن والحيوانات واللغة وغيرها. 10 أسئلة متدرجة، 20 ثانية للسؤال، والإجابة السريعة بتزود نقطك.</p>'+
-    '<p class="gk-progress">📊 '+progressText()+' — فاضل '+left+' سؤال جديد قبل ما الدورة تخلص وتبدأ من الأول (الدورة رقم '+cycleNo()+'). الأسئلة مش هتتكرر عليك لحد ما تخلّص البنك كله.</p></div>'+
+    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🧠 أسئلة عامة</h3><p>أسئلة اختيار من متعدد في الجغرافيا والعواصم والتاريخ والعلوم والفضاء والأدب والفن والحيوانات واللغة وغيرها. 10 أسئلة متدرجة سهل ومتوسط وصعب، 20 ثانية للسؤال، والإجابة السريعة بتزود نقطك.</p>'+
+    '</div>'+
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="gkCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===1?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="gkNames"></div>'+
     '<button class="gq-main" id="gkStart">🧠 ابدأ الأسئلة</button>'+
-    (seen.size?'<button class="gq-alt" id="gkResetSeen">🔁 ابدأ دورة جديدة من الصفر</button>':"")+"</div>";
+    "</div>";
     let count=1;
     const namesEl=$("gkNames");
     function renderNames(){
@@ -11288,20 +11267,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       const players=Array.from({length:count},(_,i)=>({name:($("gkName"+i).value.trim()||("لاعب "+(i+1))),score:0,correct:0}));
       startMatch(players);
     };
-    const resetBtn=$("gkResetSeen");
-    if(resetBtn){
-      let armed=false;
-      resetBtn.onclick=()=>{
-        if(!armed){armed=true;resetBtn.textContent="⚠️ متأكد؟ اضغط تاني عشان تصفّر الأسئلة اللي شفتها";return;}
-        saveSeen(new Set());
-        try{localStorage.setItem(CYCLE_KEY,String(cycleNo()+1));}catch(e){}
-        updateCard();setup();
-      };
-    }
   }
   function startMatch(players){
     const picked=pickQuestions();
-    M={players:players||M.players,round:0,turn:0,questions:picked.questions,resetNotice:picked.reset,timer:null,left:20,answered:false,opts:[]};
+    M={players:players||M.players,round:0,turn:0,questions:picked.questions,timer:null,left:20,answered:false,opts:[]};
     M.players.forEach(p=>{p.score=0;p.correct=0;});
     nextTurn();
   }
@@ -11317,15 +11286,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function showRound(){
     const q=M.questions[M.round];
-    /* علّم السؤال إنه اتشاف عشان ما يتكررش في أدوار جاية */
-    const seen=loadSeen();
-    if(!seen.has(q.id)){seen.add(q.id);saveSeen(seen);updateCard();}
     M.opts=shuffle([q.correct].concat(q.wrong));
     M.left=20;M.answered=false;
     const diff=q.diff==="e"?["gq-diff-e","سهل 🟢"]:q.diff==="m"?["gq-diff-m","متوسط 🟡"]:["gq-diff-h","صعب 🔴"];
     $("generalBody").innerHTML=
     '<div class="gq-card">'+
-    (M.resetNotice&&M.round===0?'<div class="gk-reset-note">🎉 خلّصت كل أسئلة البنك! بدأنا دورة جديدة من الأول 🔁</div>':"")+
+
     '<div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من 10</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="gkTime">20</span></span></div>'+
     '<div class="gq-timerwrap"><div class="gq-timerbar" id="gkBar"></div></div>'+
     '<span class="gq-diff '+diff[0]+'">'+diff[1]+'</span><span class="gk-type">🧠 '+esc(q.cat)+'</span>'+
@@ -11366,11 +11332,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const ranked=M.players.slice().sort((a,b)=>b.score-a.score);
     const tie=ranked.length>1&&ranked[0].score===ranked[1].score;
     const medals=["🥇","🥈","🥉","4️⃣"];
-    const left=POOL.length-loadSeen().size;
     $("generalBody").innerHTML=
     '<div class="gq-card gq-winner"><div class="gq-big">🏆</div><h3>'+(tie?"🤝 تعادل!":esc(ranked[0].name)+" كسب! 🧠")+'</h3><p class="gq-sub">خلصت 10 أسئلة عامة</p>'+
     '<div class="gq-rank">'+ranked.map((p,i)=>'<div class="gq-row'+(i===0?" first":"")+'"><span class="gq-medal">'+medals[i]+'</span><span class="gq-rname">'+esc(p.name)+'</span><span class="gq-rmeta">✅ '+p.correct+' من 10</span><span class="gq-rscore">'+p.score+"</span></div>").join("")+"</div>"+
-    '<p class="gk-progress">📊 '+progressText()+(left<10?" — الماتش الجاي هيبدأ دورة جديدة 🔁":" — فاضل "+left+" سؤال جديد")+"</p>"+
+
     '<button class="gq-main" id="gkAgain">🔁 العب تاني</button><button class="gq-alt" id="gkNew">🧠 ماتش جديد</button><button class="gq-alt" id="gkDone">✕ اقفل</button></div>';
     $("gkAgain").onclick=()=>startMatch();
     $("gkNew").onclick=setup;
@@ -11379,8 +11344,6 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function updateCard(){
     const chip=$("gkCountChip");
     if(chip)chip.textContent="❓ "+POOL.length+" سؤال";
-    const prog=$("gkCardProgress");
-    if(prog)prog.textContent="📊 "+progressText();
   }
   function open(){$("generalOverlay").hidden=false;document.body.style.overflow="hidden";setup();}
   function close(){clearTimers();$("generalOverlay").hidden=true;document.body.style.overflow="";}
@@ -11390,7 +11353,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   if(location.hash==="#general")setTimeout(open,300);
   updateCard();
   /* للفحص والاختبار */
-  window.GrintaGK={pool:POOL,pickQuestions:pickQuestions,loadSeen:loadSeen,saveSeen:saveSeen,progressText:progressText};
+  window.GrintaGK={pool:POOL,pickQuestions:pickQuestions,loadRecent:loadRecent,saveRecent:saveRecent};
 })();
 /* GENERAL-GAME-END */
 
