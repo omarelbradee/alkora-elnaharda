@@ -561,6 +561,50 @@ footer .fb-btn{margin:0 0 14px}
 .tm-sug:hover,.tm-sug.sel{border-color:var(--green)}
 .tm-err{min-height:1.7em;text-align:center;color:#ff8a90;font-weight:900;margin:8px 0}
 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:13px 14px;margin-bottom:14px;font-weight:900}
+.tm-filters{border:1px solid rgba(0,230,118,.45);border-radius:20px;padding:12px;background:radial-gradient(300px 120px at 50% 0,rgba(0,230,118,.14),transparent),rgba(255,255,255,.03);margin-bottom:8px}
+.tm-filters .gq-seg{margin-bottom:10px;gap:6px}
+.tm-filters .gq-seg button{min-width:0;min-height:44px;padding:8px 10px;font-size:.92rem;border-radius:999px}
+.tm-filter-note{text-align:center;font-weight:900;color:var(--green2);font-size:.88rem;line-height:1.7}
+.tm-filter-note.bad{color:#ff8a90}
+#teamOverlay .gq-seg button:disabled{opacity:.35;cursor:default;box-shadow:none}
+/* شاشة الدور كلها على شاشة واحدة: الكلوهات والملعب والكتابة والاقتراحات باينين من غير سكرول */
+#teamOverlay:has(.tm-fit) .gq-shell{padding:8px 10px 10px}
+#teamOverlay:has(.tm-fit) .gq-head{padding:4px 2px}
+#teamOverlay:has(.tm-fit) .gq-title{font-size:1.15rem}
+#teamOverlay:has(.tm-fit) .gq-close{width:34px;height:34px;font-size:.95rem}
+#teamOverlay .tm-fit{height:calc(100dvh - 76px);max-height:calc(100dvh - 76px);display:flex;flex-direction:column;overflow:hidden;padding:10px 12px;margin-top:8px}
+#teamOverlay .tm-fit .gq-progress{margin:0;font-size:.78rem;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+#teamOverlay .tm-fit .gq-progress .tm-filter-chip{overflow:hidden;text-overflow:ellipsis;color:var(--gold)}
+#teamOverlay .tm-fit .gq-timerwrap{height:4px;margin:5px 0 2px}
+#teamOverlay .tm-fit .gq-turnline{font-size:1.08rem;margin:2px 0 0;line-height:1.35}
+#teamOverlay .tm-fit .gq-question{font-size:1.22rem;line-height:1.35;margin:0}
+#teamOverlay .tm-fit .tm-boxes{gap:7px;margin:6px 0}
+#teamOverlay .tm-fit .tm-box{min-height:0;padding:6px 8px;border-radius:14px}
+#teamOverlay .tm-fit .tm-box .tm-k{font-size:.6rem}
+#teamOverlay .tm-fit .tm-box .tm-v{font-size:1rem;line-height:1.4}
+#teamOverlay .tm-fit .tm-pitch{flex:1 1 auto;min-height:118px;margin:2px 0 7px;padding:6px 4px;display:flex;flex-direction:column;justify-content:space-around;border-radius:24px 10px 24px 10px}
+#teamOverlay .tm-fit .tm-prow{margin:1px 0}
+#teamOverlay .tm-fit .tm-slot .tm-dot{width:clamp(28px,5.4dvh,42px);height:clamp(28px,5.4dvh,42px);font-size:.78rem}
+#teamOverlay .tm-fit .tm-slot .tm-sname{font-size:.64rem;line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#teamOverlay .tm-fit .tm-input{padding:10px 12px;font-size:1.08rem;border-radius:14px}
+#teamOverlay .tm-fit .tm-sugs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0}
+#teamOverlay .tm-fit .tm-sugs .gq-mini{grid-column:1/-1;margin:0!important}
+#teamOverlay .tm-fit .tm-sug{padding:7px 10px;font-size:.9rem;border-radius:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#teamOverlay .tm-fit .tm-sug small{display:inline;margin:0 6px 0 0;font-size:.66rem}
+#teamOverlay .tm-fit .tm-err{min-height:1.25em;font-size:.8rem;margin:3px 0;line-height:1.35}
+#teamOverlay .tm-fit .gq-main{min-height:46px;padding:9px 14px;font-size:1.05rem}
+#teamOverlay .tm-fit .gq-alt{min-height:0;padding:5px 10px;margin-top:2px;font-size:.85rem}
+#teamOverlay .tm-fit .mini-board{margin-top:4px;padding-top:6px}
+#teamOverlay .tm-fit .mini-board span{font-size:.8rem;padding:4px 11px}
+#teamOverlay .tm-fit .gq-feedback{margin:8px 0 2px;font-size:1.05rem}
+#teamOverlay:has(.tm-fit) #tmChatBtn{padding:8px 13px;font-size:.85rem;bottom:10px;inset-inline-end:10px}
+@media(max-height:700px){
+  #teamOverlay .tm-fit .mini-board{display:none}
+  #teamOverlay .tm-fit .gq-turnline{font-size:.98rem}
+  #teamOverlay .tm-fit .gq-question{font-size:1.08rem}
+  #teamOverlay .tm-fit .tm-box .tm-v{font-size:.92rem}
+  #teamOverlay .tm-fit .tm-slot .tm-dot{width:clamp(24px,4.8dvh,34px);height:clamp(24px,4.8dvh,34px)}
+}
 .tm-toggle small{display:block;color:var(--muted);font-size:.72rem;font-weight:700;line-height:1.7}
 .tm-switch{flex:0 0 58px;height:32px;border-radius:999px;border:0;background:rgba(255,255,255,.18);position:relative;cursor:pointer}
 .tm-switch:after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
@@ -1094,7 +1138,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v78</div>
+      <div class="set-note">الإصدار v79</div>
     </div>
   </aside>
 </div>
@@ -8216,6 +8260,85 @@ const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري
   egy: "الدوري المصري", sau: "الدوري السعودي"};
 const TEAM_POS_LABEL = {gk: "حارس مرمى", def: "مدافع", mid: "لاعب وسط",
   cam: "صانع ألعاب", fwd: "مهاجم"};
+/* فلاتر Grinta الخاصة: عصر + منطقة/دوري + مستوى، بهوية اللعبة نفسها */
+const TEAM_FILTER_OPTIONS = {
+  era: [["all","⚽ الكل"],["current","🟢 حاليين بس"],["retired","👴 معتزلين بس"]],
+  region: [["all","🌍 كل المناطق"],["big5","🏟️ لعب في الدوريات الخمسة الكبرى"],
+    ["egySau","🇪🇬 لعب في مصر أو السعودية"],["arab","🌙 لاعبين عرب"],
+    ["europe","🇪🇺 منتخبات أوروبا"],["africa","🌍 منتخبات أفريقيا"],
+    ["latam","🌎 أمريكا اللاتينية"]],
+  level: [["all","⭐ كل المستويات"],["stars","🔥 نجوم كبار (84+)"],
+    ["legends","👑 أساطير (87+)"],["champions","🏆 أبطال أوروبا أو العالم"]]
+};
+function teamNormalizeFilters(f){
+  const out = {era: "all", region: "all", level: "all"};
+  if(f) Object.keys(out).forEach(k => {
+    if(TEAM_FILTER_OPTIONS[k].some(o => o[0] === f[k])) out[k] = f[k];
+  });
+  return out;
+}
+function teamFilterKey(f){
+  const n = teamNormalizeFilters(f);
+  return n.era + "|" + n.region + "|" + n.level;
+}
+function teamFilterLabel(f){
+  const n = teamNormalizeFilters(f);
+  const parts = Object.keys(n).filter(k => n[k] !== "all").map(k =>
+    TEAM_FILTER_OPTIONS[k].find(o => o[0] === n[k])[1].replace(/^\S+\s/, ""));
+  return parts.length ? parts.join(" • ") : "كل اللاعيبة";
+}
+function teamPlayerInFilters(player, f){
+  const n = teamNormalizeFilters(f);
+  if(n.era === "current" && player.retired) return false;
+  if(n.era === "retired" && !player.retired) return false;
+  if(n.region === "big5" && teamClubLeagues(player).size === 0) return false;
+  if(n.region === "egySau" && !player.clubs.some(c =>
+    TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS).indexOf(c) >= 0)) return false;
+  if(n.region === "arab" && TEAM_ARAB_NATS.indexOf(player.nationality) < 0) return false;
+  if(n.region === "europe" && player.continent !== "أوروبا") return false;
+  if(n.region === "africa" && player.continent !== "أفريقيا") return false;
+  if(n.region === "latam" && player.continent !== "أمريكا اللاتينية") return false;
+  if(n.level === "stars" && player.ovr < 84) return false;
+  if(n.level === "legends" && player.ovr < 87) return false;
+  if(n.level === "champions" && !player.ucl && !player.wc) return false;
+  return true;
+}
+function teamFilterCounts(f, attrKey){
+  const season = teamIsSeasonAttr(attrKey);
+  const counts = {total: 0, gk: 0, def: 0, mid: 0, cam: 0, fwd: 0};
+  TEAM_PLAYERS.forEach(p => {
+    if(!teamPlayerInFilters(p, f)) return;
+    if(season && (p.retired || p.attrs[attrKey] == null)) return;
+    counts.total++;
+    p.positions.forEach(pos => { if(counts[pos] !== undefined) counts[pos]++; });
+  });
+  return counts;
+}
+/* تركيبة قابلة للعب: كل مركز فيه عدد كفاية، فالماتش ما يعلّقش في النص */
+function teamFiltersPlayable(f, attrKey, size, players){
+  const n = teamNormalizeFilters(f);
+  if(n.era === "retired" && teamIsSeasonAttr(attrKey)) return false;
+  const counts = teamFilterCounts(n, attrKey);
+  const need = teamIsSeasonAttr(attrKey) ? 6 : 8;
+  const sz = Math.min(11, Math.max(5, Number(size) || 6));
+  const pl = Math.min(4, Math.max(2, Number(players) || 2));
+  /* خانات كل مركز في التشكيلة: اللاعب اللي اتاخد ما يتكررش،
+     فالـpool لازم يكفي كل الجولات وكل اللاعيبة من غير ما يخلص */
+  const slots = {5:{fwd:1,cam:1,mid:1,def:1,gk:1},6:{fwd:2,cam:1,mid:1,def:1,gk:1},
+    7:{fwd:2,cam:1,mid:1,def:2,gk:1},8:{fwd:3,cam:1,mid:1,def:2,gk:1},
+    9:{fwd:3,cam:1,mid:1,def:3,gk:1},10:{fwd:3,cam:1,mid:2,def:3,gk:1},
+    11:{fwd:3,cam:1,mid:2,def:4,gk:1}}[sz];
+  const def = TEAM_ATTRS.find(a => a.key === attrKey);
+  if(def && def.gkOnly) return counts.gk >= Math.max(need, sz * pl);
+  return ["gk","def","mid","cam","fwd"].every(pos =>
+    counts[pos] >= Math.max(need, slots[pos] * pl));
+}
+function teamRandomAttr(f, rng, size, players){
+  const rand = rng || Math.random;
+  const cands = TEAM_ATTRS.filter(a => !a.gkOnly && teamFiltersPlayable(f, a.key, size, players));
+  const pool = cands.length ? cands : TEAM_ATTRS.filter(a => !a.gkOnly && a.group === "skill");
+  return pool[Math.floor(rand() * pool.length)];
+}
 /* [عربي, Latin, مركز, جنسية, دوري رئيسي, أندية لعب لها, معتزل, قدم, أبطال, كأس عالم, تقييم] */
 const TEAM_PLAYERS_RAW = [
 ["أليسون بيكر", "Alisson Becker", "gk", "البرازيل", "eng", "ليفربول|روما", 0, "R", 1, 0, 89],
@@ -11071,23 +11194,36 @@ function teamCondTest(player, cond){
     default: return true;
   }
 }
-function teamFits(player, posKey, cond, taken, attrKey){
+function teamFits(player, posKey, cond, taken, attrKey, filters){
   /* جولة إحصائيات موسم 2025-2026: الحاليين بس، المعتزل مستبعد تمامًا */
   if(teamIsSeasonAttr(attrKey) && (player.retired || player.attrs[attrKey] == null)) return false;
+  if(!teamPlayerInFilters(player, filters)) return false;
   return player.positions.indexOf(posKey) >= 0 &&
     teamCondTest(player, cond) && !(taken && taken.has(player.id));
 }
-function teamFitting(posKey, cond, taken, attrKey){
-  return TEAM_PLAYERS.filter(p => teamFits(p, posKey, cond, taken, attrKey));
+function teamFitting(posKey, cond, taken, attrKey, filters){
+  return TEAM_PLAYERS.filter(p => teamFits(p, posKey, cond, taken, attrKey, filters));
 }
-function teamConditionPool(posKey, taken, attrKey){
+function teamConditionPool(posKey, taken, attrKey, filters){
   const season = teamIsSeasonAttr(attrKey);
+  const flt = teamNormalizeFilters(filters);
   const pool = [];
   const eligible = TEAM_PLAYERS.filter(p =>
     p.positions.indexOf(posKey) >= 0 && !(taken && taken.has(p.id)) &&
+    teamPlayerInFilters(p, flt) &&
     (!season || (!p.retired && p.attrs[attrKey] != null)));
   const add = (kind, value, label, icon) => {
     if(season && (kind === "retired" || kind === "retiredAfter2015")) return;
+    /* شرط مكرر مع الفلتر نفسه ملوش معنى: الفلتر بيقوله خلاص */
+    if(flt.era === "retired" && ["current","young","prime","league","goals10","contrib15"].indexOf(kind) >= 0) return;
+    if(flt.era === "current" && ["retired","retiredAfter2015"].indexOf(kind) >= 0) return;
+    if(flt.region === "arab" && kind === "arab") return;
+    if(flt.region === "egySau" && kind === "egyptSaudi") return;
+    if(flt.region === "europe" && (kind === "europeanNT" ||
+      (kind === "continent" && value === "أوروبا"))) return;
+    if(flt.region === "africa" && (kind === "africanNT" ||
+      (kind === "continent" && value === "أفريقيا"))) return;
+    if(flt.region === "latam" && kind === "continent" && value === "أمريكا اللاتينية") return;
     const cond = {key: kind + ":" + value, kind: kind, value: value, label: label, icon: icon};
     cond.fits = eligible.reduce((n, p) => n + (teamCondTest(p, cond) ? 1 : 0), 0);
     if(cond.fits >= 4) pool.push(cond);
@@ -11149,24 +11285,29 @@ function teamConditionPool(posKey, taken, attrKey){
   return pool;
 }
 const teamPoolCache = {};
-function teamPrefetchPools(attrKey){
+function teamPrefetchPools(attrKey, filters){
   if(!attrKey || attrKey === "random") return;
   ["gk","def","mid","cam","fwd"].forEach((pos, i) => {
-    const key = pos + "|" + attrKey;
+    const key = pos + "|" + attrKey + "|" + teamFilterKey(filters);
     if(teamPoolCache[key]) return;
     setTimeout(() => {
       if(!teamPoolCache[key])
-        teamPoolCache[key] = teamConditionPool(pos, new Set(), attrKey);
+        teamPoolCache[key] = teamConditionPool(pos, new Set(), attrKey, filters);
     }, i * 30);
   });
 }
-function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey){
-  const cacheKey = posKey + "|" + (attrKey || "");
+function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filters){
+  const cacheKey = posKey + "|" + (attrKey || "") + "|" + teamFilterKey(filters);
   if(!teamPoolCache[cacheKey])
-    teamPoolCache[cacheKey] = teamConditionPool(posKey, new Set(), attrKey);
+    teamPoolCache[cacheKey] = teamConditionPool(posKey, new Set(), attrKey, filters);
   let pool = teamPoolCache[cacheKey].filter(c =>
-    teamFitting(posKey, c, taken, attrKey).length >= 2);
-  if(!pool.length) return null;
+    teamFitting(posKey, c, taken, attrKey, filters).length >= 2);
+  if(!pool.length){
+    /* فلتر ضيق: أي لاعب ضمن الفلاتر، عشان الجولة ما تعلّقش أبدًا */
+    const any = {key: "any:1", kind: "any", value: "1",
+      label: "أي لاعب ضمن الفلاتر (" + teamFilterLabel(filters) + ")", icon: "🎛️"};
+    return teamFitting(posKey, any, taken, attrKey, filters).length ? any : null;
+  }
   let fresh = pool.filter(c => !(usedKeys && usedKeys.has(c.key)));
   if(fresh.length) pool = fresh;
   const notLast = pool.filter(c => c.kind !== lastKind);
@@ -11454,10 +11595,11 @@ function teamLiveFetch(query, onDone){
   return promise;
 }
 teamLiveLoadCache();
-function teamSearch(query, limit, posKey){
+function teamSearch(query, limit, posKey, filters){
   const q = teamNorm(query);
   if(q.length < 2) return [];
-  let scored = TEAM_PLAYERS.map(p => ({p: p, score: teamMatchScore(q, p)}))
+  let scored = TEAM_PLAYERS.filter(p => teamPlayerInFilters(p, filters))
+    .map(p => ({p: p, score: teamMatchScore(q, p)}))
     .filter(x => x.score >= 48);
   if(!scored.length) return [];
   /* قائمة بسيطة: لو فيه تطابق واضح (اسم/بداية اسم) ما نغرقش اللاعب
@@ -11501,18 +11643,21 @@ function teamFindExact(input){
 function teamPlayerById(id){
   return TEAM_PLAYERS.find(p => p.id === Number(id)) || null;
 }
-function teamFuzzySuggestions(input, limit, posKey){
+function teamFuzzySuggestions(input, limit, posKey, filters){
   const q = teamNorm(input);
   if(q.length < 2) return [];
-  return TEAM_PLAYERS.map(p => ({p: p, score: teamMatchScore(q, p)}))
+  return TEAM_PLAYERS.filter(p => teamPlayerInFilters(p, filters))
+    .map(p => ({p: p, score: teamMatchScore(q, p)}))
     .filter(x => x.score >= 55)
     .sort((a, b) => (b.score + (posKey && b.p.positions.indexOf(posKey) >= 0 ? 6 : 0)) -
       (a.score + (posKey && a.p.positions.indexOf(posKey) >= 0 ? 6 : 0)) ||
       b.p.ovr - a.p.ovr)
     .slice(0, limit || 6).map(x => x.p);
 }
-function teamValidate(player, posKey, cond, taken, attrKey){
+function teamValidate(player, posKey, cond, taken, attrKey, filters){
   if(!player) return {ok: false, reason: "لسه بندور على اللاعب ده — استنى ثانية أو اختار من أقرب الأسماء."};
+  if(!teamPlayerInFilters(player, filters))
+    return {ok: false, reason: player.ar + " بره فلاتر الماتش ده (" + teamFilterLabel(filters) + ") — اختار لاعب من ضمن الفلاتر."};
   if(teamIsSeasonAttr(attrKey) && player.retired)
     return {ok: false, reason: player.ar + " معتزل، وإحصائيات 2025-2026 للحاليين بس — اختار لاعب لسه بيلعب."};
   if(teamIsSeasonAttr(attrKey) && player.attrs[attrKey] == null)
@@ -11525,9 +11670,9 @@ function teamValidate(player, posKey, cond, taken, attrKey){
     return {ok: false, reason: player.ar + " ما بيحققش الشرط: " + cond.label + "."};
   return {ok: true, player: player};
 }
-function teamAiPick(posKey, cond, taken, attrKey, diff, rng){
+function teamAiPick(posKey, cond, taken, attrKey, diff, rng, filters){
   const attrDef = TEAM_ATTRS.find(a => a.key === attrKey) || {};
-  const fits = teamFitting(posKey, cond, taken, attrKey)
+  const fits = teamFitting(posKey, cond, taken, attrKey, filters)
     .sort((a, b) => attrDef.lower
       ? a.attrs[attrKey] - b.attrs[attrKey]
       : b.attrs[attrKey] - a.attrs[attrKey]);
@@ -11595,6 +11740,7 @@ function teamOnlineCreateMatch(names, settings){
   return {
     phase: "lobby", size: size, time: [0,15,20,30,60,90].indexOf(Number(st.time)) >= 0 ? Number(st.time) : 30,
     attrKey: attrKey, suggestions: st.suggestions !== false,
+    filters: teamNormalizeFilters(st.filters),
     formation: draftFormation(size).slice().reverse(), round: 0, qid: 0,
     attr: null, cond: null, usedConds: [], lastKind: "", taken: [],
     picks: [], reveal: null, deadline: 0,
@@ -11607,7 +11753,7 @@ function teamOnlineCreateMatch(names, settings){
 function teamOnlineStartRound(S, rng){
   const pos = S.formation[S.round];
   S.cond = teamPickCondition(pos.key, new Set(S.taken),
-    new Set(S.usedConds), S.lastKind, rng, S.attr && S.attr.key);
+    new Set(S.usedConds), S.lastKind, rng, S.attr && S.attr.key, S.filters);
   if(S.cond){ S.usedConds.push(S.cond.key); S.lastKind = S.cond.kind; }
   S.picks = []; S.reveal = null; S.qid++;
   S.deadline = S.time ? Date.now() + S.time * 1000 : 0;
@@ -11617,7 +11763,7 @@ function teamOnlineStartRound(S, rng){
 function teamOnlineStartMatch(S, rng){
   const rand = rng || Math.random;
   S.attr = S.attrKey === "random"
-    ? TEAM_ATTRS.filter(a => !a.gkOnly)[Math.floor(rand() * TEAM_ATTRS.filter(a => !a.gkOnly).length)]
+    ? teamRandomAttr(S.filters, rand, S.size, 2)
     : TEAM_ATTRS.find(a => a.key === S.attrKey);
   S.round = 0; S.usedConds = []; S.lastKind = ""; S.taken = [];
   S.players.forEach(p => { p.points = 0; p.attrSum = 0;
@@ -11659,7 +11805,7 @@ function teamOnlineSubmit(S, idx, playerId){
   if(playerId !== null && playerId !== undefined){
     player = teamPlayerById(playerId);
     const check = teamValidate(player, S.formation[S.round].key, S.cond,
-      new Set(S.taken), S.attr && S.attr.key);
+      new Set(S.taken), S.attr && S.attr.key, S.filters);
     if(!check.ok) return check;
   }
   S.picks.push({playerIdx: idx, playerId: player ? player.id : null});
@@ -11697,7 +11843,8 @@ function teamOnlinePublicState(S){
   const pos = S.formation[S.round] || S.formation[0];
   return {
     type: "state", phase: S.phase, size: S.size, time: S.time, attrKey: S.attrKey,
-    suggestions: S.suggestions, formation: S.formation,
+    suggestions: S.suggestions, filters: teamNormalizeFilters(S.filters),
+    formation: S.formation,
     round: S.round, qid: S.qid, pos: pos,
     attr: S.attr ? {key: S.attr.key, label: S.attr.label, icon: S.attr.icon,
       unit: S.attr.unit || "", lower: !!S.attr.lower} : null,
@@ -11714,6 +11861,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   const T = {
     setupCount: 2, names: ["", "", "", ""], aiDiff: "mid",
     setupSize: 6, setupTime: 30, suggestions: true, setupAttr: "random",
+    setupFilters: {era: "all", region: "all", level: "all"},
+    matchFilters: {era: "all", region: "all", level: "all"},
     showRules: false, players: [], formation: [], round: 0, turnOrder: [],
     turnPos: 0, attr: null, cond: null, usedConds: new Set(), lastKind: "",
     taken: new Set(), picks: [], selectedId: null, error: "",
@@ -11780,14 +11929,28 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     requestAnimationFrame(() => {
       const overlay = $("teamOverlay"), clues = $("tmClues");
       if(!overlay || !clues) return;
-      const top = clues.getBoundingClientRect().top;
-      /* سيب مساحة فوق الكلوهات تبين المركز ودور مين، والكلوهات كاملة في الشاشة */
-      overlay.scrollTop = Math.max(0, overlay.scrollTop + top - 150);
+      /* شاشة الدور كلها على شاشة واحدة، فبنبدأ من فوق على طول */
+      overlay.scrollTop = 0;
     });
   }
   function tmSetup(){
     tmClearTimers();
     const nameCount = T.setupCount === 0 ? 1 : T.setupCount;
+    const flt = teamNormalizeFilters(T.setupFilters);
+    T.setupFilters = flt;
+    const fltCounts = teamFilterCounts(flt,
+      T.setupAttr === "random" ? null : T.setupAttr);
+    const fltPlayable = teamFiltersPlayable(flt,
+      T.setupAttr === "random" ? "speed" : T.setupAttr, T.setupSize,
+      T.setupCount === 0 || T.setupCount === 1 ? 2 : T.setupCount);
+    const fltMinPos = ["gk","def","mid","cam","fwd"]
+      .reduce((a, b) => fltCounts[a] <= fltCounts[b] ? a : b);
+    const filterGroup = (key, title) => `
+        <div class="gq-mini" style="margin-bottom:6px">${title}</div>
+        <div class="gq-seg" id="tmFilter_${key}">
+          ${TEAM_FILTER_OPTIONS[key].map(o =>
+            `<button data-filter="${o[0]}" class="${flt[key] === o[0] ? "active" : ""}">${o[1]}</button>`).join("")}
+        </div>`;
     const nameRows = Array.from({length: nameCount}, (_, i) =>
       `<div class="gq-name"><span class="gq-avatar">${QUIZ_AVATARS[i]}</span>
         <input id="tmName${i}" maxlength="20" placeholder="${nameCount === 1 ? "اسمك" : "اسم اللاعب " + (i + 1)}" value="${esc(T.names[i] || "")}" autocomplete="off">
@@ -11825,21 +11988,32 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
             <small>لما تكتب حرفين هنقترح أسماء لاعيبة — وحتى لو غلطت في حرف أو اتنين هنفهمك — الإجابة برضه لازم تحقق الشرط والمركز.</small></span>
           <button class="tm-switch ${T.suggestions ? "on" : ""}" id="tmSugToggle" aria-label="اقتراحات أثناء الكتابة"></button>
         </div>
-        <div class="gq-step"><span class="gq-stepno">3</span><h3>التحدي (صفة المقارنة)</h3></div>
+        <div class="gq-step"><span class="gq-stepno">3</span><h3>فلاتر اللاعيبة 🎛️</h3></div>
+        <div class="tm-filters">
+          ${filterGroup("era", "العصر")}
+          ${filterGroup("region", "المنطقة والدوري")}
+          ${filterGroup("level", "المستوى")}
+          <div class="tm-filter-note ${fltPlayable ? "" : "bad"}">${fltPlayable
+            ? `✅ متاح ${fltCounts.total} لاعب ضمن الفلاتر • أضيق مركز: ${TEAM_POS_LABEL[fltMinPos]} (${fltCounts[fltMinPos]})`
+            : `⚠️ التركيبة دي ضيقة قوي على فريق ${T.setupSize} (${fltCounts.total} لاعب، وأضيق مركز ${TEAM_POS_LABEL[fltMinPos]} ${fltCounts[fltMinPos]} بس) — خفف فلتر، أو صغّر الفريق، أو غيّر صفة المقارنة عشان الماتش ما يعلّقش.`}</div>
+          ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، فهي مقفولة مع المعتزلين.</div>` : ""}
+        </div>
+        <div class="gq-step"><span class="gq-stepno">4</span><h3>التحدي (صفة المقارنة)</h3></div>
         <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش</div><div class="gq-seg" id="tmAttrSeg" style="margin-bottom:0">
           <button data-attr="random" class="${T.setupAttr === "random" ? "active" : ""}">🎲 عشوائي</button>
           ${Object.keys(TEAM_ATTR_GROUPS).map(g =>
             `<div class="gq-mini" style="flex-basis:100%;margin:8px 0 2px">${TEAM_ATTR_GROUPS[g]}</div>` +
             TEAM_ATTRS.filter(a => a.group === g).map(a =>
-              `<button data-attr="${a.key}" class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
+              `<button data-attr="${a.key}" ${flt.era === "retired" && a.group === "season" ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
           ).join("")}
         </div></div>
-        <div class="gq-step"><span class="gq-stepno">4</span><h3>${nameCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
+        <div class="gq-step"><span class="gq-stepno">5</span><h3>${nameCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
         <div class="gq-names">${nameRows}</div>
-        <button class="gq-main" id="tmStart">${T.setupCount === 0 ? "🌐 كمّل إعداد الأوضة" : "⚽ العب"}</button>
+        <button class="gq-main" id="tmStart" ${fltPlayable ? "" : "disabled"}>${T.setupCount === 0 ? "🌐 كمّل إعداد الأوضة" : "⚽ العب"}</button>
         <button class="gq-rules-toggle" id="tmRulesToggle">${T.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
         ${T.showRules ? `<div class="dr-rules" style="margin-top:12px">
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
+          🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري والمستوى، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
           👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت. الأعلى يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب بيتحسب لاعب وسط كمان، والجناح بيتحسب صانع ومهاجم.<br>
           كل واحد في دوره يكتب اسم لاعب في المركز وبيحقق الشرط، وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
@@ -11860,19 +12034,26 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("tmSizePlus").onclick = () => { save(); T.setupSize = Math.min(11, T.setupSize + 1); tmSetup(); };
     $("tmSizeMinus").onclick = () => { save(); T.setupSize = Math.max(5, T.setupSize - 1); tmSetup(); };
     seg("tmTimeSeg", b => { T.setupTime = Number(b.dataset.time); });
+    ["era","region","level"].forEach(key =>
+      seg("tmFilter_" + key, b => {
+        T.setupFilters[key] = b.dataset.filter;
+        if(T.setupFilters.era === "retired" && teamIsSeasonAttr(T.setupAttr))
+          T.setupAttr = "random";
+      }));
     seg("tmAttrSeg", b => { T.setupAttr = b.dataset.attr; });
-    teamPrefetchPools(T.setupAttr);
+    teamPrefetchPools(T.setupAttr, T.setupFilters);
     $("tmSugToggle").onclick = () => { save(); T.suggestions = !T.suggestions; tmSetup(); };
     $("tmRulesToggle").onclick = () => { save(); T.showRules = !T.showRules; tmSetup(); };
     $("tmStart").onclick = () => { save(); if(T.setupCount === 0) tmOnSetup(); else tmStartMatch(); };
   }
   function tmStartMatch(){
     const solo = T.setupCount === 1;
+    T.matchFilters = teamNormalizeFilters(T.setupFilters);
     T.formation = draftFormation(T.setupSize).slice().reverse();
     if(T.setupAttr === "saves" || T.setupAttr === "cleanSheets")
       T.formation = T.formation.map(() => ({key: "gk", label: "حارس مرمى", icon: "🧤"}));
     T.attr = T.setupAttr === "random"
-      ? TEAM_ATTRS.filter(a => !a.gkOnly)[Math.floor(Math.random() * TEAM_ATTRS.filter(a => !a.gkOnly).length)]
+      ? teamRandomAttr(T.matchFilters, null, T.setupSize, solo ? 2 : T.setupCount)
       : TEAM_ATTRS.find(a => a.key === T.setupAttr);
     const mk = (name, ai) => ({name: name, ai: !!ai, points: 0, attrSum: 0,
       team: new Array(T.setupSize).fill(null)});
@@ -11888,8 +12069,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmStartRound(){
     const pos = tmPos();
-    T.cond = teamPickCondition(pos.key, T.taken, T.usedConds, T.lastKind, null, T.attr && T.attr.key) ||
-      {key: "current:1", kind: "current", value: "1", label: "لاعب حالي", icon: "🟢"};
+    T.cond = teamPickCondition(pos.key, T.taken, T.usedConds, T.lastKind, null, T.attr && T.attr.key, T.matchFilters) ||
+      {key: "any:1", kind: "any", value: "1", label: "أي لاعب ضمن الفلاتر (" + teamFilterLabel(T.matchFilters) + ")", icon: "🎛️"};
     T.usedConds.add(T.cond.key); T.lastKind = T.cond.kind;
     T.picks = [];
     const start = T.round % T.players.length;
@@ -11922,8 +12103,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const p = T.players[idx], pos = tmPos();
     T.selectedId = null; T.error = "";
     tmBody().innerHTML = `
-      <div class="gq-card">
+      <div class="gq-card tm-fit">
         <div class="gq-progress"><span>المركز ${T.round + 1} من ${T.formation.length}</span>
+          <span class="tm-filter-chip">🎛️ ${esc(teamFilterLabel(T.matchFilters))}</span>
           ${T.setupTime ? `<span>⏱️ <span id="tmSecs">${T.setupTime}</span></span>` : ""}</div>
         ${T.setupTime ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmBar"></div></div>` : ""}
         <div class="gq-turnline">${tmAvatar(idx)} دور ${esc(p.name)}</div>
@@ -11973,7 +12155,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const box = $("tmSugs");
     if(!box) return;
     if(!T.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
-    const results = teamSearch(value, 6, tmPos().key);
+    const results = teamSearch(value, 6, tmPos().key, T.matchFilters);
     if(results.length && teamMatchScore(teamNorm(value), results[0]) >= 84)
       teamLiveFillMissing(results[0], T.attr && T.attr.key);
     box.innerHTML = results.map(p =>
@@ -11998,7 +12180,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         </button>`).join("");
     box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
       const player = teamPlayerById(b.dataset.id);
-      const check = teamValidate(player, tmPos().key, T.cond, T.taken, T.attr && T.attr.key);
+      const check = teamValidate(player, tmPos().key, T.cond, T.taken, T.attr && T.attr.key, T.matchFilters);
       if(!check.ok){
         const err = $("tmErr");
         if(err) err.textContent = check.reason;
@@ -12044,7 +12226,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       player = res.player;
       if(!player){
         const err = $("tmErr");
-        const near = res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, tmPos().key);
+        const near = (res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, tmPos().key, T.matchFilters))
+          .filter(p => teamPlayerInFilters(p, T.matchFilters));
         if(err) err.textContent = near.length
           ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
           : "دورنا عليه ولسه مش ظاهر — جرّب الاسم بالإنجليزي أو اختار من الاقتراحات.";
@@ -12052,7 +12235,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         return;
       }
     }
-    const check = teamValidate(player, tmPos().key, T.cond, T.taken, T.attr && T.attr.key);
+    const check = teamValidate(player, tmPos().key, T.cond, T.taken, T.attr && T.attr.key, T.matchFilters);
     if(!check.ok){
       const err = $("tmErr");
       if(err) err.textContent = check.reason;
@@ -12071,7 +12254,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmBoard(idx)}
       </div>`;
     T.aiTimeout = setTimeout(() => {
-      const pick = teamAiPick(pos.key, T.cond, T.taken, T.attr.key, T.aiDiff);
+      const pick = teamAiPick(pos.key, T.cond, T.taken, T.attr.key, T.aiDiff, null, T.matchFilters);
       tmRecord(idx, pick);
     }, 1000 + Math.random() * 800);
   }
@@ -12332,8 +12515,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
               style="direction:ltr;text-align:center;letter-spacing:.25em;font-weight:900">
           </div>`}
         </div>
-        ${isCreate ? `<div class="gq-mini">إعداداتك كمضيف: فريق ${T.setupSize} • ${T.setupTime ? T.setupTime + " ثانية للدور" : "بدون وقت"} • صفة المقارنة ${esc(attrLabel)} • الاقتراحات ${T.suggestions ? "شغالة" : "مقفولة"}. عايز تغيّرها؟ ارجع خطوة.</div>`
-          : `<div class="gq-mini">إعدادات الماتش (عدد الفريق والوقت والصفة) بيختارها المضيف صاحب الأوضة.</div>`}
+        ${isCreate ? `<div class="gq-mini">إعداداتك كمضيف: فريق ${T.setupSize} • ${T.setupTime ? T.setupTime + " ثانية للدور" : "بدون وقت"} • صفة المقارنة ${esc(attrLabel)} • 🎛️ الفلاتر: ${esc(teamFilterLabel(T.setupFilters))} • الاقتراحات ${T.suggestions ? "شغالة" : "مقفولة"}. عايز تغيّرها؟ ارجع خطوة.</div>`
+          : `<div class="gq-mini">إعدادات الماتش (عدد الفريق والوقت والصفة والفلاتر) بيختارها المضيف صاحب الأوضة.</div>`}
         <button class="gq-main" id="tmOnGo" ${TO.busy ? "disabled" : ""}>${TO.busy
           ? "⏳ بنوصّل…"
           : isCreate ? "🏠 اعمل الأوضة وخد الكود" : "🌐 ادخل الأوضة"}</button>
@@ -12566,7 +12749,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     TO.clientId = tmOnRandomId("entish-h-");
     TO.engine = teamOnlineCreateMatch([TO.myName, "مستني صاحبك…"],
       {size: T.setupSize, time: T.setupTime, attrKey: T.setupAttr,
-       suggestions: T.suggestions});
+       suggestions: T.suggestions, filters: T.setupFilters});
     const fail = msg => {
       if(gen !== TO.gen) return;
       tmOnDisconnect(false);
@@ -12846,7 +13029,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         : (TEAM_ATTRS.find(a => a.key === view.attrKey) || {}).label);
     tmBody().innerHTML = `
       <div class="gq-card" style="text-align:center">
-        <div class="gq-mini">🌐 أوضة انتش واجري • فريق ${view.size} • ${view.time ? view.time + " ثانية للدور" : "بدون وقت"} • الصفة ${esc(attrLabel || "")}</div>
+        <div class="gq-mini">🌐 أوضة انتش واجري • فريق ${view.size} • ${view.time ? view.time + " ثانية للدور" : "بدون وقت"} • الصفة ${esc(attrLabel || "")} • 🎛️ ${esc(teamFilterLabel(view.filters))}</div>
         <div class="gq-big" style="font-size:2.6rem">🏠</div>
         <h3>${isHost ? "ابعت الكود ده لصاحبك" : "انت في أوضة صاحبك"}</h3>
         <div class="dr-roomcode">${esc(TO.code)}</div>
@@ -12941,8 +13124,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
          <button class="gq-main" id="tmOnConfirm">✅ أكّد اختياري</button>
          <button class="gq-alt" id="tmOnSkip">مش عارف — عدّي الجولة</button>`;
     tmBody().innerHTML = `
-      <div class="gq-card">
+      <div class="gq-card tm-fit">
         <div class="gq-progress"><span>المركز ${view.round + 1} من ${view.formation.length}</span>
+          <span class="tm-filter-chip">🎛️ ${esc(teamFilterLabel(view.filters))}</span>
           ${view.time ? `<span>⏱️ <span id="tmOnSecs">${view.time}</span></span>` : ""}</div>
         ${view.time ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmOnBar"></div></div>` : ""}
         <div class="gq-turnline">${QUIZ_AVATARS[TO.myIdx]} دورك يا ${esc(view.players[TO.myIdx].name)}</div>
@@ -12950,7 +13134,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmBoxes(view)}
         ${tmPitch(TO.myIdx, 0, view)}
         <div id="tmOnAnswerArea">${answerHtml}
-          <div class="gq-mini" id="tmOnOppStatus" style="margin-top:12px">${view.answered[1 - TO.myIdx]
+          <div class="gq-mini" id="tmOnOppStatus" style="margin-top:4px;text-align:center">${view.answered[1 - TO.myIdx]
             ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…"}</div>
         </div>
         ${tmOnBoard(view)}
@@ -12962,7 +13146,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         const box = $("tmOnSugs");
         if(!box) return;
         if(!view.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
-        const resultsOn = teamSearch(value, 6, pos.key);
+        const resultsOn = teamSearch(value, 6, pos.key, view.filters);
         if(resultsOn.length && teamMatchScore(teamNorm(value), resultsOn[0]) >= 84)
           teamLiveFillMissing(resultsOn[0], view.attr && view.attr.key);
         box.innerHTML = resultsOn.map(p =>
@@ -12985,7 +13169,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
             <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
         box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
           const player = teamPlayerById(b.dataset.id);
-          const check = teamValidate(player, pos.key, view.cond, taken, view.attr && view.attr.key);
+          const check = teamValidate(player, pos.key, view.cond, taken, view.attr && view.attr.key, view.filters);
           if(!check.ok){ $("tmOnErr").textContent = check.reason; return; }
           tmOnSubmit(view, player.id);
         });
@@ -13024,7 +13208,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           }
           player = res.player;
           if(!player){
-            const near = res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, pos.key);
+            const near = (res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value, 6, pos.key, view.filters))
+              .filter(p => teamPlayerInFilters(p, view.filters));
             $("tmOnErr").textContent = near.length
               ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
               : "دورنا عليه ولسه مش ظاهر — جرّب الاسم بالإنجليزي.";
@@ -13032,7 +13217,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
             return;
           }
         }
-        const check = teamValidate(player, pos.key, view.cond, taken, view.attr && view.attr.key);
+        const check = teamValidate(player, pos.key, view.cond, taken, view.attr && view.attr.key, view.filters);
         if(!check.ok){ $("tmOnErr").textContent = check.reason; return; }
         tmOnSubmit(view, player.id);
       };
