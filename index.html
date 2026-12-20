@@ -948,9 +948,14 @@ details.tg-fold .fold-body{padding:2px 0 14px}
 .tg-dm #acctDmMsgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 6px}
 .tg-dm .tg-games{flex:0 0 auto;padding:8px 14px 2px}
 .tg-dm .chat-send{position:static;flex:0 0 auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
-/* الرد بالضغط المطوّل + الستيكرات */
-.tg-dm .chat-msg{-webkit-touch-callout:none;touch-action:pan-y}
-.tg-dm .chat-msg.pressing{transform:scale(.97);filter:brightness(1.25)}
+/* الرد بأيقونة صغيرة جنب الرسالة + الستيكرات */
+.tg-msg-row{display:flex;align-items:center;gap:5px;max-width:94%;align-self:flex-start}
+.tg-msg-row.me{align-self:flex-end;flex-direction:row-reverse}
+.tg-msg-row .chat-msg{max-width:none;min-width:0;flex:0 1 auto}
+.tg-reply-btn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);color:var(--muted);cursor:pointer;opacity:.85}
+.tg-reply-btn svg{width:17px;height:17px;fill:currentColor;display:block}
+.tg-reply-btn:active{background:rgba(0,200,83,.25);color:var(--green2);opacity:1;transform:scale(.92)}
+body.light .tg-reply-btn{background:rgba(11,39,69,.08)}
 .chat-msg.flash{animation:tgMsgFlash 1.2s ease}
 @keyframes tgMsgFlash{0%,100%{box-shadow:0 2px 8px rgba(0,0,0,.18)}30%{box-shadow:0 0 0 3px var(--gold)}}
 .tg-quote{display:block;width:100%;box-sizing:border-box;text-align:start;background:rgba(0,0,0,.22);border:0;border-inline-start:4px solid var(--gold);border-radius:10px;padding:6px 9px;margin-bottom:6px;color:inherit;font-family:inherit;cursor:pointer}
@@ -1426,7 +1431,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v114</div>
+      <div class="set-note">الإصدار v115</div>
     </div>
   </aside>
 </div>
@@ -17488,7 +17493,7 @@ var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, sho
 var formDraft={}, formFocus=null; /* اللي اتكتب مبيتمسحش لو الشاشة اترسمت تاني */
 var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","upPass2","acctNewPass","acctEditName","acctAddId","acctDmInput","acctSearch"];
 var renderPending=false; /* تحديث خلفي وصل وانت بتكتب: يتأجل لحد ما تخلص، عشان إعادة الرسم بتقفل الكيبورد في أندرويد */
-var replyDraft=null; /* {fid,mid,name,text} الرد اللي بيتحضر بالضغط المطوّل */
+var replyDraft=null; /* {fid,mid,name,text} الرد اللي بيتحضر من أيقونة الرد جنب الرسالة */
 var showStickers=false;
 /* ستيكرات مشهورة: إيموجي كبير بتعبير معروف، من غير صور خارجية */
 var STICKERS=[["😂","ضحك"],["🤣","موت ضحك"],["❤️","حب"],["🔥","نار"],["👏","برافو"],["😍","عشق"],
@@ -18827,9 +18832,14 @@ function dmBubbleHtml(m){
   var body=m.sticker
     ?'<div class="sticker-big" role="img" aria-label="ستيكر">'+esc(m.sticker)+'</div>'
     :'<div>'+esc(m.text)+'</div>';
-  return '<div class="chat-msg'+(m.mine?" me":"")+(m.sticker?" sticker":"")+'"'+
+  var replyBtn=m.mid
+    ?'<button class="tg-reply-btn" data-reply-mid="'+esc(m.mid)+'" aria-label="رد على الرسالة" title="رد">'+
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg></button>'
+    :"";
+  return '<div class="tg-msg-row'+(m.mine?" me":"")+'">'+
+    '<div class="chat-msg'+(m.mine?" me":"")+(m.sticker?" sticker":"")+'"'+
     (m.mid?' data-mid="'+esc(m.mid)+'"':"")+'>'+quote+body+btn+
-    '<span class="when">'+timeStr(m.at)+ticksHtml(m)+'</span></div>';
+    '<span class="when">'+timeStr(m.at)+ticksHtml(m)+'</span></div>'+replyBtn+'</div>';
 }
 function appendDmBubble(fid,m){
   var box=$("acctDmMsgs");
@@ -18879,35 +18889,13 @@ function startReply(fid,m){
 }
 function bindDmGestures(box,f){
   var list=$("acctDmMsgs");if(!list)return;
-  var timer=null,startX=0,startY=0,pressEl=null;
-  function cancelPress(){
-    if(timer){clearTimeout(timer);timer=null;}
-    if(pressEl){pressEl.classList.remove("pressing");pressEl=null;}
-  }
-  list.addEventListener("pointerdown",function(e){
-    if(e.target.closest("button"))return;
-    var el=e.target.closest(".chat-msg[data-mid]");if(!el)return;
-    cancelPress();pressEl=el;startX=e.clientX;startY=e.clientY;
-    el.classList.add("pressing");
-    timer=setTimeout(function(){
-      var mid=el.getAttribute("data-mid");
-      var m=(dms[f.id]||[]).filter(function(x){return x.mid===mid;})[0];
-      cancelPress();startReply(f.id,m);
-    },480);
-  });
-  list.addEventListener("pointermove",function(e){
-    if(timer&&(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12))cancelPress();
-  });
-  ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
-    list.addEventListener(ev,cancelPress);});
-  list.addEventListener("contextmenu",function(e){
-    var el=e.target.closest(".chat-msg[data-mid]");if(!el)return;
-    e.preventDefault();cancelPress();
-    var mid=el.getAttribute("data-mid");
-    var m=(dms[f.id]||[]).filter(function(x){return x.mid===mid;})[0];
-    startReply(f.id,m);
-  });
   list.addEventListener("click",function(e){
+    var rb=e.target.closest("[data-reply-mid]");
+    if(rb){
+      var rm=(dms[f.id]||[]).filter(function(x){return x.mid===rb.getAttribute("data-reply-mid");})[0];
+      startReply(f.id,rm);
+      return;
+    }
     var q=e.target.closest("[data-quote-mid]");
     if(q){
       var target=list.querySelector('[data-mid="'+CSS.escape(q.getAttribute("data-quote-mid"))+'"]');
@@ -18954,7 +18942,7 @@ function renderDm(box){
       return '<button data-sticker="'+st[0]+'" aria-label="ستيكر '+st[1]+'"><span class="st-emoji">'+st[0]+'</span>'+st[1]+'</button>';
     }).join("")+'</div></div>'+
     '<div class="chat-send"><button class="sticker-btn" id="acctStickerBtn" aria-label="الستيكرات" aria-expanded="'+(showStickers?"true":"false")+'">😂</button>'+
-    '<input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة… (دوس مطوّل على رسالة للرد عليها)">'+
+    '<input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة… (علامة ↩ جنب الرسالة للرد عليها)">'+
     '<button id="acctDmSend" aria-label="ابعت">➤</button></div></div>';
   var dmMsgs=$("acctDmMsgs");if(dmMsgs)dmMsgs.scrollTop=dmMsgs.scrollHeight;
   $("acctDmGear").onclick=function(e){
