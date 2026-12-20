@@ -1503,7 +1503,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v120</div>
+      <div class="set-note">الإصدار v121</div>
     </div>
   </aside>
 </div>
@@ -18394,6 +18394,10 @@ function connect(){
         try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+/+",
           "grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
         subscribeFriends(c);resendQueued(true);flushOutbox(true);pullSync(false);renderBackground();
+        /* اشتراك مباشر في سجل حسابي: أي مزامنة من جهاز تاني لنفس
+           الحساب توصل لحظيًا وتندمج، بدل انتظار سحب كل 30-45 ثانية */
+        if(cloud&&cloud.username)userTopic(cloud.username).then(function(t){
+          try{c.subscribe(t,{qos:1});}catch(e){}}).catch(function(){});
       });
       c.on("message",function(topic,payload){onMessage(topic,payload);});
       c.on("close",function(){connected=Math.max(0,connected-1);renderBackground();});
@@ -18454,6 +18458,16 @@ function onMessage(topic,payload){
     return;
   }
   var data;try{data=JSON.parse(text);}catch(e){return;}
+  /* سجل حسابي جاي من جهاز تاني لنفس الحساب: فك وادمج على طول */
+  if(topic.indexOf("grinta/acct/v2/user/")===0){
+    if(!cloud||!me||data.id!==me.id||data.device===deviceId)return;
+    if((data.updated||0)<=lastPulledAt)return;
+    lastPulledAt=data.updated||Date.now();
+    vaultDecrypt(unb64(cloud.key),data.vault).then(function(vault){
+      if(mergeState(vault)){persist();badge();renderBackground();scheduleSync();}
+    }).catch(function(){/* نسخة بباسورد قديم: تجاهل */});
+    return;
+  }
   if(topic.indexOf("/presence")>0&&data.id){
     if(data.hidden){delete presence[data.id];renderPresenceDots();return;}
     presence[data.id]={name:String(data.name||"").slice(0,20),at:data.at||Date.now()};
