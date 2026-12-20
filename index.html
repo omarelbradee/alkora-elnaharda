@@ -1095,7 +1095,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v75</div>
+      <div class="set-note">الإصدار v76</div>
     </div>
   </aside>
 </div>
@@ -2217,7 +2217,7 @@ function scorerArabic(name){
   }catch(e){}
   return "";
 }
-const SCORER_AR_EXTRA = {"James Maddison":["ماديسون","جيمس ماديسون"],"Cody Gakpo":["جاكبو","غاكبو","كودي جاكبو"],
+const SCORER_AR_EXTRA = {"James Maddison":["ماديسون","جيمس ماديسون"],"Cody Gakpo":["خاكبو","جاكبو","غاكبو","كودي خاكبو","كودي جاكبو"],
   "Erling Haaland":["هالاند","إيرلينغ هالاند","ايرلينج هالاند"],"Harvey Barnes":["بارنز","هارفي بارنز"]};
 function scorerVariants(name){
   const out = new Set();
@@ -2227,7 +2227,7 @@ function scorerVariants(name){
   (SCORER_AR_EXTRA[name]||[]).forEach(add);
   [...out].forEach(x=>{
     add(x.split(/\s+/).pop());
-    if(/[\u0600-\u06FF]/.test(x)){ add(x.replace(/غ/g,"ج")); add(x.replace(/ج/g,"غ")); }
+    if(/[\u0600-\u06FF]/.test(x)){ add(x.replace(/غ/g,"ج")); add(x.replace(/ج/g,"غ")); add(x.replace(/ج/g,"خ")); add(x.replace(/غ/g,"خ")); }
   });
   return [...out].filter(x=>x.length>2);
 }
@@ -2251,33 +2251,56 @@ function goalNorm(t){
   return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
     .replace(/ى/g,"ي").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g," ").replace(/\s+/g," ").trim().toLowerCase();
 }
+let goalsFileCache = null;
+async function fetchGoalsFile(){
+  if(goalsFileCache && Date.now() - goalsFileCache.at < 5*60*1000) return goalsFileCache.items;
+  try{
+    const bust = Math.floor(Date.now() / (5*60*1000));
+    const r = await fetchWithTimeout("goals.json?cb=" + bust, 6000);
+    const data = await r.json();
+    const items = Array.isArray(data) ? data : (data.items || []);
+    goalsFileCache = {at:Date.now(), items};
+    return items;
+  }catch(e){ return []; }
+}
 async function fetchGoalPosts(handle, teamsAr, opts){
   opts = opts || {};
   const handles = [handle, ...(opts.alts||[])];
-  const key = handles.join("+") + "|" + teamsAr.join("|") + "|" + (opts.teams||[]).join("|");
-  if(goalPostCache[key] && Date.now() - goalPostCache[key].at < 5*60*1000) return goalPostCache[key].items;
-  const queries = [];
-  for(const h of handles){
-    queries.push({q:`site:x.com/${h}/status (${teamsAr.join(" OR ")}) هدف`, loc:"hl=ar&gl=EG&ceid=EG:ar"});
-    if((opts.teams||[]).length)
-      queries.push({q:`site:x.com/${h}/status (${opts.teams.join(" OR ")}) goal`, loc:"hl=en-US&gl=US&ceid=US:en"});
-    (opts.scorers||[]).slice(0,6).forEach(sc=>{
-      if(sc) queries.push({q:`site:x.com/${h}/status "${sc}"`, loc:/[\u0600-\u06FF]/.test(sc)?"hl=ar&gl=EG&ceid=EG:ar":"hl=en-US&gl=US&ceid=US:en"});
-    });
+  const key = handles.join("+") + "|" + teamsAr.join("|");
+  if(goalPostCache[key] && Date.now() - goalPostCache[key].at < 10*60*1000) return goalPostCache[key].items;
+  /* الأساس: goals.json من نفس الدومين (بوستات رسمية متجمعة جاهزة) —
+     من غير كوتا ولا CORS. السبب القديم: 16 طلب rss2json متوازي لكل
+     ماتش حرق حد اليوم للفيدات الجديدة (429) فالزرار اختفى. */
+  const fileItems = (await fetchGoalsFile()).filter(it => handles.includes(it.handle));
+  const kick = Date.parse(opts.kickoff || "") || 0;
+  const fresh = !kick || fileItems.some(it => it.at >= kick - 30*60*1000);
+  if(fileItems.length && fresh){
+    goalPostCache[key] = {at:Date.now(), items:fileItems};
+    return fileItems;
   }
-  const settled = await Promise.allSettled(queries.map(async ({q,loc})=>{
-    const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&" + loc;
-    const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
-      encodeURIComponent(feed) + "&count=30", 10000);
-    const data = await r.json();
-    if(!data || data.status !== "ok" || !Array.isArray(data.items)) return [];
-    return data.items.map(it => ({title:it.title||"", link:it.link||"",
-      at:Date.parse(String(it.pubDate||"").replace(" ","T") + "Z") || 0})).filter(x => x.link);
-  }));
-  const seen = new Set(), items = [];
-  settled.forEach(r=>{ if(r.status==="fulfilled") r.value.forEach(it=>{
-    if(!seen.has(it.link)){ seen.add(it.link); items.push(it); } }); });
-  goalPostCache[key] = {at:Date.now(), items};
+  /* fallback: طلب واحد بس (مش 16) لو الماتش أحدث من الملف */
+  let items = fileItems;
+  try{
+    const lsKey = "grinta-goalposts:" + key;
+    const saved = JSON.parse(localStorage.getItem(lsKey) || "null");
+    if(saved && Date.now() - saved.at < 30*60*1000 && saved.items.length) items = saved.items;
+    else{
+      const q = `site:x.com/${handle}/status (${teamsAr.join(" OR ")}) هدف`;
+      const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=ar&gl=EG&ceid=EG:ar";
+      const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
+        encodeURIComponent(feed) + "&count=30", 10000);
+      const data = await r.json();
+      if(data && data.status === "ok" && Array.isArray(data.items)){
+        const live = data.items.map(it => ({title:it.title||"", link:it.link||"", handle,
+          at:Date.parse(String(it.pubDate||"").replace(" ","T") + "Z") || 0})).filter(x => x.link);
+        if(live.length){
+          items = live;
+          try{ localStorage.setItem(lsKey, JSON.stringify({at:Date.now(), items:live})); }catch(e){}
+        }
+      }
+    }
+  }catch(e){}
+  if(items.length) goalPostCache[key] = {at:Date.now(), items}; // الفاضي ما يتكاشش
   return items;
 }
 function matchGoalPost(items, d, used){
@@ -2291,9 +2314,10 @@ function matchGoalPost(items, d, used){
   for(const it of items){
     if(used.has(it.link)) continue;
     if(kick && (it.at < kick - 30*60*1000 || it.at > kick + 6*3600*1000)) continue;
+    if(goalAt && (it.at < goalAt - 10*60000 || it.at > goalAt + 45*60000)) continue; // بوست الهدف بيتنشر بعد الهدف بوقت قصير
     const t = goalNorm(it.title);
     if(/ملخص|اهداف المباراه|اهداف الماتش|highlights/.test(t)) continue;
-    if(!/هدف|يسجل|سجل|تعادل|تقدم|يفتتح|يضاعف|يقلص|يحسم|ثنائيه|هاتريك|goal|scores|scored|equali|opener|brace|hat trick/.test(t)) continue;
+    if(!/هدف|يسجل|سجل|تعادل|تقدم|يفتتح|يضاعف|يقلص|يحسم|ثنائيه|هاتريك|مفتتح|التسجيل|يوقع|شباك|مرمي|يدرك|يعيد|يمنح|يقود|goal|scores|scored|equali|opener|brace|hat trick/.test(t)) continue;
     let score = 0, scorerHit = false;
     for(const v of vars){ if(v.length>2 && t.includes(v)){ score += v.includes(" ") ? 6 : 4; scorerHit = true; break; } }
     if((teamAr && t.includes(teamAr)) || (teamEn && t.includes(teamEn))) score += 2;
@@ -2321,8 +2345,7 @@ async function resolveGoalPosts(root){
     const list = groups[key];
     let items = [];
     try{ items = await fetchGoalPosts(list[0].d.handle, list[0].d.teamsAr,
-      {alts:list[0].d.alts, teams:list[0].d.teams,
-       scorers:list.flatMap(x=>x.d.scorerVars||[])}); }catch(e){}
+      {alts:list[0].d.alts, teams:list[0].d.teams, kickoff:list[0].d.kickoff}); }catch(e){}
     const used = new Set();
     let foundAny = false;
     list.forEach(({el, d}) => {
@@ -2619,7 +2642,7 @@ async function resolveFullGoals(root){
     let d; try{ d=JSON.parse(el.dataset.fullGoals); }catch(e){ el.remove(); continue; }
     let hit=null;
     try{
-      const items=await fetchGoalPosts(d.handle,d.teamsAr,{alts:d.alts,teams:d.teams});
+      const items=await fetchGoalPosts(d.handle,d.teamsAr,{alts:d.alts,teams:d.teams,kickoff:d.kickoff});
       const kick=Date.parse(d.kickoff)||0;
       hit=items.filter(it=>!kick||(it.at>=kick-30*60*1000&&it.at<=kick+14*3600*1000))
         .find(it=>/ملخص|اهداف|highlights|goals/.test(goalNorm(it.title)) &&
