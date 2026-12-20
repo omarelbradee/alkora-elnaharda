@@ -2126,7 +2126,7 @@ async function refreshMatches(showLoading){
   }
 }
 function scorersHTML(comp, home, away){
-  const goals = (comp.details||[]).filter(d => d.scoringPlay);
+  const goals = (comp.details||[]).filter(d => d.scoringPlay && !isDisallowedGoal(d));
   if(!goals.length) return "";
   // details.team = الفريق اللي الهدف اتحسب له (حتى في الهدف العكسي)
   const side = id => goals.filter(g => g.team && g.team.id === id)
@@ -2311,8 +2311,31 @@ function posName(p){
   const dn = (p.position||{}).displayName || "";
   return {"Goalkeeper":"حارس مرمى","Defender":"دفاع","Midfielder":"وسط","Forward":"مهاجم"}[dn] || "";
 }
+/* هدف ملغي بالفار (تسلل/فاول/لمسة يد): المصدر بيبعته بصيغ مختلفة
+   (goal-disallowed / VAR - Goal Cancelled / No Goal - Offside…)
+   وممكن يعلّمه scoringPlay بالغلط، فنتعرف عليه من النوع والنص معًا
+   قبل أي تصنيف هدف، عشان يظهر في الأحداث وما يتحسبش في النتيجة
+   ولا في هدافين الكارت ولا علامات التشكيلة. */
+function eventText(k){
+  return [((k||{}).type||{}).type, ((k||{}).type||{}).text, (k||{}).text, (k||{})._detail]
+    .filter(Boolean).join(" ").toLowerCase().replace(/[_-]+/g, " ");
+}
+function isDisallowedGoal(k){
+  const t = eventText(k);
+  if(/disallow|cancel/.test(t) && /goal|var|offside/.test(t)) return true;
+  if(/\bno goal\b/.test(t)) return true;
+  if(/goal/.test(t) && /(offside|handball|foul)/.test(t) && /var|disallow|cancel|no goal|ruled out/.test(t)) return true;
+  if(/\bvar\b/.test(t) && /goal/.test(t) && !/penalty|red card/.test(t)) return true;
+  return false;
+}
 function eventLabel(k){
   const t = ((k.type||{}).type || "").toLowerCase();
+  const txt = eventText(k);
+  if(isDisallowedGoal(k)){
+    const why = /offside/.test(txt) ? " - تسلل" : /handball/.test(txt) ? " - لمسة يد"
+      : /foul/.test(txt) ? " - فاول" : "";
+    return ["🚫", `هدف ملغي (VAR${why})`];
+  }
   if(k.scoringPlay && t.includes("penalty")) return ["⚽","هدف من بلنتي"];
   if(k.scoringPlay && t.includes("own")) return ["⚽","هدف عكسي"];
   if(k.scoringPlay && t.includes("header")) return ["⚽","هدف بالرأس"];
@@ -2494,13 +2517,36 @@ function eventsHTML(summary, league, event){
       who = `<bdi>${esc(people[0])}</bdi> نزل مكان <bdi>${esc(people[1])}</bdi>`;
     else if(people.length)
       who = `<bdi>${esc(people[0])}</bdi>` +
-        (k.scoringPlay && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
+        (k.scoringPlay && !isDisallowedGoal(k) && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
     const min = (k.clock||{}).displayValue || "";
+    const note = isDisallowedGoal(k) ? ` <span class="assist">(مش محسوب في النتيجة)</span>` : "";
     return `<div class="ev"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
-      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}</span></div>`;
+      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}${note}</span></div>`;
   }).filter(Boolean);
   if(!rows.length) return `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
   return `<div class="timeline">${rows.join("")}</div>`;
+}
+/* أحيانًا الهدف الملغي بييجي في تعليق الماتش بس ومش في الأحداث
+   الرئيسية، فبندمجه منها من غير تكرار لو موجود أصلًا. */
+function mergeVarCommentary(summary){
+  const keyEvents = summary.keyEvents = summary.keyEvents || [];
+  const minuteOf = k => parseInt(String((k.clock||{}).displayValue || ""), 10);
+  (summary.commentary || []).forEach(c => {
+    const play = c.play || {};
+    const probe = {type: play.type || {}, text: c.text || play.text || ""};
+    if(!isDisallowedGoal(probe)) return;
+    const min = (c.time || {}).displayValue || (play.clock || {}).displayValue || "";
+    const mv = parseInt(String(min), 10);
+    if(keyEvents.some(k => isDisallowedGoal(k) && minuteOf(k) === mv)) return;
+    const people = (play.participants || play.athletesInvolved || [])
+      .map(p => p.athlete ? p : {athlete:p}).filter(p => (p.athlete||{}).displayName);
+    const ev = {type:{type:"var-goal-disallowed", text:(play.type||{}).text || ""},
+      scoringPlay:false, participants:people, team:play.team || null,
+      text:c.text || "", clock: min ? {displayValue:String(min).replace(/'$/, "") + "'"} : null};
+    const at = keyEvents.findIndex(k => minuteOf(k) > mv);
+    if(at < 0) keyEvents.push(ev); else keyEvents.splice(at, 0, ev);
+  });
+  return summary;
 }
 /* ترتيب اللاعبين على الملعب: عمق المركز من الدفاع للهجوم + الجهة يمين/شمال */
 function posDepth(p){
@@ -2634,7 +2680,7 @@ function lineupsHTML(rosters, summary, eventId){
     const first = ((k.participants||[])[0]||{}).athlete;
     if(!first || !first.id) return;
     const m = marks[first.id] = marks[first.id] || {};
-    if(k.scoringPlay && !t.includes("own")) m.goals = (m.goals||0) + 1;
+    if(k.scoringPlay && !t.includes("own") && !isDisallowedGoal(k)) m.goals = (m.goals||0) + 1;
     if(t.includes("yellow")) m.yellow = true;
     if(t.includes("red")) m.red = true;
   });
@@ -2876,7 +2922,11 @@ function tsdbTimelineKeyEvents(rows, raw, event){
   (rows || []).forEach(r => {
     const txt = ((r.strTimeline || "") + " " + (r.strTimelineDetail || "")).toLowerCase();
     let type = null, scoringPlay = false;
-    if(/\bvar\b/.test(txt)) type = "var";
+    /* الهدف الملغي الأول قبل الفار والهدف العادي، ومش scoringPlay
+       عشان ما يتحسبش في النتيجة ولا الهدافين. */
+    if(/disallow|cancel|no goal/.test(txt) && /goal|var|offside/.test(txt)) type = "var-goal-disallowed";
+    else if(/\bvar\b/.test(txt) && /goal/.test(txt) && !/penalty|red card/.test(txt)) type = "var-goal-disallowed";
+    else if(/\bvar\b/.test(txt)) type = "var";
     else if(/own goal/.test(txt)){ type = "own-goal"; scoringPlay = true; }
     else if(/penalty/.test(txt) && /(miss|saved|fail)/.test(txt)) type = "penalty-missed";
     else if(/goal/.test(txt)){ type = /penalty/.test(txt) ? "penalty-goal" : "goal"; scoringPlay = true; }
@@ -2895,7 +2945,7 @@ function tsdbTimelineKeyEvents(rows, raw, event){
     if(r.strAssist) people.push({athlete:{id:"tsdb-" + (r.idAssist || r.strAssist), displayName:r.strAssist}});
     const min = String(r.intTime ?? "").trim();
     out.push({type:{type}, scoringPlay, participants:people,
-      team:{displayName:teamName},
+      team:{displayName:teamName}, _detail: txt,
       clock: min ? {displayValue:min.replace(/'$/, "") + "'"} : null,
       _sort: tsdbMinuteVal(min)});
   });
@@ -3157,6 +3207,7 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
     `<div class="state"><div class="spinner"></div>بنحمّل مركز الماتش…</div>`;
   try{
     const summary = await cachedJSON(API + leagueSlug + "/summary?event=" + encodeURIComponent(eventId), 12e3, !!forceSummary, forceSummary ? {cache:"no-store"} : undefined);
+    mergeVarCommentary(summary);
     if(!openMatch || String(openMatch.event) !== String(eventId)) return;
     if(!found){
       const hc = ((summary.header || {}).competitions || [])[0] || {};
