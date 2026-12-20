@@ -1,5 +1,5 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v88";
+const CACHE = "alkora-v89";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./grinta-logo.png", "./grinta-wordmark.png"];
 
 self.addEventListener("install", e => {
@@ -11,6 +11,41 @@ self.addEventListener("activate", e => {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
+  );
+});
+
+/* Push (dormant until a push server + VAPID keys exist): shows goal alerts
+   even when the app/site is closed. Payload: {title, body, url, tag} */
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
+  const title = d.title || "⚽ Grinta";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: d.tag || "grinta-goal",
+    renotify: true,
+    vibrate: [120, 60, 120],
+    data: { url: d.url || "./" }
+  }));
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const target = new URL((e.notification.data && e.notification.data.url) || "./", self.location.href).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if (c.url.startsWith(self.location.origin) && "focus" in c) {
+          if ("navigate" in c) c.navigate(target).catch(() => {});
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });
 

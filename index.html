@@ -1488,7 +1488,7 @@ const eventCairoISO = e => {
 };
 const norm = s => String(s||"").toLowerCase()
   .replace(/[\u064B-\u0652\u0640]/g,"")
-  .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+  .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/يي+/g,"ي");
 
 /* ---------- مركز الماتش + صفحة الفريق + متابعة ومشاركة ---------- */
 const jsonCache = new Map();
@@ -2338,61 +2338,125 @@ function matchGoalsCount(event){
   const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
   return cs.reduce((a,c)=>a+(parseInt(c.score,10)||0),0);
 }
-const goalPostCache = {};
 function goalNorm(t){
   return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
     .replace(/ى/g,"ي").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g," ").replace(/\s+/g," ").trim().toLowerCase();
 }
 let goalsFileCache = null;
-async function fetchGoalsFile(){
-  if(goalsFileCache && Date.now() - goalsFileCache.at < 5*60*1000) return goalsFileCache.items;
+async function fetchGoalsFile(force){
+  /* كاش قصير (45 ثانية) + كسر كاش كل دقيقة: ملخص الماتش الكبير
+     بيظهر أول ما goals.json يتحدث، مش بعد 5 دقايق كاش. */
+  if(!force && goalsFileCache && Date.now() - goalsFileCache.at < 45*1000) return goalsFileCache;
   try{
-    const bust = Math.floor(Date.now() / (5*60*1000));
-    const r = await fetchWithTimeout("goals.json?cb=" + bust, 6000);
+    const bust = Math.floor(Date.now() / (60*1000));
+    const r = await fetchWithTimeout("goals.json?cb=" + bust, 5000, {cache:"no-store"});
     const data = await r.json();
     const items = Array.isArray(data) ? data : (data.items || []);
-    goalsFileCache = {at:Date.now(), items};
-    return items;
-  }catch(e){ return []; }
+    goalsFileCache = {at:Date.now(), items, updated:Date.parse(data.updated || "") || 0};
+    return goalsFileCache;
+  }catch(e){ return goalsFileCache || {at:0, items:[], updated:0}; }
+}
+/* أسماء بديلة قصيرة زي ما القنوات بتكتبها في بوست الملخص
+   (يونايتد/البارسا/اليوفي…) عشان المطابقة ما تفوّتش البوست. */
+const GOAL_TEAM_ALIASES = {
+  "مانشستر يونايتد":["يونايتد","مان يونايتد","man utd","manchester united","mufc"],
+  "مانشستر سيتي":["السيتي","man city","manchester city","mcfc"],
+  "أرسنال":["arsenal","المدفعجية"], "ليفربول":["liverpool","الريدز"],
+  "تشيلسي":["chelsea","البلوز"], "توتنهام":["spurs","tottenham","السبيرز"],
+  "نيوكاسل":["newcastle"], "أستون فيلا":["aston villa","فيلا"],
+  "ريال مدريد":["الريال","real madrid","los blancos"],
+  "برشلونة":["البارسا","البرسا","barcelona","barca","fc barcelona"],
+  "أتلتيكو مدريد":["أتلتيكو","atletico","atlético"],
+  "باريس سان جيرمان":["باريس","psg","paris saint germain"],
+  "بايرن ميونيخ":["بايرن","bayern"], "دورتموند":["بوروسيا دورتموند","dortmund","bvb"],
+  "باير ليفركوزن":["ليفركوزن","leverkusen"],
+  "إنتر ميلان":["إنتر","inter"], "ميلان":["ac milan","الروسونيري"],
+  "يوفنتوس":["اليوفي","juventus","juve"], "نابولي":["napoli"],
+  "روما":["roma","الذئاب"], "الأهلي":["al ahly","الأهلي المصري"],
+  "الزمالك":["zamalek"], "بيراميدز":["pyramids"],
+  "الرجاء":["الرجاء الرياضي","raja"], "الوداد":["wydad"],
+  "الهلال":["al hilal"], "النصر":["al nassr"], "الاتحاد":["al ittihad"],
+  "الأهلي السعودي":["أهلي جدة","al ahli"]
+};
+function goalTeamNames(ar, en){
+  const out = new Set([ar, en, ...(GOAL_TEAM_ALIASES[ar] || [])].filter(Boolean));
+  return [...out].map(goalNorm).filter(x => x.length >= 3);
+}
+/* مطابقة بوست «الأهداف كاملة» بدرجات، من غير لينك وهمي:
+   لازم صيغة ملخص/أهداف كاملة صريحة + الفريقين، أو فريق واحد
+   + صيغة قوية + (النتيجة في العنوان أو البوست بعد نهاية الماتش).
+   بوستات الهدف الواحد والاستديو والمهرجان مرفوضة. */
+function findFullGoalsHit(items, d){
+  const kick = Date.parse(d.kickoff || "") || 0;
+  const names = (d.teamsAr || []).map((ar, i) => goalTeamNames(ar, (d.teams || [])[i]));
+  const strong = /ملخص|اهداف المباراه|اهداف الماتش|اهداف اللقاء|كل الاهداف|جميع الاهداف|شاهد الاهداف|اهداف فوز|اهداف تعادل|الاهداف كامله|highlights|all goals|extended highlights/;
+  const reject = /مهرجان|قص شريط|محلل|استديو|تصريح|مؤتمر|قبل المباراه|تشكيل|هدف الفوز|هدف التعادل|اول اهداف|ثاني اهداف|ثالث اهداف|رابع اهداف|خامس اهداف/;
+  const sc = (d.scores || []).map(x => parseInt(x, 10)).filter(x => !isNaN(x));
+  let best = null;
+  for(const it of items || []){
+    if(!it || !it.link || !it.title) continue;
+    if(kick && (it.at < kick + 75*60*1000 || it.at > kick + 24*3600*1000)) continue;
+    const t = goalNorm(it.title);
+    if(!strong.test(t) || reject.test(t)) continue;
+    const teamHits = names.filter(ns => ns.some(n => t.includes(n))).length;
+    if(!teamHits) continue;
+    const scoreHit = sc.length === 2 &&
+      (t.includes(sc[0] + " " + sc[1]) || t.includes(sc[1] + " " + sc[0]));
+    const afterEnd = !kick || it.at >= kick + 95*60*1000;
+    if(teamHits < 2 && !scoreHit && !afterEnd) continue;
+    /* فريق واحد بس: لو العنوان ذاكر فريق معروف تاني غير طرفي الماتش
+       يبقى ده ملخص ماتش تاني لنفس الفريق — ارفضه. */
+    if(teamHits < 2 && typeof TEAM_AR !== "undefined"){
+      const mine = names.flat();
+      const other = [...Object.values(TEAM_AR), ...Object.keys(TEAM_AR),
+        ...Object.keys(GOAL_TEAM_ALIASES), ...Object.values(GOAL_TEAM_ALIASES).flat()].some(v => {
+        const n = goalNorm(v);
+        return n.length >= 4 && t.includes(n) &&
+          !mine.some(m => m.includes(n) || n.includes(m));
+      });
+      if(other) continue;
+    }
+    if(teamHits < 2 && names.length > 1 && !scoreHit && it.at < kick + 110*60*1000) continue;
+    const score = teamHits * 4 + (scoreHit ? 3 : 0) + (it.handle === d.handle ? 1 : 0);
+    if(!best || score > best.score || (score === best.score && it.at < best.it.at))
+      best = {it, score};
+  }
+  return best ? best.it : null;
 }
 async function fetchGoalPosts(handle, teamsAr, opts){
   opts = opts || {};
   const handles = [handle, ...(opts.alts||[])];
-  const key = handles.join("+") + "|" + teamsAr.join("|");
-  if(goalPostCache[key] && Date.now() - goalPostCache[key].at < 10*60*1000) return goalPostCache[key].items;
-  /* الأساس: goals.json من نفس الدومين (بوستات رسمية متجمعة جاهزة) —
-     من غير كوتا ولا CORS. السبب القديم: 16 طلب rss2json متوازي لكل
-     ماتش حرق حد اليوم للفيدات الجديدة (429) فالزرار اختفى. */
-  const fileItems = (await fetchGoalsFile()).filter(it => handles.includes(it.handle));
+  const file = await fetchGoalsFile(opts.force);
+  const fileItems = file.items.filter(it => handles.includes(it.handle));
+  /* لو الملف لسه طازة (اتحدث من أقل من 12 دقيقة) وفيه بوستات بعد
+     بداية الماتش، اكتفي بيه. غير كده — وده سبب التأخير القديم:
+     أي بوست بعد الكيك أوف كان بيمنع البحث الحي — دور لايف مرة
+     واحدة بس، بحد أدنى 3 دقايق بين المحاولات عشان الكوتا. */
   const kick = Date.parse(opts.kickoff || "") || 0;
-  const fresh = !kick || fileItems.some(it => it.at >= kick - 30*60*1000);
-  if(fileItems.length && fresh){
-    goalPostCache[key] = {at:Date.now(), items:fileItems};
-    return fileItems;
-  }
-  /* fallback: طلب واحد بس (مش 16) لو الماتش أحدث من الملف */
+  const fileFresh = file.updated && Date.now() - file.updated < 12*60*1000;
+  const recentMatch = kick && Date.now() - kick < 8*3600*1000;
+  if(fileFresh || !recentMatch) return fileItems;
+  const key = handles.join("+") + "|" + teamsAr.join("|");
   let items = fileItems;
   try{
     const lsKey = "grinta-goalposts:" + key;
     const saved = JSON.parse(localStorage.getItem(lsKey) || "null");
-    if(saved && Date.now() - saved.at < 30*60*1000 && saved.items.length) items = saved.items;
-    else{
-      const q = `site:x.com/${handle}/status (${teamsAr.join(" OR ")}) هدف`;
-      const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=ar&gl=EG&ceid=EG:ar";
-      const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
-        encodeURIComponent(feed) + "&count=30", 10000);
-      const data = await r.json();
-      if(data && data.status === "ok" && Array.isArray(data.items)){
-        const live = data.items.map(it => ({title:it.title||"", link:it.link||"", handle,
-          at:Date.parse(String(it.pubDate||"").replace(" ","T") + "Z") || 0})).filter(x => x.link);
-        if(live.length){
-          items = live;
-          try{ localStorage.setItem(lsKey, JSON.stringify({at:Date.now(), items:live})); }catch(e){}
-        }
-      }
-    }
+    if(saved && Array.isArray(saved.items)) items = [...saved.items, ...fileItems];
+    if(saved && Date.now() - saved.at < 3*60*1000) return items;
+    const q = `site:x.com/${handle}/status (ملخص OR "أهداف المباراة" OR "شاهد الأهداف") (${teamsAr.join(" OR ")})`;
+    const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=ar&gl=EG&ceid=EG:ar";
+    const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
+      encodeURIComponent(feed) + "&count=30", 9000);
+    const data = await r.json();
+    const live = (data && data.status === "ok" && Array.isArray(data.items) ? data.items : [])
+      .map(it => ({title:it.title||"", link:it.link||"", handle,
+        at:Date.parse(String(it.pubDate||"").replace(" ", "T") + "Z") || 0}))
+      .filter(x => x.link && x.title);
+    const merged = [...live, ...items];
+    const seen = new Set();
+    items = merged.filter(x => !seen.has(x.link) && seen.add(x.link));
+    try{ localStorage.setItem(lsKey, JSON.stringify({at:Date.now(), items:live})); }catch(e){}
   }catch(e){}
-  if(items.length) goalPostCache[key] = {at:Date.now(), items}; // الفاضي ما يتكاشش
   return items;
 }
 function eventsHTML(summary, league, event){
@@ -2655,7 +2719,8 @@ function fullGoalsBtnHTML(league,event,state){
   const cs=(((event||{}).competitions||[])[0]||{}).competitors||[];
   const teams=cs.map(c=>(c.team||{}).displayName).filter(Boolean);
   const teamsAr=cs.map(c=>TEAM_AR[(c.team||{}).displayName]||(c.team||{}).displayName).filter(Boolean);
-  const data={handle:info[0],alts:info[2]||[],channel:info[1],teams,teamsAr,kickoff:(event||{}).date||""};
+  const data={handle:info[0],alts:info[2]||[],channel:info[1],teams,teamsAr,
+    scores:cs.map(c=>c.score),kickoff:(event||{}).date||""};
   return `<span class="mc-btn goal-full goal-pending" data-full-goals="${esc(JSON.stringify(data))}">⏳ بنجيب الأهداف كاملة…</span>`;
 }
 function syncGoalsBanner(banner){
@@ -2665,24 +2730,32 @@ function syncGoalsBanner(banner){
 async function resolveFullGoals(root){
   const slots=[...(root||document).querySelectorAll("[data-full-goals]")];
   for(const el of slots){
+    if(el.dataset.goalBusy) continue;
+    el.dataset.goalBusy="1";
     let d; try{ d=JSON.parse(el.dataset.fullGoals); }catch(e){ el.remove(); continue; }
     let hit=null;
     try{
-      const items=await fetchGoalPosts(d.handle,d.teamsAr,{alts:d.alts,teams:d.teams,kickoff:d.kickoff});
-      const kick=Date.parse(d.kickoff)||0;
-      hit=items.filter(it=>!kick||(it.at>=kick-30*60*1000&&it.at<=kick+14*3600*1000))
-        .find(it=>{
-          const t=goalNorm(it.title);
-          const teamHits=[...d.teamsAr,...(d.teams||[])].filter(x=>t.includes(goalNorm(x))).length;
-          const fullWord=/ملخص|اهداف المباراه|اهداف الماتش|كل الاهداف|highlights|all goals|full highlights/.test(t);
-          return fullWord && teamHits>=1;
-        });
+      const items=await fetchGoalPosts(d.handle,d.teamsAr,
+        {alts:d.alts,teams:d.teams,kickoff:d.kickoff,force:+el.dataset.goalTry>0});
+      hit=findFullGoalsHit(items,d);
     }catch(e){}
+    if(!el.isConnected) continue;
     const banner = el.closest(".goals-banner");
     if(hit){
       el.outerHTML=`<a class="mc-btn goal-full" href="${esc(hit.link)}" target="_blank" rel="noopener" title="بوست أهداف الماتش عند ${esc(d.channel)} الرسمية على X">▶️ شاهد الأهداف كاملة</a>`;
       if(banner){ banner.dataset.hasFull = "1"; syncGoalsBanner(banner); }
-    }else{ el.remove(); syncGoalsBanner(banner); } // مفيش بوست رسمي = مفيش زرار
+    }else{
+      /* لسه ما نزلش: سيب المكان مستخبي وحاول تاني كل دقيقة طول ما
+         مركز الماتش مفتوح (لحد ~12 دقيقة) بدل ما المستخدم يقفل
+         ويفتح. مفيش بوست رسمي = مفيش زرار، زي ما عمر طلب. */
+      const kick=Date.parse(d.kickoff)||0;
+      const tries=+el.dataset.goalTry||0;
+      delete el.dataset.goalBusy;
+      if(kick && Date.now()-kick < 8*3600*1000 && tries < 12){
+        el.dataset.goalTry=String(tries+1);
+        setTimeout(()=>{ if(el.isConnected) resolveFullGoals(el.parentNode||document); }, 60*1000);
+      }else{ el.remove(); syncGoalsBanner(banner); }
+    }
   }
 }
 function matchOverviewHTML(league, event, summary){
@@ -3552,11 +3625,11 @@ const NEWS_FEEDS = [
   {url:"https://news.google.com/rss/search?q=" + encodeURIComponent("الهلال النصر الاتحاد الدوري السعودي") + "&hl=ar&gl=EG&ceid=EG:ar", count:30}
 ];
 let newsLoadedAt = 0;
-async function fetchWithTimeout(url, ms){
+async function fetchWithTimeout(url, ms, opts){
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms || 8000);
   try{
-    const r = await fetch(url, {signal: ctrl.signal});
+    const r = await fetch(url, {signal: ctrl.signal, ...(opts || {})});
     if(!r.ok) throw new Error("HTTP " + r.status);
     return r;
   } finally { clearTimeout(t); }
@@ -3981,6 +4054,35 @@ function renderGoalAlertBtn(){
   b.setAttribute("aria-pressed", goalAlertsOn ? "true" : "false");
   b.textContent = goalAlertsOn ? "🔔 تنبيهات الأهداف شغالة" : "🔔 تنبيهات الأهداف";
 }
+/* Push والموبايل مقفول: نايم لحد ما يبقى فيه سيرفر Push (Cloudflare Worker مجاني)
+   + مفاتيح VAPID. املا endpoint والـpublic key بس وهيشتغل الاشتراك لوحده.
+   ملحوظة: بيشتغل في PWA مثبّتة من Chrome/المتصفح، مش جوه WebView الـAPK. */
+const GRINTA_PUSH = { endpoint: "", vapidPublicKey: "" };
+function grintaPushKeyBytes(b64){
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function grintaPushSubscribe(){
+  if(!GRINTA_PUSH.endpoint || !GRINTA_PUSH.vapidPublicKey) return false;
+  if(!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+  if(!("Notification" in window) || Notification.permission !== "granted") return false;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: grintaPushKeyBytes(GRINTA_PUSH.vapidPublicKey)
+    });
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem("grintaFavs") || "[]"); } catch(e){}
+    const r = await fetch(GRINTA_PUSH.endpoint.replace(/\/$/, "") + "/subscribe", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: sub.toJSON(), favs })
+    });
+    return r.ok;
+  } catch(e){ return false; }
+}
 async function toggleGoalAlerts(){
   goalAlertsOn = !goalAlertsOn;
   try { localStorage.setItem("grintaGoalAlerts", goalAlertsOn ? "1" : "0"); } catch(e){}
@@ -3994,6 +4096,7 @@ async function toggleGoalAlerts(){
     if("Notification" in window && Notification.permission === "default"){
       try { await Notification.requestPermission(); } catch(e){}
     }
+    grintaPushSubscribe(); // no-op لحد ما سيرفر الـPush يجهز
     showGoalToast("🔔 تنبيهات الأهداف اشتغلت", "هننبهك لما فريق كبير أو فريقك المفضل يسجل ⚽", "التنبيهات شغالة والتطبيق مفتوح أو في الخلفية القريبة", "", "");
   }
 }
