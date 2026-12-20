@@ -1209,7 +1209,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v97</div>
+      <div class="set-note">الإصدار v98</div>
     </div>
   </aside>
 </div>
@@ -17101,7 +17101,11 @@ var clients=[], connected=0, view={kind:"home",friendId:""}, status="";
 var cloud=load("grintaCloud",null); /* {username,salt,verifier,key} على الجهاز بس */
 var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, showUpgrade=false, showChangePass=false;
 var formDraft={}, formFocus=null; /* اللي اتكتب مبيتمسحش لو الشاشة اترسمت تاني */
-var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","upPass2","acctNewPass","acctEditName","acctAddId"];
+var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","upPass2","acctNewPass","acctEditName","acctAddId","acctDmInput"];
+var renderPending=false; /* تحديث خلفي وصل وانت بتكتب: يتأجل لحد ما تخلص، عشان إعادة الرسم بتقفل الكيبورد في أندرويد */
+function typingInBox(box){var a=document.activeElement;
+  return !!(box&&a&&box.contains(a)&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")&&!a.disabled);}
+function renderBackground(){if(typingInBox($("acctHome"))){renderPending=true;return;}render();}
 function captureForm(box){
   if(!box)return;
   DRAFT_IDS.forEach(function(id){var el=$(id);if(el&&box.contains(el))formDraft[id]=el.value;});
@@ -17440,14 +17444,14 @@ function connect(){
         /* +/+ للرسايل الجديدة (topic لكل رسالة)، و+ لرسايل النسخ القديمة */
         try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+/+",
           "grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
-        subscribeFriends(c);render();
+        subscribeFriends(c);renderBackground();
       });
       c.on("message",function(topic,payload){onMessage(topic,payload);});
-      c.on("close",function(){connected=Math.max(0,connected-1);render();});
+      c.on("close",function(){connected=Math.max(0,connected-1);renderBackground();});
       c.on("error",function(){});
     });
     setInterval(function(){publishPresence();renderPresenceDots();},20000);
-  }).catch(function(){status="مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وافتح التطبيق تاني.";render();});
+  }).catch(function(){status="مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وافتح التطبيق تاني.";renderBackground();});
 }
 function clearRetained(fromId,topic){
   /* نمسح الحدث المحفوظ بعد ما استلمناه عشان ميجيش تاني كل فتح */
@@ -17521,7 +17525,7 @@ function onMessage(topic,payload){
     }
     clearRetained(from,topic);
   }
-  persist();badge();render();
+  persist();badge();renderBackground();
 }
 /* ---------- UI ---------- */
 function timeStr(at){try{return new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(new Date(at));}catch(e){return "";}}
@@ -17536,6 +17540,7 @@ function renderPresenceDots(){
 }
 function render(){
   var box=$("acctHome");if(!box)return;
+  renderPending=false;
   captureForm(box);
   if(!me){
     var reg=authMode==="register";
@@ -17564,7 +17569,14 @@ function render(){
     $("authTabRegister").onclick=function(){if(authBusy)return;authMode="register";authErr="";formFocus={id:"authName"};render();};
     $("authEye").onclick=function(){
       if(authBusy)return;
-      showPass=!showPass;formFocus={id:"authPass"};render();
+      showPass=!showPass;
+      /* من غير إعادة رسم: بنبدّل نوع الحقل في مكانه عشان الكيبورد ما يقفلش */
+      ["authPass","authPass2"].forEach(function(id){var el=$(id);if(el)el.type=showPass?"text":"password";});
+      this.textContent=showPass?"🙈":"👁️";
+      var p=$("authPass");if(p){var st=null,en=null;
+        try{st=p.selectionStart;en=p.selectionEnd;}catch(e){}
+        try{p.focus({preventScroll:true});}catch(e){try{p.focus();}catch(e2){}}
+        if(st!=null){try{p.setSelectionRange(st,en);}catch(e){}}}
     };
     function submit(){
       if(authBusy)return;
@@ -17788,12 +17800,18 @@ function renderDm(box){
     delete dms[f.id];delete unread[f.id];persist();badge();
     view={kind:"home",friendId:""};render();
   };
+  restoreForm(box);
 }
 if(me){
   try{localStorage.setItem("grintaChatName",me.name);localStorage.setItem("grinta-online-name",me.name);}catch(e){}
   var cn=$("chatName");if(cn&&!cn.value)cn.value=me.name;
   connect();
 }
+document.addEventListener("focusout",function(){
+  if(!renderPending)return;
+  /* مهلة صغيرة: لو نقل لحقل تاني يفضل متأجل، ولو داس زرار الـclick يلحق يتنفذ قبل إعادة الرسم */
+  setTimeout(function(){if(renderPending&&!typingInBox($("acctHome")))render();},350);
+});
 badge();render();
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
   _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
