@@ -6336,16 +6336,10 @@ const TEAM_ATTRS = [
   {key: "freeKick", label: "الضربات الحرة", icon: "🏆", group: "skill"},
   {key: "heading", label: "ضربات الرأس", icon: "🦁", group: "skill"},
   {key: "ovr", label: "التقييم العام", icon: "⭐", group: "skill"},
-  {key: "height", label: "الطول (سم)", icon: "📏", group: "skill", unit: " سم"},
-  {key: "goalsLast", label: "أهداف الدوري 2025-2026", icon: "⚽", group: "season", unit: " جول"},
-  {key: "assistsLast", label: "أسيست الدوري 2025-2026", icon: "🅰️", group: "season", unit: " أسيست"},
-  {key: "contribLast", label: "مساهمات الدوري 2025-2026", icon: "🔥", group: "season", unit: " مساهمة"},
-  {key: "minutes", label: "دقائق لعب الدوري 2025-2026", icon: "⏱️", group: "season", unit: " دقيقة"},
-  {key: "saves", label: "تصديات الدوري 2025-2026", icon: "🧤", group: "season", unit: " تصدي"},
-  {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026", icon: "🚫", group: "season"}
+  {key: "minutes", label: "دقائق لعب الدوري 2025-2026 (أرقام موثقة بس)", icon: "⏱️", group: "season", unit: " دقيقة"}
 ];
-const TEAM_ATTR_GROUPS = {skill: "💪 صفات وقدرات", season: "📊 إحصائيات الدوري 2025-2026 (دوري فقط، حاليين بس)"};
-const TEAM_SEASON_KEYS = ["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets"];
+const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)"};
+const TEAM_SEASON_KEYS = ["minutes"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -7227,61 +7221,101 @@ const TEAM_ATTR_OFFSETS = {
   cam: {speed: -1, shooting: -2, finishing: -2, passing: 4, passAcc: 3, dribbling: 4, defense: -18, tackles: -15, physical: -8, freeKick: 3, heading: -12},
   fwd: {speed: 3, shooting: 4, finishing: 5, passing: -2, passAcc: -4, dribbling: 3, defense: -28, tackles: -25, physical: -1, freeKick: 0, heading: 1}
 };
-/* أرقام دوري 2025-2026 الموثقة للنجوم (بحث 2026-12-20)؛ اللي مش هنا تقدير مقرب معلن في القواعد، والمعتزل صفر دايمًا */
+/* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
-  "Erling Haaland": {goalsLast: 27, assistsLast: 8},
-  "Mohamed Salah": {goalsLast: 7},
-  "Viktor Gyokeres": {goalsLast: 14},
-  "Ollie Watkins": {goalsLast: 16},
-  "Bruno Fernandes": {goalsLast: 9, assistsLast: 21},
-  "Rayan Cherki": {goalsLast: 4, assistsLast: 12},
-  "Jarrod Bowen": {assistsLast: 11},
-  "Dominik Szoboszlai": {assistsLast: 7},
-  "David Raya": {cleanSheets: 19},
-  "Gianluigi Donnarumma": {cleanSheets: 15},
-  "Kylian Mbappe": {goalsLast: 25, assistsLast: 5},
-  "Lamine Yamal": {goalsLast: 16, assistsLast: 11},
-  "Vinicius Junior": {goalsLast: 16, assistsLast: 5},
-  "Ferran Torres": {goalsLast: 16, assistsLast: 2},
-  "Ante Budimir": {goalsLast: 17, assistsLast: 0},
-  "Robert Lewandowski": {goalsLast: 14, assistsLast: 2},
-  "Raphinha": {goalsLast: 13, assistsLast: 3},
-  "Marcus Rashford": {assistsLast: 7},
-  "Arda Guler": {assistsLast: 9},
-  "Lautaro Martinez": {goalsLast: 17, assistsLast: 6},
-  "Marcus Thuram": {goalsLast: 13, assistsLast: 6},
-  "Rasmus Hojlund": {goalsLast: 12, assistsLast: 5},
-  "Scott McTominay": {goalsLast: 10, assistsLast: 3},
-  "Kenan Yildiz": {goalsLast: 10, assistsLast: 6},
-  "Rafael Leao": {goalsLast: 9, assistsLast: 3},
-  "Christian Pulisic": {goalsLast: 8, assistsLast: 4},
-  "Moise Kean": {goalsLast: 8, assistsLast: 1},
-  "Federico Dimarco": {goalsLast: 7, assistsLast: 16},
-  "Nicolo Barella": {goalsLast: 3, assistsLast: 8},
-  "Paulo Dybala": {goalsLast: 2, assistsLast: 6},
-  "Domenico Berardi": {goalsLast: 8, assistsLast: 4},
-  "Harry Kane": {goalsLast: 36, assistsLast: 5},
-  "Deniz Undav": {goalsLast: 19, assistsLast: 7},
-  "Serhou Guirassy": {goalsLast: 17, assistsLast: 1},
-  "Patrik Schick": {goalsLast: 16, assistsLast: 3},
-  "Luis Diaz": {goalsLast: 15, assistsLast: 14},
-  "Michael Olise": {goalsLast: 15, assistsLast: 19},
-  "Jonathan Burkardt": {goalsLast: 13},
-  "Joshua Kimmich": {assistsLast: 8},
-  "Mason Greenwood": {goalsLast: 16, assistsLast: 7},
-  "Ousmane Dembele": {goalsLast: 10, assistsLast: 7},
-  "Bradley Barcola": {goalsLast: 11, assistsLast: 1},
-  "Pierre-Emerick Aubameyang": {goalsLast: 10, assistsLast: 5},
-  "Khvicha Kvaratskhelia": {goalsLast: 8, assistsLast: 4},
-  "Vitinha": {goalsLast: 1, assistsLast: 7},
-  "Julian Quinones": {goalsLast: 33},
-  "Ivan Toney": {goalsLast: 31},
-  "Cristiano Ronaldo": {goalsLast: 28},
-  "Joao Felix": {goalsLast: 20, assistsLast: 13},
-  "Karim Benzema": {goalsLast: 8},
-  "Marcos Leonardo": {goalsLast: 13},
-  "Emam Ashour": {goalsLast: 2},
-  "Lionel Messi": {goalsLast: 29, assistsLast: 16}
+  "Erling Haaland": {goalsLast: 27, assistsLast: 8, minutes: 2958},
+  "Mohamed Salah": {goalsLast: 7, minutes: 2148},
+  "Viktor Gyokeres": {goalsLast: 14, minutes: 2254},
+  "Ollie Watkins": {goalsLast: 16, minutes: 2852},
+  "Bruno Fernandes": {goalsLast: 9, assistsLast: 21, minutes: 3066},
+  "Rayan Cherki": {goalsLast: 4, assistsLast: 12, minutes: 1794},
+  "Jarrod Bowen": {assistsLast: 11, minutes: 3405},
+  "Dominik Szoboszlai": {assistsLast: 7, minutes: 3233},
+  "David Raya": {cleanSheets: 19, minutes: 3330},
+  "Gianluigi Donnarumma": {cleanSheets: 15, minutes: 3060},
+  "Kylian Mbappe": {goalsLast: 25, assistsLast: 5, minutes: 2604},
+  "Lamine Yamal": {goalsLast: 16, assistsLast: 11, minutes: 2268},
+  "Vinicius Junior": {goalsLast: 16, assistsLast: 5, minutes: 2826},
+  "Ferran Torres": {goalsLast: 16, assistsLast: 2, minutes: 1983},
+  "Ante Budimir": {goalsLast: 17, assistsLast: 0, minutes: 2953},
+  "Robert Lewandowski": {goalsLast: 14, assistsLast: 2, minutes: 1657},
+  "Raphinha": {goalsLast: 13, assistsLast: 3, minutes: 1388},
+  "Marcus Rashford": {assistsLast: 7, minutes: 1763},
+  "Arda Guler": {assistsLast: 9, minutes: 2027},
+  "Lautaro Martinez": {goalsLast: 17, assistsLast: 6, minutes: 2159},
+  "Marcus Thuram": {goalsLast: 13, assistsLast: 6, minutes: 1900},
+  "Rasmus Hojlund": {goalsLast: 12, assistsLast: 5, minutes: 2750},
+  "Scott McTominay": {goalsLast: 10, assistsLast: 3, minutes: 2791},
+  "Kenan Yildiz": {goalsLast: 10, assistsLast: 6, minutes: 2825},
+  "Rafael Leao": {goalsLast: 9, assistsLast: 3, minutes: 1851},
+  "Christian Pulisic": {goalsLast: 8, assistsLast: 4, minutes: 1609},
+  "Moise Kean": {goalsLast: 8, assistsLast: 1, minutes: 2036},
+  "Federico Dimarco": {goalsLast: 7, assistsLast: 16, minutes: 2698},
+  "Nicolo Barella": {goalsLast: 3, assistsLast: 8, minutes: 2517},
+  "Paulo Dybala": {goalsLast: 2, assistsLast: 6, minutes: 1354},
+  "Domenico Berardi": {goalsLast: 8, assistsLast: 4, minutes: 1958},
+  "Harry Kane": {goalsLast: 36, assistsLast: 5, minutes: 2377},
+  "Deniz Undav": {goalsLast: 19, assistsLast: 7, minutes: 2241},
+  "Serhou Guirassy": {goalsLast: 17, assistsLast: 1, minutes: 2337},
+  "Patrik Schick": {goalsLast: 16, assistsLast: 3, minutes: 1988},
+  "Luis Diaz": {goalsLast: 15, assistsLast: 14, minutes: 2447},
+  "Michael Olise": {goalsLast: 15, assistsLast: 19, minutes: 2316},
+  "Jonathan Burkardt": {goalsLast: 13, minutes: 1336},
+  "Joshua Kimmich": {assistsLast: 8, minutes: 2280},
+  "Mason Greenwood": {goalsLast: 16, assistsLast: 7, minutes: 2462},
+  "Ousmane Dembele": {goalsLast: 10, assistsLast: 7, minutes: 1063},
+  "Bradley Barcola": {goalsLast: 11, assistsLast: 1, minutes: 1743},
+  "Pierre-Emerick Aubameyang": {goalsLast: 10, assistsLast: 5, minutes: 2039},
+  "Khvicha Kvaratskhelia": {goalsLast: 8, assistsLast: 4, minutes: 1479},
+  "Vitinha": {goalsLast: 1, assistsLast: 7, minutes: 2119},
+  "Julian Quinones": {goalsLast: 33, minutes: 2744},
+  "Ivan Toney": {goalsLast: 31, minutes: 2750},
+  "Cristiano Ronaldo": {goalsLast: 28, minutes: 2614},
+  "Joao Felix": {goalsLast: 20, assistsLast: 13, minutes: 2912},
+  "Karim Benzema": {goalsLast: 8, minutes: 1909},
+  "Marcos Leonardo": {goalsLast: 13, minutes: 1587},
+  "Emam Ashour": {goalsLast: 2, minutes: 963},
+  "Lionel Messi": {goalsLast: 29, assistsLast: 16, minutes: 2420},
+  "Virgil van Dijk": {minutes: 3420},
+  "William Saliba": {minutes: 2615},
+  "Gabriel Magalhaes": {minutes: 2751},
+  "Ruben Dias": {minutes: 2149},
+  "Bukayo Saka": {minutes: 2225},
+  "Cole Palmer": {minutes: 1965},
+  "Declan Rice": {minutes: 3099},
+  "Rodri": {minutes: 1513},
+  "Martin Odegaard": {minutes: 1370},
+  "Alexander Isak": {minutes: 703},
+  "Jude Bellingham": {minutes: 1917},
+  "Pedri": {minutes: 2107},
+  "Federico Valverde": {minutes: 2746},
+  "Thibaut Courtois": {minutes: 2880},
+  "Jan Oblak": {minutes: 2700},
+  "Antoine Griezmann": {minutes: 1477},
+  "Julian Alvarez": {minutes: 1902},
+  "Mike Maignan": {minutes: 3295},
+  "Alessandro Bastoni": {minutes: 2239},
+  "Jamal Musiala": {minutes: 683},
+  "Manuel Neuer": {minutes: 1859},
+  "Gregor Kobel": {minutes: 3060},
+  "Achraf Hakimi": {minutes: 1375},
+  "Marquinhos": {minutes: 1052},
+  "Lucas Chevalier": {minutes: 1530},
+  "Neymar": {minutes: 1531},
+  "Son Heung-min": {minutes: 806},
+  "Kevin De Bruyne": {minutes: 1169},
+  "Luka Modric": {minutes: 2816},
+  "Ahmed Sayed Zizo": {minutes: 1266},
+  "Mohamed Magdy Afsha": {minutes: 1579},
+  "Ibrahim Adel": {minutes: 1209},
+  "Salem Al-Dawsari": {minutes: 1889},
+  "Riyad Mahrez": {minutes: 2315},
+  "Sadio Mane": {minutes: 2136},
+  "N'Golo Kante": {minutes: 2711},
+  "Yassine Bounou": {minutes: 2340},
+  "Mohamed El Shenawy": {minutes: 1350},
+  "Omar Marmoush": {minutes: 734},
+  "Victor Osimhen": {minutes: 1718},
 };
 const TEAM_BIRTH_OVERRIDES = {
   "Lamine Yamal": 2007, "Pau Cubarsi": 2007, "Arda Guler": 2005, "Jude Bellingham": 2003,
@@ -8235,29 +8269,21 @@ function teamBuildPlayers(raw){
     });
     attrs.ovr = r[10];
     attrs.passAcc = Math.max(62, Math.min(96, Math.round(attrs.passing * 0.55 + 38)));
-    /* إحصائيات دوري 2025-2026: موثقة للنجوم في overrides، والباقي تقدير مقرب
-       بدرجات ثابتة حسب المركز والتقييم — من غير أرقام دقيقة مخترعة */
-    const tier = r[10] >= 88 ? 3 : r[10] >= 84 ? 2 : r[10] >= 80 ? 1 : 0;
-    const est = {
-      gk: [[0,0],[0,0],[0,0],[0,1]], def: [[0,0],[1,1],[2,2],[3,3]],
-      mid: [[1,2],[3,3],[4,5],[6,6]], cam: [[3,4],[5,6],[7,8],[9,10]],
-      fwd: [[4,1],[7,3],[10,4],[13,5]]
-    }[primary] || [[2,2],[4,3],[6,5],[8,6]];
-    attrs.goalsLast = est[tier][0]; attrs.assistsLast = est[tier][1];
-    attrs.minutes = [600, 1300, 2000, 2600][tier];
-    attrs.saves = primary === "gk" ? [55, 75, 90, 105][tier] : 0;
-    attrs.cleanSheets = primary === "gk" ? [4, 7, 10, 13][tier] :
-      (primary === "def" ? [3, 5, 8, 10][tier] : [2, 3, 5, 7][tier]);
+    /* إحصائيات دوري 2025-2026: موثقة فقط من overrides. مفيش تقدير خالص:
+       اللي مالوش رقم موثق قيمته null وممنوع في جولات/شروط الموسم. */
+    attrs.goalsLast = null; attrs.assistsLast = null; attrs.minutes = null;
+    attrs.saves = null; attrs.cleanSheets = null;
     const heightKnown = TEAM_HEIGHT_OVERRIDES[r[1]] || null;
     attrs.height = heightKnown ||
       (primary === "gk" ? 188 : primary === "def" ? 184 : primary === "fwd" ? 180 : 177);
     Object.assign(attrs, TEAM_ATTR_OVERRIDES[r[1]] || {});
     Object.assign(attrs, TEAM_SEASON_OVERRIDES[r[1]] || {});
-    if(r[6]){ /* معتزل: مالوش إحصائيات موسم 2025-2026 أصلًا — صفر، وممنوع في جولات الموسم */
-      attrs.goalsLast = 0; attrs.assistsLast = 0; attrs.minutes = 0;
-      attrs.saves = 0; attrs.cleanSheets = 0;
+    if(r[6]){ /* معتزل: مالوش إحصائيات موسم 2025-2026 أصلًا */
+      attrs.goalsLast = null; attrs.assistsLast = null; attrs.minutes = null;
+      attrs.saves = null; attrs.cleanSheets = null;
     }
-    attrs.contribLast = attrs.goalsLast + attrs.assistsLast;
+    attrs.contribLast = (attrs.goalsLast != null && attrs.assistsLast != null)
+      ? attrs.goalsLast + attrs.assistsLast : null;
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
     const birthYear = birthKnown || (r[6] ? 1975 : 1997);
     const flags = {};
@@ -8402,8 +8428,8 @@ function teamCondTest(player, cond){
     case "ballon": return player.flags.ballon;
     case "oneClub": return player.flags.oneClub;
     case "journeyman": return player.clubs.length >= 3;
-    case "goals10": return !player.retired && player.attrs.goalsLast >= 10;
-    case "contrib15": return !player.retired && player.attrs.contribLast >= 15;
+    case "goals10": return !player.retired && player.attrs.goalsLast != null && player.attrs.goalsLast >= 10;
+    case "contrib15": return !player.retired && player.attrs.contribLast != null && player.attrs.contribLast >= 15;
     case "twoBigLeagues": return teamClubLeagues(player).size >= 2;
     case "threeBigLeagues": return teamClubLeagues(player).size >= 3;
     case "leaguePair": { const ls = teamClubLeagues(player); const ab = v.split("-"); return ls.has(ab[0]) && ls.has(ab[1]); }
@@ -8428,7 +8454,7 @@ function teamCondTest(player, cond){
 }
 function teamFits(player, posKey, cond, taken, attrKey){
   /* جولة إحصائيات موسم 2025-2026: الحاليين بس، المعتزل مستبعد تمامًا */
-  if(teamIsSeasonAttr(attrKey) && player.retired) return false;
+  if(teamIsSeasonAttr(attrKey) && (player.retired || player.attrs[attrKey] == null)) return false;
   return player.positions.indexOf(posKey) >= 0 &&
     teamCondTest(player, cond) && !(taken && taken.has(player.id));
 }
@@ -8544,6 +8570,8 @@ function teamValidate(player, posKey, cond, taken, attrKey){
   if(!player) return {ok: false, reason: "مش لاقيين اللاعب ده في قاعدة اللعبة — اكتب الاسم كامل أو اختار من الاقتراحات."};
   if(teamIsSeasonAttr(attrKey) && player.retired)
     return {ok: false, reason: player.ar + " معتزل، وإحصائيات 2025-2026 للحاليين بس — اختار لاعب لسه بيلعب."};
+  if(teamIsSeasonAttr(attrKey) && player.attrs[attrKey] == null)
+    return {ok: false, reason: "مالناش رقم موثق لـ" + player.ar + " في إحصائية الموسم دي، ومش بنحط أرقام تقديرية — اختار لاعب رقمه موثق."};
   if(taken && taken.has(player.id))
     return {ok: false, reason: player.ar + " اتاخد خلاص في الماتش ده، اختار غيره."};
   if(player.positions.indexOf(posKey) < 0)
@@ -8848,7 +8876,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${T.showRules ? `<div class="dr-rules" style="margin-top:12px">
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 زي الأهداف والمساهمات. الأعلى يكسب. إحصائيات الموسم للدوري فقط: أرقام النجوم موثقة، وباقي الحاليين قيم تقديرية مقربة حسب المركز والتقييم، والمعتزلين ممنوعين أصلًا في جولات إحصائيات الموسم لأن مالهمش موسم حالي. صانع الألعاب بيتحسب لاعب وسط كمان، والجناح بيتحسب صانع ومهاجم.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو دقائق لعب الدوري 2025-2026 الموثقة. الأعلى يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب بيتحسب لاعب وسط كمان، والجناح بيتحسب صانع ومهاجم.<br>
           كل واحد في دوره يكتب اسم لاعب في المركز وبيحقق الشرط، وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. لو اخترتوا نفس اللاعب في نفس الجولة بيبقى تعادل. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
@@ -8967,7 +8995,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const box = $("tmSugs");
     if(!box) return;
     if(!T.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
-    const results = teamSearch(value, 12).filter(p => !(teamIsSeasonAttr(T.attr && T.attr.key) && p.retired)).slice(0, 8);
+    const results = teamSearch(value, 12).filter(p => !(teamIsSeasonAttr(T.attr && T.attr.key) && (p.retired || p.attrs[T.attr.key] == null))).slice(0, 8);
     box.innerHTML = results.map(p =>
       `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
         <small>${TEAM_POS_LABEL[p.primary]}</small>
@@ -9912,7 +9940,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         const box = $("tmOnSugs");
         if(!box) return;
         if(!view.suggestions || teamNorm(value).length < 2){ box.innerHTML = ""; return; }
-        box.innerHTML = teamSearch(value, 12).filter(p => !(teamIsSeasonAttr(view.attr && view.attr.key) && p.retired)).slice(0, 8).map(p =>
+        box.innerHTML = teamSearch(value, 12).filter(p => !(teamIsSeasonAttr(view.attr && view.attr.key) && (p.retired || p.attrs[view.attr.key] == null))).slice(0, 8).map(p =>
           `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
             <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
         box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
