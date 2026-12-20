@@ -193,6 +193,10 @@ td.pts{font-weight:900;color:var(--gold)}
 .modal-sub{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:14px}
 .modal h4{font-size:1.05rem;font-weight:900;color:var(--green2);margin:20px 0 10px}
 .timeline{display:flex;flex-direction:column}
+.goal-link{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:3px 10px;border-radius:999px;background:#e50914;color:#fff!important;font-size:.8rem;font-weight:800;text-decoration:none;white-space:nowrap}
+.goal-link:active{transform:scale(.97)}
+.goal-note{font-size:.78rem;color:var(--muted);padding:8px 4px}
+.goal-full{background:#e50914!important;color:#fff!important;text-decoration:none;font-weight:800}
 .ev{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px dashed var(--border);font-size:.93rem}
 .ev:last-child{border-bottom:0}
 .ev .min{flex:0 0 52px;text-align:center;font-weight:900;color:var(--gold);direction:ltr;unicode-bidi:isolate}
@@ -1088,7 +1092,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v71</div>
+      <div class="set-note">الإصدار v72</div>
     </div>
   </aside>
 </div>
@@ -2170,7 +2174,33 @@ function eventLabel(k){
   if(t.includes("var")) return ["📺","فار"];
   return null; // أحداث مش مهمة (تأخير/إصابة…) ما تظهرش
 }
-function eventsHTML(summary){
+const GOAL_X = {
+  "eng.1":["beINSPORTS","beIN SPORTS"],"esp.1":["beINSPORTS","beIN SPORTS"],
+  "fra.1":["beINSPORTS","beIN SPORTS"],"uefa.champions":["beINSPORTS","beIN SPORTS"],
+  "uefa.europa":["beINSPORTS","beIN SPORTS"],"uefa.europa.conf":["beINSPORTS","beIN SPORTS"],
+  "caf.champions":["beINSPORTS","beIN SPORTS"],"caf.confederation":["beINSPORTS","beIN SPORTS"],
+  "caf.nations":["beINSPORTS","beIN SPORTS"],"fifa.worldq.caf":["beINSPORTS","beIN SPORTS"],
+  "eng.fa":["beINSPORTS","beIN SPORTS"],"eng.league_cup":["beINSPORTS","beIN SPORTS"],
+  "esp.copa_del_rey":["beINSPORTS","beIN SPORTS"],"fra.coupe_de_france":["beINSPORTS","beIN SPORTS"],
+  "ita.1":["ADSportsTV","أبوظبي الرياضية"],"ita.coppa_italia":["ADSportsTV","أبوظبي الرياضية"],
+  "ger.1":["mbcaction","MBC Action"],"ger.dfb_pokal":["mbcaction","MBC Action"],
+  "egy.1":["ONTimeSports","ON Sport"],"ksa.1":["thmanyahsports","رياضة ثمانية"]
+};
+function goalLinkHTML(league, event, k, scorer){
+  const info = league && GOAL_X[league.slug];
+  if(!info || !k.scoringPlay) return "";
+  const [handle, channel] = info;
+  const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
+  const teams = cs.map(c => (c.team||{}).displayName).filter(Boolean);
+  const teamsAr = cs.map(c => TEAM_AR[(c.team||{}).displayName] || (c.team||{}).displayName).filter(Boolean);
+  const min = ((k.clock||{}).displayValue || "").replace(/[^0-9+]/g,"");
+  const scorerLast = String(scorer||"").trim().split(/\s+/).pop() || "";
+  const q = `from:${handle} filter:videos (${[scorer, scorerLast, ...teams, ...teamsAr].filter(Boolean).map(x=>`"${x}"`).join(" OR ")})` + (min ? ` ${min}` : "");
+  const url = "https://x.com/search?q=" + encodeURIComponent(q) + "&f=live";
+  return `<a class="goal-link" href="${esc(url)}" target="_blank" rel="noopener" title="بحث عن بوست الهدف في حساب ${esc(channel)} الرسمي على X">▶️ شاهد الهدف</a>`;
+}
+function eventsHTML(summary, league, event){
+  let hasGoalLink = false;
   const rows = (summary.keyEvents||[]).map(k => {
     const lab = eventLabel(k);
     if(!lab) return "";
@@ -2185,11 +2215,16 @@ function eventsHTML(summary){
       who = `<bdi>${esc(people[0])}</bdi>` +
         (k.scoringPlay && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
     const min = (k.clock||{}).displayValue || "";
+    const gl = goalLinkHTML(league, event, k, people[0]);
+    if(gl) hasGoalLink = true;
     return `<div class="ev"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
-      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}</span></div>`;
+      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}${gl}</span></div>`;
   }).filter(Boolean);
-  return rows.length ? `<div class="timeline">${rows.join("")}</div>`
-    : `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
+  if(!rows.length) return `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
+  const info = league && GOAL_X[league.slug];
+  const note = hasGoalLink && info
+    ? `<div class="goal-note">▶️ زرار «شاهد الهدف» بيفتح بحث في حساب ${esc(info[1])} الرسمي على X عن بوست الهدف ده بالذات (اللاعب والدقيقة والماتش). ظهور البوست الدقيق بيعتمد على نشر القناة له.</div>` : "";
+  return `<div class="timeline">${rows.join("")}</div>${note}`;
 }
 /* ترتيب اللاعبين على الملعب: عمق المركز من الدفاع للهجوم + الجهة يمين/شمال */
 function posDepth(p){
@@ -2421,6 +2456,15 @@ function matchLeadersHTML(summary){
   }).join("");
   return cols ? `<h4>⭐ أبرز لاعيبة الفريقين في البطولة</h4><div class="mc-grid">${cols}</div>` : "";
 }
+
+function fullGoalsBtnHTML(league,event,state){
+  const info=league&&GOAL_X[league.slug]; if(!info||state!=="post")return "";
+  const cs=(((event||{}).competitions||[])[0]||{}).competitors||[];
+  const teams=cs.map(c=>(c.team||{}).displayName).filter(Boolean);
+  const teamsAr=cs.map(c=>TEAM_AR[(c.team||{}).displayName]||(c.team||{}).displayName).filter(Boolean);
+  const q=`from:${info[0]} filter:videos (${[...teams,...teamsAr].map(x=>`"${x}"`).join(" OR ")}) (أهداف OR ملخص OR highlights)`;
+  return `<a class="mc-btn goal-full" href="https://x.com/search?q=${encodeURIComponent(q)}&f=live" target="_blank" rel="noopener" title="بحث رسمي في حساب ${esc(info[1])} على X">▶️ شاهد الأهداف كاملة</a>`;
+}
 function matchOverviewHTML(league, event, summary){
   const comp = (event.competitions || [])[0] || {};
   const cs = comp.competitors || [];
@@ -2452,7 +2496,7 @@ function matchOverviewHTML(league, event, summary){
     </div>
     <div class="mc-actions">${followBtnHTML(league.slug, event.id)}
       <button type="button" class="mc-btn" data-match-share>🔗 شارك الماتش</button>
-      ${state === "pre" ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}
+      ${state === "pre" ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}${fullGoalsBtnHTML(league,event,state)}
     </div>
     ${summary ? lastFiveHTML(summary) + headToHeadHTML(summary) + matchLeadersHTML(summary) : ""}`;
 }
@@ -2568,7 +2612,7 @@ async function openMatchDetails(leagueSlug, eventId, silent){
     const hasLineups = rosters.some(r => (r.roster || []).length);
     $("modalBody").innerHTML = headHTML(event) + matchTabsHTML(
       matchOverviewHTML(league, event, summary),
-      (summary.keyEvents || []).length ? eventsHTML(summary)
+      (summary.keyEvents || []).length ? eventsHTML(summary, league, event)
         : `<div class="state">${event.status?.type?.state === "pre" ? "الماتش لسه ما بدأش، الأحداث هتظهر هنا أول ما يبدأ." : "لسه مفيش أحداث في الماتش ده."}</div>`,
       hasLineups ? lineupsHTML(rosters, summary, eventId)
         : `<div class="state">التشكيلات لسه ما اتعلنتش.</div>`,
