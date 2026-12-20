@@ -793,15 +793,35 @@ tr[data-team-open]{cursor:pointer} tr[data-team-open]:hover{background:rgba(0,20
 .chat-send button{background:var(--green);color:#04150a;border:0;border-radius:12px;padding:0 18px;font-family:inherit;font-weight:900;cursor:pointer}
 .chat-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chat-people span{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:800}
-/* حسابات Grinta بالاسم + صحاب */
-.acct-card{background:linear-gradient(135deg,rgba(0,200,83,.16),rgba(255,193,7,.10));border:1px solid rgba(0,200,83,.4);border-radius:18px;padding:16px;margin-bottom:14px}
+/* حسابات Grinta: يوزر وباسورد + صحاب */
+.acct-card{background:linear-gradient(150deg,rgba(0,200,83,.18),rgba(255,193,7,.08) 55%,rgba(255,255,255,.03));border:1px solid rgba(0,200,83,.38);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.acct-hero{text-align:center;padding:4px 2px 12px}
+.acct-hero .big{font-size:2.1rem;line-height:1}
+.acct-hero h3{margin:8px 0 4px;font-size:1.3rem}
+.acct-tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:14px;padding:5px;margin:12px 0 4px}
+.acct-tabs button{flex:1;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:900;font-size:.98rem;border-radius:10px;padding:10px 4px;cursor:pointer}
+.acct-tabs button.active{background:var(--green);color:#04150a}
+.acct-label{display:block;font-weight:900;font-size:.88rem;margin:13px 2px 6px;color:var(--text)}
+.acct-field{position:relative}
+.acct-field input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.28);border:1.5px solid var(--border);border-radius:14px;padding:13px 14px;color:var(--text);font-family:inherit;font-size:1rem;outline:none;transition:border-color .15s}
+.acct-field input:focus{border-color:var(--green)}
+.acct-field input.ltr{direction:ltr;text-align:left}
+.acct-field .eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:1.05rem;cursor:pointer;padding:6px}
+.acct-help{color:var(--muted);font-size:.8rem;font-weight:700;line-height:1.7;margin-top:6px}
+.acct-err{background:rgba(230,57,70,.14);border:1px solid rgba(230,57,70,.5);color:#ffb3b8;border-radius:12px;padding:10px 12px;font-weight:800;font-size:.88rem;line-height:1.7;margin-top:12px}
+.acct-ok{background:rgba(0,200,83,.13);border:1px solid rgba(0,200,83,.45);color:var(--green2);border-radius:12px;padding:10px 12px;font-weight:800;font-size:.88rem;line-height:1.7;margin-top:12px}
+.acct-main{width:100%;margin-top:16px;background:var(--green);color:#04150a;border:0;border-radius:14px;padding:14px;font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
+.acct-main:disabled{opacity:.55;cursor:wait}
+.acct-sec-title{font-size:1.02rem;font-weight:900;margin:20px 2px 4px}
+.acct-fava{width:42px;height:42px;flex:0 0 auto;border-radius:50%;background:linear-gradient(140deg,var(--green),#009688);color:#04150a;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900}
 .acct-me{display:flex;align-items:center;gap:12px}
-.acct-ava{width:54px;height:54px;flex:0 0 auto;border-radius:50%;background:var(--green);color:#04150a;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900}
+.acct-ava{width:56px;height:56px;flex:0 0 auto;border-radius:50%;background:linear-gradient(140deg,var(--green),#009688);color:#04150a;display:flex;align-items:center;justify-content:center;font-size:1.55rem;font-weight:900;box-shadow:0 8px 20px rgba(0,200,83,.35)}
 .acct-name{font-size:1.2rem;font-weight:900}
 .acct-id{direction:ltr;text-align:start;font-weight:900;letter-spacing:2px;color:var(--gold);font-size:1.05rem}
 .acct-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#78909c;margin-inline-end:5px}
 .acct-dot.on{background:#00e676;box-shadow:0 0 8px #00e676}
-.acct-row{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:11px 12px;margin-top:8px;color:var(--text);font-family:inherit;cursor:pointer}
+.acct-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;text-align:start;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:11px 12px;margin-top:8px;color:var(--text);font-family:inherit;cursor:pointer;transition:border-color .15s}
+button.acct-row:hover{border-color:rgba(0,200,83,.55)}
 .acct-row .grow{flex:1;min-width:0}
 .acct-row .sub{color:var(--muted);font-size:.78rem;font-weight:700}
 .acct-badge{background:var(--red);color:#fff;border-radius:999px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;padding:0 6px}
@@ -814,6 +834,9 @@ body.light{--navy:#eef4fa;--navy2:#ffffff;--card:#ffffff;--card2:#e3edf7;--text:
 body.light header{background:rgba(238,244,250,.94)}
 body.light .drawer-panel{background:linear-gradient(180deg,#ffffff,#eef4fa)}
 body.light .chat-send{background:#eef4fa}
+body.light .acct-field input{background:#fff}
+body.light .acct-tabs{background:rgba(11,39,69,.07)}
+body.light .acct-err{color:#b4232f}
 
 
 /* ===== Feed + bottom nav + English ===== */
@@ -1177,7 +1200,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v91</div>
+      <div class="set-note">الإصدار v94</div>
     </div>
   </aside>
 </div>
@@ -16934,14 +16957,17 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
 
 
 <script>
-/* GRINTA-ACCOUNTS: حساب بالاسم بس + ID + طلبات صداقة + شات صحاب + دعوات لعب.
-   من غير جوجل ومن غير باسورد: الحساب والصحاب والرسايل على الجهاز ده.
-   النقل نفس MQTT/WSS العام بتاع الأوض: بنتصل بالبروكرات التلاتة مع بعض
-   عشان الطلب يوصل مهما كان بروكر صاحبك، وآخر حدث من كل صاحب بيتحفظ
-   retained عند البروكر فطلب الصداقة/آخر رسالة يوصلوا لما يفتح التطبيق.
-   حدود صريحة: مفيش سيرفر حسابات، فالاسم مش محجوز، والـID هو العنوان،
-   وأي حد يعرف ID يقدر يبعت طلب، والرسايل مش مشفرة — متبعتش بيانات حساسة.
-   لو مسحت بيانات الجهاز أو غيّرت الموبايل الحساب بيروح. */
+/* GRINTA-ACCOUNTS: حساب بيوزر وباسورد + نفس الـID + طلبات صداقة + شات صحاب.
+   من غير جوجل ومن غير ما عمر يعمل حساب عند خدمة خارجية: سجل الحساب بيتحفظ
+   retained على نفس بروكرات MQTT/WSS العامة بتاعة الأوض (التلاتة مع بعض).
+   الباسورد عمره ما بيتبعت ولا بيتحفظ: بيتحول محليًا بـPBKDF2 لمفتاح،
+   والصحاب/الرسايل بيتحفظوا بره الجهاز مشفرين AES-GCM بالمفتاح ده،
+   فالدخول من أي موبايل/لاب بنفس اليوزر والباسورد بيرجع نفس الـID والصحاب.
+   حدود صريحة: البروكرات عامة من غير صلاحيات، فحد خبيث ممكن يمسح/يبدل
+   السجل أو يجرب باسوردات ضعيفة على نسخة منه — عشان كده باسورد قوي ومش
+   مستخدم في حتة تانية، ومفيش استرجاع لو نسيته. الحل الأقوى مستقبلًا سيرفر
+   حسابات حقيقي (Cloudflare/Supabase) بحساب مجاني يعمله عمر بنفسه.
+   الرسايل نفسها مش مشفرة طرف-لطرف، وأي حد يعرف الـID يقدر يبعت طلب. */
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -16963,6 +16989,9 @@ var seen=load("grintaAcctSeen",[]);
 var seenSet={}; seen.forEach(function(x){seenSet[x]=1;});
 var presence={}; /* id -> {name,at} */
 var clients=[], connected=0, view={kind:"home",friendId:""}, status="";
+var cloud=load("grintaCloud",null); /* {username,salt,verifier,key} على الجهاز بس */
+var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, showUpgrade=false, showChangePass=false;
+var restoring=false, syncTimer=null;
 function normId(raw){var c=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.indexOf("GR")===0)c=c.slice(2);
   return /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(c)?c:"";}
 function dispId(id){return "GR-"+id;}
@@ -16970,12 +16999,175 @@ function makeId(){var c="";for(var i=0;i<6;i++)c+=CHARS[Math.floor(Math.random()
 function friendById(id){for(var i=0;i<friends.length;i++)if(friends[i].id===id)return friends[i];return null;}
 function isOnline(id){var p=presence[id];return !!(p&&Date.now()-p.at<50000);}
 function persist(){save("grintaAccount",me);save("grintaFriends",friends);save("grintaFriendReqs",reqs);
-  save("grintaDm",dms);save("grintaDmUnread",unread);save("grintaAcctSeen",seen.slice(-300));}
+  save("grintaDm",dms);save("grintaDmUnread",unread);save("grintaAcctSeen",seen.slice(-300));
+  if(cloud&&me&&!restoring)scheduleSync();}
 function badge(){
   var n=reqs.inn.length;Object.keys(unread).forEach(function(k){n+=unread[k]||0;});
   var b=$("chatBadge");if(b){b.hidden=!n;b.textContent=n;}
 }
 function toast2(t,sub){try{toast(t,sub);}catch(e){}}
+/* ---------- حساب يوزر/باسورد: تشفير محلي + سجل retained ---------- */
+var ITER=210000;
+function b64(bytes){var s="";bytes.forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
+function unb64(t){var s=atob(t),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+function hex(bytes){return Array.prototype.map.call(bytes,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
+function cryptoOk(){return !!(window.crypto&&crypto.subtle&&crypto.getRandomValues);}
+async function sha256hex(text){
+  var h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return hex(new Uint8Array(h));
+}
+async function deriveMaster(username,password,saltB64){
+  var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveBits"]);
+  var bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:unb64(saltB64),iterations:ITER,hash:"SHA-256"},base,256);
+  return new Uint8Array(bits);
+}
+async function verifierOf(master,username){
+  var k=await crypto.subtle.importKey("raw",master,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  var sig=await crypto.subtle.sign("HMAC",k,new TextEncoder().encode("grinta-verify-v2:"+username));
+  return b64(new Uint8Array(sig));
+}
+async function aesKey(master){return crypto.subtle.importKey("raw",master,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
+async function vaultEncrypt(master,obj){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var data=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},await aesKey(master),
+    new TextEncoder().encode(JSON.stringify(obj)));
+  return {iv:b64(iv),data:b64(new Uint8Array(data))};
+}
+async function vaultDecrypt(master,vault){
+  var plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(vault.iv)},await aesKey(master),unb64(vault.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+function normUser(raw){var u=String(raw||"").trim().toLowerCase();return /^[a-z0-9_]{3,20}$/.test(u)?u:"";}
+async function userTopic(username){return "grinta/acct/v2/user/"+await sha256hex("grinta-user:"+username);}
+function vaultObj(){
+  var slim={};Object.keys(dms).forEach(function(k){slim[k]=(dms[k]||[]).slice(-30);});
+  return {me:{id:me.id,name:me.name,username:me.username||""},friends:friends,reqs:reqs,
+    dms:slim,unread:unread,updated:Date.now()};
+}
+async function buildRecord(){
+  var master=unb64(cloud.key);
+  return {v:2,username:cloud.username,name:me.name,id:me.id,salt:cloud.salt,
+    verifier:cloud.verifier,vault:await vaultEncrypt(master,vaultObj()),updated:Date.now()};
+}
+function scheduleSync(){
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){syncTimer=null;syncNow();},1500);
+}
+async function syncNow(){
+  if(!cloud||!me||!connected)return;
+  try{var rec=await buildRecord();publishAll(await userTopic(cloud.username),JSON.stringify(rec),true);}catch(e){}
+}
+/* نقرأ سجل اليوزر من البروكرات التلاتة: retained بيوصل أول ما نشترك */
+function fetchRegistry(username){
+  return new Promise(function(resolve){
+    userTopic(username).then(function(topic){
+      loadMqtt().then(function(lib){
+        var records=[],opened=0,finished=false,timers=[];
+        var temps=[];
+        function finish(){if(finished)return;finished=true;
+          timers.forEach(clearTimeout);
+          temps.forEach(function(c){try{c.end(true);}catch(e){}});
+          resolve({records:records,opened:opened});}
+        BROKERS.forEach(function(url,idx){
+          var c;
+          try{c=lib.connect(url,{clientId:"grinta-auth-"+idx+"-"+Math.random().toString(36).slice(2,10),
+            clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
+          catch(e){return;}
+          temps.push(c);
+          c.on("connect",function(){opened++;try{c.subscribe(topic,{qos:1});}catch(e){}});
+          c.on("message",function(t,payload){
+            if(t!==topic)return;
+            try{var r=JSON.parse(payload.toString());
+              if(r&&r.v===2&&r.username===username&&r.salt&&r.verifier&&r.vault){
+                records.push(r);
+                timers.push(setTimeout(finish,900)); /* نستنى نسخ باقي البروكرات */
+              }}catch(e){}
+          });
+          c.on("error",function(){});
+        });
+        timers.push(setTimeout(finish,4500));
+      }).catch(function(){resolve({records:[],opened:0});});
+    });
+  });
+}
+function setSession(username,salt,verifier,master){
+  cloud={username:username,salt:salt,verifier:verifier,key:b64(master)};
+  save("grintaCloud",cloud);
+}
+function resetClients(){
+  clients.forEach(function(c){try{c.end(true);}catch(e){}});
+  clients=[];connected=0;
+}
+function afterAuth(name){
+  try{localStorage.setItem("grintaChatName",name);localStorage.setItem("grinta-online-name",name);}catch(e){}
+  var cn=$("chatName");if(cn)cn.value=name;
+  resetClients();connect();badge();render();scheduleSync();
+}
+async function doRegister(username,password,name){
+  var found=await fetchRegistry(username);
+  if(!found.opened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
+  if(found.records.length)throw new Error("اليوزر ده متاخد 😕 جرّب اسم تاني، أو ادخل بيه لو ده حسابك.");
+  var salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+  var master=await deriveMaster(username,password,salt);
+  var verifier=await verifierOf(master,username);
+  var keepId=me?me.id:makeId(); /* الحساب القديم بيحتفظ بنفس الـID والصحاب */
+  me={id:keepId,name:name||username,username:username,created:(me&&me.created)||Date.now()};
+  setSession(username,salt,verifier,master);
+  persist();
+  var rec=await buildRecord();
+  /* ننشر السجل حتى قبل ما اتصال الحساب يكمل */
+  var topic=await userTopic(username);
+  await new Promise(function(resolve){
+    loadMqtt().then(function(lib){
+      var done=0;
+      BROKERS.forEach(function(url,idx){
+        var c;
+        try{c=lib.connect(url,{clientId:"grinta-reg-"+idx+"-"+Math.random().toString(36).slice(2,10),
+          clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
+        catch(e){if(++done>=BROKERS.length)resolve();return;}
+        c.on("connect",function(){
+          try{c.publish(topic,JSON.stringify(rec),{qos:1,retain:true},function(){
+            try{c.end(true);}catch(e){} if(++done>=BROKERS.length)resolve();});}
+          catch(e){if(++done>=BROKERS.length)resolve();}
+        });
+        c.on("error",function(){try{c.end(true);}catch(e){} if(++done>=BROKERS.length)resolve();});
+      });
+      setTimeout(resolve,6000);
+    }).catch(resolve);
+  });
+  afterAuth(me.name);
+}
+async function doLogin(username,password){
+  var found=await fetchRegistry(username);
+  if(!found.opened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
+  if(!found.records.length)throw new Error("مفيش حساب باليوزر ده — اتأكد من الاسم أو اعمل حساب جديد.");
+  found.records.sort(function(a,b){return (b.updated||0)-(a.updated||0);});
+  for(var i=0;i<found.records.length;i++){
+    var rec=found.records[i];
+    var master=await deriveMaster(username,password,rec.salt);
+    if(await verifierOf(master,username)!==rec.verifier)continue;
+    var vault;
+    try{vault=await vaultDecrypt(master,rec.vault);}catch(e){continue;}
+    restoring=true;
+    me={id:(vault.me&&vault.me.id)||rec.id,name:(vault.me&&vault.me.name)||rec.name||username,
+      username:username,created:Date.now()};
+    friends=Array.isArray(vault.friends)?vault.friends:[];
+    reqs=vault.reqs&&vault.reqs.inn?{inn:vault.reqs.inn||[],out:vault.reqs.out||[]}:{inn:[],out:[]};
+    dms=vault.dms||{};unread=vault.unread||{};
+    setSession(username,rec.salt,rec.verifier,master);
+    persist();restoring=false;
+    afterAuth(me.name);
+    return;
+  }
+  throw new Error("الباسورد مش صح 🔐 اتأكد منه وحاول تاني — ومفيش استرجاع لو نسيته.");
+}
+function doLogout(){
+  resetClients();
+  me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};presence={};
+  cloud=null;try{localStorage.removeItem("grintaCloud");}catch(e){}
+  view={kind:"home",friendId:""};authMode="login";authErr="";authOk="تسجلت خروج 👋 حسابك وصحابك محفوظين، ادخل باليوزر والباسورد من أي جهاز.";
+  persist();badge();render();
+}
 /* ---------- MQTT ---------- */
 function loadMqtt(){
   if(window.mqtt&&window.mqtt.connect)return Promise.resolve(window.mqtt);
@@ -17019,7 +17211,7 @@ function connect(){
         will:{topic:presenceTopic(me.id),payload:"",qos:1,retain:true}});}catch(e){return;}
       clients.push(c);
       c.on("connect",function(){
-        connected++;status="";publishPresence();
+        connected++;status="";publishPresence();scheduleSync();
         try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
         subscribeFriends(c);render();
       });
@@ -17094,20 +17286,60 @@ function renderPresenceDots(){
 function render(){
   var box=$("acctHome");if(!box)return;
   if(!me){
-    box.innerHTML='<div class="acct-card"><h3 style="margin:0 0 6px">👤 حسابك في Grinta</h3>'+
-      '<div class="set-note">اكتب اسمك بس — من غير جوجل ومن غير باسورد — وهيبقى ليك ID ثابت على الجهاز ده، تضيف صحابك بيه وتكلمهم وتلعبوا أونلاين من جوه التطبيق.</div>'+
-      '<input class="set-input" id="acctName" maxlength="20" autocomplete="off" placeholder="اسمك…">'+
-      '<button class="set-btn primary" id="acctCreate">اعمل حسابي ✅</button>'+
-      '<div class="set-note">الحساب على الجهاز ده بس: لو مسحت بيانات التطبيق أو غيّرت الموبايل هيروح، والاسم مش محجوز لحد.</div></div>';
-    $("acctCreate").onclick=function(){
-      var name=($("acctName").value||"").trim().slice(0,20);
-      if(!name){$("acctName").focus();return;}
-      me={id:makeId(),name:name,created:Date.now()};persist();
-      try{localStorage.setItem("grintaChatName",name);localStorage.setItem("grinta-online-name",name);}catch(e){}
-      var cn=$("chatName");if(cn)cn.value=name;
-      connect();render();
-      toast2("🎉 حسابك جاهز يا "+name,"الـID بتاعك "+dispId(me.id));
+    var reg=authMode==="register";
+    box.innerHTML='<div class="acct-card"><div class="acct-hero"><div class="big">👤</div>'+
+      '<h3>حسابك في Grinta</h3>'+
+      '<div class="acct-help">يوزر وباسورد بس — من غير جوجل — وتدخل بيهم من أي موبايل أو لاب، وتلاقي نفس الـID وصحابك وشاتك.</div></div>'+
+      '<div class="acct-tabs"><button id="authTabLogin" class="'+(reg?"":"active")+'">دخول</button>'+
+      '<button id="authTabRegister" class="'+(reg?"active":"")+'">حساب جديد</button></div>'+
+      (reg?'<label class="acct-label" for="authName">اسمك اللي هيظهر لصحابك</label>'+
+        '<div class="acct-field"><input id="authName" maxlength="20" autocomplete="name" placeholder="مثال: عمر"></div>':"")+
+      '<label class="acct-label" for="authUser">اليوزر (بالإنجليزي)</label>'+
+      '<div class="acct-field"><input id="authUser" class="ltr" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="omar_10"></div>'+
+      '<div class="acct-help">3 لـ20 حرف إنجليزي صغير أو رقم أو _</div>'+
+      '<label class="acct-label" for="authPass">الباسورد</label>'+
+      '<div class="acct-field"><input id="authPass" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="••••••••">'+
+      '<button class="eye" id="authEye" aria-label="اظهر الباسورد">'+(showPass?"🙈":"👁️")+'</button></div>'+
+      (reg?'<label class="acct-label" for="authPass2">اكتب الباسورد تاني</label>'+
+        '<div class="acct-field"><input id="authPass2" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
+        '<div class="acct-help">اختار باسورد قوي ومش مستخدمه في أي حتة تانية — الباسورد مش بيتحفظ عندنا، ومفيش استرجاع لو نسيته.</div>':"")+
+      (authErr?'<div class="acct-err">'+esc(authErr)+'</div>':"")+
+      (authOk?'<div class="acct-ok">'+esc(authOk)+'</div>':"")+
+      '<button class="acct-main" id="authGo" '+(authBusy?"disabled":"")+'>'+
+        (authBusy?"ثواني… ⏳":reg?"اعمل حسابي ✅":"ادخل 🚀")+'</button>'+
+      '<div class="acct-help" style="text-align:center;margin-top:10px">بياناتك بتتشفر بباسوردك قبل ما تتحفظ بره الجهاز 🔐</div></div>';
+    $("authTabLogin").onclick=function(){authMode="login";authErr="";render();};
+    $("authTabRegister").onclick=function(){authMode="register";authErr="";render();};
+    $("authEye").onclick=function(){
+      var u=$("authUser").value,pw=$("authPass").value;
+      var nm=$("authName")?$("authName").value:"",pw2=$("authPass2")?$("authPass2").value:"";
+      showPass=!showPass;render();
+      $("authUser").value=u;$("authPass").value=pw;
+      if($("authName"))$("authName").value=nm;
+      if($("authPass2"))$("authPass2").value=pw2;
     };
+    function submit(){
+      if(authBusy)return;
+      var username=normUser($("authUser").value),password=$("authPass").value||"";
+      authErr="";authOk="";
+      if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome أو حدّث التطبيق.";render();return;}
+      if(!username){authErr="اليوزر لازم 3 لـ20 حرف إنجليزي صغير أو رقم أو _ (مثال: omar_10)";render();return;}
+      if(password.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل، والأحسن أطول من كده.";render();return;}
+      var name="";
+      if(reg){
+        if(password!==($("authPass2").value||"")){authErr="الباسوردين مش زي بعض — اكتبهم زي بعض بالظبط.";render();return;}
+        name=($("authName").value||"").trim().slice(0,20)||username;
+      }
+      authBusy=true;render();
+      (reg?doRegister(username,password,name):doLogin(username,password))
+        .then(function(){authBusy=false;authErr="";
+          toast2(reg?"🎉 حسابك جاهز يا "+me.name:"👋 أهلًا بيك يا "+me.name,"الـID بتاعك "+dispId(me.id));render();})
+        .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";render();});
+    }
+    $("authGo").onclick=submit;
+    box.querySelectorAll("input").forEach(function(inp){
+      inp.addEventListener("keydown",function(e){if(e.key==="Enter")submit();});
+    });
     return;
   }
   if(view.kind==="dm"){renderDm(box);return;}
@@ -17117,34 +17349,57 @@ function render(){
     '<div class="set-note"><span class="acct-dot'+(connected?" on":"")+'"></span>'+(connected?"متصل — صحابك يقدروا يوصلوا لك":"بنوصّل…")+'</div></div></div>'+
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="acct-mini" id="acctCopyId" style="flex:1">📋 انسخ الـID</button>'+
     '<button class="acct-mini alt" id="acctShareId" style="flex:1">📤 ابعت الـID لصاحبك</button></div>'+
+    (me.username?'<div class="acct-help" style="direction:ltr;text-align:start">@'+esc(me.username)+' — تدخل بيه من أي جهاز</div>':"")+
     '<div style="display:flex;gap:8px;margin-top:8px"><input class="set-input" id="acctEditName" maxlength="20" value="'+esc(me.name)+'" style="margin-top:0;flex:1">'+
     '<button class="acct-mini alt" id="acctSaveName">غيّر الاسم</button></div>'+
+    (me.username&&cloud
+      ?'<div style="display:flex;gap:8px;margin-top:8px"><button class="acct-mini alt" id="acctChangePassBtn" style="flex:1">🔐 غيّر الباسورد</button>'+
+       '<button class="acct-mini alt" id="acctLogout" style="flex:1">تسجيل خروج</button></div>'+
+       (showChangePass
+         ?'<label class="acct-label" for="acctNewPass">الباسورد الجديد</label>'+
+          '<div class="acct-field"><input id="acctNewPass" class="ltr" type="password" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
+          '<button class="acct-main" id="acctChangePassGo" '+(authBusy?"disabled":"")+'>'+(authBusy?"ثواني… ⏳":"احفظ الباسورد الجديد")+'</button>'
+         :"")
+      :'<div class="acct-ok">حسابك ده على الجهاز ده بس. فعّل يوزر وباسورد عشان تدخل بيه من أي جهاز — وهتحتفظ بنفس الـID وصحابك.</div>'+
+       '<button class="acct-main" id="acctUpgradeBtn">فعّل الدخول من أي جهاز 🚀</button>'+
+       (showUpgrade
+         ?'<label class="acct-label" for="upUser">اليوزر (بالإنجليزي)</label>'+
+          '<div class="acct-field"><input id="upUser" class="ltr" maxlength="20" autocomplete="username" autocapitalize="none" placeholder="omar_10"></div>'+
+          '<label class="acct-label" for="upPass">الباسورد</label>'+
+          '<div class="acct-field"><input id="upPass" class="ltr" type="password" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
+          '<label class="acct-label" for="upPass2">اكتب الباسورد تاني</label>'+
+          '<div class="acct-field"><input id="upPass2" class="ltr" type="password" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
+          '<div class="acct-help">باسورد قوي ومش مستخدمه في حتة تانية، ومفيش استرجاع لو نسيته.</div>'
+         :"")+
+       (showUpgrade?'<button class="acct-main" id="acctUpgradeGo" '+(authBusy?"disabled":"")+'>'+(authBusy?"ثواني… ⏳":"فعّل حسابي ✅")+'</button>':""))+
+    (authErr?'<div class="acct-err">'+esc(authErr)+'</div>':"")+
     (status?'<div class="set-note" style="color:#ff8a8f">'+esc(status)+'</div>':"")+'</div>';
-  html+='<div class="set-sec"><h4>➕ ضيف صاحب بالـID</h4>'+
+  html+='<div class="acct-sec-title">➕ ضيف صاحب بالـID</div><div class="set-sec" style="margin-top:4px">'+
     '<div style="display:flex;gap:8px"><input class="set-input" id="acctAddId" maxlength="9" autocomplete="off" placeholder="GR-XXXXXX" style="margin-top:0;flex:1;direction:ltr;text-align:center;letter-spacing:2px;font-weight:900">'+
     '<button class="acct-mini" id="acctAddBtn">ابعت طلب</button></div>'+
     '<div class="set-note">صاحبك يبعتلك الـID بتاعه من هنا، وانت تبعتله طلب — لما يقبل هتقدروا تتكلموا وتلعبوا من جوه التطبيق.</div></div>';
   if(reqs.inn.length){
-    html+='<div class="set-sec"><h4>👋 طلبات صداقة ('+reqs.inn.length+')</h4>'+reqs.inn.map(function(r){
+    html+='<div class="acct-sec-title">👋 طلبات صداقة ('+reqs.inn.length+')</div><div class="set-sec" style="margin-top:4px">'+reqs.inn.map(function(r){
       return '<div class="acct-row"><div class="grow"><b>'+esc(r.name)+'</b><div class="sub acct-id" style="font-size:.8rem">'+dispId(r.id)+'</div></div>'+
       '<button class="acct-mini" data-accept="'+r.id+'">اقبل ✅</button>'+
       '<button class="acct-mini alt" data-reject="'+r.id+'">رفض</button></div>';
     }).join("")+'</div>';
   }
   if(reqs.out.length){
-    html+='<div class="set-sec"><h4>⏳ طلبات بعتها</h4>'+reqs.out.map(function(r){
+    html+='<div class="acct-sec-title">⏳ طلبات بعتها</div><div class="set-sec" style="margin-top:4px">'+reqs.out.map(function(r){
       return '<div class="acct-row"><div class="grow"><b>'+esc(r.name||dispId(r.id))+'</b><div class="sub">مستني يقبل…</div></div></div>';
     }).join("")+'</div>';
   }
-  html+='<div class="set-sec"><h4>👥 صحابي ('+friends.length+')</h4>';
+  html+='<div class="acct-sec-title">👥 صحابي ('+friends.length+')</div><div class="set-sec" style="margin-top:4px">';
   if(!friends.length)html+='<div class="set-note">لسه مفيش صحاب — ابعت الـID بتاعك لصاحبك أو ضيفه بالـID بتاعه فوق 👆</div>';
   html+=friends.map(function(f){
     var last=(dms[f.id]||[]).slice(-1)[0];
-    return '<button class="acct-row" data-open-dm="'+f.id+'"><span class="acct-dot'+(isOnline(f.id)?" on":"")+'" data-presence="'+f.id+'"></span>'+
+    return '<button class="acct-row" data-open-dm="'+f.id+'"><span class="acct-fava">'+esc(f.name.slice(0,1)||"؟")+'</span>'+
+      '<span class="acct-dot'+(isOnline(f.id)?" on":"")+'" data-presence="'+f.id+'"></span>'+
       '<span class="grow"><b>'+esc(f.name)+'</b><div class="sub">'+(last?esc(last.text.slice(0,40)):'<span data-presence-txt="'+f.id+'">'+(isOnline(f.id)?"متصل دلوقتي 🟢":"مش متصل دلوقتي")+'</span>')+'</div></span>'+
       (unread[f.id]?'<span class="acct-badge">'+unread[f.id]+'</span>':"")+'<span>💬</span></button>';
   }).join("")+'</div>';
-  html+='<div class="set-note">الشات كاجوال ومش مشفر، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة. الرسايل بتتخزن على جهازك بس، وآخر رسالة/طلب بيوصلوا لما صاحبك يفتح التطبيق.</div>';
+  html+='</div><div class="set-note">الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية. آخر رسالة/طلب بيوصلوا لما صاحبك يفتح التطبيق.</div>';
   box.innerHTML=html;
   $("acctCopyId").onclick=function(){
     if(navigator.clipboard)navigator.clipboard.writeText(dispId(me.id)).then(function(){toast2("📋 الـID اتنسخ",dispId(me.id));});
@@ -17160,6 +17415,37 @@ function render(){
     me.name=n;persist();publishPresence();
     try{localStorage.setItem("grintaChatName",n);localStorage.setItem("grinta-online-name",n);}catch(e){}
     render();toast2("✅ الاسم اتغير",n);
+  };
+  if($("acctLogout"))$("acctLogout").onclick=function(){
+    if(confirm("تسجل خروج؟ حسابك وصحابك محفوظين، وهتدخل باليوزر والباسورد من أي جهاز."))doLogout();
+  };
+  if($("acctChangePassBtn"))$("acctChangePassBtn").onclick=function(){showChangePass=!showChangePass;authErr="";render();};
+  if($("acctChangePassGo"))$("acctChangePassGo").onclick=function(){
+    var pw=$("acctNewPass").value||"";
+    if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";render();return;}
+    authBusy=true;authErr="";render();
+    (async function(){
+      var salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+      var master=await deriveMaster(cloud.username,pw,salt);
+      setSession(cloud.username,salt,await verifierOf(master,cloud.username),master);
+      await syncNow();
+    })().then(function(){authBusy=false;showChangePass=false;render();
+      toast2("🔐 الباسورد اتغير","ادخل بيه من أي جهاز من دلوقتي");})
+      .catch(function(){authBusy=false;authErr="حصلت مشكلة — حاول تاني.";render();});
+  };
+  if($("acctUpgradeBtn"))$("acctUpgradeBtn").onclick=function(){showUpgrade=!showUpgrade;authErr="";render();};
+  if($("acctUpgradeGo"))$("acctUpgradeGo").onclick=function(){
+    var username=normUser($("upUser").value),pw=$("upPass").value||"";
+    authErr="";
+    if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome.";render();return;}
+    if(!username){authErr="اليوزر لازم 3 لـ20 حرف إنجليزي صغير أو رقم أو _";render();return;}
+    if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";render();return;}
+    if(pw!==($("upPass2").value||"")){authErr="الباسوردين مش زي بعض.";render();return;}
+    authBusy=true;render();
+    doRegister(username,pw,me.name)
+      .then(function(){authBusy=false;showUpgrade=false;render();
+        toast2("🎉 حسابك بقى يشتغل من أي جهاز","نفس الـID "+dispId(me.id));})
+      .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";render();});
   };
   $("acctAddBtn").onclick=function(){
     var id=normId($("acctAddId").value);
@@ -17251,7 +17537,9 @@ if(me){
 }
 badge();render();
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
-  _test:{normId:normId,makeId:makeId,dispId:dispId}};
+  _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,
+    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,
+    setMqttLib:function(lib){window.mqtt=lib;}}};
 })();
 </script>
 
