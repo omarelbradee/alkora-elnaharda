@@ -753,6 +753,9 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
 .news-q{margin-top:8px;background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.35);padding:8px 10px;border-radius:10px;font-weight:700;line-height:1.6}
 .news-explain{opacity:.94;line-height:1.75}
 .news-keypoints{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;margin:12px 0;line-height:1.8}
+/* strict bottom-nav isolation: hidden views must never leak (display:flex etc.) */
+[data-view][hidden],footer[data-view][hidden]{display:none!important}
+.bottom-nav button[aria-selected="true"]{background:var(--green);color:#04150a}
 </style>
 </head>
 <body>
@@ -767,7 +770,7 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
 </header>
 
 <main>
-  <section class="games-zone" id="games" data-view="home games">
+  <section class="games-zone" id="games" data-view="games">
     <h2>🎮 Games Zone | منطقة الألعاب</h2>
     <div class="games-grid">
       <div class="game-card quiz" id="quiz">
@@ -853,13 +856,13 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
 
   <div class="hero" data-view="home">
     <h1>كل الكورة الأوروبية <em>في مكان واحد</em> 🔥</h1>
-    <p>الدوري المصري والسعودي والدوريات الكبرى ودوري أبطال أوروبا والدوري الأوروبي وأمم أفريقيا وتصفيات كأس العالم — مركز ماتش وصفحة لكل فريق ونتائج لايف بتوقيت القاهرة، والعب درافت الأساطير وانتش واجري أونلاين ضد صحابك.</p>
+    <p>الدوري المصري والسعودي والدوريات الكبرى ودوري أبطال أوروبا والدوري الأوروبي وأمم أفريقيا وتصفيات كأس العالم — مركز ماتش وصفحة لكل فريق ونتائج لايف وترتيب وهدافين بتوقيت القاهرة.</p>
     <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
     <button class="install-btn" id="installBtn" hidden>📱 ثبّت «Grinta» كتطبيق على موبايلك</button>
     <button class="goal-alert-btn" id="goalAlertBtn" aria-pressed="false">🔔 تنبيهات الأهداف</button>
     <div class="goal-alert-note">تنبيه فوري لأهداف الفرق الكبيرة والمفضلة، وتابع أي ماتش بعينه من زرار الجرس — التنبيهات شغالة والتطبيق مفتوح.</div>
   </div>
-<section class="feed-sec" id="feed" data-view="home feed">
+<section class="feed-sec" id="feed" data-view="feed">
     <div class="feed-head">
       <h2>📰 Feed | آخر الأخبار</h2>
       <span class="feed-updated" id="newsUpdated"></span>
@@ -1035,16 +1038,6 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
       <div class="set-note" id="setNotifNote">التنبيهات شغالة والتطبيق مفتوح أو في الخلفية القريبة.</div>
     </div>
 
-    <div class="set-sec">
-      <h4>🎮 الألعاب</h4>
-      <div class="games-short">
-        <button data-set-game="draftBtn">⚽ درافت الأساطير</button>
-        <button data-set-game="teamBtn">🏃 انتش واجري</button>
-        <button data-set-game="gameBtn">🎮 تحدي الأصدقاء</button>
-        <button data-set-game="movieBtn">🎥 أفلام وممثلين</button>
-        <button data-set-game="generalBtn">🧠 أسئلة عامة</button>
-      </div>
-    </div>
 
     <div class="set-sec">
       <h4>🌐 العرض</h4>
@@ -1072,7 +1065,7 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v63</div>
+      <div class="set-note">الإصدار v65</div>
     </div>
   </aside>
 </div>
@@ -1120,7 +1113,7 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
   </div>
 </nav>
 <div id="goalToasts" aria-live="polite"></div>
-<footer>
+<footer data-view="home">
   <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61597473552631" target="_blank" rel="noopener">👍 تابعنا على فيسبوك</a>
   <div>النتائج اللايف بتتحدث كل 5 ثواني • المواعيد بتوقيت القاهرة</div>
   <div class="powered" style="margin-top:8px">Powered by Omar Elbradee</div>
@@ -2894,7 +2887,7 @@ function renderNews(){
       <div class="news-meta">🕐 ${esc(timeAgo(x.a.published))}${newsClock(x.a.published) ? " • " + esc(newsClock(x.a.published)) + " بتوقيت القاهرة" : ""}</div>
       <div class="news-hint">👆 اضغط لقراءة الخبر كامل</div></div>
     </article>`;
-  const preview = document.body.dataset.tab !== "feed";
+  const preview = false; /* Feed tab only: always full news, no home preview */
   const filtersEl = $("newsFilters"); if(filtersEl) filtersEl.style.display = preview ? "none" : "";
   const refreshEl = $("newsRefresh"); if(refreshEl) refreshEl.style.display = preview ? "none" : "";
   if(preview){
@@ -15086,9 +15079,6 @@ $id("setClearFollow").onclick=function(){
   }catch(e){}
   renderSettings(); toast("🔕 اتمسحت متابعة الماتشات");
 };
-document.querySelectorAll("[data-set-game]").forEach(function(b){
-  b.onclick=function(){ closeDrawer("settingsDrawer"); var g=$id(b.dataset.setGame); if(g) setTimeout(function(){ g.click(); },60); };
-});
 $id("setTheme").onclick=function(){
   var light=!document.body.classList.contains("light");
   document.body.classList.toggle("light",light);
@@ -16672,29 +16662,71 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
   var tab="home";
   try{ tab=localStorage.getItem("grinta-tab")||"home"; }catch(e){}
   if(["home","games","feed"].indexOf(tab)<0) tab="home";
+  if(/^#(quiz|draft|entish|movies|general)$/.test(location.hash||"")) tab="games";
+  if((location.hash||"")==="#feed") tab="feed";
+  function markNav(active){
+    document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
+      var on=b.dataset.tab===active;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on?"true":"false");
+    });
+  }
+  function closeDrawers(exceptId){
+    ["chatDrawer","settingsDrawer"].forEach(function(id){
+      if(id===exceptId) return;
+      var d=document.getElementById(id);
+      if(d&&!d.hidden) d.hidden=true;
+    });
+    if(!exceptId) document.body.style.overflow="";
+  }
   function setTab(next, push){
+    if(["home","games","feed"].indexOf(next)<0) next="home";
     tab=next;
+    closeDrawers(null);
     document.body.dataset.tab=tab;
     document.querySelectorAll("[data-view]").forEach(function(el){
-      el.hidden=el.dataset.view.split(" ").indexOf(tab)<0;
+      var show=el.dataset.view.split(" ").indexOf(tab)>=0;
+      /* live section only when there are live matches, even on Home */
+      if(el.id==="liveSection"&&show){
+        var lm=document.getElementById("liveMatches");
+        show=!!(lm&&lm.children.length);
+      }
+      el.hidden=!show;
     });
-    document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
-      b.classList.toggle("active", b.dataset.tab===tab);
-    });
+    markNav(tab);
     try{ localStorage.setItem("grinta-tab",tab); }catch(e){}
     if(push){
       try{ history.pushState({grintaTab:tab},"",location.href); }catch(e){}
     }
-    if(typeof renderNews==="function" && typeof newsArticles!=="undefined" && newsArticles.length) renderNews();
+    if(tab==="feed" && typeof renderNews==="function" && typeof newsArticles!=="undefined" && newsArticles.length) renderNews();
     window.scrollTo({top:0,behavior:"smooth"});
   }
+  function openNavDrawer(t){
+    var id=t==="chat"?"chatDrawer":"settingsDrawer";
+    var drawer=document.getElementById(id);
+    /* tap again while open = close and return highlight to current tab */
+    if(drawer&&!drawer.hidden){ drawer.hidden=true; document.body.style.overflow=""; markNav(tab); return; }
+    closeDrawers(id);
+    markNav(t);
+    if(t==="chat"&&window.openGrintaChat) window.openGrintaChat();
+    else if(t==="settings"&&window.openGrintaSettings) window.openGrintaSettings();
+    else if(drawer){ drawer.hidden=false; document.body.style.overflow="hidden"; }
+    /* if opener failed for any reason, force-show so tap never feels dead */
+    if(drawer&&drawer.hidden){ drawer.hidden=false; document.body.style.overflow="hidden"; }
+  }
   document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
-    b.onclick=function(){
+    b.addEventListener("click",function(ev){
+      ev.preventDefault(); ev.stopPropagation();
       var t=b.dataset.tab;
-      if(t==="chat"){ if(window.openGrintaChat) window.openGrintaChat(); return; }
-      if(t==="settings"){ if(window.openGrintaSettings) window.openGrintaSettings(); return; }
+      if(t==="chat"||t==="settings"){ openNavDrawer(t); return; }
       setTab(t,true);
-    };
+    });
+  });
+  /* closing a drawer by X/backdrop/Escape/back restores tab highlight */
+  ["chatDrawer","settingsDrawer"].forEach(function(id){
+    var d=document.getElementById(id); if(!d) return;
+    new MutationObserver(function(){ if(d.hidden) markNav(tab); })
+      .observe(d,{attributes:true,attributeFilter:["hidden"]});
   });
   window.addEventListener("popstate", function(e){
     var overlayOpen=document.querySelector(".gq-overlay:not([hidden]),.drawer:not([hidden]),.modal-back:not([hidden])");
