@@ -35,6 +35,9 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
 <meta name="twitter:description" content="نتائج لايف بتوقيت القاهرة + لعبة درافت الأساطير وانتش واجري وتحدي الأصدقاء أونلاين.">
 <meta name="twitter:image" content="https://omarelbradee.github.io/alkora-elnaharda/grinta-logo.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://omarelbradee.github.io/alkora-elnaharda/#website","name":"Grinta","alternateName":["جرينتا","Grinta جرينتا"],"url":"https://omarelbradee.github.io/alkora-elnaharda/","inLanguage":"ar-EG","description":"Grinta جرينتا — نتائج مباريات اليوم لحظة بلحظة، أهداف وتشكيلات وترتيب الدوري المصري والسعودي والدوريات الكبرى، وألعاب كورة أونلاين: درافت الأساطير وانتش واجري وتحدي الأصدقاء."},{"@type":"WebApplication","name":"Grinta","alternateName":"جرينتا","url":"https://omarelbradee.github.io/alkora-elnaharda/","applicationCategory":"SportsApplication","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"}},{"@type":"VideoGame","name":"لعبة درافت الأساطير","url":"https://omarelbradee.github.io/alkora-elnaharda/#draft","description":"لعبة درافت الأساطير على Grinta: جاوب صح أو الأقرب للإجابة واكسب النجم، وابني فريقك من 5 لـ11 لاعب أونلاين ضد صحابك أو ضد الكمبيوتر.","genre":["Sports","Football"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Grinta","url":"https://omarelbradee.github.io/alkora-elnaharda/"}},{"@type":"VideoGame","name":"لعبة انتش واجري","url":"https://omarelbradee.github.io/alkora-elnaharda/#entish","description":"لعبة انتش واجري على Grinta: شرط بيتغير كل مركز وصفة مقارنة ثابتة، مين يعرف لاعيبة أكتر؟ العب أونلاين ضد صاحبك أو على نفس الموبايل.","genre":["Sports","Football"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Grinta","url":"https://omarelbradee.github.io/alkora-elnaharda/"}},{"@type":"VideoGame","name":"لعبة تحدي الأصدقاء","url":"https://omarelbradee.github.io/alkora-elnaharda/#quiz","description":"لعبة تحدي الأصدقاء على Grinta: 640 سؤال كورة متدرج الصعوبة بين 2 لـ4 لاعيبة، مين فيكم الملك؟","genre":["Sports","Football"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Grinta","url":"https://omarelbradee.github.io/alkora-elnaharda/"}}]}</script>
+<link rel="preconnect" href="https://site.api.espn.com" crossorigin>
+<link rel="preconnect" href="https://www.thesportsdb.com" crossorigin>
+<link rel="dns-prefetch" href="https://a.espncdn.com">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#071a2e">
@@ -174,6 +177,12 @@ td.pts{font-weight:900;color:var(--gold)}
 .news-body h3{font-size:1rem;line-height:1.6}
 .news-meta{color:var(--muted);font-size:.8rem;margin-top:8px}
 .news-desc{color:var(--muted);font-size:.9rem;line-height:1.7;margin:.4rem 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.skel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+@media(max-width:400px){.skel-grid{grid-template-columns:1fr}}
+.skel{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:16px;min-height:132px}
+.skel i{display:block;height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 75%);background-size:200% 100%;animation:skel 1.1s linear infinite}
+.skel i:nth-child(1){width:42%}.skel i:nth-child(2){width:78%;height:22px}.skel i:nth-child(3){width:58%}
+@keyframes skel{to{background-position:-200% 0}}
 .state{text-align:center;color:var(--muted);padding:36px 16px;background:var(--card);border:1px dashed var(--border);border-radius:var(--radius)}
 .spinner{width:38px;height:38px;border:4px solid var(--border);border-top-color:var(--green);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -952,7 +961,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
       <button type="button" id="nextDateBtn">اليوم اللي بعده ▶</button>
       <button type="button" class="today-btn" id="todayBtn" hidden>ارجع لانهاردة</button>
     </div>
-    <div id="matches"><div class="state"><div class="spinner"></div>بنحمّل الماتشات…</div></div>
+    <div id="matches"><div class="skel-grid" aria-label="بنحمّل الماتشات"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div></div>
   </section>
 
   <section id="standingsSection" data-view="home">
@@ -1200,7 +1209,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v94</div>
+      <div class="set-note">الإصدار v95</div>
     </div>
   </aside>
 </div>
@@ -2093,6 +2102,75 @@ function renderChips(){
 
 /* ---------- matches ---------- */
 let matchLoadSeq = 0;
+
+/* ---------- فتح فوري: آخر نتايج محفوظة على الجهاز تظهر لحظيًا،
+   والشبكة تحدّث فوقها في الخلفية (cache-first) ---------- */
+let allEventsDate = "";
+let lastSnapSaveAt = 0;
+const MATCH_SNAP_KEY = "grintaMatchesSnapV1";
+function slimEventForSnap(e){
+  const comp = (e.competitions || [])[0] || {};
+  return {
+    id:e.id, date:e.date, _round:e._round || "", _venue:e._venue || "",
+    status:e.status ? {displayClock:e.status.displayClock || "",
+      type:e.status.type ? {state:e.status.type.state || "", name:e.status.type.name || "",
+        detail:e.status.type.detail || "", shortDetail:e.status.type.shortDetail || ""} : {}} : {},
+    competitions:[{
+      altGameNote:comp.altGameNote || "",
+      venue:comp.venue && comp.venue.fullName ? {fullName:comp.venue.fullName,
+        address:comp.venue.address && comp.venue.address.city ? {city:comp.venue.address.city} : undefined} : undefined,
+      competitors:(comp.competitors || []).map(c => ({
+        homeAway:c.homeAway, score:c.score, form:c.form, advance:c.advance,
+        team:c.team ? {id:c.team.id, displayName:c.team.displayName,
+          logo:c.team.logo || ((c.team.logos || [])[0] || {}).href || ""} : {}
+      })),
+      details:(comp.details || []).filter(d => d.scoringPlay || d.redCard).map(d => ({
+        scoringPlay:!!d.scoringPlay, redCard:!!d.redCard, ownGoal:!!d.ownGoal,
+        penaltyKick:!!d.penaltyKick,
+        type:d.type ? {type:d.type.type || "", text:d.type.text || ""} : undefined,
+        text:d.text || "", _detail:d._detail || "",
+        clock:d.clock && d.clock.displayValue ? {displayValue:d.clock.displayValue} : undefined,
+        team:d.team && d.team.id != null ? {id:d.team.id} : undefined,
+        athletesInvolved:((d.athletesInvolved || [])[0] || {}).displayName
+          ? [{displayName:d.athletesInvolved[0].displayName}] : []
+      }))
+    }]
+  };
+}
+function saveMatchesSnapshot(){
+  if(!allEvents.length || allEventsDate !== selectedDate) return;
+  lastSnapSaveAt = Date.now();
+  try{
+    let store = {};
+    try{ store = JSON.parse(localStorage.getItem(MATCH_SNAP_KEY) || "{}") || {}; }catch(e){}
+    store[selectedDate] = {at:Date.now(), sel:selected,
+      items:allEvents.map(x => ({slug:x.league.slug, event:slimEventForSnap(x.event)}))};
+    Object.keys(store).sort().slice(0, -3).forEach(k => delete store[k]); // آخر 3 أيام بس
+    localStorage.setItem(MATCH_SNAP_KEY, JSON.stringify(store));
+  }catch(e){ /* الكاش اختياري: عمره ما يوقع الصفحة */ }
+}
+function restoreMatchesSnapshot(){
+  try{
+    const store = JSON.parse(localStorage.getItem(MATCH_SNAP_KEY) || "{}") || {};
+    const snap = store[selectedDate];
+    if(!snap || !Array.isArray(snap.items) || !snap.items.length) return false;
+    if(snap.sel !== "all" && snap.sel !== selected) return false;
+    const items = snap.items.map(x => {
+      const league = LEAGUES.find(l => l.slug === x.slug);
+      return league && x.event ? {league, event:x.event} : null;
+    }).filter(Boolean).filter(x => selected === "all" || x.league.slug === selected);
+    if(!items.length) return false;
+    allEvents = items;
+    allEventsDate = selectedDate;
+    items.forEach(x => registerEventTeams(x.league, x.event));
+    renderMatches();
+    if(typeof checkGoalAlerts === "function" && isSelectedToday()) checkGoalAlerts(items); // تسجيل بس، من غير تنبيه
+    return true;
+  }catch(e){ return false; }
+}
+function matchesSkeletonHTML(){
+  return `<div class="skel-grid" aria-label="بنحمّل الماتشات">${'<div class="skel"><i></i><i></i><i></i></div>'.repeat(4)}</div>`;
+}
 async function loadMatches(seq){
   const leagues = selected === "all" ? LEAGUES.filter(l => !l.extra) : LEAGUES.filter(l => l.slug === selected);
   const iso = selectedDate;
@@ -2106,18 +2184,29 @@ async function loadMatches(seq){
     out.forEach(x => registerEventTeams(x.league, x.event));
     return out;
   };
-  /* نعرض الدوريات السريعة الأول، والمصدر البديل (المصري/الكونفدرالية) يلحق لما يجهز */
-  const fastIdx = leagues.map((l,i) => l.source === "tsdb" ? -1 : i).filter(i => i >= 0);
-  if(fastIdx.length && fastIdx.length < leagues.length){
-    const fast = await Promise.allSettled(fastIdx.map(i => jobs[i]));
-    if(seq === matchLoadSeq && iso === selectedDate){
-      const mapped = [];
-      fast.forEach((r,j) => { if(r.status === "fulfilled") r.value.forEach(e => mapped.push({league:leagues[fastIdx[j]], event:e})); });
-      mapped.sort((a,b) => new Date(a.event.date) - new Date(b.event.date));
-      mapped.forEach(x => registerEventTeams(x.league, x.event));
-      if(mapped.length){ allEvents = mapped; renderMatches(); }
-    }
-  }
+  /* عرض تدريجي: كل دوري يظهر أول ما يوصل، من غير انتظار أبطأ مصدر.
+     بنركّب فوق نسخة الكاش المعروضة فالصفحة عمرها ما تفضى ولا تنكمش. */
+  const partial = new Map();
+  if(allEventsDate === iso) allEvents.forEach(x => partial.set(x.league.slug + "|" + x.event.id, x));
+  let renderQueued = false;
+  const queueRender = () => {
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => { renderQueued = false;
+      if(seq === matchLoadSeq && iso === selectedDate) renderMatches(); });
+  };
+  jobs.forEach((job, i) => {
+    job.then(evs => {
+      if(seq !== matchLoadSeq || iso !== selectedDate || !evs || !evs.length) return;
+      evs.forEach(e => {
+        registerEventTeams(leagues[i], e);
+        partial.set(leagues[i].slug + "|" + e.id, {league:leagues[i], event:e});
+      });
+      allEvents = [...partial.values()].sort((a,b) => new Date(a.event.date) - new Date(b.event.date));
+      allEventsDate = iso;
+      queueRender();
+    }).catch(() => {});
+  });
   const settled = await Promise.allSettled(jobs);
   if(seq !== matchLoadSeq || iso !== selectedDate) return;
   const results = collect(settled);
@@ -2130,14 +2219,16 @@ async function loadMatches(seq){
   });
   if(!results.length && settled.length && settled.every(r => r.status === "rejected")) throw new Error("all failed");
   allEvents = results;
+  allEventsDate = iso;
   renderMatches();
+  saveMatchesSnapshot();
   if(iso === cairoISODate()) checkGoalAlerts(results);
 }
 async function refreshMatches(showLoading){
   const seq = ++matchLoadSeq;
-  if(showLoading){
+  if(showLoading && !restoreMatchesSnapshot()){
     $("liveSection").hidden = true;
-    $("matches").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل ماتشات ${esc(selectedDateLabelText())}…</div>`;
+    $("matches").innerHTML = matchesSkeletonHTML();
   }
   try{
     await loadMatches(seq);
@@ -4328,6 +4419,7 @@ async function pollLeague(league, interval){
     if(sig !== liveSig){
       liveSig = sig;
       renderMatches();
+      if(Date.now() - lastSnapSaveAt > 15000) saveMatchesSnapshot();
       tickLiveClocks();
       $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
         " بتوقيت القاهرة • الماتشات الكبيرة بتتحدث كل ثانية ونص";
@@ -4365,21 +4457,31 @@ function errorBox(el, msg, retryFn){
   el.innerHTML = `<div class="state">⚠️ ${msg}<br><button class="retry">حاول تاني</button></div>`;
   el.querySelector(".retry").onclick = retryFn;
 }
+let firstLoadDone = false;
 async function loadAll(showLoading){
   const seq = ++loadSeq;
   lastLoadAt = Date.now();
   if(showLoading){
-    $("matches").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الماتشات…</div>`;
+    if(!restoreMatchesSnapshot()) $("matches").innerHTML = matchesSkeletonHTML();
     $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
     if(!$("news").dataset.loaded) $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
   }
-  const jobs = [
-    (showLoading || isSelectedToday()) ? refreshMatches(showLoading) : Promise.resolve(),
+  const matchesJob = (showLoading || isSelectedToday()) ? refreshMatches(showLoading) : Promise.resolve();
+  const restJobs = () => [
     loadScorers(seq).catch(() => { if(seq === loadSeq) $("scorers").innerHTML = `<div class="state">الهدافين مش بيتحملوا دلوقتي.</div>`; }),
     loadStandings(seq).catch(() => { if(seq === loadSeq && !$("standings").dataset.loaded) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadStandings(0,true)); }),
     loadNews(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("news").dataset.loaded)) errorBox($("news"), "الأخبار مش بتتحمّل دلوقتي.", () => loadAll(true)); })
   ];
-  await Promise.allSettled(jobs);
+  if(!firstLoadDone){
+    /* أول فتح: النتايج الأول لوحدها على الشبكة، وباقي الأقسام
+       (ترتيب/هدافين/أخبار) بعدها على طول عشان ما يزاحموهاش */
+    firstLoadDone = true;
+    await Promise.allSettled([matchesJob]);
+    if(seq !== loadSeq) return;
+    await Promise.allSettled(restJobs());
+  } else {
+    await Promise.allSettled([matchesJob, ...restJobs()]);
+  }
   if(seq !== loadSeq) return;
   $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
     " بتوقيت القاهرة • الماتشات الكبيرة بتتحدث كل ثانية ونص";
@@ -4444,6 +4546,7 @@ $("datePicker").onchange = e => setSelectedDate(e.target.value);
 renderDateNav();
 renderFavBar();
 renderChips();
+restoreMatchesSnapshot(); // آخر نتايج تظهر لحظيًا، والتحديث ييجي فوقها
 loadAll(false);
 setTimeout(handleDeepLink, 800);
 refreshTimer = setInterval(() => loadAll(false), 60000);
