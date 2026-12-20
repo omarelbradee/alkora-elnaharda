@@ -747,6 +747,12 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
 [dir="ltr"] .switch.on::after{transform:translateX(22px)}
 [dir="ltr"] .drawer-panel{animation-name:drSlideLtr}
 @keyframes drSlideLtr{from{transform:translateX(-46px);opacity:.4}to{transform:none;opacity:1}}
+.nav-badge{position:absolute;top:2px;inset-inline-end:16%;background:#e63946;color:#fff;border-radius:999px;min-width:18px;height:18px;font-size:11px;line-height:18px;padding:0 4px}
+.bottom-nav button{position:relative}
+.feed-preview-list{display:grid;gap:10px}.feed-open-btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;background:#00c853;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.news-q{margin-top:8px;background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.35);padding:8px 10px;border-radius:10px;font-weight:700;line-height:1.6}
+.news-explain{opacity:.94;line-height:1.75}
+.news-keypoints{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 14px;margin:12px 0;line-height:1.8}
 </style>
 </head>
 <body>
@@ -756,10 +762,6 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
     <div>
       <div class="logo"><img class="logo-img" src="grinta-logo.png" alt="Grinta" width="1440" height="665"></div>
       <div class="tagline">نتائج وأهداف وأخبار الدوريات الكبرى لحظة بلحظة</div>
-    </div>
-    <div class="header-actions">
-      <button class="head-btn" id="chatBtn">💬 الشات<span class="head-badge" id="chatBadge" hidden>0</span></button>
-      <button class="head-btn" id="settingsBtn">⚙️ الإعدادات</button>
     </div>
   </div>
 </header>
@@ -792,22 +794,6 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
     </div>
   </section>
 
-  <section class="feed-sec" id="feed" data-view="home feed">
-    <div class="feed-head">
-      <h2>📰 Feed | آخر الأخبار</h2>
-      <span class="feed-updated" id="newsUpdated"></span>
-      <button type="button" class="feed-refresh" id="newsRefresh">🔄 تحديث</button>
-    </div>
-    <div class="feed-filters" id="newsFilters">
-      <button type="button" class="feed-filter active" data-news-filter="all">الكل 📰</button>
-      <button type="button" class="feed-filter" data-news-filter="egypt">مصر 🇪🇬</button>
-      <button type="button" class="feed-filter" data-news-filter="europe">أوروبا 🌍</button>
-      <button type="button" class="feed-filter" data-news-filter="transfers">انتقالات 🔁</button>
-      <button type="button" class="feed-filter" data-news-filter="national">منتخبات 🏆</button>
-      <button type="button" class="feed-filter" data-news-filter="injuries">إصابات 🚑</button>
-    </div>
-    <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
-  </section>
 
   <div class="controls" data-view="home">
     <div class="chips" id="chips"></div>
@@ -873,6 +859,22 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
     <button class="goal-alert-btn" id="goalAlertBtn" aria-pressed="false">🔔 تنبيهات الأهداف</button>
     <div class="goal-alert-note">تنبيه فوري لأهداف الفرق الكبيرة والمفضلة، وتابع أي ماتش بعينه من زرار الجرس — التنبيهات شغالة والتطبيق مفتوح.</div>
   </div>
+<section class="feed-sec" id="feed" data-view="home feed">
+    <div class="feed-head">
+      <h2>📰 Feed | آخر الأخبار</h2>
+      <span class="feed-updated" id="newsUpdated"></span>
+      <button type="button" class="feed-refresh" id="newsRefresh">🔄 تحديث</button>
+    </div>
+    <div class="feed-filters" id="newsFilters">
+      <button type="button" class="feed-filter active" data-news-filter="all">الكل 📰</button>
+      <button type="button" class="feed-filter" data-news-filter="egypt">مصر 🇪🇬</button>
+      <button type="button" class="feed-filter" data-news-filter="europe">أوروبا 🌍</button>
+      <button type="button" class="feed-filter" data-news-filter="transfers">انتقالات 🔁</button>
+      <button type="button" class="feed-filter" data-news-filter="national">منتخبات 🏆</button>
+      <button type="button" class="feed-filter" data-news-filter="injuries">إصابات 🚑</button>
+    </div>
+    <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
+  </section>
 </main>
 
 <div class="modal-back" id="matchModal" hidden>
@@ -1113,7 +1115,7 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
     <button type="button" data-tab="home" class="active"><span class="bn-icon">🏠</span>الرئيسية</button>
     <button type="button" data-tab="games"><span class="bn-icon">🎮</span>الألعاب</button>
     <button type="button" data-tab="feed"><span class="bn-icon">📰</span>Feed</button>
-    <button type="button" data-tab="chat"><span class="bn-icon">💬</span>الشات</button>
+    <button type="button" data-tab="chat"><span class="bn-icon">💬</span>الشات<span class="nav-badge" id="chatBadge" hidden>0</span></button>
     <button type="button" data-tab="settings"><span class="bn-icon">⚙️</span>الإعدادات</button>
   </div>
 </nav>
@@ -2854,6 +2856,15 @@ function classifyNews(a){
   return "europe";
 }
 let newsFilter = "all";
+function newsQuestion(a){
+  const txt=(a.headline||"")+" "+(a.description||"");
+  if(a.cat==="transfers") return "💬 شايف الصفقة دي هتنجح ولا مخاطرة؟ قولنا رأيك 👇";
+  if(a.cat==="injuries") return "💬 غيابه هيأثر على الفريق قد إيه؟ 👇";
+  if(a.cat==="egypt") return "💬 رأيك إيه يا كابتن؟ اكتبلنا في التعليقات 👇";
+  if(a.cat==="national") return "💬 توقعاتك للمنتخب في اللي جاي؟ 👇";
+  if(/يفوز|انتصر|هزم|تعادل|خسر|هدف/.test(txt)) return "💬 إيه رأيك في الماتش؟ مين كان نجم اللقاء؟ 👇";
+  return "💬 إيه رأيك في الخبر ده؟ شاركنا 👇";
+}
 function renderNews(){
   const en = (() => { try{ return localStorage.getItem("grinta-lang") === "en"; }catch(e){ return false; } })();
   const list = newsArticles
@@ -2878,10 +2889,19 @@ function renderNews(){
       ${featured ? `<span class="news-cat">⭐ الخبر الرئيسي</span>` : ""}
       <span class="news-cat">${esc(NEWS_CATS[x.a.cat] || "")}</span>
       <h3>${esc(x.a.headline)}</h3>
-      ${x.a.description && x.a.description !== x.a.headline ? `<p class="news-desc">${esc(x.a.description)}</p>` : ""}
-      <div class="news-meta">🕐 ${esc(timeAgo(x.a.published))}${newsClock(x.a.published) ? " • " + esc(newsClock(x.a.published)) : ""}</div>
+      ${x.a.description && x.a.description !== x.a.headline ? `<p class="news-desc news-explain">${esc(x.a.description)}</p>` : ""}
+      <div class="news-q">${esc(x.a.question || newsQuestion(x.a))}</div>
+      <div class="news-meta">🕐 ${esc(timeAgo(x.a.published))}${newsClock(x.a.published) ? " • " + esc(newsClock(x.a.published)) + " بتوقيت القاهرة" : ""}</div>
       <div class="news-hint">👆 اضغط لقراءة الخبر كامل</div></div>
     </article>`;
+  const preview = document.body.dataset.tab !== "feed";
+  const filtersEl = $("newsFilters"); if(filtersEl) filtersEl.style.display = preview ? "none" : "";
+  const refreshEl = $("newsRefresh"); if(refreshEl) refreshEl.style.display = preview ? "none" : "";
+  if(preview){
+    $("news").innerHTML = `<div class="feed-preview-list">${list.slice(0,3).map(x => card(x,false)).join("")}</div>` +
+      `<button type="button" class="feed-open-btn" onclick="window.GrintaI18n&&window.GrintaI18n.setTab('feed')">📰 افتح الـFeed وشوف كل الأخبار (${newsArticles.length} خبر)</button>`;
+    return;
+  }
   $("news").innerHTML =
     `<div class="news-featured">${card(list[0], true)}</div>` +
     (list.length > 1
@@ -3022,7 +3042,7 @@ async function loadNews(seq, force){
   const bust = force ? Date.now() : Math.floor(Date.now() / (15 * 60 * 1000));
   // Primary: rss2json JSON API (fast, CORS-friendly). بنجمع من أكتر من
   // مصدر بالتوازي عشان الـFeed يبقى أغنى، وكل محاولة مهلتها 8 ثواني.
-  const settled = await Promise.allSettled(NEWS_FEEDS.slice(0, 3).map(async feed => {
+  const settled = await Promise.allSettled(NEWS_FEEDS.map(async feed => {
     const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
       encodeURIComponent(feed) + "&cb=" + bust, 8000);
     return parseRss2Json(await r.json());
@@ -3044,11 +3064,22 @@ async function loadNews(seq, force){
   }
   if(seq !== loadSeq) return;
   if(!articles.length) throw lastErr || new Error("no news");
+  /* بوستات الصفحة بنفس الستايل: ملف ثابت اختياري بيتملى مع بوستات الصفحة */
+  try{
+    const pr = await fetchWithTimeout("feed-posts.json?cb=" + bust, 4000);
+    const posts = await pr.json();
+    if(Array.isArray(posts)) posts.forEach(pp => {
+      if(pp && pp.headline) articles.push({headline: pp.headline,
+        description: pp.text || pp.description || "", fullText: pp.fullText || pp.text || "",
+        published: pp.published || "", img: pp.img || "", question: pp.question || ""});
+    });
+  }catch(e){}
   const seen = new Set();
   articles = articles
-    .filter(a => !seen.has(a.headline) && seen.add(a.headline))
+    .filter(a => { const k = a.headline.replace(/\s+/g," ").slice(0,60);
+      return !seen.has(k) && seen.add(k); })
     .sort((a,b) => (new Date(b.published) || 0) - (new Date(a.published) || 0))
-    .slice(0, 12);
+    .slice(0, 36);
   articles.forEach(a => { a.cat = classifyNews(a); });
   newsArticles = articles;
   newsLoadedAt = Date.now();
@@ -3062,12 +3093,22 @@ function openNews(i){
   $("newsModalTitle").textContent = a.headline;
   const paras = (a.fullText || a.description || "")
     .split(/\n\n+/).map(p => p.trim()).filter(p => p && p !== a.headline);
+  const full = (a.fullText || a.description || "").trim();
+  const sentences = full.replace(/\n+/g," ").split(/(?<=[.!؟])\s+/).map(x=>x.trim()).filter(x=>x.length>25);
+  const keyPoints = sentences.slice(0,3);
+  const dateTxt = (()=>{ try{ return new Date(a.published).toLocaleDateString("ar-EG",
+    {weekday:"long",day:"numeric",month:"long",timeZone:"Africa/Cairo"}); }catch(e){ return ""; } })();
+  const related = newsArticles.map((x,i)=>({x,i})).filter(y=>y.i!==i && y.x.cat===a.cat).slice(0,3);
   $("newsModalBody").innerHTML =
     (a.img ? `<img class="news-modal-img" src="${esc(upgradeImg(a.img, 1200))}" data-orig="${esc(a.img)}" alt="" decoding="async" onerror="newsImgError(this)">` : "") +
-    `<div class="news-meta" style="margin:0 0 12px">🕐 ${esc(timeAgo(a.published))}</div>` +
+    `<div class="news-meta" style="margin:0 0 12px"><span class="news-cat">${esc(NEWS_CATS[a.cat]||"")}</span> 🕐 ${esc(timeAgo(a.published))}${newsClock(a.published)?" • "+esc(newsClock(a.published))+" بتوقيت القاهرة":""}${dateTxt?" • "+esc(dateTxt):""}</div>` +
+    (keyPoints.length>1 ? `<div class="news-keypoints"><strong>📌 أهم النقط</strong><ul>${keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : "") +
     `<div class="news-full">${paras.length
       ? paras.map(p => `<p>${esc(p)}</p>`).join("")
-      : `<p>${esc(a.headline)}</p>`}</div>`;
+      : `<p>${esc(a.headline)}</p>`}</div>` +
+    (full.length < 220 ? `<p class="news-meta">ℹ️ ده كل النص اللي وصلنا في التغذية — الخبر الأصلي ملخص قصير، فعرضنا كل المتاح من غير ما نزود من عندنا.</p>` : "") +
+    `<div class="news-q">${esc(a.question || newsQuestion(a))}</div>` +
+    (related.length ? `<div class="news-keypoints"><strong>📰 أخبار قريبة</strong>${related.map(y=>`<div class="news-card" data-news="${y.i}" tabindex="0" role="button" style="margin-top:8px"><div class="news-body"><h3>${esc(y.x.headline)}</h3><div class="news-meta">🕐 ${esc(timeAgo(y.x.published))}</div></div></div>`).join("")}</div>` : "");
   $("newsModal").hidden = false;
   $("newsModal").querySelector(".modal").scrollTop = 0;
   document.body.style.overflow = "hidden";
@@ -9461,7 +9502,16 @@ const TEAM_PLAYERS_RAW = [
 ["صامويل بورتوغال", "Samuel Portugal", "gk", "البرازيل", "sau", "الأخدود", 0, "R", 0, 0, 76],
 ["فيكتور براغا", "Victor Braga", "gk", "البرازيل", "sau", "النجمة", 0, "R", 0, 0, 75],
 ["برونو فاريلا", "Bruno Varela", "gk", "الرأس الأخضر", "sau", "الحزم|أياكس", 0, "R", 0, 0, 76],
-["محمد اليامي", "Mohammed Al-Yami", "gk", "السعودية", "sau", "الهلال", 0, "R", 0, 0, 75]
+["محمد اليامي", "Mohammed Al-Yami", "gk", "السعودية", "sau", "الهلال", 0, "R", 0, 0, 75],
+["ماتس ويفر", "Mats Wieffer", "def/mid", "هولندا", "eng", "برايتون|فينورد", 0, "R", 0, 0, 79],
+["أنطوان بيرنيد", "Antoine Bernede", "mid", "فرنسا", "ita", "هيلاس فيرونا", 0, "R", 0, 0, 76],
+["تيم إيروغبونام", "Tim Iroegbunam", "mid", "إنجلترا", "eng", "هال سيتي|إيفرتون|أستون فيلا", 0, "R", 0, 0, 75],
+["كريستانتوس أوتشي", "Christantus Uche", "fwd/cam", "نيجيريا", "esp", "خيتافي|كريستال بالاس", 0, "R", 0, 0, 77],
+["أسان دياو", "Assane Diao", "fwd/cam", "السنغال", "ita", "كومو|ريال بيتيس", 0, "R", 0, 0, 78],
+["فين يلتش", "Finn Jeltsch", "def", "ألمانيا", "ger", "شتوتجارت", 0, "R", 0, 0, 76],
+["سعيد الملا", "Said El Mala", "cam/fwd", "ألمانيا", "ger", "كولن", 0, "R", 0, 0, 76],
+["إستيفاو", "Estevao Willian", "cam/fwd", "البرازيل", "eng", "تشيلسي|بالميراس", 0, "L", 0, 0, 82],
+["إيلي جونيور كروبي", "Eli Junior Kroupi", "fwd", "فرنسا", "eng", "بورنموث|لوريان", 0, "R", 0, 0, 77]
 ];
 const TEAM_ATTR_OVERRIDES = {
   "Kylian Mbappe": {speed: 97}, "Erling Haaland": {speed: 92, shooting: 95, physical: 96},
@@ -9491,6 +9541,21 @@ const TEAM_ATTR_OVERRIDES = {
   "Jude Bellingham": {physical: 88, dribbling: 90},
   "Rodri": {passing: 90, defense: 88}, "N'Golo Kante": {defense: 90, speed: 84}
 };
+Object.assign(TEAM_ATTR_OVERRIDES, {
+  "Zlatan Ibrahimovic": {speed:78, dribbling:88, shooting:93, physical:92, heading:90, finishing:94},
+  "David Beckham": {speed:76, dribbling:84, passing:96, freeKick:97},
+  "Micky van de Ven": {speed:94},
+  "Lionel Messi": {speed:88, dribbling:97, passing:95, freeKick:92, shooting:92},
+  "Mohamed Salah": {speed:90, dribbling:92},
+  "Erling Haaland": {speed:90, shooting:95, physical:96},
+  "Harry Kane": {speed:78}, "Robert Lewandowski": {speed:82},
+  "Romelu Lukaku": {speed:82}, "Olivier Giroud": {speed:72},
+  "Toni Kroos": {speed:72}, "Andrea Pirlo": {speed:70},
+  "Xavi Hernandez": {speed:74}, "Kevin De Bruyne": {speed:82, passing:96, shooting:88},
+  "Didier Drogba": {speed:84}, "Harry Maguire": {speed:74},
+  "Manuel Neuer": {speed:65, passing:90}, "Ederson": {speed:63, passing:92},
+  "Alisson Becker": {speed:66}, "Mohamed El Shenawy": {speed:64}
+});
 const TEAM_ATTR_OFFSETS = {
   gk:  {speed: -25, shooting: -45, finishing: -45, passing: -5, passAcc: -8, dribbling: -30, defense: 2, tackles: -25, physical: 0, freeKick: -35, heading: -20},
   def: {speed: -6, shooting: -18, finishing: -20, passing: -4, passAcc: -2, dribbling: -12, defense: 4, tackles: 5, physical: 3, freeKick: -10, heading: 3},
@@ -9596,6 +9661,14 @@ const TEAM_SEASON_OVERRIDES = {
 };
 Object.assign(TEAM_SEASON_OVERRIDES, {"Virgil van Dijk": {"minutes": 3420, "goalsLast": 6, "assistsLast": 0}, "Bart Verbruggen": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 106, "cleanSheets": 10}, "Bernd Leno": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 98, "cleanSheets": 9}, "Jordan Pickford": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 100, "cleanSheets": 11}, "Jarrod Bowen": {"minutes": 3405, "goalsLast": 9, "assistsLast": 11}, "Elliot Anderson": {"minutes": 3334, "goalsLast": 4, "assistsLast": 4}, "Caoimhin Kelleher": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 108, "cleanSheets": 10}, "David Raya": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 60, "cleanSheets": 19}, "Dean Henderson": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 106, "cleanSheets": 11}, "Morgan Rogers": {"minutes": 3285, "goalsLast": 10, "assistsLast": 6}, "Igor Thiago": {"minutes": 3284, "goalsLast": 22, "assistsLast": 1}, "Dominik Szoboszlai": {"minutes": 3233, "goalsLast": 6, "assistsLast": 7}, "Antoine Semenyo": {"minutes": 3200, "goalsLast": 17, "assistsLast": 4}, "Marc Guehi": {"minutes": 3150, "goalsLast": 3, "assistsLast": 3}, "Enzo Fernandez": {"minutes": 3121, "goalsLast": 10, "assistsLast": 4}, "Morgan Gibbs-White": {"minutes": 3110, "goalsLast": 15, "assistsLast": 4}, "Ibrahima Konate": {"minutes": 3100, "goalsLast": 1, "assistsLast": 0}, "Declan Rice": {"minutes": 3099, "goalsLast": 4, "assistsLast": 5}, "Kyle Walker": {"minutes": 3097, "goalsLast": 0, "assistsLast": 2}, "Bruno Fernandes": {"minutes": 3066, "goalsLast": 9, "assistsLast": 21}, "Gianluigi Donnarumma": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 78, "cleanSheets": 15}, "Micky van de Ven": {"minutes": 3043, "goalsLast": 4, "assistsLast": 1}, "Robert Sanchez": {"minutes": 3039, "goalsLast": 0, "assistsLast": 1, "saves": 98, "cleanSheets": 9}, "Ezri Konsa": {"minutes": 3036, "goalsLast": 0, "assistsLast": 0}, "Martin Zubimendi": {"minutes": 3001, "goalsLast": 5, "assistsLast": 1}, "Ryan Gravenberch": {"minutes": 2996, "goalsLast": 5, "assistsLast": 3}, "Malick Thiaw": {"minutes": 2964, "goalsLast": 4, "assistsLast": 0}, "Erling Haaland": {"minutes": 2958, "goalsLast": 27, "assistsLast": 8}, "Granit Xhaka": {"minutes": 2903, "goalsLast": 1, "assistsLast": 6}, "Bernardo Silva": {"minutes": 2890, "goalsLast": 2, "assistsLast": 4}, "Senne Lammens": {"minutes": 2880, "goalsLast": 0, "assistsLast": 0, "saves": 79, "cleanSheets": 8}, "Ollie Watkins": {"minutes": 2852, "goalsLast": 16, "assistsLast": 3}, "Joao Gomes": {"minutes": 2843, "goalsLast": 1, "assistsLast": 1}, "Emiliano Martinez": {"minutes": 2835, "goalsLast": 0, "assistsLast": 1, "saves": 96, "cleanSheets": 7}, "Moises Caicedo": {"minutes": 2802, "goalsLast": 3, "assistsLast": 1}, "Pedro Porro": {"minutes": 2798, "goalsLast": 1, "assistsLast": 2}, "Guglielmo Vicario": {"minutes": 2790, "goalsLast": 0, "assistsLast": 0, "saves": 83, "cleanSheets": 7}, "Iliman Ndiaye": {"minutes": 2786, "goalsLast": 6, "assistsLast": 3}, "Evanilson": {"minutes": 2759, "goalsLast": 6, "assistsLast": 1}, "Cody Gakpo": {"minutes": 2754, "goalsLast": 7, "assistsLast": 5}, "Gabriel Magalhaes": {"minutes": 2751, "goalsLast": 3, "assistsLast": 4}, "Marc Cucurella": {"minutes": 2710, "goalsLast": 1, "assistsLast": 4}, "Alexis Mac Allister": {"minutes": 2675, "goalsLast": 2, "assistsLast": 4}, "Joao Pedro": {"minutes": 2674, "goalsLast": 15, "assistsLast": 5}, "Matz Sels": {"minutes": 2668, "goalsLast": 0, "assistsLast": 0, "saves": 94, "cleanSheets": 7}, "Nico O'Reilly": {"minutes": 2648, "goalsLast": 5, "assistsLast": 3}, "Pedro Neto": {"minutes": 2643, "goalsLast": 5, "assistsLast": 6}, "Bryan Mbeumo": {"minutes": 2621, "goalsLast": 11, "assistsLast": 3}, "William Saliba": {"minutes": 2615, "goalsLast": 1, "assistsLast": 0}, "Casemiro": {"minutes": 2593, "goalsLast": 9, "assistsLast": 2}, "Adam Wharton": {"minutes": 2562, "goalsLast": 1, "assistsLast": 5}, "Sandro Tonali": {"minutes": 2543, "goalsLast": 0, "assistsLast": 2}, "Matheus Cunha": {"minutes": 2503, "goalsLast": 10, "assistsLast": 2}, "Jurrien Timber": {"minutes": 2457, "goalsLast": 3, "assistsLast": 5}, "Bruno Guimaraes": {"minutes": 2455, "goalsLast": 9, "assistsLast": 5}, "Nick Pope": {"minutes": 2416, "goalsLast": 0, "assistsLast": 0, "saves": 89, "cleanSheets": 7}, "Florian Wirtz": {"minutes": 2388, "goalsLast": 5, "assistsLast": 3}, "Amad Diallo": {"minutes": 2344, "goalsLast": 2, "assistsLast": 3}, "David Soria": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 118, "cleanSheets": 12}, "Marko Dmitrovic": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 133, "cleanSheets": 10}, "Unai Simon": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 99, "cleanSheets": 6}, "Alex Remiro": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 99, "cleanSheets": 3}, "Vedat Muriqi": {"minutes": 3134, "goalsLast": 23, "assistsLast": 1}, "Ante Budimir": {"minutes": 2953, "goalsLast": 17, "assistsLast": 0}, "Thibaut Courtois": {"minutes": 2880, "goalsLast": 0, "assistsLast": 0, "saves": 70, "cleanSheets": 13}, "Pablo Fornals": {"minutes": 2865, "goalsLast": 9, "assistsLast": 6}, "Vinicius Junior": {"minutes": 2826, "goalsLast": 16, "assistsLast": 5}, "Federico Valverde": {"minutes": 2746, "goalsLast": 5, "assistsLast": 8}, "Eric Garcia": {"minutes": 2730, "goalsLast": 1, "assistsLast": 1}, "Mikel Oyarzabal": {"minutes": 2714, "goalsLast": 15, "assistsLast": 4}, "Pau Cubarsi": {"minutes": 2708, "goalsLast": 1, "assistsLast": 0}, "Jan Oblak": {"minutes": 2700, "goalsLast": 0, "assistsLast": 0, "saves": 75, "cleanSheets": 11}, "Joan Garcia": {"minutes": 2700, "goalsLast": 0, "assistsLast": 0, "saves": 74, "cleanSheets": 15}, "Victor Munoz": {"minutes": 2669, "goalsLast": 6, "assistsLast": 2}, "Aurelien Tchouameni": {"minutes": 2622, "goalsLast": 1, "assistsLast": 0}, "Kylian Mbappe": {"minutes": 2604, "goalsLast": 25, "assistsLast": 5}, "Cucho Hernandez": {"minutes": 2592, "goalsLast": 11, "assistsLast": 3}, "Dani Vivian": {"minutes": 2563, "goalsLast": 1, "assistsLast": 0}, "Alberto Moleiro": {"minutes": 2491, "goalsLast": 10, "assistsLast": 5}, "Renato Veiga": {"minutes": 2485, "goalsLast": 0, "assistsLast": 0}, "Jose Gaya": {"minutes": 2461, "goalsLast": 1, "assistsLast": 2}, "Antony": {"minutes": 2459, "goalsLast": 8, "assistsLast": 6}, "David Hancko": {"minutes": 2434, "goalsLast": 0, "assistsLast": 2}, "Nicolas Pepe": {"minutes": 2396, "goalsLast": 8, "assistsLast": 8}, "Alvaro Carreras": {"minutes": 2340, "goalsLast": 2, "assistsLast": 3}, "Carlos Soler": {"minutes": 2332, "goalsLast": 4, "assistsLast": 3}, "Jules Kounde": {"minutes": 2270, "goalsLast": 1, "assistsLast": 3}, "Lamine Yamal": {"minutes": 2268, "goalsLast": 16, "assistsLast": 11}, "Koke": {"minutes": 2236, "goalsLast": 2, "assistsLast": 2}, "Alvaro Rodriguez": {"minutes": 2200, "goalsLast": 7, "assistsLast": 5}, "Mile Svilar": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 107, "cleanSheets": 18}, "David de Gea": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 121, "cleanSheets": 10}, "Marco Carnesecchi": {"minutes": 3330, "goalsLast": 0, "assistsLast": 0, "saves": 115, "cleanSheets": 13}, "Mike Maignan": {"minutes": 3295, "goalsLast": 0, "assistsLast": 0, "saves": 108, "cleanSheets": 13}, "Pierre Kalulu": {"minutes": 3282, "goalsLast": 2, "assistsLast": 4}, "Dodo El Gabas": {"minutes": 3139, "goalsLast": 1, "assistsLast": 2}, "Bryan Cristante": {"minutes": 3103, "goalsLast": 2, "assistsLast": 1}, "Gianluca Mancini": {"minutes": 3066, "goalsLast": 4, "assistsLast": 2}, "Nikola Vlasic": {"minutes": 3053, "goalsLast": 8, "assistsLast": 3}, "Manuel Locatelli": {"minutes": 3005, "goalsLast": 1, "assistsLast": 2}, "Yann Sommer": {"minutes": 2960, "goalsLast": 0, "assistsLast": 0, "saves": 65, "cleanSheets": 15}, "Nico Paz": {"minutes": 2884, "goalsLast": 12, "assistsLast": 6}, "Strahinja Pavlovic": {"minutes": 2870, "goalsLast": 5, "assistsLast": 1}, "Weston McKennie": {"minutes": 2842, "goalsLast": 5, "assistsLast": 5}, "Luka Modric": {"minutes": 2821, "goalsLast": 2, "assistsLast": 3}, "Manuel Akanji": {"minutes": 2820, "goalsLast": 2, "assistsLast": 0}, "Alexis Saelemaekers": {"minutes": 2798, "goalsLast": 3, "assistsLast": 3}, "Andrea Cambiaso": {"minutes": 2794, "goalsLast": 3, "assistsLast": 4}, "Scott McTominay": {"minutes": 2793, "goalsLast": 10, "assistsLast": 3}, "Federico Dimarco": {"minutes": 2704, "goalsLast": 7, "assistsLast": 16}, "Evan Ndicka": {"minutes": 2683, "goalsLast": 3, "assistsLast": 0}, "Michele Di Gregorio": {"minutes": 2655, "goalsLast": 0, "assistsLast": 0, "saves": 61, "cleanSheets": 13}, "Fikayo Tomori": {"minutes": 2563, "goalsLast": 0, "assistsLast": 2}, "Adrien Rabiot": {"minutes": 2550, "goalsLast": 6, "assistsLast": 4}, "Nicolo Barella": {"minutes": 2533, "goalsLast": 3, "assistsLast": 8}, "Matteo Gabbia": {"minutes": 2531, "goalsLast": 0, "assistsLast": 0}, "Alessandro Buongiorno": {"minutes": 2520, "goalsLast": 0, "assistsLast": 1}, "Manu Kone": {"minutes": 2459, "goalsLast": 2, "assistsLast": 3}, "Khephren Thuram": {"minutes": 2453, "goalsLast": 3, "assistsLast": 3}, "Gregor Kobel": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 88, "cleanSheets": 15}, "Alexander Nubel": {"minutes": 3060, "goalsLast": 0, "assistsLast": 1, "saves": 109, "cleanSheets": 11}, "Oliver Baumann": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 98, "cleanSheets": 7}, "Noah Atubolu": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 101, "cleanSheets": 6}, "Finn Dahmen": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 106, "cleanSheets": 5}, "Kamil Grabara": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 123, "cleanSheets": 2}, "Waldemar Anton": {"minutes": 2880, "goalsLast": 2, "assistsLast": 0}, "Matthias Ginter": {"minutes": 2836, "goalsLast": 3, "assistsLast": 4}, "Robin Koch": {"minutes": 2835, "goalsLast": 3, "assistsLast": 1}, "Christoph Baumgartner": {"minutes": 2793, "goalsLast": 13, "assistsLast": 8}, "Angelo Stiller": {"minutes": 2751, "goalsLast": 2, "assistsLast": 5}, "Aleix Garcia": {"minutes": 2677, "goalsLast": 3, "assistsLast": 8}, "Edmond Tapsoba": {"minutes": 2576, "goalsLast": 5, "assistsLast": 3}, "David Raum": {"minutes": 2556, "goalsLast": 3, "assistsLast": 7}, "Robert Andrich": {"minutes": 2548, "goalsLast": 2, "assistsLast": 0}, "Alejandro Grimaldo": {"minutes": 2525, "goalsLast": 8, "assistsLast": 8}, "Nico Schlotterbeck": {"minutes": 2520, "goalsLast": 5, "assistsLast": 1}, "Yan Diomande": {"minutes": 2480, "goalsLast": 12, "assistsLast": 8}, "Luis Diaz": {"minutes": 2451, "goalsLast": 15, "assistsLast": 14}, "Christian Eriksen": {"minutes": 2419, "goalsLast": 3, "assistsLast": 9}, "Harry Kane": {"minutes": 2379, "goalsLast": 36, "assistsLast": 5}, "Jamie Leweling": {"minutes": 2378, "goalsLast": 7, "assistsLast": 9}, "Fisnik Asllani": {"minutes": 2357, "goalsLast": 10, "assistsLast": 7}, "Serhou Guirassy": {"minutes": 2349, "goalsLast": 17, "assistsLast": 1}, "Michael Olise": {"minutes": 2314, "goalsLast": 15, "assistsLast": 19}, "Jarell Quansah": {"minutes": 2307, "goalsLast": 4, "assistsLast": 0}, "Joshua Kimmich": {"minutes": 2279, "goalsLast": 2, "assistsLast": 8}, "Deniz Undav": {"minutes": 2248, "goalsLast": 19, "assistsLast": 6}, "Andrej Kramaric": {"minutes": 2222, "goalsLast": 14, "assistsLast": 6}, "Fabio Vieira": {"minutes": 2216, "goalsLast": 7, "assistsLast": 5}, "Maximilian Mittelstadt": {"minutes": 2195, "goalsLast": 6, "assistsLast": 4}, "Felix Nmecha": {"minutes": 2184, "goalsLast": 2, "assistsLast": 3}, "Castello Lukeba": {"minutes": 2176, "goalsLast": 1, "assistsLast": 0}, "Arthur Theate": {"minutes": 2143, "goalsLast": 1, "assistsLast": 0}, "Mark Flekken": {"minutes": 2129, "goalsLast": 0, "assistsLast": 0, "saves": 79, "cleanSheets": 5}, "Robin Risser": {"minutes": 2970, "goalsLast": 0, "assistsLast": 1, "saves": 78, "cleanSheets": 11}, "Guillaume Restes": {"minutes": 2939, "goalsLast": 0, "assistsLast": 0, "saves": 84, "cleanSheets": 9}, "Brice Samba": {"minutes": 2880, "goalsLast": 0, "assistsLast": 0, "saves": 87, "cleanSheets": 10}, "Ludovic Ajorque": {"minutes": 2823, "goalsLast": 8, "assistsLast": 9}, "Anthony Lopes": {"minutes": 2788, "goalsLast": 0, "assistsLast": 0, "saves": 97, "cleanSheets": 6}, "Lassine Sinayoko": {"minutes": 2780, "goalsLast": 12, "assistsLast": 4}, "Jonathan Clauss": {"minutes": 2709, "goalsLast": 2, "assistsLast": 6}, "Esteban Lepaul": {"minutes": 2702, "goalsLast": 21, "assistsLast": 5}, "Adrien Thomasson": {"minutes": 2690, "goalsLast": 3, "assistsLast": 9}, "Montassar Talbi": {"minutes": 2610, "goalsLast": 0, "assistsLast": 1}, "Geronimo Rulli": {"minutes": 2610, "goalsLast": 0, "assistsLast": 0, "saves": 76, "cleanSheets": 8}, "Tyler Morton": {"minutes": 2524, "goalsLast": 2, "assistsLast": 2}, "Matthis Abline": {"minutes": 2499, "goalsLast": 6, "assistsLast": 4}, "Hakon Haraldsson": {"minutes": 2475, "goalsLast": 8, "assistsLast": 1}, "Mason Greenwood": {"minutes": 2469, "goalsLast": 16, "assistsLast": 7}, "Florian Thauvin": {"minutes": 2461, "goalsLast": 11, "assistsLast": 6}, "Warren Zaire-Emery": {"minutes": 2454, "goalsLast": 3, "assistsLast": 4}, "Aissa Mandi": {"minutes": 2435, "goalsLast": 1, "assistsLast": 0}, "Maghnes Akliouche": {"minutes": 2410, "goalsLast": 6, "assistsLast": 6}, "Matias Fernandez-Pardo": {"minutes": 2380, "goalsLast": 8, "assistsLast": 5}, "Thilo Kehrer": {"minutes": 2358, "goalsLast": 0, "assistsLast": 0}, "Benjamin Andre": {"minutes": 2333, "goalsLast": 2, "assistsLast": 2}, "Corentin Tolisso": {"minutes": 2306, "goalsLast": 11, "assistsLast": 4}, "Timothy Weah": {"minutes": 2263, "goalsLast": 2, "assistsLast": 2}, "Sofiane Diop": {"minutes": 2253, "goalsLast": 8, "assistsLast": 3}, "Folarin Balogun": {"minutes": 2245, "goalsLast": 13, "assistsLast": 4}, "Mousa Al-Tamari": {"minutes": 2224, "goalsLast": 6, "assistsLast": 6}, "Joaquin Panichelli": {"minutes": 2195, "goalsLast": 16, "assistsLast": 1}, "Valentin Barco": {"minutes": 2171, "goalsLast": 2, "assistsLast": 4}, "Julian Quinones": {"minutes": 2744, "goalsLast": 33, "assistsLast": 4}, "Ivan Toney": {"minutes": 2750, "goalsLast": 32, "assistsLast": 7}, "Cristiano Ronaldo": {"minutes": 2614, "goalsLast": 28, "assistsLast": 2}, "Roger Martinez": {"minutes": 2725, "goalsLast": 23, "assistsLast": 2}, "Joshua King": {"minutes": 2330, "goalsLast": 20, "assistsLast": 2}, "Joao Felix": {"minutes": 2912, "goalsLast": 20, "assistsLast": 13}, "Yannick Carrasco": {"minutes": 2509, "goalsLast": 18, "assistsLast": 8}, "Karim Benzema": {"minutes": 1909, "goalsLast": 17, "assistsLast": 2}, "Georginio Wijnaldum": {"minutes": 2902, "goalsLast": 16, "assistsLast": 6}, "Mateo Retegui": {"minutes": 2345, "goalsLast": 16, "assistsLast": 1}, "Ramiro Enrique": {"minutes": 2213, "goalsLast": 15}, "Georgios Masouras": {"minutes": 2795, "goalsLast": 13}, "Fashion Sakala": {"minutes": 2548, "goalsLast": 13, "assistsLast": 5}, "Khalid Al-Ghannam": {"minutes": 2194, "goalsLast": 13, "assistsLast": 6}, "Marcos Leonardo": {"minutes": 1587, "goalsLast": 13}, "Alexandre Lacazette": {"minutes": 2597, "goalsLast": 11, "assistsLast": 4}, "Ruben Neves": {"minutes": 2751, "goalsLast": 11, "assistsLast": 7}, "Sadio Mane": {"minutes": 2136, "goalsLast": 10, "assistsLast": 6}, "Konstantinos Fortounis": {"minutes": 2548, "goalsLast": 10, "assistsLast": 12}, "Kingsley Coman": {"minutes": 2566, "goalsLast": 10, "assistsLast": 11}, "Mamadou Sylla": {"minutes": 2056, "goalsLast": 10, "assistsLast": 1}, "Moussa Dembele": {"minutes": 1738, "goalsLast": 9}, "Said Benrahma": {"minutes": 1950, "goalsLast": 10, "assistsLast": 7}, "Toze": {"minutes": 2930, "goalsLast": 9, "assistsLast": 5}, "Salem Al-Dawsari": {"minutes": 1889, "goalsLast": 8, "assistsLast": 8}, "Sergej Milinkovic-Savic": {"minutes": 2860, "goalsLast": 8, "assistsLast": 7}, "Houssem Aouar": {"minutes": 1911, "goalsLast": 8, "assistsLast": 4}, "Nahitan Nandez": {"minutes": 2911, "goalsLast": 8, "assistsLast": 11}, "Sofiane Bendebka": {"minutes": 2151, "goalsLast": 9}, "Mourad Batna": {"minutes": 2337, "goalsLast": 9, "assistsLast": 8}, "Matias Vargas": {"minutes": 2365, "goalsLast": 8, "assistsLast": 4}, "Malcom": {"minutes": 2788, "goalsLast": 7, "assistsLast": 10}, "Omar Al-Somah": {"minutes": 1655, "goalsLast": 7}, "Lazaro Vinicius": {"minutes": 2021, "goalsLast": 7}, "Yakou Meite": {"minutes": 1414, "goalsLast": 6}, "Abderrazak Hamdallah": {"minutes": 1210, "goalsLast": 6}, "Youssef En-Nesyri": {"minutes": 1040, "goalsLast": 6}, "Sultan Mandash": {"minutes": 1336, "goalsLast": 6, "assistsLast": 5}, "Waleed Al-Ahmad": {"minutes": 1679, "goalsLast": 6}, "Darwin Nunez": {"minutes": 1256, "goalsLast": 6, "assistsLast": 4}, "Luciano Rodriguez": {"minutes": 2249, "goalsLast": 6}, "Musab Al Juwayr": {"minutes": 2538, "goalsLast": 6, "assistsLast": 11}, "Valentin Atangana": {"minutes": 1894, "goalsLast": 6}, "Josh Brownhill": {"minutes": 2478, "goalsLast": 5}, "Steven Bergwijn": {"minutes": 1790, "goalsLast": 5}, "Angelo Fulgini": {"minutes": 2434, "goalsLast": 5, "assistsLast": 11}, "Franck Kessie": {"minutes": 2174, "goalsLast": 5, "assistsLast": 3}, "Fabio Martins": {"minutes": 2360, "goalsLast": 5, "assistsLast": 4}, "Jason Remeseiro": {"minutes": 2749, "goalsLast": 5, "assistsLast": 8}, "Hattan Bahebri": {"minutes": 2246, "goalsLast": 5, "assistsLast": 6}, "Mohamed Kanno": {"minutes": 2087, "goalsLast": 5, "assistsLast": 4}, "Christopher Bonsu Baah": {"minutes": 2702, "assistsLast": 12}, "Alvaro Medran": {"minutes": 2520, "assistsLast": 8}, "Teddy Okou": {"minutes": 2454, "assistsLast": 8}, "Mohammed Abu Al Shamat": {"minutes": 2496, "assistsLast": 8}, "Riyad Mahrez": {"minutes": 2315, "assistsLast": 8}, "Christian Bassogog": {"minutes": 2242, "assistsLast": 7}, "Pedro Rebocho": {"minutes": 2868, "assistsLast": 7}, "Galeno": {"minutes": 1823, "assistsLast": 7}, "Mohammed Al-Kuwaykibi": {"minutes": 1514, "assistsLast": 7}, "Moussa Diaby": {"minutes": 2436, "assistsLast": 7}, "Muhannad Shanqeeti": {"minutes": 2277, "assistsLast": 6}, "Nawaf Boushal": {"minutes": 1871, "assistsLast": 6}, "Angelo Gabriel": {"minutes": 2007, "assistsLast": 6}, "Marcelo Brozovic": {"minutes": 2436, "assistsLast": 5}, "Yassine Benzia": {"minutes": 2741, "assistsLast": 5}, "Abdoulaye Doucoure": {"minutes": 1036, "assistsLast": 4}, "Marek Rodak": {"minutes": 3060, "saves": 122, "cleanSheets": 9}, "Kewin": {"minutes": 3065, "saves": 95, "cleanSheets": 6}, "Milan Borjan": {"minutes": 3060, "saves": 110, "cleanSheets": 4}, "Nacho Fernandez": {"minutes": 3049}, "Christopher Smalling": {"minutes": 2991}, "Marcelo Grohe": {"minutes": 2980, "saves": 84, "cleanSheets": 7}, "Mailson": {"minutes": 2970, "saves": 93, "cleanSheets": 6}, "Yassine Bounou": {"minutes": 2340, "goalsLast": 0, "assistsLast": 0, "cleanSheets": 14, "saves": 46}, "Edouard Mendy": {"minutes": 2340, "cleanSheets": 14, "saves": 46}, "Koen Casteels": {"minutes": 2862, "cleanSheets": 9, "saves": 75}, "Predrag Rajkovic": {"minutes": 2680, "cleanSheets": 8, "saves": 96}, "Bento": {"minutes": 1900, "cleanSheets": 13, "saves": 33}, "N'Golo Kante": {"minutes": 2711}, "Ahmed Yasser Rayyan": {"goalsLast": 13, "assistsLast": 2}, "Mahmoud Trezeguet": {"minutes": 1688, "goalsLast": 11, "assistsLast": 0}, "Osama Faisal": {"minutes": 2679, "goalsLast": 10, "assistsLast": 4}, "Oday Dabbagh": {"minutes": 1410, "goalsLast": 9, "assistsLast": 0}, "Franck Boli": {"goalsLast": 9}, "Adham Hamed": {"minutes": 2838, "goalsLast": 9}, "Nasser Maher": {"goalsLast": 9}, "Ahmed Atef": {"goalsLast": 7}, "Sodiq Awujoola": {"goalsLast": 7}, "John Ebuka": {"goalsLast": 7}, "Shokry Naguib": {"goalsLast": 7}, "Salah Mohsen": {"goalsLast": 7}, "Fagrie Lakay": {"goalsLast": 6, "assistsLast": 5}, "Omar El Saeey": {"goalsLast": 6}, "Mostafa Zico": {"goalsLast": 6}, "Badr Mousa": {"goalsLast": 6}, "Naser Mansi": {"goalsLast": 6}, "Fady Farid": {"goalsLast": 5}, "Marwan Hamdy": {"goalsLast": 5}, "Mahmoud Saber": {"goalsLast": 5, "assistsLast": 6}, "Ahmed Sayed Zizo": {"minutes": 1266, "goalsLast": 5, "assistsLast": 6}, "Achraf Bencharki": {"minutes": 1544, "goalsLast": 5, "assistsLast": 7}, "Fiston Mayele": {"goalsLast": 5}, "Mounder Temine": {"goalsLast": 5}, "Mahmoud Zalaka": {"goalsLast": 5}, "Mahmoud Diasty": {"goalsLast": 5, "assistsLast": 5}, "Ismail Ouro-Agoro": {"goalsLast": 5, "assistsLast": 4}, "Hossam Abdelmaguid": {"goalsLast": 4}, "Chico Banza": {"goalsLast": 3}, "Hussein El Shahat": {"goalsLast": 3}, "Juan Alvina": {"goalsLast": 3, "assistsLast": 5}, "Yassin Marei": {"goalsLast": 3}, "Amr El Solia": {"goalsLast": 3}, "Nejc Gradisar": {"goalsLast": 3}, "Mostafa Fathi": {"goalsLast": 2}, "Abdallah El Said": {"goalsLast": 2}, "Mostafa Shalaby": {"goalsLast": 2, "assistsLast": 5}, "Islam Issa": {"goalsLast": 2}, "Mohamed Chibi": {"assistsLast": 6}, "Mohamed Hany": {"minutes": 1963, "assistsLast": 5}, "Abdelrahman Magdy": {"assistsLast": 4}, "Emam Ashour": {"minutes": 963, "goalsLast": 2}, "Mohamed El Shenawy": {"minutes": 1350, "cleanSheets": 5}, "Ibrahim Adel": {"minutes": 1209}, "Amer Amer": {"minutes": 2880, "cleanSheets": 18, "saves": 71}, "Mohamed Bassam": {"cleanSheets": 10, "minutes": 2340, "saves": 52}, "Ahmed El Shenawy": {"cleanSheets": 10, "minutes": 2250}, "Alisson Becker": {"minutes": 2340, "saves": 57, "cleanSheets": 8}, "Giorgi Mamardashvili": {"minutes": 867, "saves": 34, "cleanSheets": 2}, "James Trafford": {"minutes": 360, "saves": 14, "cleanSheets": 1}, "Wojciech Szczesny": {"minutes": 720, "saves": 22, "cleanSheets": 0}, "Andriy Lunin": {"minutes": 540, "saves": 16, "cleanSheets": 1}, "Ivan Provedel": {"minutes": 2430, "saves": 90, "cleanSheets": 12}, "Vanja Milinkovic-Savic": {"minutes": 2430, "saves": 56, "cleanSheets": 11}, "Alex Meret": {"minutes": 979, "saves": 21, "cleanSheets": 3}, "Peter Gulacsi": {"minutes": 2008, "saves": 53, "cleanSheets": 9}, "Manuel Neuer": {"minutes": 1859, "saves": 31, "cleanSheets": 6}, "Lukas Hradecky": {"minutes": 1439, "saves": 45, "cleanSheets": 2}, "Lucas Chevalier": {"minutes": 1530, "saves": 33, "cleanSheets": 9}, "Nawaf Al Aqidi": {"minutes": 960, "saves": 25, "cleanSheets": 3}, "Abdulrahman Al Sanbi": {"minutes": 720, "saves": 13, "cleanSheets": 3}, "Mohamed Sobhi": {"minutes": 1324, "saves": 28, "cleanSheets": 7}});
 Object.assign(TEAM_SEASON_OVERRIDES, {"Đorđe Petrović": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 109, "cleanSheets": 11}, "James Garner": {"minutes": 3414, "goalsLast": 2, "assistsLast": 7}, "Adrien Truffert": {"minutes": 3380, "goalsLast": 1, "assistsLast": 5}, "Nikola Milenković": {"minutes": 3375, "goalsLast": 0, "assistsLast": 0}, "James Tarkowski": {"minutes": 3330, "goalsLast": 2, "assistsLast": 3}, "Marcos Senesi": {"minutes": 3290, "goalsLast": 0, "assistsLast": 5}, "Michael Kayode": {"minutes": 3264, "goalsLast": 1, "assistsLast": 1}, "Tyrick Mitchell": {"minutes": 3253, "goalsLast": 1, "assistsLast": 2}, "Luke Shaw": {"minutes": 3231, "goalsLast": 1, "assistsLast": 1}, "Jan Paul van Hecke": {"minutes": 3211, "goalsLast": 3, "assistsLast": 3}, "Neco Williams": {"minutes": 3206, "goalsLast": 2, "assistsLast": 3}, "Martin Dúbravka": {"minutes": 3150, "goalsLast": 0, "assistsLast": 0, "saves": 127, "cleanSheets": 4}, "Robin Roefs": {"minutes": 3150, "goalsLast": 0, "assistsLast": 0, "saves": 109, "cleanSheets": 10}, "Ferdi Kadıoğlu": {"minutes": 3134, "goalsLast": 1, "assistsLast": 0}, "Jake O'Brien": {"minutes": 3131, "goalsLast": 1, "assistsLast": 1}, "Ethan Ampadu": {"minutes": 3123, "goalsLast": 1, "assistsLast": 1}, "Maxence Lacroix": {"minutes": 3087, "goalsLast": 1, "assistsLast": 2}, "Trai Hume": {"minutes": 3037, "goalsLast": 2, "assistsLast": 1}, "Mateus Fernandes": {"minutes": 3024, "goalsLast": 3, "assistsLast": 4}, "Matty Cash": {"minutes": 3020, "goalsLast": 3, "assistsLast": 3}, "Nathan Collins": {"minutes": 2972, "goalsLast": 1, "assistsLast": 2}, "Vitaliy Mykolenko": {"minutes": 2960, "goalsLast": 0, "assistsLast": 1}, "Joe Rodon": {"minutes": 2953, "goalsLast": 2, "assistsLast": 0}, "Enzo Le Fée": {"minutes": 2944, "goalsLast": 5, "assistsLast": 6}, "Pascal Struijk": {"minutes": 2937, "goalsLast": 0, "assistsLast": 1}, "Maxime Estève": {"minutes": 2937, "goalsLast": 0, "assistsLast": 0}, "Sander Berge": {"minutes": 2911, "goalsLast": 0, "assistsLast": 1}, "Noah Sadiki": {"minutes": 2894, "goalsLast": 0, "assistsLast": 1}, "Joachim Andersen": {"minutes": 2884, "goalsLast": 0, "assistsLast": 1}, "Matheus Nunes": {"minutes": 2865, "goalsLast": 1, "assistsLast": 5}, "Alex Scott": {"minutes": 2859, "goalsLast": 3, "assistsLast": 1}, "Lewis Dunk": {"minutes": 2844, "goalsLast": 1, "assistsLast": 0}, "Chris Richards": {"minutes": 2826, "goalsLast": 1, "assistsLast": 0}, "Jayden Bogle": {"minutes": 2809, "goalsLast": 1, "assistsLast": 2}, "Omar Alderete": {"minutes": 2802, "goalsLast": 1, "assistsLast": 1}, "Nordi Mukiele": {"minutes": 2787, "goalsLast": 3, "assistsLast": 4}, "Trevoh Chalobah": {"minutes": 2782, "goalsLast": 3, "assistsLast": 0}, "André": {"minutes": 2766, "goalsLast": 1, "assistsLast": 0}, "Sepp van den Berg": {"minutes": 2761, "goalsLast": 0, "assistsLast": 2}, "Kevin Schade": {"minutes": 2757, "goalsLast": 8, "assistsLast": 3}, "Jaidon Anthony": {"minutes": 2743, "goalsLast": 8, "assistsLast": 2}, "Marcus Tavernier": {"minutes": 2738, "goalsLast": 7, "assistsLast": 4}, "Dominic Calvert-Lewin": {"minutes": 2726, "goalsLast": 14, "assistsLast": 1}, "El Hadji Malick Diouf": {"minutes": 2711, "goalsLast": 0, "assistsLast": 5}, "Harry Wilson": {"minutes": 2691, "goalsLast": 10, "assistsLast": 7}, "Yehor Yarmoliuk": {"minutes": 2675, "goalsLast": 1, "assistsLast": 2}, "Gabriel Gudmundsson": {"minutes": 2642, "goalsLast": 0, "assistsLast": 0}, "Kiernan Dewsbury-Hall": {"minutes": 2635, "goalsLast": 8, "assistsLast": 4}, "Michael Keane": {"minutes": 2619, "goalsLast": 3, "assistsLast": 1}, "Diogo Dalot": {"minutes": 2616, "goalsLast": 1, "assistsLast": 3}, "Santiago Bueno": {"minutes": 2553, "goalsLast": 3, "assistsLast": 1}, "Calvin Bassey": {"minutes": 2544, "goalsLast": 1, "assistsLast": 0}, "Konstantinos Mavropanos": {"minutes": 2535, "goalsLast": 3, "assistsLast": 0}, "Crysencio Summerville": {"minutes": 2480, "goalsLast": 5, "assistsLast": 2}, "Brenden Aaronson": {"minutes": 2473, "goalsLast": 4, "assistsLast": 5}, "Alex Iwobi": {"minutes": 2434, "goalsLast": 4, "assistsLast": 3}, "Daniel Muñoz": {"minutes": 2403, "goalsLast": 4, "assistsLast": 3}, "Yankuba Minteh": {"minutes": 2398, "goalsLast": 3, "assistsLast": 4}, "Anton Stach": {"minutes": 2378, "goalsLast": 5, "assistsLast": 3}, "Hugo Bueno": {"minutes": 2375, "goalsLast": 1, "assistsLast": 2}, "Ladislav Krejčí": {"minutes": 2361, "goalsLast": 2, "assistsLast": 1}, "Lesley Ugochukwu": {"minutes": 2359, "goalsLast": 3, "assistsLast": 1}, "Antonio Sivera": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 97, "cleanSheets": 5}, "Ionuț Radu": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 113, "cleanSheets": 10}, "Leandro Cabrera": {"minutes": 3330, "goalsLast": 3, "assistsLast": 0}, "Martin Valjent": {"minutes": 3309, "goalsLast": 0, "assistsLast": 0}, "Sergio Herrera": {"minutes": 3284, "goalsLast": 0, "assistsLast": 0, "saves": 113, "cleanSheets": 7}, "Luis Milla": {"minutes": 3273, "goalsLast": 1, "assistsLast": 10}, "Mauro Arambarri": {"minutes": 3255, "goalsLast": 6, "assistsLast": 2}, "Mathew Ryan": {"minutes": 3240, "goalsLast": 0, "assistsLast": 0}, "Aarón Escandell": {"minutes": 3240, "goalsLast": 0, "assistsLast": 1, "saves": 147, "cleanSheets": 10}, "Nahuel Tenaglia": {"minutes": 3239, "goalsLast": 2, "assistsLast": 0}, "Florian Lejeune": {"minutes": 3231, "goalsLast": 2, "assistsLast": 1}, "Carlos Romero": {"minutes": 3195, "goalsLast": 6, "assistsLast": 3}, "Juan Iglesias": {"minutes": 3189, "goalsLast": 1, "assistsLast": 2}, "Jeremy Toljan": {"minutes": 3173, "goalsLast": 1, "assistsLast": 4}, "Aleix Febas": {"minutes": 3166, "goalsLast": 2, "assistsLast": 2}, "Vitor Reis": {"minutes": 3139, "goalsLast": 1, "assistsLast": 1}, "Antonio Blanco": {"minutes": 3116, "goalsLast": 2, "assistsLast": 3}, "Paulo Gazzaniga": {"minutes": 3102, "goalsLast": 0, "assistsLast": 0, "saves": 115, "cleanSheets": 6}, "Alejandro Catena": {"minutes": 3073, "goalsLast": 3, "assistsLast": 2}, "Augusto Batalla": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 92, "cleanSheets": 11}, "Jon Moncayola": {"minutes": 3028, "goalsLast": 0, "assistsLast": 4}, "Jonny Otto": {"minutes": 2998, "goalsLast": 0, "assistsLast": 0}, "Leo Román": {"minutes": 2970, "goalsLast": 0, "assistsLast": 0, "saves": 100, "cleanSheets": 4}, "Odysseas Vlachodimos": {"minutes": 2970, "goalsLast": 0, "assistsLast": 0, "saves": 89, "cleanSheets": 5}, "David Affengruber": {"minutes": 2953, "goalsLast": 1, "assistsLast": 1}, "Domingos Duarte": {"minutes": 2928, "goalsLast": 1, "assistsLast": 1}, "Germán Valera": {"minutes": 2874, "goalsLast": 4, "assistsLast": 5}, "Mikel Jauregizar": {"minutes": 2843, "goalsLast": 2, "assistsLast": 0}, "Omar El Hilali": {"minutes": 2828, "goalsLast": 0, "assistsLast": 2}, "Manuel Sánchez": {"minutes": 2818, "goalsLast": 1, "assistsLast": 2}, "Andrei Rațiu": {"minutes": 2810, "goalsLast": 0, "assistsLast": 4}, "Natan": {"minutes": 2810, "goalsLast": 0, "assistsLast": 0}, "Jon Aramburu": {"minutes": 2788, "goalsLast": 1, "assistsLast": 0}, "Marcos Alonso": {"minutes": 2770, "goalsLast": 1, "assistsLast": 0}, "Johan Mojica": {"minutes": 2737, "goalsLast": 0, "assistsLast": 4}, "Toni Martínez": {"minutes": 2725, "goalsLast": 14, "assistsLast": 3}, "Adrián de la Fuente": {"minutes": 2710, "goalsLast": 3, "assistsLast": 1}, "Yuri Berchiche": {"minutes": 2709, "goalsLast": 0, "assistsLast": 6}, "Sergio Gómez": {"minutes": 2706, "goalsLast": 0, "assistsLast": 6}, "Samú Costa": {"minutes": 2705, "goalsLast": 7, "assistsLast": 2}, "Sergio Carreira": {"minutes": 2693, "goalsLast": 2, "assistsLast": 1}, "Lucien Agoumé": {"minutes": 2693, "goalsLast": 1, "assistsLast": 3}, "Sergi Darder": {"minutes": 2689, "goalsLast": 1, "assistsLast": 5}, "Pep Chavarría": {"minutes": 2681, "goalsLast": 1, "assistsLast": 2}, "Arnau Martínez": {"minutes": 2678, "goalsLast": 2, "assistsLast": 3}, "Pablo Maffeo": {"minutes": 2672, "goalsLast": 1, "assistsLast": 2}, "Viktor Tsygankov": {"minutes": 2641, "goalsLast": 6, "assistsLast": 5}, "Luis Rioja": {"minutes": 2636, "goalsLast": 3, "assistsLast": 6}, "Urko González": {"minutes": 2630, "goalsLast": 0, "assistsLast": 1}, "Daley Blind": {"minutes": 2610, "goalsLast": 0, "assistsLast": 0}, "César Tárrega": {"minutes": 2597, "goalsLast": 0, "assistsLast": 0}, "Djené": {"minutes": 2585, "goalsLast": 0, "assistsLast": 0}, "José Ángel Carmona": {"minutes": 2564, "goalsLast": 1, "assistsLast": 3}, "Álex Moreno": {"minutes": 2562, "goalsLast": 0, "assistsLast": 3}, "Javi Rodríguez": {"minutes": 2562, "goalsLast": 0, "assistsLast": 1}, "Valentin Rosier": {"minutes": 2554, "goalsLast": 1, "assistsLast": 1}, "Enzo Boyomo": {"minutes": 2545, "goalsLast": 1, "assistsLast": 2}, "Edu Expósito": {"minutes": 2542, "goalsLast": 1, "assistsLast": 6}, "Iván Martín": {"minutes": 2538, "goalsLast": 0, "assistsLast": 1}, "Axel Witsel": {"minutes": 2533, "goalsLast": 1, "assistsLast": 2}, "Marc Aguado": {"minutes": 2522, "goalsLast": 1, "assistsLast": 2}, "Luiz Júnior": {"minutes": 2520, "goalsLast": 0, "assistsLast": 0, "saves": 73, "cleanSheets": 8}, "Álvaro Valles": {"minutes": 2520, "saves": 88, "cleanSheets": 8}, "Ilaix Moriba": {"minutes": 2495, "goalsLast": 2, "assistsLast": 3}, "Alberto Reina": {"minutes": 2487, "goalsLast": 4, "assistsLast": 1}, "Jorge de Frutos": {"minutes": 2483, "goalsLast": 10, "assistsLast": 1}, "Ilyas Chaira": {"minutes": 2458, "goalsLast": 6, "assistsLast": 2}, "Federico Viñas": {"minutes": 2453, "goalsLast": 9, "assistsLast": 1}, "Tyrhys Dolan": {"minutes": 2431, "goalsLast": 2, "assistsLast": 5}, "Santi Comesaña": {"minutes": 2413, "goalsLast": 3, "assistsLast": 6}, "Roberto Fernández": {"minutes": 2387, "goalsLast": 7, "assistsLast": 3}, "Santiago Mouriño": {"minutes": 2384, "goalsLast": 1, "assistsLast": 2}, "Gorka Guruzeta": {"minutes": 2372, "goalsLast": 10, "assistsLast": 3}, "Nemanja Gudelj": {"minutes": 2370, "goalsLast": 2, "assistsLast": 0}, "Lucas Torró": {"minutes": 2307, "goalsLast": 0, "assistsLast": 1}, "Iván Romero": {"minutes": 2287, "goalsLast": 7, "assistsLast": 1}, "Nacho Vidal": {"minutes": 2277, "goalsLast": 0, "assistsLast": 0}, "Matias Moreno": {"minutes": 2266, "goalsLast": 0, "assistsLast": 0}, "Isi Palazón": {"minutes": 2262, "goalsLast": 3, "assistsLast": 3}, "Pablo Ibáñez": {"minutes": 2253, "goalsLast": 1, "assistsLast": 1}, "Jon Martin": {"minutes": 2250, "goalsLast": 2, "assistsLast": 0}, "Rubén García": {"minutes": 2248, "goalsLast": 2, "assistsLast": 5}, "Omar Mascarell": {"minutes": 2245, "goalsLast": 2, "assistsLast": 2}, "Pepelu": {"minutes": 2232, "goalsLast": 2, "assistsLast": 0}, "Iñigo Ruiz de Galarreta": {"minutes": 2231, "goalsLast": 1, "assistsLast": 2}, "Jon Gorrotxategi": {"minutes": 2215, "goalsLast": 1, "assistsLast": 3}, "Kike Salas": {"minutes": 2208, "goalsLast": 2, "assistsLast": 0}, "Elia Caprile": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 122, "cleanSheets": 8}, "Jean Butez": {"minutes": 3420, "goalsLast": 0, "assistsLast": 1, "saves": 88, "cleanSheets": 19}, "Wladimiro Falcone": {"minutes": 3420, "goalsLast": 0, "assistsLast": 0, "saves": 110, "cleanSheets": 10}, "Victor Nelsson": {"minutes": 3315, "goalsLast": 0, "assistsLast": 0}, "Tiago Gabriel": {"minutes": 3220, "goalsLast": 2, "assistsLast": 0}, "Johan Vásquez": {"minutes": 3217, "goalsLast": 1, "assistsLast": 0}, "Ylber Ramadani": {"minutes": 3214, "goalsLast": 1, "assistsLast": 0}, "Simone Canestrelli": {"minutes": 3201, "goalsLast": 1, "assistsLast": 0}, "Jesper Karlström": {"minutes": 3152, "goalsLast": 1, "assistsLast": 0}, "Lorenzo Montipò": {"minutes": 3150, "goalsLast": 0, "assistsLast": 1, "saves": 91, "cleanSheets": 5}, "Saúl Coco": {"minutes": 3090, "goalsLast": 1, "assistsLast": 1}, "Morten Frendrup": {"minutes": 3089, "goalsLast": 1, "assistsLast": 0}, "Marco Palestra": {"minutes": 3084, "goalsLast": 1, "assistsLast": 4}, "Antonio Caracciolo": {"minutes": 3074, "goalsLast": 2, "assistsLast": 0}, "Jay Idzes": {"minutes": 3063, "goalsLast": 0, "assistsLast": 0}, "Emil Audero": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 125, "cleanSheets": 11}, "Antonino Gallo": {"minutes": 3058, "goalsLast": 0, "assistsLast": 4}, "Michel Adopo": {"minutes": 3055, "goalsLast": 1, "assistsLast": 2}, "Danilo Veiga": {"minutes": 3022, "goalsLast": 0, "assistsLast": 1}, "Sebastiano Luperto": {"minutes": 3017, "goalsLast": 1, "assistsLast": 1}, "Filippo Terracciano": {"minutes": 3012, "goalsLast": 2, "assistsLast": 0}, "Mandela Keita": {"minutes": 2999, "goalsLast": 1, "assistsLast": 1}, "Lloyd Kelly": {"minutes": 2998, "goalsLast": 1, "assistsLast": 1}, "Mateo Pellegrino": {"minutes": 2991, "goalsLast": 9, "assistsLast": 1}, "Oumar Solet": {"minutes": 2961, "goalsLast": 3, "assistsLast": 1}, "Enrico Delprato": {"minutes": 2953, "goalsLast": 2, "assistsLast": 0}, "Marin Pongračić": {"minutes": 2917, "goalsLast": 0, "assistsLast": 0}, "Michel Aebischer": {"minutes": 2900, "goalsLast": 1, "assistsLast": 2}, "Arijanet Murić": {"minutes": 2880, "goalsLast": 0, "assistsLast": 0, "saves": 119, "cleanSheets": 6}, "Sebastian Walukiewicz": {"minutes": 2855, "goalsLast": 0, "assistsLast": 1}, "Tarik Muharemović": {"minutes": 2835, "goalsLast": 2, "assistsLast": 2}, "Adam Obert": {"minutes": 2788, "goalsLast": 0, "assistsLast": 3}, "Adam Marušić": {"minutes": 2784, "goalsLast": 1, "assistsLast": 2}, "Mikael Ellertsson": {"minutes": 2778, "goalsLast": 1, "assistsLast": 1}, "Ismael Koné": {"minutes": 2756, "goalsLast": 6, "assistsLast": 0}, "Máximo Perrone": {"minutes": 2749, "goalsLast": 3, "assistsLast": 4}, "Lucas Da Cunha": {"minutes": 2748, "goalsLast": 6, "assistsLast": 4}, "Jacobo Ramón": {"minutes": 2743, "goalsLast": 2, "assistsLast": 0}, "Zeki Çelik": {"minutes": 2730, "goalsLast": 1, "assistsLast": 2}, "Marten de Roon": {"minutes": 2704, "goalsLast": 1, "assistsLast": 2}, "Sebastiano Esposito": {"minutes": 2699, "goalsLast": 7, "assistsLast": 5}, "Lassana Coulibaly": {"minutes": 2695, "goalsLast": 3, "assistsLast": 1}, "Nemanja Matić": {"minutes": 2669, "goalsLast": 1, "assistsLast": 1}, "Alessio Romagnoli": {"minutes": 2667, "goalsLast": 0, "assistsLast": 0}, "Alessandro Circati": {"minutes": 2666, "goalsLast": 1, "assistsLast": 0}, "Emanuele Valeri": {"minutes": 2645, "goalsLast": 0, "assistsLast": 2}, "Leo Østigård": {"minutes": 2623, "goalsLast": 5, "assistsLast": 1}, "Maduka Okoye": {"minutes": 2616, "goalsLast": 0, "assistsLast": 0, "saves": 81, "cleanSheets": 10}, "Armand Laurienté": {"minutes": 2614, "goalsLast": 7, "assistsLast": 9}, "Santiago Pierotti": {"minutes": 2614, "goalsLast": 1, "assistsLast": 2}, "Alberto Paleari": {"minutes": 2610, "goalsLast": 0, "assistsLast": 0, "saves": 82, "cleanSheets": 9}, "Alessandro Marcandalli": {"minutes": 2606, "goalsLast": 0, "assistsLast": 2}, "Samuele Angori": {"minutes": 2604, "goalsLast": 0, "assistsLast": 2}, "Giuseppe Pezzella": {"minutes": 2591, "goalsLast": 0, "assistsLast": 1}, "Davide Zappacosta": {"minutes": 2580, "goalsLast": 3, "assistsLast": 3}, "Andrea Pinamonti": {"minutes": 2577, "goalsLast": 9, "assistsLast": 3}, "Juan Miranda": {"minutes": 2573, "goalsLast": 1, "assistsLast": 3}, "Nicolò Fagioli": {"minutes": 2564, "goalsLast": 2, "assistsLast": 3}, "Arthur Atta": {"minutes": 2563, "goalsLast": 5, "assistsLast": 3}, "Federico Baschirotto": {"minutes": 2541, "goalsLast": 2, "assistsLast": 0}, "Berat Djimsiti": {"minutes": 2533, "goalsLast": 0, "assistsLast": 0}, "Federico Bonazzoli": {"minutes": 2524, "goalsLast": 10, "assistsLast": 1}, "Adrián Bernabé": {"minutes": 2493, "goalsLast": 3, "assistsLast": 1}, "Mario Gila": {"minutes": 2482, "goalsLast": 0, "assistsLast": 0}, "Luca Ranieri": {"minutes": 2479, "goalsLast": 1, "assistsLast": 0}, "Thomas Kristensen": {"minutes": 2475, "goalsLast": 3, "assistsLast": 0}, "Kristian Thorstvedt": {"minutes": 2458, "goalsLast": 4, "assistsLast": 4}, "Wesley": {"minutes": 2457, "goalsLast": 5, "assistsLast": 0}, "Davide Bartesaghi": {"minutes": 2442, "goalsLast": 2, "assistsLast": 0}, "Maximilian Eggestein": {"minutes": 3060, "goalsLast": 3, "assistsLast": 1}, "Danilho Doekhi": {"minutes": 3060, "goalsLast": 5, "assistsLast": 0}, "Moritz Nicolas": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 136, "cleanSheets": 13}, "Marvin Schwäbe": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 94, "cleanSheets": 3}, "Patrick Mainka": {"minutes": 3060, "goalsLast": 2, "assistsLast": 2}, "Nikola Vasilj": {"minutes": 3060, "goalsLast": 0, "assistsLast": 0, "saves": 125, "cleanSheets": 5}, "Jakub Kamiński": {"minutes": 3021, "goalsLast": 7, "assistsLast": 3}, "Vladimír Coufal": {"minutes": 3017, "goalsLast": 1, "assistsLast": 8}, "Romano Schmid": {"minutes": 2992, "goalsLast": 4, "assistsLast": 8}, "Kaishu Sano": {"minutes": 2970, "goalsLast": 1, "assistsLast": 2}, "Nico Elvedi": {"minutes": 2967, "goalsLast": 0, "assistsLast": 2}, "Willi Orbán": {"minutes": 2950, "goalsLast": 2, "assistsLast": 0}, "Nicolai Remberg": {"minutes": 2880, "goalsLast": 0, "assistsLast": 2}, "Mio Backhaus": {"minutes": 2880, "goalsLast": 0, "assistsLast": 0, "saves": 100, "cleanSheets": 5}, "Leon Avdullahu": {"minutes": 2838, "goalsLast": 0, "assistsLast": 1}, "Rani Khedira": {"minutes": 2835, "goalsLast": 5, "assistsLast": 1}, "Robin Fellhauer": {"minutes": 2808, "goalsLast": 3, "assistsLast": 2}, "Diant Ramaj": {"minutes": 2790, "goalsLast": 0, "assistsLast": 1, "saves": 100, "cleanSheets": 1}, "Senne Lynen": {"minutes": 2757, "goalsLast": 0, "assistsLast": 0}, "Leopold Querfeld": {"minutes": 2704, "goalsLast": 3, "assistsLast": 0}, "Nicolas Seiwald": {"minutes": 2703, "goalsLast": 0, "assistsLast": 2}, "Joel Chima Fujita": {"minutes": 2672, "goalsLast": 1, "assistsLast": 3}, "Nathaniel Brown": {"minutes": 2657, "goalsLast": 4, "assistsLast": 4}, "Frederik Rønnow": {"minutes": 2640, "goalsLast": 0, "assistsLast": 0, "saves": 77, "cleanSheets": 5}, "Rocco Reitz": {"minutes": 2638, "goalsLast": 0, "assistsLast": 4}, "Joe Scally": {"minutes": 2611, "goalsLast": 2, "assistsLast": 3}, "Danny da Costa": {"minutes": 2605, "goalsLast": 2, "assistsLast": 2}, "Hauke Wahl": {"minutes": 2591, "goalsLast": 2, "assistsLast": 1}, "Arkadiusz Pyrka": {"minutes": 2581, "goalsLast": 0, "assistsLast": 1}, "Eric Martel": {"minutes": 2564, "goalsLast": 2, "assistsLast": 2}, "Marco Friedl": {"minutes": 2548, "goalsLast": 1, "assistsLast": 0}, "Ridle Baku": {"minutes": 2513, "goalsLast": 2, "assistsLast": 3}, "Sebastian Sebulonsen": {"minutes": 2503, "goalsLast": 0, "assistsLast": 0}, "Yannick Engelhardt": {"minutes": 2497, "goalsLast": 2, "assistsLast": 2}, "Konstantinos Koulierakis": {"minutes": 2480, "goalsLast": 4, "assistsLast": 1}, "Jens Stage": {"minutes": 2468, "goalsLast": 10, "assistsLast": 2}, "Kevin Diks": {"minutes": 2467, "goalsLast": 5, "assistsLast": 0}, "Philipp Sander": {"minutes": 2454, "goalsLast": 2, "assistsLast": 0}, "Daniel Svensson": {"minutes": 2452, "goalsLast": 2, "assistsLast": 2}, "Wouter Burger": {"minutes": 2442, "goalsLast": 4, "assistsLast": 5}, "Luka Vušković": {"minutes": 2442, "goalsLast": 6, "assistsLast": 0}, "Albian Hajdari": {"minutes": 2441, "goalsLast": 1, "assistsLast": 2}, "Miro Muheim": {"minutes": 2437, "goalsLast": 0, "assistsLast": 4}, "Han-Noah Massengo": {"minutes": 2436, "goalsLast": 2, "assistsLast": 1}, "Yukinari Sugawara": {"minutes": 2434, "goalsLast": 0, "assistsLast": 6}, "Haris Tabaković": {"minutes": 2395, "goalsLast": 13, "assistsLast": 2}, "Ritsu Doan": {"minutes": 2378, "goalsLast": 5, "assistsLast": 5}, "Fabian Rieder": {"minutes": 2359, "goalsLast": 6, "assistsLast": 3}, "Ransford Yeboah Königsdörffer": {"minutes": 2351, "goalsLast": 5, "assistsLast": 0}, "Jonas Föhrenbach": {"minutes": 2327, "goalsLast": 1, "assistsLast": 1}, "Bazoumana Touré": {"minutes": 2325, "goalsLast": 5, "assistsLast": 9}, "Eric Smith": {"minutes": 2313, "goalsLast": 2, "assistsLast": 2}, "Jeff Chabot": {"minutes": 2296, "goalsLast": 0, "assistsLast": 0}, "Kristoffer Lund": {"minutes": 2290, "goalsLast": 0, "assistsLast": 2}, "Julian Ryerson": {"minutes": 2272, "goalsLast": 0, "assistsLast": 15}, "Niklas Dorsch": {"minutes": 2271, "goalsLast": 0, "assistsLast": 1}, "Jan Schöppner": {"minutes": 2263, "goalsLast": 3, "assistsLast": 3}, "Dominik Kohr": {"minutes": 2256, "goalsLast": 2, "assistsLast": 0}, "Andrej Ilić": {"minutes": 2256, "goalsLast": 5, "assistsLast": 9}, "Robin Hranáč": {"minutes": 2252, "goalsLast": 1, "assistsLast": 0}, "Rômulo": {"minutes": 2207, "goalsLast": 9, "assistsLast": 4}, "Philipp Treu": {"minutes": 2188, "goalsLast": 1, "assistsLast": 2}, "Arijon Ibrahimović": {"minutes": 2181, "goalsLast": 2, "assistsLast": 4}, "Jordan Lefort": {"minutes": 3060, "goalsLast": 0, "assistsLast": 2}, "Matthieu Udol": {"minutes": 3003, "goalsLast": 1, "assistsLast": 7}, "Mike Penders": {"minutes": 2970, "goalsLast": 0, "assistsLast": 0, "saves": 108, "cleanSheets": 8}, "Issa Soumaré": {"minutes": 2949, "goalsLast": 8, "assistsLast": 5}, "Malang Sarr": {"minutes": 2925, "goalsLast": 0, "assistsLast": 1}, "Haris Belkebla": {"minutes": 2880, "goalsLast": 0, "assistsLast": 0}, "Clinton Mata": {"minutes": 2836, "goalsLast": 0, "assistsLast": 0}, "Kévin Danois": {"minutes": 2835, "goalsLast": 3, "assistsLast": 1}, "Berke Özer": {"minutes": 2834, "goalsLast": 0, "assistsLast": 1, "saves": 72, "cleanSheets": 13}, "Kenny Lala": {"minutes": 2792, "goalsLast": 0, "assistsLast": 3}, "Yvon Mvogo": {"minutes": 2790, "goalsLast": 0, "assistsLast": 0, "saves": 76, "cleanSheets": 6}, "Joris Chotard": {"minutes": 2778, "goalsLast": 2, "assistsLast": 1}, "Moussa Niakhaté": {"minutes": 2758, "goalsLast": 0, "assistsLast": 2}, "Valentin Rongier": {"minutes": 2745, "goalsLast": 2, "assistsLast": 5}, "Ousmane Camara": {"minutes": 2719, "goalsLast": 1, "assistsLast": 0}, "Moustapha Mbow": {"minutes": 2716, "goalsLast": 0, "assistsLast": 1}, "Pierre-Emile Højbjerg": {"minutes": 2715, "goalsLast": 4, "assistsLast": 5}, "Hugo Magnetti": {"minutes": 2697, "goalsLast": 1, "assistsLast": 1}, "Mahdi Camara": {"minutes": 2661, "goalsLast": 3, "assistsLast": 1}, "Hervé Koffi": {"minutes": 2658, "goalsLast": 0, "assistsLast": 0, "saves": 123, "cleanSheets": 10}, "Mory Diaw": {"minutes": 2655, "goalsLast": 0, "assistsLast": 1, "saves": 82, "cleanSheets": 7}, "Romain Del Castillo": {"minutes": 2643, "goalsLast": 9, "assistsLast": 3}, "Ayumu Seko": {"minutes": 2625, "goalsLast": 0, "assistsLast": 0}, "Arsène Kouassi": {"minutes": 2612, "goalsLast": 2, "assistsLast": 6}, "Dominik Greif": {"minutes": 2610, "goalsLast": 0, "assistsLast": 1, "saves": 81, "cleanSheets": 11}, "Yann Gboho": {"minutes": 2608, "goalsLast": 8, "assistsLast": 3}, "Kojo Peprah Oppong": {"minutes": 2607, "goalsLast": 1, "assistsLast": 0}, "Rassoul Ndiaye": {"minutes": 2573, "goalsLast": 4, "assistsLast": 4}, "Rasmus Nicolaisen": {"minutes": 2570, "goalsLast": 1, "assistsLast": 0}, "Brendan Chardonnet": {"minutes": 2547, "goalsLast": 1, "assistsLast": 3}, "Charlie Cresswell": {"minutes": 2533, "goalsLast": 3, "assistsLast": 2}, "Quentin Merlin": {"minutes": 2532, "goalsLast": 1, "assistsLast": 5}, "Melvin Bard": {"minutes": 2530, "goalsLast": 2, "assistsLast": 1}, "Danny Namaso": {"minutes": 2526, "goalsLast": 3, "assistsLast": 3}, "Yehvann Diouf": {"minutes": 2340, "goalsLast": 0, "assistsLast": 0, "saves": 92, "cleanSheets": 5}, "Cristian Cásseres Jr.": {"minutes": 2499, "goalsLast": 2, "assistsLast": 3}, "Jordan Teze": {"minutes": 2494, "goalsLast": 1, "assistsLast": 2}, "Jean-Philippe Gbamin": {"minutes": 2488, "goalsLast": 1, "assistsLast": 1}, "Ainsley Maitland-Niles": {"minutes": 2485, "goalsLast": 1, "assistsLast": 4}, "Donovan Léon": {"minutes": 2460, "goalsLast": 0, "assistsLast": 0, "saves": 96, "cleanSheets": 8}, "Giorgi Tsitaishvili": {"minutes": 2457, "goalsLast": 3, "assistsLast": 2}, "Aron Dønnum": {"minutes": 2424, "goalsLast": 4, "assistsLast": 4}, "Nathan Ngoy": {"minutes": 2412, "goalsLast": 1, "assistsLast": 2}, "Mark McKenzie": {"minutes": 2405, "goalsLast": 0, "assistsLast": 2}, "Gautier Lloris": {"minutes": 2400, "goalsLast": 1, "assistsLast": 1}, "Gauthier Hein": {"minutes": 2354, "goalsLast": 8, "assistsLast": 7}, "Elisha Owusu": {"minutes": 2353, "goalsLast": 0, "assistsLast": 0}, "Jonathan Fischer": {"minutes": 2354, "goalsLast": 0, "assistsLast": 0, "saves": 93, "cleanSheets": 5}, "Yanis Zouaoui": {"minutes": 2348, "goalsLast": 1, "assistsLast": 1}, "Loic Négo": {"minutes": 2347, "goalsLast": 0, "assistsLast": 0}, "Ayyoub Bouaddi": {"minutes": 2338, "goalsLast": 0, "assistsLast": 1}, "Gideon Mensah": {"minutes": 2334, "goalsLast": 0, "assistsLast": 2}, "Arouna Sangante": {"minutes": 2333, "goalsLast": 1, "assistsLast": 1}, "Mamadou Sangare": {"minutes": 2328, "goalsLast": 3, "assistsLast": 4}, "Laurent Abergel": {"minutes": 2324, "goalsLast": 1, "assistsLast": 0}, "Nicolas Cozza": {"minutes": 2303, "goalsLast": 0, "assistsLast": 1}, "Antoine Mendy": {"minutes": 2278, "goalsLast": 1, "assistsLast": 0}, "Koffi Kouao": {"minutes": 2273, "goalsLast": 2, "assistsLast": 1}, "Romain Perraud": {"minutes": 2253, "goalsLast": 3, "assistsLast": 4}, "Lilian Brassier": {"minutes": 2252, "goalsLast": 0, "assistsLast": 1}, "Jacques Ekomié": {"minutes": 2241, "goalsLast": 0, "assistsLast": 0}, "Chidozie Awaziem": {"minutes": 2232, "goalsLast": 1, "assistsLast": 2}, "Ilan Kebbal": {"minutes": 2229, "goalsLast": 9, "assistsLast": 4}, "Grégoire Coudert": {"minutes": 2192, "goalsLast": 0, "assistsLast": 0, "saves": 77, "cleanSheets": 6}, "Johann Lepenant": {"minutes": 2175, "goalsLast": 0, "assistsLast": 1}, "Adama Camara": {"minutes": 2171, "goalsLast": 1, "assistsLast": 0}, "Abner Vinícius": {"minutes": 2164, "goalsLast": 3, "assistsLast": 2}, "Djibril Sidibé": {"minutes": 2158, "goalsLast": 3, "assistsLast": 4}, "Yassin Belkhdim": {"minutes": 2149, "goalsLast": 2, "assistsLast": 2}, "Samir El Mourabet": {"minutes": 2141, "goalsLast": 1, "assistsLast": 2}, "Mads Hermansen": {"minutes": 1620, "saves": 54, "cleanSheets": 7}, "Karl Darlow": {"minutes": 1980, "saves": 63, "cleanSheets": 5}, "José Sá": {"minutes": 2070, "saves": 65, "cleanSheets": 4}, "Lucas Perri": {"minutes": 1440, "saves": 38, "cleanSheets": 3}, "Antonín Kinský": {"minutes": 630, "saves": 10, "cleanSheets": 2}, "Aaron Ramsdale": {"minutes": 1004, "saves": 24, "cleanSheets": 1}, "Alphonse Areola": {"minutes": 1800, "saves": 76, "cleanSheets": 0}, "Maty Ryan": {"minutes": 3240, "saves": 125, "cleanSheets": 9}, "Stole Dimitrievski": {"minutes": 1800, "saves": 52, "cleanSheets": 5}, "Julen Agirrezabala": {"minutes": 1620, "saves": 54, "cleanSheets": 4}, "Iñaki Peña": {"minutes": 1440, "saves": 55, "cleanSheets": 4}, "Matías Dituro": {"minutes": 1980, "saves": 64, "cleanSheets": 4}, "Juan Musso": {"minutes": 720, "saves": 22, "cleanSheets": 3}, "Lucas Bergström": {"minutes": 450, "saves": 15, "cleanSheets": 2}, "Pau López": {"minutes": 810, "saves": 30, "cleanSheets": 2}, "Łukasz Skorupski": {"minutes": 1592, "saves": 33, "cleanSheets": 7}, "Edoardo Corvi": {"minutes": 1530, "saves": 45, "cleanSheets": 7}, "Zion Suzuki": {"minutes": 1800, "saves": 66, "cleanSheets": 5}, "Justin Bijlow": {"minutes": 1395, "saves": 45, "cleanSheets": 5}, "Nicola Leali": {"minutes": 1847, "saves": 58, "cleanSheets": 4}, "Adrian Šemper": {"minutes": 2250, "saves": 82, "cleanSheets": 4}, "Josep Martínez": {"minutes": 450, "saves": 10, "cleanSheets": 3}, "Franco Israel": {"minutes": 810, "saves": 24, "cleanSheets": 3}, "Daniel Heuer Fernandes": {"minutes": 2970, "saves": 107, "cleanSheets": 6}, "Jonas Urbig": {"minutes": 1111, "saves": 32, "cleanSheets": 5}, "Michael Zetterer": {"minutes": 1976, "saves": 62, "cleanSheets": 5}, "Daniel Batz": {"minutes": 1890, "saves": 70, "cleanSheets": 4}, "Janis Blaswich": {"minutes": 931, "saves": 41, "cleanSheets": 3}, "Maarten Vandevoordt": {"minutes": 1052, "saves": 31, "cleanSheets": 2}, "Karl Jakob Hein": {"minutes": 180, "saves": 11, "cleanSheets": 1}, "Kauã Santos": {"minutes": 1084, "saves": 37, "cleanSheets": 1}, "Carl Klaus": {"minutes": 330, "saves": 9, "cleanSheets": 1}, "Matheo Raab": {"minutes": 90, "saves": 6, "cleanSheets": 1}, "Kevin Trapp": {"minutes": 1980, "saves": 59, "cleanSheets": 7}, "Philipp Köhn": {"minutes": 1621, "saves": 48, "cleanSheets": 5}, "Matvey Safonov": {"minutes": 1350, "saves": 41, "cleanSheets": 8}, "Pape Sy": {"minutes": 706, "saves": 29, "cleanSheets": 2}, "Obed Nkambadio": {"minutes": 1080, "saves": 27, "cleanSheets": 1}, "Radosław Majecki": {"minutes": 864, "saves": 26, "cleanSheets": 3}, "Maxime Dupé": {"minutes": 720, "saves": 20, "cleanSheets": 1}, "Théo De Percin": {"minutes": 598, "saves": 16, "cleanSheets": 0}, "Orlando Mosquera": {"minutes": 2880, "saves": 97, "cleanSheets": 7}, "Fernando Pacheco": {"minutes": 2712, "saves": 109, "cleanSheets": 6}, "Luís Maximiano": {"minutes": 2520, "saves": 79, "cleanSheets": 6}, "Juan Pablo Cozzani": {"minutes": 2888, "saves": 108, "cleanSheets": 5}, "Anthony Moris": {"minutes": 2970, "saves": 120, "cleanSheets": 4}, "Samuel Portugal": {"minutes": 2436, "saves": 110, "cleanSheets": 3}, "Victor Braga": {"minutes": 2738, "saves": 110, "cleanSheets": 2}, "Bruno Varela": {"minutes": 1743, "saves": 58, "cleanSheets": 2}, "Mohammed Al-Yami": {"minutes": 720, "saves": 13, "cleanSheets": 2}});
+Object.assign(TEAM_SEASON_OVERRIDES, {
+  "Mohamed Salah": {minutes:2148, goalsLast:7, assistsLast:7},
+  "Omar Marmoush": {minutes:734, goalsLast:3, assistsLast:3},
+  "Alisson Becker": {minutes:2340, goalsLast:0, assistsLast:0, saves:57, cleanSheets:8},
+  "Manuel Neuer": {minutes:1859, goalsLast:0, assistsLast:0, saves:31, cleanSheets:6},
+  "Ederson": {minutes:2132, goalsLast:0, assistsLast:0, saves:55, cleanSheets:8},
+  "Mohamed El Shenawy": {minutes:1350, goalsLast:0, assistsLast:0, saves:26, cleanSheets:5}
+});
 const TEAM_BIRTH_OVERRIDES = {
   "Lamine Yamal": 2007, "Pau Cubarsi": 2007, "Arda Guler": 2005, "Jude Bellingham": 2003,
   "Jamal Musiala": 2003, "Pedri": 2002, "Gavi": 2004, "Erling Haaland": 2000,
@@ -9855,7 +9928,10 @@ const TEAM_CONTINENT = {};
  ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|مالي|بوركينا فاسو|غينيا|الجابون|ليبيريا|أنغولا|زامبيا|جنوب أفريقيا|الكونغو|الكونغو الديمقراطية|الرأس الأخضر|موريتانيا|ليبيا|السودان|إثيوبيا|كينيا|أوغندا|تنزانيا|موزمبيق|مدغشقر|جزر القمر|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
  ["أمريكا اللاتينية","البرازيل|الأرجنتين|أوروجواي|كولومبيا|المكسيك|الإكوادور|تشيلي|بيرو|فنزويلا|باراجواي|بوليفيا|كوستاريكا|بنما|هندوراس|جامايكا|برازيلي|أرجنتيني"],
  ["آسيا","كوريا الجنوبية|اليابان|السعودية|قطر|فلسطين|الأردن|إيران|العراق|الإمارات|عمان|الكويت|البحرين|لبنان|سوريا|اليمن|أوزبكستان|الصين|الهند|تايلاند|فيتنام|إندونيسيا|ماليزيا|أستراليا|نيوزيلندا"],
- ["أمريكا الشمالية","أمريكا|كندا"]].forEach(pair =>
+ ["أمريكا الشمالية","أمريكا|كندا|الولايات المتحدة|ترينيداد وتوباغو"],
+ ["أفريقيا","الغابون|ساحل العاج|أنجولا|غامبيا|توغو|غينيا الاستوائية"],
+ ["أوروبا","آيسلندا|أرمينيا|إسرائيل"],
+ ["أمريكا اللاتينية","أوروغواي|باراغواي|غويانا الفرنسية"]].forEach(pair =>
   pair[1].split("|").forEach(n => { TEAM_CONTINENT[n] = pair[0]; }));
 const TEAM_ARAB_NATS = ["مصر","المغرب","الجزائر","السعودية","قطر","تونس","فلسطين","الأردن","ليبيا","السودان","سوريا","لبنان","العراق","الإمارات","عمان","الكويت","البحرين","اليمن","موريتانيا","جزر القمر","مغربي","جزائري"];
 const TEAM_FLAGS = {
@@ -9998,6 +10074,15 @@ const TEAM_CLUB_LEAGUE = {
 
 /* أسماء دلع وصيغ شائعة عشان الكتابة تبقى مرنة */
 const TEAM_ALIASES = {
+  "Mats Wieffer": ["ويفر","ماتس ويفر","wieffer"],
+  "Antoine Bernede": ["بيرنيد","انطوان بيرنيد","bernede"],
+  "Tim Iroegbunam": ["ايروجونام","إيروغبونام","تيم ايروجونام","iroegbunam"],
+  "Christantus Uche": ["اوتشي","أوتشي","كريستانتوس اوتشي","uche"],
+  "Assane Diao": ["دياو","اسان دياو","أسان دياو","diao"],
+  "Finn Jeltsch": ["يلتش","فين يلتش","jeltsch"],
+  "Said El Mala": ["الملا","سعيد الملا","el mala"],
+  "Estevao Willian": ["استيفاو","إستيفاو","estevao"],
+  "Eli Junior Kroupi": ["كروبي","جونيور كروبي","kroupi"],
   "Mohamed Salah": ["صلاح","مو صلاح","ابو مكه","salah","mo salah"],
   "Cristiano Ronaldo": ["رونالدو","الدون","كريستيانو","cr7","cristiano"],
   "Ronaldo Nazario": ["رونالدو","الظاهرة","رونالدو نازاريو","ronaldo"],
@@ -10585,7 +10670,7 @@ function teamBuildPlayers(raw){
       retired: !!r[6], foot: r[7], ucl: !!r[8], wc: !!r[9], ovr: r[10], attrs: attrs,
       birthYear: birthYear, birthKnown: !!birthKnown, heightKnown: !!heightKnown,
       age: 2026 - birthYear,
-      continent: TEAM_CONTINENT[r[3]] || "أوروبا", flags: flags};
+      continent: TEAM_CONTINENT[r[3]] || "غير معروف", flags: flags};
   });
 }
 const TEAM_PLAYERS = teamBuildPlayers(TEAM_PLAYERS_RAW);
@@ -10696,8 +10781,7 @@ function teamCondTest(player, cond){
     case "continent": return player.continent === v;
     case "arab": return TEAM_ARAB_NATS.indexOf(player.nationality) >= 0;
     case "egyptSaudi": return player.clubs.some(c =>
-      TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS).indexOf(c) >= 0) ||
-      ["مصر","السعودية"].indexOf(player.nationality) >= 0;
+      TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS).indexOf(c) >= 0);
     case "tall": return player.heightKnown && player.attrs.height >= 185;
     case "short": return player.heightKnown && player.attrs.height <= 175;
     case "young": return !player.retired && player.birthKnown && player.age <= 23;
@@ -10834,7 +10918,18 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey){
   if(fresh.length) pool = fresh;
   const notLast = pool.filter(c => c.kind !== lastKind);
   if(notLast.length >= 3) pool = notLast;
-  return quizShuffle(pool, rng)[0];
+  const broad = ["current","right","left","europeanNT","africanNT","continent","arab"];
+  const usedBroad = usedKeys ? Array.from(usedKeys).some(k => broad.indexOf(k.split(":")[0]) >= 0) : false;
+  if(usedBroad){
+    const noBroad = pool.filter(c => broad.indexOf(c.kind) < 0);
+    if(noBroad.length >= 3) pool = noBroad;
+  }
+  const rand = rng || Math.random;
+  const weight = c => broad.indexOf(c.kind) >= 0 ? 0.08
+    : c.kind === "league" ? 0.45 : c.kind === "nat" ? 0.7 : c.kind === "club" ? 0.85 : 1;
+  let total = pool.reduce((n,c) => n + weight(c), 0), roll = rand() * total;
+  for(const c of pool){ roll -= weight(c); if(roll <= 0) return c; }
+  return pool[pool.length - 1];
 }
 
 /* بحث حي فوري: القاعدة المحلية أولًا دايمًا، والجلب في الخلفية بمهلة قصيرة
@@ -10887,7 +10982,8 @@ function teamLiveAdd(d, fromCache){
   if(!d || !d.latin) return null;
   const existing = TEAM_PLAYERS.find(p => teamNorm(p.latin) === teamNorm(d.latin));
   if(existing){
-    if(d.clubs && d.clubs.length && !existing.clubs.length) existing.clubs = d.clubs;
+    if(d.clubs && d.clubs.length && !existing.clubs.length)
+      existing.clubs = d.clubs.map(c => (typeof teamLiveClubAr === "function" ? teamLiveClubAr(c) : c));
     return teamLiveApplySeason(existing, d.season);
   }
   const posMap = {gk:["gk"], def:["def"], mid:["mid"], cam:["cam","mid"], fwd:["fwd"]};
@@ -10901,22 +10997,79 @@ function teamLiveAdd(d, fromCache){
     const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
     attrs[a.key] = Math.max(40, Math.min(99, 78 + off));
   });
+  const pNat = TEAM_LIVE_NAT[d.nationality] || d.nationality || "غير معروف";
+  const pClubs = (d.clubs || []).map(teamLiveClubAr);
   attrs.ovr = 78;
   attrs.passAcc = Math.max(62, Math.min(96, Math.round(attrs.passing * 0.55 + 38)));
   attrs.height = null;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
-    primary: primary, nationality: d.nationality || "غير معروف", league: d.league || "other",
-    clubs: d.clubs || [], retired: !!d.retired, foot: d.foot || "R",
+    primary: primary, nationality: pNat, league: d.league || "other",
+    clubs: pClubs, retired: !!d.retired, foot: d.foot || "R",
     ucl: false, wc: false, ovr: 78, attrs: attrs,
     birthYear: d.birthYear || 1997, birthKnown: !!d.birthYear,
     heightKnown: false, age: 2026 - (d.birthYear || 1997),
-    continent: TEAM_CONTINENT[d.nationality] || "أوروبا",
+    continent: TEAM_CONTINENT[pNat] || "غير معروف",
     flags: {}, live: true, liveSeason: d.season || null};
   if(primary !== "gk"){ p.attrs.saves = null; p.attrs.cleanSheets = null; }
   TEAM_PLAYERS.push(p);
   if(!fromCache) teamLiveSaveCache();
   return p;
+}
+const TEAM_LIVE_CLUB = {Liverpool:"ليفربول",Arsenal:"أرسنال","Manchester City":"مانشستر سيتي",
+"Manchester United":"مانشستر يونايتد",Chelsea:"تشيلسي",Tottenham:"توتنهام","Tottenham Hotspur":"توتنهام",
+Newcastle:"نيوكاسل","Newcastle United":"نيوكاسل","Aston Villa":"أستون فيلا",Brighton:"برايتون",
+"Brighton & Hove Albion":"برايتون","West Ham":"وست هام","West Ham United":"وست هام",Everton:"إيفرتون",
+Fulham:"فولهام","Crystal Palace":"كريستال بالاس",Brentford:"برينتفورد",Bournemouth:"بورنموث",
+"Wolverhampton Wanderers":"ولفرهامبتون",Wolves:"ولفرهامبتون","Nottingham Forest":"نوتنجهام فورست",
+"Leicester City":"ليستر سيتي",Leeds:"ليدز","Leeds United":"ليدز",Burnley:"بيرنلي",Sunderland:"سندرلاند",
+"Real Madrid":"ريال مدريد",Barcelona:"برشلونة","FC Barcelona":"برشلونة","Atletico Madrid":"أتلتيكو مدريد",
+"Atlético Madrid":"أتلتيكو مدريد",Sevilla:"إشبيلية","Real Betis":"ريال بيتيس",Villarreal:"فياريال",
+"Real Sociedad":"ريال سوسيداد","Athletic Club":"أتلتيك بيلباو","Athletic Bilbao":"أتلتيك بيلباو",
+Valencia:"فالنسيا",Getafe:"خيتافي",Osasuna:"أوساسونا",Mallorca:"مايوركا",Girona:"جيرونا",
+"Celta Vigo":"سيلتا فيجو","Rayo Vallecano":"رايو فايكانو",Espanyol:"إسبانيول",Elche:"إلتشي",Oviedo:"أوفييدو",
+"Real Oviedo":"أوفييدو",Levante:"ليفانتي","Deportivo Alaves":"ألافيس","Alavés":"ألافيس",
+"Bayern Munich":"بايرن ميونخ","Borussia Dortmund":"بوروسيا دورتموند","RB Leipzig":"لايبزيج",
+"Bayer Leverkusen":"باير ليفركوزن",Stuttgart:"شتوتجارت","VfB Stuttgart":"شتوتجارت",
+"Borussia Monchengladbach":"بوروسيا مونشنجلادباخ","Eintracht Frankfurt":"آينتراخت فرانكفورت",
+Wolfsburg:"فولفسبورج",Freiburg:"فرايبورج",Mainz:"ماينز","1. FSV Mainz 05":"ماينز",Augsburg:"أوجسبورج",
+Hoffenheim:"هوفنهايم","Werder Bremen":"فيردر بريمن","Union Berlin":"أونيون برلين",Koln:"كولن",
+"1. FC Köln":"كولن","FC Cologne":"كولن",Hamburg:"هامبورج","Hamburger SV":"هامبورج",
+"Heidenheim":"هايدنهايم","St. Pauli":"سانت باولي",
+Inter:"إنتر ميلان","Inter Milan":"إنتر ميلان",Internazionale:"إنتر ميلان","AC Milan":"ميلان",Milan:"ميلان",
+Juventus:"يوفنتوس",Napoli:"نابولي","SSC Napoli":"نابولي",Roma:"روما","AS Roma":"روما",Lazio:"لاتسيو",
+Atalanta:"أتالانتا",Fiorentina:"فيورنتينا",Bologna:"بولونيا",Torino:"تورينو",Udinese:"أودينيزي",
+Genoa:"جنوى",Cagliari:"كالياري",Como:"كومو","Hellas Verona":"هيلاس فيرونا",Verona:"هيلاس فيرونا",
+Parma:"بارما",Lecce:"ليتشي",Sassuolo:"ساسولو",Cremonese:"كريمونيزي",Pisa:"بيزا",
+"Paris Saint-Germain":"باريس سان جيرمان",PSG:"باريس سان جيرمان",Marseille:"مارسيليا",
+"Olympique Marseille":"مارسيليا",Monaco:"موناكو","AS Monaco":"موناكو",Lille:"ليل",Lyon:"ليون",
+"Olympique Lyon":"ليون",Nice:"نيس",Lens:"لانس",Rennes:"رين",Nantes:"نانت",Toulouse:"تولوز",
+Strasbourg:"ستراسبورج",Brest:"بريست",Auxerre:"أوكسير",Angers:"أنجيه","Le Havre":"لوهافر",Metz:"ميتز",
+Lorient:"لوريان","Paris FC":"باريس إف سي",
+"Al Ahly":"الأهلي","Al Ahly SC":"الأهلي",Zamalek:"الزمالك",Pyramids:"بيراميدز","Pyramids FC":"بيراميدز",
+"Al Masry":"المصري",Ismaily:"الإسماعيلي","Al Ittihad Alexandria":"الاتحاد السكندري",Smouha:"سموحة",
+ENPPI:"إنبي","Ceramica Cleopatra":"سيراميكا كليوباترا","National Bank":"البنك الأهلي",ZED:"زد",
+Pharco:"فاركو","El Gouna":"الجونة",Petrojet:"بتروجيت","Al Mokawloon":"المقاولون العرب",
+"Al Hilal":"الهلال","Al Nassr":"النصر","Al Ittihad":"الاتحاد","Al Ahli":"الأهلي السعودي",
+"Al Shabab":"الشباب","Al Qadsiah":"القادسية","Al Taawoun":"التعاون","Al Ettifaq":"الاتفاق",
+"Al Fateh":"الفتح","Al Khaleej":"الخليج","Al Fayha":"الفيحاء","Al Riyadh":"الرياض",Damac:"ضمك",
+"Al Kholood":"الخلود","Al Hazem":"الحزم","Al Okhdood":"الأخدود","Al Najma":"النجمة",
+"Al Wehda":"الوحدة","Al Raed":"الرائد",Neom:"نيوم",Fenerbahce:"فنربخشة","Fenerbahçe":"فنربخشة",
+Galatasaray:"جالاتا سراي",Besiktas:"بشكتاش","Beşiktaş":"بشكتاش",Benfica:"بنفيكا",Porto:"بورتو",
+"FC Porto":"بورتو","Sporting CP":"سبورتنج لشبونة",Ajax:"أياكس",PSV:"آيندهوفن","PSV Eindhoven":"آيندهوفن",
+Feyenoord:"فينورد","Celtic":"سلتيك",Rangers:"رينجرز","Hull City":"هال سيتي","Inter Miami":"إنتر ميامي"};
+function teamLiveClubAr(c){ return TEAM_LIVE_CLUB[c] || c; }
+const TEAM_AR_QUERY = {"ويفر":"Wieffer","بيرنيد":"Bernede","ايروجونام":"Iroegbunam","إيروغبونام":"Iroegbunam",
+"اوتشي":"Uche","أوتشي":"Uche","دياو":"Diao","يلتش":"Jeltsch","الملا":"El Mala","استيفاو":"Estevao",
+"إستيفاو":"Estevao","كروبي":"Kroupi","ماستانتونو":"Mastantuono","فولتمادا":"Woltemade","ولتمادا":"Woltemade",
+"اوزون":"Uzun","أوزون":"Uzun","كارل":"Lennart Karl","دياموندي":"Diomande","يامال":"Yamal"};
+function teamArabicToLatinQuery(q){
+  const n = teamNorm(q);
+  for(const k in TEAM_AR_QUERY) if(teamNorm(k) === n) return TEAM_AR_QUERY[k];
+  for(const k in TEAM_AR_QUERY) if(n.indexOf(teamNorm(k)) >= 0) return TEAM_AR_QUERY[k];
+  /* نقل حرفي بسيط كحل أخير */
+  const map={"ا":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"o","ي":"i","ة":"a","ى":"a","ؤ":"o","ئ":"i"};
+  return n.split("").map(ch => map[ch] || ch).join("").replace(/\s+/g," ").trim();
 }
 const TEAM_LIVE_NAT = {England:"إنجلترا",France:"فرنسا",Spain:"إسبانيا",Germany:"ألمانيا",
   Italy:"إيطاليا",Portugal:"البرتغال",Netherlands:"هولندا",Belgium:"بلجيكا",Brazil:"البرازيل",
@@ -10924,7 +11077,28 @@ const TEAM_LIVE_NAT = {England:"إنجلترا",France:"فرنسا",Spain:"إس�
   Tunisia:"تونس",Senegal:"السنغال",Nigeria:"نيجيريا",Ghana:"غانا",Cameroon:"الكاميرون",
   Croatia:"كرواتيا",Denmark:"الدنمارك",Norway:"النرويج",Sweden:"السويد",Poland:"بولندا",
   Uruguay:"أوروجواي",Colombia:"كولومبيا",Mexico:"المكسيك",USA:"أمريكا",Canada:"كندا",
-  Japan:"اليابان","South Korea":"كوريا الجنوبية",Turkey:"تركيا",Serbia:"صربيا",Ukraine:"أوكرانيا"};
+  Japan:"اليابان","South Korea":"كوريا الجنوبية",Turkey:"تركيا",Serbia:"صربيا",Ukraine:"أوكرانيا",
+Scotland:"اسكتلندا",Wales:"ويلز",Ireland:"أيرلندا","Northern Ireland":"أيرلندا الشمالية",
+Switzerland:"سويسرا",Austria:"النمسا",Greece:"اليونان",Romania:"رومانيا",Bulgaria:"بلغاريا",
+Finland:"فنلندا",Iceland:"آيسلندا",Hungary:"المجر",Slovenia:"سلوفينيا",Slovakia:"سلوفاكيا",
+"Czech Republic":"تشيكيا",Czechia:"تشيكيا",Georgia:"جورجيا",Kosovo:"كوسوفو",Albania:"ألبانيا",
+"North Macedonia":"مقدونيا الشمالية",Lithuania:"ليتوانيا",Latvia:"لاتفيا",Estonia:"إستونيا",
+Belarus:"بيلاروسيا",Russia:"روسيا",Cyprus:"قبرص",Malta:"مالطا",Luxembourg:"لوكسمبورج",
+Armenia:"أرمينيا",Israel:"إسرائيل","Bosnia and Herzegovina":"البوسنة والهرسك",Montenegro:"الجبل الأسود",
+Mali:"مالي","Burkina Faso":"بوركينا فاسو",Guinea:"غينيا",Gabon:"الغابون",Liberia:"ليبيريا",
+Angola:"أنجولا",Zambia:"زامبيا","South Africa":"جنوب أفريقيا",Congo:"الكونغو",
+"DR Congo":"الكونغو الديمقراطية","Cape Verde":"الرأس الأخضر",Mauritania:"موريتانيا",Libya:"ليبيا",
+Sudan:"السودان",Ethiopia:"إثيوبيا",Kenya:"كينيا",Uganda:"أوغندا",Tanzania:"تنزانيا",
+Mozambique:"موزمبيق",Madagascar:"مدغشقر",Comoros:"جزر القمر",Gambia:"غامبيا",Togo:"توغو",
+"Equatorial Guinea":"غينيا الاستوائية","Ivory Coast":"ساحل العاج","Côte d'Ivoire":"ساحل العاج",
+Ecuador:"الإكوادور",Chile:"تشيلي",Peru:"بيرو",Venezuela:"فنزويلا",Paraguay:"باراغواي",
+Bolivia:"بوليفيا","Costa Rica":"كوستاريكا",Panama:"بنما",Honduras:"هندوراس",Jamaica:"جامايكا",
+"Trinidad and Tobago":"ترينيداد وتوباغو","French Guiana":"غويانا الفرنسية",
+Qatar:"قطر",Palestine:"فلسطين",Jordan:"الأردن",Iran:"إيران",Iraq:"العراق",
+"United Arab Emirates":"الإمارات",Oman:"عمان",Kuwait:"الكويت",Bahrain:"البحرين",
+Lebanon:"لبنان",Syria:"سوريا",Yemen:"اليمن",Uzbekistan:"أوزبكستان",China:"الصين",
+India:"الهند",Thailand:"تايلاند",Vietnam:"فيتنام",Indonesia:"إندونيسيا",Malaysia:"ماليزيا",
+Australia:"أستراليا","New Zealand":"نيوزيلندا","United States":"الولايات المتحدة"};
 function teamLiveFetchJson(url, ms){
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 1200) : null;
@@ -10955,8 +11129,9 @@ function teamLiveEspnStats(athleteId, leagueSlug){
   });
 }
 function teamLiveFetch(query, onDone){
-  const q = String(query || "").trim();
-  if(q.length < 3 || /[\u0600-\u06FF]/.test(q)) return Promise.resolve(null);
+  let q = String(query || "").trim();
+  if(/[\u0600-\u06FF]/.test(q)) q = teamArabicToLatinQuery(q);
+  if(q.length < 3) return Promise.resolve(null);
   const key = teamNorm(q);
   if(teamLivePending[key]) return teamLivePending[key];
   const tsdb = teamLiveFetchJson(
@@ -11047,6 +11222,10 @@ function teamSearch(query, limit, posKey){
 function teamResolve(input){
   const q = teamNorm(input);
   if(!q) return {player: null, ambiguous: [], suggestions: []};
+  const exactAlias = TEAM_PLAYERS.filter(p =>
+    (TEAM_ALIASES[p.latin] || []).some(a => teamNorm(a) === q));
+  if(exactAlias.length === 1)
+    return {player: exactAlias[0], ambiguous: [], suggestions: []};
   const scored = TEAM_PLAYERS.map(p => ({p: p, score: teamMatchScore(q, p)}))
     .filter(x => x.score >= 48)
     .sort((a, b) => b.score - a.score || b.p.ovr - a.p.ovr);
@@ -11116,10 +11295,30 @@ function teamScoreRound(picks, attrKey){
   const best = present.length
     ? (attrDef.lower ? Math.min.apply(null, present) : Math.max.apply(null, present))
     : null;
-  const winners = best !== null
+  let winners = best !== null
     ? picks.filter((pk, i) => values[i] === best).map(pk => pk.playerIdx) : [];
+  let tieNote = "";
+  /* حراس وأهداف/مساهمات: التعادل بصفر شائع، فبنحسمه بتصديات/شباك نظيفة/دقائق موثقة */
+  if(winners.length > 1 && (attrKey === "goalsLast" || attrKey === "contribLast") &&
+     picks.every(pk => !pk.player || pk.player.primary === "gk")){
+    for(const tb of ["saves","cleanSheets","minutes"]){
+      const tbVals = winners.map(idx => {
+        const pk = picks.find(x => x.playerIdx === idx);
+        return pk && pk.player && pk.player.attrs[tb] != null ? pk.player.attrs[tb] : null;
+      });
+      if(tbVals.some(v => v === null)) continue;
+      const tbBest = Math.max.apply(null, tbVals);
+      const narrowed = winners.filter((idx,i) => tbVals[i] === tbBest);
+      if(narrowed.length < winners.length){
+        winners = narrowed;
+        tieNote = "اتحسم التعادل بـ" + (tb === "saves" ? "التصديات" : tb === "cleanSheets" ? "الشباك النظيفة" : "الدقائق") + " الموثقة";
+        if(winners.length === 1) break;
+      }
+    }
+    if(winners.length > 1) tieNote = tieNote || "تعادل كامل — كل المتعادلين ياخدوا نقطة";
+  }
   return {values: values.map(v => v === null ? 0 : v), best: best, winners: winners,
-    lower: !!attrDef.lower};
+    lower: !!attrDef.lower, tieNote: tieNote};
 }
 function teamFinalRank(players, lower){
   return players.map((p, i) => ({idx: i, name: p.name, points: p.points,
@@ -11187,7 +11386,7 @@ function teamOnlineReveal(S){
     if(scored.winners.indexOf(pk.playerIdx) >= 0) p.points++;
   });
   S.reveal = {
-    best: scored.best, winners: scored.winners, lower: scored.lower,
+    best: scored.best, winners: scored.winners, lower: scored.lower, tieNote: scored.tieNote || "",
     last: S.round >= S.formation.length - 1,
     rows: picks.map((pk, i) => ({idx: pk.playerIdx,
       playerId: pk.player ? pk.player.id : null,
@@ -11505,6 +11704,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     if(T.setupTime){
       T.deadline = Date.now() + T.setupTime * 1000;
       T.timerInt = setInterval(() => {
+        if(T.searching) return; /* التايمر واقف أثناء البحث الحي */
         const left = T.deadline - Date.now();
         const secs = $("tmSecs"), bar = $("tmBar");
         if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
@@ -11563,15 +11763,19 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
        !player.retired && player.attrs[attrKey] == null){
       const err = $("tmErr");
       if(err) err.textContent = "🔎 بنكمّل بيانات " + player.ar + "…";
+      T.searching = true; const pauseStart1 = Date.now();
       teamLiveFillMissing(player, attrKey, null, true).then(() => {
+        T.searching = false; if(T.deadline) T.deadline += Date.now() - pauseStart1;
         if($("tmInput") === input) tmConfirm(idx, true);
       });
       return;
     }
-    if(!player && !retried && !/[\u0600-\u06FF]/.test(input.value)){
+    if(!player && !retried){
       const err = $("tmErr");
       if(err) err.textContent = "🔎 بندور على اللاعب…";
+      T.searching = true; const pauseStart2 = Date.now();
       teamLiveFetch(input.value).then(() => {
+        T.searching = false; if(T.deadline) T.deadline += Date.now() - pauseStart2;
         if($("tmInput") === input) tmConfirm(idx, true);
       });
       return;
@@ -11653,6 +11857,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       <div class="gq-card">
         <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(T.cond.label)}</div>
         <div class="gq-answerbig">${T.attr.icon} ${T.attr.lower ? "أقل" : "أعلى"} ${esc(T.attr.label)}: ${scored.best === null ? "—" : scored.best + (T.attr.unit || "")}</div>
+        ${scored.tieNote ? `<div class="gq-mini">🤝 ${esc(scored.tieNote)}</div>` : ""}
         <div class="gq-rank">${rows}</div>
         ${tmBoard(-1)}
         <button class="gq-main" id="tmNext" style="margin-top:16px">${last ? "🏁 النتيجة النهائية" : "▶️ المركز اللي بعده"}</button>
@@ -12238,6 +12443,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const qid = S.qid;
     const delay = Math.max(0, S.deadline - Date.now()) + 1500;
     TO.hostTimeout = setTimeout(() => {
+      if(TO.searching){ tmOnArmHostTimeout(); return; }
       if(TO.engine && TO.engine.phase === "question" && TO.engine.qid === qid){
         teamOnlineTimeout(TO.engine); tmOnBroadcast();
       }
@@ -12256,6 +12462,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmOnHostMessage(data){
     const S = TO.engine;
+    if(data.type === "searching" && S && S.phase === "question" && data.qid === S.qid){
+      S.deadline += 5000; tmOnArmHostTimeout(); return;
+    }
     if(data.type === "hello"){
       if(TO.guestConnected && TO.guestId && data.id && data.id !== TO.guestId){
         tmOnPublish(TO.topics.host, {type: "busy", target: data.id});
@@ -12535,12 +12744,22 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         if(player && !retried && teamIsSeasonAttr(attrKeyOn) &&
            !player.retired && player.attrs[attrKeyOn] == null){
           $("tmOnErr").textContent = "🔎 بنكمّل بيانات " + player.ar + "…";
-          teamLiveFillMissing(player, attrKeyOn, null, true).then(() => confirm(true));
+          TO.searching = true; if(TO.role !== "host") tmOnSend({type:"searching", qid:view.qid});
+          teamLiveFillMissing(player, attrKeyOn, null, true).then(() => {
+            TO.searching = false;
+            if(TO.role === "host" && TO.engine){ TO.engine.deadline += 4000; tmOnArmHostTimeout(); }
+            confirm(true);
+          });
           return;
         }
-        if(!player && !retried && !/[\u0600-\u06FF]/.test(input.value)){
+        if(!player && !retried){
           $("tmOnErr").textContent = "🔎 بندور على اللاعب…";
-          teamLiveFetch(input.value).then(() => confirm(true));
+          TO.searching = true; if(TO.role !== "host") tmOnSend({type:"searching", qid:view.qid});
+          teamLiveFetch(input.value).then(() => {
+            TO.searching = false;
+            if(TO.role === "host" && TO.engine){ TO.engine.deadline += 4000; tmOnArmHostTimeout(); }
+            confirm(true);
+          });
           return;
         }
         if(!player){
@@ -12585,6 +12804,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     if(view.time && view.deadline){
       const total = view.time * 1000;
       TO.timerInt = setInterval(() => {
+        if(TO.searching) return; /* واقف أثناء البحث الحي */
         const left = view.deadline - Date.now();
         const secs = $("tmOnSecs"), bar = $("tmOnBar");
         if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
@@ -12621,6 +12841,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       <div class="gq-card">
         <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(view.cond.label)}</div>
         <div class="gq-answerbig">${view.attr.icon} ${r.lower ? "أقل" : "أعلى"} ${esc(view.attr.label)}: ${r.best === null ? "—" : r.best + (view.attr.unit || "")}</div>
+        ${r.tieNote ? `<div class="gq-mini">🤝 ${esc(r.tieNote)}</div>` : ""}
         <div class="gq-rank">${rows}</div>
         ${tmOnBoard(view)}
         <button class="gq-main" id="tmOnNext" style="margin-top:16px">${r.last ? "🏁 النتيجة النهائية" : "▶️ المركز اللي بعده"}</button>
@@ -14853,7 +15074,7 @@ function renderSettings(){
 function openDrawer(id){ var d=$id(id); if(!d) return; d.hidden=false; document.body.style.overflow="hidden"; }
 function closeDrawer(id){ var d=$id(id); if(!d) return; d.hidden=true; document.body.style.overflow=""; }
 window.openGrintaSettings=function(){ renderSettings(); openDrawer("settingsDrawer"); };
-$id("settingsBtn").onclick=window.openGrintaSettings;
+
 $id("settingsClose").onclick=function(){ closeDrawer("settingsDrawer"); };
 document.querySelector("[data-close-settings]").onclick=function(){ closeDrawer("settingsDrawer"); };
 $id("setFavSearch").addEventListener("input",renderSetFavResults);
@@ -15056,7 +15277,7 @@ function chLeave(silent){
 }
 window.openGrintaChat=function(){ openDrawer("chatDrawer");
   CH.unread=0; var b=$id("chatBadge"); if(b) b.hidden=true; };
-$id("chatBtn").onclick=window.openGrintaChat;
+
 $id("chatClose").onclick=function(){ closeDrawer("chatDrawer"); };
 document.querySelector("[data-close-chat]").onclick=function(){ closeDrawer("chatDrawer"); };
 try{ $id("chatName").value=localStorage.getItem("grintaChatName")||""; }catch(e){}
@@ -16464,17 +16685,14 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
     if(push){
       try{ history.pushState({grintaTab:tab},"",location.href); }catch(e){}
     }
+    if(typeof renderNews==="function" && typeof newsArticles!=="undefined" && newsArticles.length) renderNews();
     window.scrollTo({top:0,behavior:"smooth"});
   }
   document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
     b.onclick=function(){
       var t=b.dataset.tab;
-      if(t==="chat"){
-        var c=document.getElementById("chatBtn"); if(c) c.click(); return;
-      }
-      if(t==="settings"){
-        var s=document.getElementById("settingsBtn"); if(s) s.click(); return;
-      }
+      if(t==="chat"){ if(window.openGrintaChat) window.openGrintaChat(); return; }
+      if(t==="settings"){ if(window.openGrintaSettings) window.openGrintaSettings(); return; }
       setTab(t,true);
     };
   });
