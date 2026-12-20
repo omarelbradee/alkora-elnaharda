@@ -1178,7 +1178,9 @@ input,button,select,textarea{max-width:100%}
 .mc-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 .dr-cards{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
 .grid>*,.news-grid>*,.leaders-grid>*,.skel-grid>*,.mc-grid>*,.dr-cards>*{min-width:0}
-.chips,.feed-filters,.mc-tabs,.tg-games,.stand-wrap{max-width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* سكرول أفقي بس: overscroll contain على المحور الأفقي فقط، والعمودي يعدّي للصفحة
+   (contain على المحورين كان بيحبس صباعك عند جدول الترتيب ومينزلش لتحت) */
+.chips,.feed-filters,.mc-tabs,.tg-games,.stand-wrap{max-width:100%;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .date-current{min-width:min(210px,100%)}
 .date-current input{max-width:100%}
 .match-top>span:first-child{min-width:0;overflow-wrap:anywhere}
@@ -1199,6 +1201,15 @@ input,button,select,textarea{max-width:100%}
 .dr-chat-panel{width:min(92%,380px);height:min(70svh,520px)}
 .gq-overlay,.drawer,.modal-back{overscroll-behavior:contain}
 .bottom-nav{transform:translateZ(0);backface-visibility:hidden}
+/* الترتيب والهدافين في مكانهم المنظم: كارت واحد بتبويبين */
+.league-hub{border:1px solid var(--border);border-radius:20px;padding:16px 14px 8px;background:linear-gradient(180deg,rgba(0,200,83,.06),transparent 55%)}
+.league-hub>h2{margin-bottom:10px}
+.hub-tabs{display:flex;gap:8px;margin-bottom:6px}
+.hub-tab{flex:1;padding:12px 8px;border-radius:14px;border:1px solid var(--border);background:transparent;color:inherit;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer}
+.hub-tab.active{background:var(--green);color:#04150a;border-color:var(--green)}
+.hub-tab:disabled{opacity:.35;cursor:default}
+.league-hub section{margin-top:14px}
+.league-hub section>h2{font-size:1.12rem}
 .match{transition:border-color .2s,box-shadow .2s}
 .news-card{transition:border-color .2s}
 @media(hover:none){
@@ -1272,14 +1283,20 @@ input,button,select,textarea{max-width:100%}
     <div id="matches"><div class="skel-grid" aria-label="بنحمّل الماتشات"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div></div>
   </section>
 
-  <section id="standingsSection" data-view="home">
-    <h2 id="standingsTitle">🏆 Standings | الترتيب</h2>
-    <div id="standings"><div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div></div>
-  </section>
-
-  <section id="scorersSection" data-view="home">
-    <h2 id="scorersTitle">👟 Top Scorers | الهدافين وصناع اللعب</h2>
-    <div id="scorers"><div class="state"><div class="spinner"></div>بنحمّل الهدافين…</div></div>
+  <section class="league-hub" id="leagueHub" data-view="home">
+    <h2>🏆 الترتيب والهدافين</h2>
+    <div class="hub-tabs" role="tablist" aria-label="الترتيب والهدافين">
+      <button type="button" class="hub-tab active" data-hub-tab="standings" role="tab" aria-selected="true">🏆 الترتيب</button>
+      <button type="button" class="hub-tab" data-hub-tab="scorers" role="tab" aria-selected="false">👟 الهدافين</button>
+    </div>
+    <section id="standingsSection">
+      <h2 id="standingsTitle">🏆 Standings | الترتيب</h2>
+      <div id="standings"><div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div></div>
+    </section>
+    <section id="scorersSection" hidden>
+      <h2 id="scorersTitle">👟 Top Scorers | الهدافين وصناع اللعب</h2>
+      <div id="scorers"><div class="state"><div class="spinner"></div>بنحمّل الهدافين…</div></div>
+    </section>
   </section>
 
   <section class="no-football" id="movies" data-view="games">
@@ -1524,7 +1541,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v126</div>
+      <div class="set-note">الإصدار v127</div>
     </div>
   </aside>
 </div>
@@ -2220,7 +2237,7 @@ function openTeamByName(name){
 }
 /* روابط عميقة: #match=slug/id و #team=slug/id و #league=slug */
 function handleDeepLink(){
-  const h = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+  let h = (location.hash || "").replace(/^#/, ""); try { h = decodeURIComponent(h); } catch(e) { return; }
   let m = h.match(/^match=([^/]+)\/(.+)$/);
   if(m && LEAGUES.some(l => l.slug === m[1])){ openMatchDetails(m[1], m[2]); return; }
   m = h.match(/^team=([^/]+)\/(.+)$/);
@@ -2781,6 +2798,7 @@ function renderMatches(){
   $("liveSection").hidden = !(live.length && grintaOnHome()); /* اللايف للرئيسية بس: التحديث كل 5 ثواني كان بيكشفه فوق الـFeed */
   if(live.length) setStableHTML($("liveMatches"),
     `<div class="grid">${live.map(x => matchCard(x.league, x.event)).join("")}</div>`);
+  else { const lm = $("liveMatches"); if(lm.innerHTML){ lm.innerHTML = ""; lm._stableHTML = null; } } /* مفيش لايف: فرّغ الكروت القديمة عشان مترجعش تظهر بعد التنقل */
 
   const box = $("matches");
   const mainItems = live.length ? items.filter(x => x.event.status?.type?.state !== "in") : items;
@@ -3644,6 +3662,32 @@ document.addEventListener("keydown", e => {
 });
 $("modalClose").onclick = closeMatchDetails;
 
+/* ---------- الترتيب والهدافين: مكان واحد منظم بتبويبين ---------- */
+let hubTab = "standings";
+try{ if(localStorage.getItem("grintaHubTab") === "scorers") hubTab = "scorers"; }catch(e){}
+function applyLeagueHub(){
+  const st = $("standingsSection"), sc = $("scorersSection"), hub = $("leagueHub");
+  if(!st || !sc || !hub) return;
+  const stOff = !!st.dataset.suppressed, scOff = !!sc.dataset.suppressed;
+  if(hubTab === "standings" && stOff && !scOff) hubTab = "scorers";
+  if(hubTab === "scorers" && scOff && !stOff) hubTab = "standings";
+  st.hidden = stOff || hubTab !== "standings";
+  sc.hidden = scOff || hubTab !== "scorers";
+  hub.dataset.suppressed = (stOff && scOff) ? "1" : "";
+  hub.hidden = (stOff && scOff) || !grintaOnHome();
+  document.querySelectorAll("[data-hub-tab]").forEach(b => {
+    const on = b.dataset.hubTab === hubTab;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.disabled = b.dataset.hubTab === "standings" ? stOff : scOff;
+  });
+}
+document.querySelectorAll("[data-hub-tab]").forEach(b => b.onclick = () => {
+  hubTab = b.dataset.hubTab;
+  try{ localStorage.setItem("grintaHubTab", hubTab); }catch(e){}
+  applyLeagueHub();
+});
+applyLeagueHub();
 /* ---------- standings ---------- */
 /* كاش دائم على الجهاز لآخر ترتيب/هدافين اتعرضوا: لو المصدر وقع
    بنعرض آخر نسخة مع تنبيه، بدل شاشة فشل أو جدول دوري تاني قديم. */
@@ -3716,7 +3760,7 @@ async function loadStandings(seq, force){
   const slug = selected === "all" ? "eng.1" : selected;
   const league = LEAGUES.find(l => l.slug === slug);
   $("standingsSection").dataset.suppressed = league.noStandings ? "1" : "";
-  $("standingsSection").hidden = !!league.noStandings || !grintaOnHome();
+  applyLeagueHub();
   if(league.noStandings) return;
   $("standingsTitle").textContent = `🏆 ترتيب ${league.name}`;
   if($("standings").dataset.slug !== slug){
@@ -3946,7 +3990,7 @@ async function loadScorers(seq){
   const slug = selected === "all" ? "eng.1" : selected;
   const league = LEAGUES.find(l => l.slug === slug);
   $("scorersSection").dataset.suppressed = league.noScorers ? "1" : "";
-  $("scorersSection").hidden = !!league.noScorers || !grintaOnHome();
+  applyLeagueHub();
   if(league.noScorers) return;
   $("scorersTitle").textContent = `👟 هدافين ${league.name} وصناع اللعب`;
   if($("scorers").dataset.slug !== slug){
@@ -4735,7 +4779,7 @@ function leaguePollPlan(nowMs){
   /* حد أقصى لدوريين سريعين في نفس الوقت عشان ما نضغطش على المصدر */
   plans.filter(pl => pl.interval === POLL_FAST_MS)
     .sort((a,b) => b.priority - a.priority)
-    .slice(3).forEach(pl => { pl.interval = POLL_LIVE_MS; });
+    .slice(2).forEach(pl => { pl.interval = POLL_LIVE_MS; });
   /* بطارية: وانت فاتح التطبيق السرعة زي ما هي (1.5 ثانية للكبار).
      في الخلفية مع تنبيهات الأهداف بنهدّي جامد: الكبير كل 15 ثانية
      وباقي اللايف كل 30، فالهدف يوصل بتنبيه من غير ما الشبكة
@@ -5017,7 +5061,14 @@ if ("serviceWorker" in navigator) {
       sessionStorage.setItem("grinta-sw-reload", String(Date.now()));
     } catch (e) {}
     swReloaded = true;
-    location.reload();
+    /* متعملش reload في نص لعبة/شات/ماتش مفتوح: استنى لما يقفل */
+    const tryReload = () => {
+      if (document.querySelector(".gq-overlay:not([hidden]),.drawer:not([hidden]),.modal-back:not([hidden])")) {
+        setTimeout(tryReload, 5000); return;
+      }
+      location.reload();
+    };
+    tryReload();
   });
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
@@ -8526,8 +8577,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   }
   function onGuestClientId(){
     try {
-      let id = sessionStorage.getItem("alkora-guest-id");
-      if(!id){ id = onRandomId("alkora-g-"); sessionStorage.setItem("alkora-guest-id", id); }
+      let id = localStorage.getItem("alkora-guest-id");
+      if(!id){ id = onRandomId("alkora-g-"); localStorage.setItem("alkora-guest-id", id); }
       return id;
     } catch(e){ return onRandomId("alkora-g-"); }
   }
@@ -9149,6 +9200,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     }
     if(ON.guestId && data.id && data.id !== ON.guestId) return;
     ON.lastGuestSeen = Date.now();
+    if(data.type !== "bye") ON.guestConnected = true; /* أي رسالة صالحة منه = رجع، حتى لو hello ضاعت */
     if(data.type === "heartbeat") return;
     if(data.type === "chat"){
       const msg = draftOnlineChatMessage(ON.oppName || "صاحبك", data.text, data.ts);
@@ -14096,9 +14148,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmOnGuestId(){
     try {
-      let id = sessionStorage.getItem("grinta-entish-guest-id");
+      let id = localStorage.getItem("grinta-entish-guest-id");
       if(!id){ id = tmOnRandomId("entish-g-");
-        sessionStorage.setItem("grinta-entish-guest-id", id); }
+        localStorage.setItem("grinta-entish-guest-id", id); }
       return id;
     } catch(e){ return tmOnRandomId("entish-g-"); }
   }
@@ -14669,6 +14721,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     if(TO.guestId && data.id && data.id !== TO.guestId) return;
     TO.lastGuestSeen = Date.now();
+    if(data.type !== "bye") TO.guestConnected = true;
     if(data.type === "heartbeat") return;
     if(data.type === "chat"){
       const msg = draftOnlineChatMessage(TO.oppName || "صاحبك", data.text, data.ts);
@@ -17939,7 +17992,7 @@ function vaultObj(){
     goalAlerts:localStorage.getItem("grintaGoalAlerts")==="1",
     hideOnline:localStorage.getItem("grintaHideOnline")==="1"};}catch(e){}
   return {me:{id:me.id,name:me.name,username:me.username||""},friends:friends,reqs:reqs,
-    dms:slim,unread:savedUnread(),readAt:readAt,removed:removedFriends,prefs:prefs,updated:Date.now()};
+    dms:slim,unread:savedUnread(),readAt:readAt,removed:removedFriends,dead:deadList().slice(-300),prefs:prefs,updated:Date.now()};
 }
 async function buildRecord(){
   var master=unb64(cloud.key);
@@ -17987,10 +18040,23 @@ function mergeState(remote){
   var beforeF=friends.length;
   friends=friends.filter(function(f){return !((removedFriends[f.id]||0)>(f.added||0));});
   if(friends.length!==beforeF)changed=true;
+  /* طلبات اترفضت/اتلغت على جهاز تاني: متترجعش بالمزامنة */
+  var remDead=Array.isArray(remote.dead)?remote.dead:[];
+  if(remDead.length&&me){
+    var dl=deadList(),dlChanged=false;
+    remDead.forEach(function(m){if(m&&dl.indexOf(m)<0){dl.push(m);dlChanged=true;}});
+    if(dlChanged){deadReqs[me.id]=dl.slice(-300);save("grintaDeadReqs",deadReqs);changed=true;}
+  }
+  var isDeadEntry=function(r){var ms=(r&&r.mids)||[];return ms.length>0&&ms.every(function(m){return isDeadReq(m);});};
+  ["inn","out"].forEach(function(dir){
+    var beforeR=reqs[dir].length;
+    reqs[dir]=reqs[dir].filter(function(r){return !isDeadEntry(r);});
+    if(reqs[dir].length!==beforeR)changed=true;
+  });
   var rr=remote.reqs||{};
   ["inn","out"].forEach(function(dir){
     (Array.isArray(rr[dir])?rr[dir]:[]).forEach(function(r){
-      if(!r||!r.id||friendById(r.id))return;
+      if(!r||!r.id||friendById(r.id)||isDeadEntry(r))return;
       var cur=reqs[dir].filter(function(x){return x.id===r.id;})[0];
       if(!cur){reqs[dir].push(r);changed=true;}
       else{
@@ -18332,7 +18398,7 @@ function doLogout(){
   if(me)publishAll(presenceTopic(me.id),"",true);
   resetClients();
   me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};readAt={};removedFriends={};presence={};legacyHistory=false;chatFilter="all";
-  cloud=null;try{localStorage.removeItem("grintaCloud");}catch(e){}
+  cloud=null;try{localStorage.removeItem("grintaCloud");localStorage.removeItem("grintaHideOnline");}catch(e){} /* الإخفاء اختيار حساب، ميورّثش للحساب اللي بعده على نفس الجهاز */
   view={kind:"home",friendId:""};authMode="login";authErr="";authOk="تسجلت خروج 👋 حسابك وصحابك محفوظين، ادخل باليوزر والباسورد من أي جهاز.";
   persist();badge();render();
 }
@@ -18450,6 +18516,7 @@ function ackDm(fid,type,mids){
   sendEvent(fid,type,{mids:mids.slice(-100)});
 }
 function markSeenInDm(fid){
+  if(hideOnline())return; /* مخفي: متعلّمش seenAck، عشان أول فتح بعد إظهار حالتك يبعت «اتشافت» */
   var mids=[];
   (dms[fid]||[]).forEach(function(m){
     if(!m.mine&&m.mid&&!m.seenAck){m.seenAck=true;mids.push(m.mid);}
@@ -19755,9 +19822,9 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
   }
   function guestClientId(){
     try{
-      let id=sessionStorage.getItem("grinta-mcq-guest-id");
+      let id=localStorage.getItem("grinta-mcq-guest-id");
       if(!id){ id=randomId("alkora-g-");
-        sessionStorage.setItem("grinta-mcq-guest-id", id); }
+        localStorage.setItem("grinta-mcq-guest-id", id); }
       return id;
     }catch(e){ return randomId("alkora-g-"); }
   }
@@ -20281,6 +20348,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     }
     if(A.guestId&&data.id&&data.id!==A.guestId) return;
     A.lastGuestSeen=Date.now();
+    if(data.type!=="bye") A.guestConnected=true;
     if(data.type==="heartbeat") return;
     if(data.type==="chat"){
       const msg=draftOnlineChatMessage(A.oppName||"صاحبك", data.text, data.ts);
