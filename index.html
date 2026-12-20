@@ -1138,7 +1138,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v79</div>
+      <div class="set-note">الإصدار v80</div>
     </div>
   </aside>
 </div>
@@ -8258,6 +8258,33 @@ function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
   egy: "الدوري المصري", sau: "الدوري السعودي"};
+/* شروط الأندية/الجنسيات للمشهورين بس، بأوزان: الكبار يظهروا أكتر بكتير
+   من غير ما الدايرة تضيق — عشرات الأندية والمنتخبات المعروفة لسه موجودة،
+   والفرق الصغيرة/الدرجة التانية (شتوتجارت وأشباهها) بره شروط الأندية خالص. */
+const TEAM_FAMOUS_CLUBS = {};
+[["ريال مدريد","برشلونة","تشيلسي","مانشستر يونايتد","ميلان","بايرن ميونخ","يوفنتوس",
+  "إنتر","إنتر ميلان","باريس سان جيرمان","الأهلي","أرسنال","مانشستر سيتي","ليفربول",
+  "روما","الزمالك","أتلتيكو مدريد","مارسيليا","أياكس","الهلال"],
+ ["نابولي","موناكو","بوروسيا دورتموند","بنفيكا","باير ليفركوزن","ليون","نيوكاسل يونايتد",
+  "بيراميدز","فالنسيا","بورتو","النصر","ليل","فياريال","إشبيلية","توتنهام","توتنهام هوتسبير",
+  "أستون فيلا","إيفرتون","أتالانتا","فيورنتينا","آيندهوفن","آينتراخت فرانكفورت","لاتسيو",
+  "الأهلي السعودي","فينورد","فنربخشة","الاتحاد","غلطة سراي","جالاتا سراي","سبورتينغ لشبونة",
+  "سبورتنج لشبونة","ريفر بليت","بوكا جونيورز","فلامنغو","سانتوس","كورينثيانز","بالميراس"],
+ ["برايتون","وولفرهامبتون","وست هام","وست هام يونايتد","ليدز يونايتد","كريستال بالاس",
+  "برينتفورد","فولهام","بورنموث","نوتينغهام فورست","ليستر سيتي","ريال سوسيداد","ريال بيتيس",
+  "أتلتيك بيلباو","أتلتيك بلباو","جيرونا","رين","نيس","لانس","نانت","تولوز","بريست",
+  "لايبزيج","لايبزيغ","الإسماعيلي","المصري","الاتحاد السكندري","سموحة","إنبي","غزل المحلة",
+  "المقاولون العرب","الشباب","القادسية","الاتفاق","التعاون","الفتح","نيوم","سلتيك","رينجرز",
+  "الترجي","الوداد","الرجاء","ساو باولو"]].forEach((tier, i) =>
+  tier.forEach(c => { TEAM_FAMOUS_CLUBS[c] = [5, 2.5, 1][i]; }));
+const TEAM_FAMOUS_NATS = {};
+[["إسبانيا","فرنسا","ألمانيا","مصر","البرازيل","إنجلترا","إيطاليا","الأرجنتين","هولندا",
+  "البرتغال","السعودية","المغرب","بلجيكا"],
+ ["الدنمارك","الجزائر","السنغال","أوروغواي","أوروجواي","صربيا","تركيا","السويد","كولومبيا",
+  "كرواتيا","النرويج","نيجيريا","غانا","سويسرا","بولندا","تونس","ساحل العاج","كوت ديفوار",
+  "النمسا","الكاميرون","أمريكا","الولايات المتحدة","أوكرانيا","ويلز","اليابان","المكسيك",
+  "تشيكيا","اسكتلندا","أيرلندا","اليونان","المجر","كوريا الجنوبية","قطر","كندا","روسيا"]]
+  .forEach((tier, i) => tier.forEach(n => { TEAM_FAMOUS_NATS[n] = [2, 1][i]; }));
 const TEAM_POS_LABEL = {gk: "حارس مرمى", def: "مدافع", mid: "لاعب وسط",
   cam: "صانع ألعاب", fwd: "مهاجم"};
 /* فلاتر Grinta الخاصة: عصر + منطقة/دوري + مستوى، بهوية اللعبة نفسها */
@@ -11145,7 +11172,13 @@ function teamCondTest(player, cond){
   if(!cond) return true;
   const v = cond.value;
   switch(cond.kind){
-    case "league": return !player.retired && player.league === v;
+    case "league":
+      if(v === "egy") return player.clubs.some(c => TEAM_EGY_CLUBS.indexOf(c) >= 0);
+      if(v === "sau") return player.clubs.some(c => TEAM_SAU_CLUBS.indexOf(c) >= 0);
+      return teamClubLeagues(player).has(v);
+    case "playedBig5": return teamClubLeagues(player).size >= 1;
+    case "twoClubs": return player.clubs.length >= 2;
+    case "uclOrWc": return player.ucl || player.wc;
     case "club": return player.clubs.indexOf(v) >= 0;
     case "nat": return player.nationality === v;
     case "retired": return player.retired;
@@ -11215,7 +11248,7 @@ function teamConditionPool(posKey, taken, attrKey, filters){
   const add = (kind, value, label, icon) => {
     if(season && (kind === "retired" || kind === "retiredAfter2015")) return;
     /* شرط مكرر مع الفلتر نفسه ملوش معنى: الفلتر بيقوله خلاص */
-    if(flt.era === "retired" && ["current","young","prime","league","goals10","contrib15"].indexOf(kind) >= 0) return;
+    if(flt.era === "retired" && ["current","young","prime","goals10","contrib15"].indexOf(kind) >= 0) return;
     if(flt.era === "current" && ["retired","retiredAfter2015"].indexOf(kind) >= 0) return;
     if(flt.region === "arab" && kind === "arab") return;
     if(flt.region === "egySau" && kind === "egyptSaudi") return;
@@ -11229,15 +11262,11 @@ function teamConditionPool(posKey, taken, attrKey, filters){
     if(cond.fits >= 4) pool.push(cond);
   };
   Object.keys(TEAM_LEAGUES).forEach(lg =>
-    add("league", lg, "لاعب من " + TEAM_LEAGUES[lg], "🏟️"));
-  const clubs = {}, nats = {};
-  TEAM_PLAYERS.forEach(p => {
-    if(p.positions.indexOf(posKey) < 0) return;
-    p.clubs.forEach(c => { clubs[c] = 1; });
-    nats[p.nationality] = 1;
-  });
-  Object.keys(clubs).forEach(c => add("club", c, "لعب في " + c, "👕"));
-  Object.keys(nats).forEach(n => add("nat", n, "جنسيته " + n, "🌍"));
+    add("league", lg, "لعب في " + TEAM_LEAGUES[lg], "🏟️"));
+  Object.keys(TEAM_FAMOUS_CLUBS).forEach(c =>
+    add("club", c, "لعب في " + c, "👕"));
+  Object.keys(TEAM_FAMOUS_NATS).forEach(n =>
+    add("nat", n, "جنسيته " + n, "🌍"));
   add("retired", "1", "لاعب معتزل", "👴");
   add("current", "1", "لاعب حالي", "🟢");
   add("ucl", "1", "كسب دوري أبطال أوروبا", "⭐");
@@ -11262,6 +11291,9 @@ function teamConditionPool(posKey, taken, attrKey, filters){
   add("journeyman", "3", "لعب في 3 أندية أو أكتر", "🧳");
   add("goals10", "10", "سجل 10 أهداف أو أكتر في دوري 2025-2026", "⚽");
   add("contrib15", "15", "عمل 15 مساهمة أو أكتر في دوري 2025-2026", "🔥");
+  add("playedBig5", "1", "لعب في واحدة من الدوريات الخمسة الكبرى", "🏟️");
+  add("twoClubs", "2", "لعب في ناديين أو أكتر", "👕");
+  add("uclOrWc", "1", "كسب دوري الأبطال أو كأس العالم", "👑");
   add("twoBigLeagues", "2", "لعب في دوريين كبار مختلفين", "🗺️");
   add("threeBigLeagues", "3", "لعب في 3 دوريات كبار مختلفة", "🌍");
   [["eng","esp","إنجلترا وإسبانيا"],["eng","ita","إنجلترا وإيطاليا"],["eng","ger","إنجلترا وألمانيا"],["eng","fra","إنجلترا وفرنسا"],["esp","ita","إسبانيا وإيطاليا"],["esp","ger","إسبانيا وألمانيا"],["esp","fra","إسبانيا وفرنسا"],["ita","ger","إيطاليا وألمانيا"],["ita","fra","إيطاليا وفرنسا"],["ger","fra","ألمانيا وفرنسا"]].forEach(pr =>
@@ -11319,8 +11351,18 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     if(noBroad.length >= 3) pool = noBroad;
   }
   const rand = rng || Math.random;
-  const weight = c => broad.indexOf(c.kind) >= 0 ? 0.08
-    : c.kind === "league" ? 0.45 : c.kind === "nat" ? 0.7 : c.kind === "club" ? 0.85 : 1;
+  const kindWeight = {league: 7, playedBig5: 4, playedWC: 3, ucl: 3, leagueChamp: 3,
+    twoBigLeagues: 3, realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, wc: 2.5,
+    egyptSaudi: 2.5, uclOrWc: 2.5, journeyman: 2, goals10: 2, contrib15: 2,
+    retired: 1.5, captain: 1.5, leaguePair: 1.5, wcFinal: 1.5, topScorer: 1.2,
+    continentalNT: 1.2, young: 1.2, veteran: 1.2, prime: 1.2, tall: 1, short: 1,
+    twoClubs: 1, retiredAfter2015: 1, threeBigLeagues: 0.8, caps100: 0.8,
+    ntCaptain: 0.8, leagueTwoCountries: 0.8, academy: 0.8, ballonOrWc: 0.8,
+    ballon: 0.7, egyAndSau: 0.7, uclAndWc: 0.7, oneClub: 0.6, uclTwoClubs: 0.5};
+  const weight = c => broad.indexOf(c.kind) >= 0 ? 0.05
+    : c.kind === "club" ? (TEAM_FAMOUS_CLUBS[c.value] || 0)
+    : c.kind === "nat" ? (TEAM_FAMOUS_NATS[c.value] || 0)
+    : (kindWeight[c.kind] != null ? kindWeight[c.kind] : 1);
   let total = pool.reduce((n,c) => n + weight(c), 0), roll = rand() * total;
   for(const c of pool){ roll -= weight(c); if(roll <= 0) return c; }
   return pool[pool.length - 1];
