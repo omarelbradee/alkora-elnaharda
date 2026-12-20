@@ -757,6 +757,8 @@ body{padding-bottom:92px}
 .bottom-nav button .bn-icon{font-size:1.25rem;line-height:1}
 .bottom-nav button.active{background:var(--green);color:#04150a}
 body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
+/* الشريط اللي تحت يختفي وانت فاتح نتيجة ماتش/فريق/خبر أو لعبة أو إعدادات/شات، عشان ما يداريش على حاجة */
+body:has(.modal-back:not([hidden]),.gq-overlay:not([hidden]),.drawer:not([hidden])) .bottom-nav{display:none!important}
 .lang-seg{display:flex;gap:6px}
 .lang-seg button{background:var(--card);border:1px solid var(--border);color:var(--text);font-family:inherit;font-weight:900;border-radius:999px;padding:8px 16px;cursor:pointer}
 .lang-seg button.active{background:var(--green);color:#04150a;border-color:var(--green)}
@@ -1092,7 +1094,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v77</div>
+      <div class="set-note">الإصدار v78</div>
     </div>
   </aside>
 </div>
