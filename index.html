@@ -2,6 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>/* التبويب قبل أول رسم: من غيره كل الخانات بتظهر فوق بعض لحد ما سكربت التنقل اللي في آخر الملف يشتغل (جلتش الوميض) */
+(function(){var t="home";try{t=localStorage.getItem("grinta-tab")||"home";}catch(e){}
+if(["home","games","feed"].indexOf(t)<0)t="home";
+var h=location.hash||"";
+if(/^#(quiz|draft|entish|movies|general)$/.test(h)||/[?&](room|troom|qroom|mroom|groom)=/.test(location.search||""))t="games";
+else if(h==="#feed")t="feed";
+else if(/^#(match|team|league)=/.test(h))t="home";
+document.documentElement.dataset.tab=t;document.documentElement.dataset.nav=t;})();</script>
+<style>/* critical: خانة واحدة بس من أول لحظة */
+html[data-tab="home"] [data-view]:not([data-view~="home"]),html[data-tab="games"] [data-view]:not([data-view~="games"]),html[data-tab="feed"] [data-view]:not([data-view~="feed"]),html:not([data-tab]) [data-view]:not([data-view~="home"]){display:none!important}
+html[data-tab="games"] .bottom-nav button[data-tab="home"].active,html[data-tab="feed"] .bottom-nav button[data-tab="home"].active{background:none;color:var(--muted,#8fb3d9)}
+html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"] .bottom-nav button[data-tab="games"],html[data-nav="feed"] .bottom-nav button[data-tab="feed"]{background:var(--green,#00c853);color:#04150a}
+</style>
 <script>try{if(localStorage.getItem("grinta-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grinta جرينتا | نتائج مباريات اليوم وألعاب كورة أونلاين — درافت الأساطير وانتش واجري</title>
@@ -756,6 +769,14 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
 /* strict bottom-nav isolation: hidden views must never leak (display:flex etc.) */
 [data-view][hidden],footer[data-view][hidden]{display:none!important}
 .bottom-nav button[aria-selected="true"]{background:var(--green);color:#04150a}
+/* tab isolation from first paint (mirrors critical head style) */
+html[data-tab="home"] [data-view]:not([data-view~="home"]),html[data-tab="games"] [data-view]:not([data-view~="games"]),html[data-tab="feed"] [data-view]:not([data-view~="feed"]),html:not([data-tab]) [data-view]:not([data-view~="home"]){display:none!important}
+html[data-tab="games"] .bottom-nav button[data-tab="home"].active,html[data-tab="feed"] .bottom-nav button[data-tab="home"].active{background:none;color:var(--muted)}
+html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"] .bottom-nav button[data-tab="games"],html[data-nav="feed"] .bottom-nav button[data-tab="feed"]{background:var(--green);color:#04150a}
+.news-noimg{width:100%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:2.6rem;background:radial-gradient(420px 200px at 80% -40px,rgba(0,200,83,.35),transparent),linear-gradient(150deg,#0a2e1f,#071a2e 60%,#030d18);color:#fff}
+.news-noimg span{font-size:.8rem;font-weight:900;letter-spacing:.14em;opacity:.75}
+.news-count{text-align:center;opacity:.75;font-weight:700;margin:14px 0 4px}
+.news-more-btn{width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:var(--green);color:#04150a;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer}
 </style>
 </head>
 <body>
@@ -875,6 +896,8 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
       <button type="button" class="feed-filter" data-news-filter="transfers">انتقالات 🔁</button>
       <button type="button" class="feed-filter" data-news-filter="national">منتخبات 🏆</button>
       <button type="button" class="feed-filter" data-news-filter="injuries">إصابات 🚑</button>
+      <button type="button" class="feed-filter" data-news-filter="saudi">السعودية 🇸🇦</button>
+      <button type="button" class="feed-filter" data-news-filter="matches">ماتشات ⚽</button>
     </div>
     <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
   </section>
@@ -1065,7 +1088,7 @@ body.light .bottom-nav-in{background:rgba(255,255,255,.95)}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v65</div>
+      <div class="set-note">الإصدار v66</div>
     </div>
   </aside>
 </div>
@@ -2838,17 +2861,22 @@ function newsClock(iso){
 }
 const NEWS_CATS = {
   egypt:"مصر 🇪🇬", europe:"أوروبا 🌍", transfers:"انتقالات 🔁",
-  national:"منتخبات 🏆", injuries:"إصابات 🚑"
+  national:"منتخبات 🏆", injuries:"إصابات 🚑",
+  saudi:"السعودية 🇸🇦", matches:"ماتشات ⚽"
 };
 function classifyNews(a){
   const txt = (a.headline || "") + " " + (a.description || "");
   if(/إصابة|مصاب|يغيب|غياب|جراحة|رباط صليبي/.test(txt)) return "injuries";
   if(/انتقال|صفقة|تعاقد|يضم|ضمّ|يرحل|رحيل|عرض رسمي|تجديد عقد|إعارة/.test(txt)) return "transfers";
   if(/منتخب|كأس العالم|أمم أفريقيا|تصفيات|كأس الأمم/.test(txt)) return "national";
-  if(/الأهلي|الزمالك|بيراميدز|الدوري المصري|الكرة المصرية|منتخب مصر/.test(txt)) return "egypt";
+  if(/الأهلي|الزمالك|بيراميدز|الدوري المصري|الكرة المصرية|منتخب مصر|الإسماعيلي|المصري البورسعيدي|سيراميكا|إنبي|طلائع الجيش/.test(txt)) return "egypt";
+  if(/الدوري السعودي|الهلال|النصر السعودي|الاتحاد السعودي|الأهلي السعودي|القادسية|الشباب السعودي|دوري روشن/.test(txt)) return "saudi";
+  if(/مباراة|موعد|يفوز|فاز|انتصر|هزم|تعادل|خسر|نتيجة|هدف|تشكيل|قمة|ديربي|كلاسيكو/.test(txt)) return "matches";
   return "europe";
 }
 let newsFilter = "all";
+let newsShown = 24; /* كام خبر ظاهر، وبيزيد بزر أكتر / سكرول */
+let newsObserver = null;
 function newsQuestion(a){
   const txt=(a.headline||"")+" "+(a.description||"");
   if(a.cat==="transfers") return "💬 شايف الصفقة دي هتنجح ولا مخاطرة؟ قولنا رأيك 👇";
@@ -2877,7 +2905,7 @@ function renderNews(){
   }
   const card = (x, featured) => `
     <article class="news-card${featured ? " featured" : ""}" data-news="${x.i}" tabindex="0" role="button" aria-label="${esc(x.a.headline)}">
-      ${x.a.img ? `<img src="${esc(upgradeImg(x.a.img, featured ? 1200 : 800))}" data-orig="${esc(x.a.img)}" alt="" loading="lazy" decoding="async" onerror="newsImgError(this)">` : ""}
+      ${x.a.img ? `<img src="${esc(upgradeImg(x.a.img, featured ? 1600 : 1000))}" data-orig="${esc(x.a.img)}" data-w="${featured ? 1600 : 1000}" alt="" loading="lazy" decoding="async" onerror="newsImgError(this)">` : `<div class="news-noimg" aria-hidden="true">⚽<span>GRINTA FEED</span></div>`}
       <div class="news-body">
       ${featured ? `<span class="news-cat">⭐ الخبر الرئيسي</span>` : ""}
       <span class="news-cat">${esc(NEWS_CATS[x.a.cat] || "")}</span>
@@ -2895,17 +2923,46 @@ function renderNews(){
       `<button type="button" class="feed-open-btn" onclick="window.GrintaI18n&&window.GrintaI18n.setTab('feed')">📰 افتح الـFeed وشوف كل الأخبار (${newsArticles.length} خبر)</button>`;
     return;
   }
+  const shown = list.slice(0, Math.max(newsShown, 1));
+  const rest = list.length - shown.length;
   $("news").innerHTML =
-    `<div class="news-featured">${card(list[0], true)}</div>` +
-    (list.length > 1
-      ? `<div class="news-grid">${list.slice(1).map(x => card(x, false)).join("")}</div>`
+    `<div class="news-featured">${card(shown[0], true)}</div>` +
+    (shown.length > 1
+      ? `<div class="news-grid">${shown.slice(1).map(x => card(x, false)).join("")}</div>`
+      : "") +
+    `<div class="news-count">عرض ${shown.length} من ${list.length} خبر</div>` +
+    (rest > 0
+      ? `<button type="button" class="news-more-btn" onclick="window.newsMore&&window.newsMore()">⬇️ شوف أخبار أكتر (باقي ${rest} خبر)</button><div id="newsSentinel" style="height:2px"></div>`
       : "");
+  /* infinite: أول ما آخر الـFeed يبان نزود دفعة */
+  if(newsObserver) newsObserver.disconnect();
+  const sentinel = $("newsSentinel");
+  if(sentinel && "IntersectionObserver" in window){
+    newsObserver = new IntersectionObserver(entries => {
+      if(entries.some(e => e.isIntersecting)) window.newsMore();
+    }, {rootMargin: "600px"});
+    newsObserver.observe(sentinel);
+  }
 }
+window.newsMore = function(){
+  const total = newsArticles.filter(a => newsFilter === "all" || a.cat === newsFilter).length;
+  if(newsShown >= total) return;
+  newsShown += 24;
+  renderNews();
+};
+/* مصادر أكتر وتنوع أكبر؛ count بيخلي rss2json يرجع أكتر من 10 الافتراضية.
+   مفيش اسم مصدر بيظهر في الواجهة (قاعدة عمر). */
 const NEWS_FEEDS = [
-  "https://www.skynewsarabia.com/rss/football.xml",
-  "https://www.skynewsarabia.com/rss/sport.xml",
-  "https://www.youm7.com/rss/SectionRss?SectionID=298",
-  "https://arabic.euronews.com/rss?format=mrss&level=theme&name=sport"
+  {url:"https://www.skynewsarabia.com/rss/football.xml", count:60},
+  {url:"https://www.skynewsarabia.com/rss/sport.xml", count:40},
+  {url:"https://www.youm7.com/rss/SectionRss?SectionID=298", count:40},
+  {url:"https://arabic.euronews.com/rss?format=mrss&level=theme&name=sport", count:40},
+  {url:"https://www.alaraby.co.uk/rss/sport", count:40},
+  {url:"https://www.france24.com/ar/%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9/rss", count:40},
+  {url:"https://news.google.com/rss/search?q=" + encodeURIComponent("الأهلي الزمالك بيراميدز الدوري المصري") + "&hl=ar&gl=EG&ceid=EG:ar", count:30},
+  {url:"https://news.google.com/rss/search?q=" + encodeURIComponent("انتقالات صفقات كرة قدم") + "&hl=ar&gl=EG&ceid=EG:ar", count:30},
+  {url:"https://news.google.com/rss/search?q=" + encodeURIComponent("الدوري الإنجليزي الإسباني دوري أبطال أوروبا") + "&hl=ar&gl=EG&ceid=EG:ar", count:30},
+  {url:"https://news.google.com/rss/search?q=" + encodeURIComponent("الهلال النصر الاتحاد الدوري السعودي") + "&hl=ar&gl=EG&ceid=EG:ar", count:30}
 ];
 let newsLoadedAt = 0;
 async function fetchWithTimeout(url, ms){
@@ -2942,23 +2999,49 @@ function newsText(html){
 function upgradeImg(url, width){
   const u = String(url || "").trim();
   if(!u) return "";
-  const w = width || 800, h = Math.round(w * 9 / 16);
-  // Sky News Arabia: .../images/v1/YYYY/MM/DD/id/95/53/1-id.jpg
-  let m = u.match(/^(https?:\/\/images\.skynewsarabia\.com\/images\/v1\/.+?\/)\d+\/\d+(\/[^/]+)$/);
+  const w = width || 1000, h = Math.round(w * 9 / 16);
+  let m;
+  // Sky News Arabia v1/v2: .../images/v1/YYYY/MM/DD/id/95/53/1-id.jpg (95px = مبكسلة)
+  m = u.match(/^(https?:\/\/images\.skynewsarabia\.com\/images\/v[12]\/.+?\/)\d+\/\d+(\/[^/]+)$/);
   if(m) return m[1] + w + "/" + h + m[2];
   // Euronews: .../696x392_cmsv2_....jpg
   m = u.match(/^(https?:\/\/images\.euronews\.com\/.+?\/)\d+x\d+(_cmsv2_.+)$/);
   if(m) return m[1] + w + "x" + h + m[2];
-  // Youm7: img.youm7.com/large/... (380px) -> /xlarge/ (550px)
+  // Alaraby: styles/meduim_16_9 (685px) -> styles/large_16_9 (1155px)، من غير query
+  if(/alaraby\.co\.uk\/sites\/default\/files\/styles\//.test(u))
+    return u.replace(/\/styles\/[^/]+\//, "/styles/large_16_9/").split("?")[0];
+  // France24: .../w:1024/p:16x9/...
+  if(/france24\.com\//.test(u) && /\/w:\d+\//.test(u))
+    return u.replace(/\/w:\d+\//, "/w:" + Math.min(w, 1600) + "/");
+  // BBC ichef: /ace/ws/240/ -> /ace/ws/1024/
+  m = u.match(/^(https?:\/\/ichef\.bbci\.co\.uk\/ace\/ws\/)\d+(\/.+)$/);
+  if(m) return m[1] + w + m[2];
+  // Youm7: img.youm7.com/large/... (380px) -> /xlarge/ (550px، أكبر نسخة عندهم)
   if(/^https?:\/\/img\.youm7\.com\/(small|medium|large)\//.test(u))
     return u.replace(/\/(small|medium|large)\//, "/xlarge/");
+  // Facebook CDN (بوستات الصفحة): s640x640 -> s1080x1080
+  if(/fbcdn\.net\//.test(u) && /s\d+x\d+/.test(u))
+    return u.replace(/s\d+x\d+/, "s1080x1080");
+  // generic /NNNxNNN/ path segment
+  m = u.match(/^(https?:\/\/[^/]+(?:\/[^/]+)*?\/)\d{3,4}x\d{3,4}(\/.+)$/);
+  if(m) return m[1] + w + "x" + h + m[2];
   // generic width query params
   if(/[?&](w|width)=\d+/.test(u)) return u.replace(/([?&](?:w|width)=)\d+/, "$1" + w);
   return u;
 }
 function newsImgError(img){
   const orig = img.dataset.orig || "";
-  if(orig && img.src !== orig){ img.src = orig; img.dataset.orig = ""; }
+  const cur = parseInt(img.dataset.w || "0", 10);
+  const steps = [1600, 1200, 1000, 800, 600].filter(x => x < cur);
+  for(const step of steps){
+    const next = upgradeImg(orig, step);
+    if(next && next !== img.src){
+      img.dataset.w = String(step);
+      img.src = next;
+      return;
+    }
+  }
+  if(orig && img.src !== orig){ img.dataset.w = "0"; img.src = orig; }
   else img.remove();
 }
 function pickImg(cands){
@@ -2968,7 +3051,10 @@ function pickImg(cands){
 function cleanHeadline(t){
   // drop trailing source-name suffixes so no branding shows on cards
   return stripTags(t)
-    .replace(/\s*[-–|]\s*(BBC Arabic|بي بي سي|سكاي نيوز عربية|سكاي نيوز|اليوم السابع|يلاكورة|في الجول|FilGoal|Yallakora|يورونيوز|Euronews|الجزيرة).*$/i, "")
+    .replace(/\s*[-–|]\s*(BBC Arabic|بي بي سي|سكاي نيوز عربية|سكاي نيوز|اليوم السابع|يلاكورة|في الجول|FilGoal|Yallakora|يورونيوز|Euronews|الجزيرة نت|الجزيرة|صدى البلد|مصراوي|الوطن|الدستور|الشروق|الأهرام|المصري اليوم|القاهرة 24|فيتو|البوابة نيوز|صحيفة الخليج|CNN[^\s]*|أخبار جوجل).*$/i, "")
+    /* لاحقة مصدر عامة قصيرة في آخر العنوان (أخبار جوجل): " - اسم الموقع" */
+    .replace(/\s[-–|]\s[^\-–|؟!]{2,28}$/, m =>
+      m.replace(/^\s[-–|]\s/, "").trim().split(/\s+/).length <= 3 ? "" : m)
     .trim();
 }
 function parseFeed(xmlText){
@@ -3037,7 +3123,7 @@ async function loadNews(seq, force){
   // مصدر بالتوازي عشان الـFeed يبقى أغنى، وكل محاولة مهلتها 8 ثواني.
   const settled = await Promise.allSettled(NEWS_FEEDS.map(async feed => {
     const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
-      encodeURIComponent(feed) + "&cb=" + bust, 8000);
+      encodeURIComponent(feed.url) + "&count=" + (feed.count || 40) + "&cb=" + bust, 10000);
     return parseRss2Json(await r.json());
   }));
   for(const res of settled){
@@ -3049,9 +3135,9 @@ async function loadNews(seq, force){
     for(const feed of NEWS_FEEDS){
       try{
         const xml = await fetchText("https://api.allorigins.win/raw?url=" +
-          encodeURIComponent(feed) + "&cb=" + bust);
-        articles = parseFeed(xml);
-        if(articles.length) break;
+          encodeURIComponent(feed.url) + "&cb=" + bust);
+        articles = articles.concat(parseFeed(xml));
+        if(articles.length >= 40) break;
       }catch(e){ lastErr = e; }
     }
   }
@@ -3067,15 +3153,49 @@ async function loadNews(seq, force){
         published: pp.published || "", img: pp.img || "", question: pp.question || ""});
     });
   }catch(e){}
-  const seen = new Set();
-  articles = articles
-    .filter(a => { const k = a.headline.replace(/\s+/g," ").slice(0,60);
-      return !seen.has(k) && seen.add(k); })
-    .sort((a,b) => (new Date(b.published) || 0) - (new Date(a.published) || 0))
-    .slice(0, 36);
+  /* تنضيف: وصف بيكرر العنوان + اسم المصدر (أخبار جوجل) يتشال */
+  articles.forEach(a => {
+    const d = (a.description || "").trim();
+    if(d && (d === a.headline || d.startsWith(a.headline))){
+      const rest = d.slice(a.headline.length).trim();
+      if(rest.length < 40){ a.description = ""; a.fullText = ""; }
+    }
+  });
+  /* dedupe قوي: نفس الخبر من كذا مصدر بصياغات قريبة يظهر مرة واحدة،
+     ونفضل النسخة اللي ليها صورة ونص أطول */
+  const norm = t => String(t || "")
+    .replace(/[ً-ٰٟ]/g, "").replace(/[إأآ]/g, "ا").replace(/ة/g, "ه")
+    .replace(/ى/g, "ي").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g, " ")
+    .replace(/\s+/g, " ").trim().toLowerCase();
+  const tokens = t => new Set(norm(t).split(" ").filter(w => w.length > 2));
+  const similar = (x, y) => {
+    if(!x.size || !y.size) return false;
+    let hit = 0;
+    x.forEach(w => { if(y.has(w)) hit++; });
+    return hit / Math.min(x.size, y.size) >= 0.8;
+  };
+  articles.sort((a, b) =>
+    ((b.img ? 1 : 0) - (a.img ? 1 : 0)) ||
+    ((b.fullText || "").length - (a.fullText || "").length));
+  const kept = [], keptTokens = [];
+  for(const a of articles){
+    const tk = tokens(a.headline);
+    if(keptTokens.some(k => similar(tk, k))) continue;
+    kept.push(a); keptTokens.push(tk);
+  }
+  articles = kept
+    .sort((a,b) => (new Date(b.published) || 0) - (new Date(a.published) || 0));
+  /* طازة بس: آخر 14 يوم، لو النتيجة قليلة نسيب الكل */
+  const fresh = articles.filter(a => {
+    const t = new Date(a.published).getTime();
+    return !isFinite(t) || Date.now() - t < 14 * 24 * 3600 * 1000;
+  });
+  if(fresh.length >= 20) articles = fresh;
+  articles = articles.slice(0, 150);
   articles.forEach(a => { a.cat = classifyNews(a); });
   newsArticles = articles;
   newsLoadedAt = Date.now();
+  newsShown = 24;
   renderNews();
   $("news").dataset.loaded = "1";
 }
@@ -3093,7 +3213,7 @@ function openNews(i){
     {weekday:"long",day:"numeric",month:"long",timeZone:"Africa/Cairo"}); }catch(e){ return ""; } })();
   const related = newsArticles.map((x,i)=>({x,i})).filter(y=>y.i!==i && y.x.cat===a.cat).slice(0,3);
   $("newsModalBody").innerHTML =
-    (a.img ? `<img class="news-modal-img" src="${esc(upgradeImg(a.img, 1200))}" data-orig="${esc(a.img)}" alt="" decoding="async" onerror="newsImgError(this)">` : "") +
+    (a.img ? `<img class="news-modal-img" src="${esc(upgradeImg(a.img, 1600))}" data-orig="${esc(a.img)}" data-w="1600" alt="" decoding="async" onerror="newsImgError(this)">` : "") +
     `<div class="news-meta" style="margin:0 0 12px"><span class="news-cat">${esc(NEWS_CATS[a.cat]||"")}</span> 🕐 ${esc(timeAgo(a.published))}${newsClock(a.published)?" • "+esc(newsClock(a.published))+" بتوقيت القاهرة":""}${dateTxt?" • "+esc(dateTxt):""}</div>` +
     (keyPoints.length>1 ? `<div class="news-keypoints"><strong>📌 أهم النقط</strong><ul>${keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : "") +
     `<div class="news-full">${paras.length
@@ -3125,7 +3245,7 @@ document.addEventListener("keydown", e => {
 $("newsModalClose").onclick = closeNews;
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-news-filter]");
-  if(f){ newsFilter = f.dataset.newsFilter; renderNews(); }
+  if(f){ newsFilter = f.dataset.newsFilter; newsShown = 24; renderNews(); }
 });
 if($("newsRefresh")) $("newsRefresh").onclick = () => {
   $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
@@ -16659,12 +16779,11 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
   if(enBtn) enBtn.onclick=function(){ applyLang("en",true); };
 
   /* ---------- التنقّل السفلي ---------- */
-  var tab="home";
-  try{ tab=localStorage.getItem("grinta-tab")||"home"; }catch(e){}
+  /* التبويب اتحسم قبل أول رسم في سكربت الـhead؛ هنا بنكمل عليه بس */
+  var tab=document.documentElement.dataset.tab||"home";
   if(["home","games","feed"].indexOf(tab)<0) tab="home";
-  if(/^#(quiz|draft|entish|movies|general)$/.test(location.hash||"")) tab="games";
-  if((location.hash||"")==="#feed") tab="feed";
   function markNav(active){
+    document.documentElement.dataset.nav=active;
     document.querySelectorAll(".bottom-nav [data-tab]").forEach(function(b){
       var on=b.dataset.tab===active;
       b.classList.toggle("active", on);
@@ -16683,6 +16802,7 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
     if(["home","games","feed"].indexOf(next)<0) next="home";
     tab=next;
     closeDrawers(null);
+    document.documentElement.dataset.tab=tab;
     document.body.dataset.tab=tab;
     document.querySelectorAll("[data-view]").forEach(function(el){
       var show=el.dataset.view.split(" ").indexOf(tab)>=0;
