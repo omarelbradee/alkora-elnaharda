@@ -193,11 +193,15 @@ td.pts{font-weight:900;color:var(--gold)}
 .modal-sub{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:14px}
 .modal h4{font-size:1.05rem;font-weight:900;color:var(--green2);margin:20px 0 10px}
 .timeline{display:flex;flex-direction:column}
-.goal-link{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:3px 10px;border-radius:999px;background:#e50914;color:#fff!important;font-size:.8rem;font-weight:800;text-decoration:none;white-space:nowrap}
+.goal-link{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px;padding:7px 16px;font-size:.95rem;border-radius:999px;background:#e50914;color:#fff!important;font-weight:800;text-decoration:none;white-space:nowrap}
 .goal-link:active{transform:scale(.97)}
 .goal-pending{opacity:.75;cursor:default}.goal-search{background:#334155}
 .goal-note{font-size:.78rem;color:var(--muted);padding:8px 4px}
 .goal-full{background:#e50914!important;color:#fff!important;text-decoration:none;font-weight:800}
+.card-goals{display:flex;justify-content:center;margin:10px 0 2px}
+.card-goals button{background:#e50914;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(229,9,20,.35)}
+.goals-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.45);border-radius:14px;padding:12px;margin:12px 0}
+.goals-banner b{font-size:1.05rem}
 .ev{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px dashed var(--border);font-size:.93rem}
 .ev:last-child{border-bottom:0}
 .ev .min{flex:0 0 52px;text-align:center;font-weight:900;color:var(--gold);direction:ltr;unicode-bidi:isolate}
@@ -1093,7 +1097,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v73</div>
+      <div class="set-note">الإصدار v74</div>
     </div>
   </aside>
 </div>
@@ -2037,6 +2041,8 @@ function matchCard(league, e){
     ${venueText(comp, e) ? `<div class="tv-line">🏟️ <bdi>${esc(venueText(comp, e))}</bdi></div>` : ""}
     ${league.tv ? `<div class="tv-line">📺 القناة الناقلة: ${esc(league.tv)}</div>` : ""}
     ${state !== "pre" ? scorersHTML(comp, home, away) : ""}
+    ${state !== "pre" && matchGoalsCount(e) > 0 && typeof isBigMatch === "function" && isBigMatch(league, e)
+      ? `<div class="card-goals"><button type="button" data-goals-open="${esc(league.slug)}|${esc(e.id)}">▶️ شاهد أهداف الماتش</button></div>` : ""}
     <div class="match-hint">👆 اضغط على الماتش لمركز الماتش، أو على الفريق لصفحته</div>
   </article>`;
 }
@@ -2176,19 +2182,19 @@ function eventLabel(k){
   return null; // أحداث مش مهمة (تأخير/إصابة…) ما تظهرش
 }
 const GOAL_X = {
-  "eng.1":["beINSPORTS","beIN SPORTS"],"esp.1":["beINSPORTS","beIN SPORTS"],
-  "fra.1":["beINSPORTS","beIN SPORTS"],"uefa.champions":["beINSPORTS","beIN SPORTS"],
-  "uefa.europa":["beINSPORTS","beIN SPORTS"],"uefa.europa.conf":["beINSPORTS","beIN SPORTS"],
-  "caf.champions":["beINSPORTS","beIN SPORTS"],"caf.confederation":["beINSPORTS","beIN SPORTS"],
-  "caf.nations":["beINSPORTS","beIN SPORTS"],"fifa.worldq.caf":["beINSPORTS","beIN SPORTS"],
-  "eng.fa":["beINSPORTS","beIN SPORTS"],"eng.league_cup":["beINSPORTS","beIN SPORTS"],
-  "esp.copa_del_rey":["beINSPORTS","beIN SPORTS"],"fra.coupe_de_france":["beINSPORTS","beIN SPORTS"],
+  "eng.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"esp.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "fra.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"uefa.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "uefa.europa":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"uefa.europa.conf":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "caf.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"caf.confederation":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "caf.nations":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"fifa.worldq.caf":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "eng.fa":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"eng.league_cup":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "esp.copa_del_rey":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"fra.coupe_de_france":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
   "ita.1":["ADSportsTV","أبوظبي الرياضية"],"ita.coppa_italia":["ADSportsTV","أبوظبي الرياضية"],
   "ger.1":["mbcaction","MBC Action"],"ger.dfb_pokal":["mbcaction","MBC Action"],
   "egy.1":["ONTimeSports","ON Sport"],"ksa.1":["thmanyahsports","رياضة ثمانية"]
 };
-/* الماتشات الكبيرة بس (طلب عمر): أبطال أوروبا/أفريقيا وأمم أفريقيا،
-   أو فريق كبير، أو الأهلي. غير كده مفيش زرار هدف أصلًا. */
+/* الماتشات الكبيرة بس (طلب عمر): بطولات أوروبا/أفريقيا الكبيرة،
+   أو فريق كبير، أو الأهلي. */
 const BIG_MATCH_TEAMS = new Set(["Arsenal","Manchester City","Manchester United","Liverpool","Chelsea","Tottenham Hotspur","Newcastle United","Aston Villa",
   "Real Madrid","Barcelona","FC Barcelona","Atlético Madrid","Atletico Madrid",
   "Paris Saint-Germain","Bayern Munich","FC Bayern Munich","Borussia Dortmund","Bayer Leverkusen",
@@ -2202,6 +2208,10 @@ function isBigMatch(league, event){
   const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
   return cs.some(c => BIG_MATCH_TEAMS.has((c.team||{}).displayName));
 }
+function matchGoalsCount(event){
+  const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
+  return cs.reduce((a,c)=>a+(parseInt(c.score,10)||0),0);
+}
 function scorerArabic(name){
   try{
     if(typeof TEAM_PLAYERS !== "undefined"){
@@ -2210,6 +2220,20 @@ function scorerArabic(name){
     }
   }catch(e){}
   return "";
+}
+const SCORER_AR_EXTRA = {"James Maddison":["ماديسون","جيمس ماديسون"],"Cody Gakpo":["جاكبو","غاكبو","كودي جاكبو"],
+  "Erling Haaland":["هالاند","إيرلينغ هالاند","ايرلينج هالاند"],"Harvey Barnes":["بارنز","هارفي بارنز"]};
+function scorerVariants(name){
+  const out = new Set();
+  const add = x => { if(x) out.add(String(x)); };
+  add(name); add(scorerArabic(name));
+  try{ (TEAM_ALIASES[name]||[]).forEach(add); }catch(e){}
+  (SCORER_AR_EXTRA[name]||[]).forEach(add);
+  [...out].forEach(x=>{
+    add(x.split(/\s+/).pop());
+    if(/[\u0600-\u06FF]/.test(x)){ add(x.replace(/غ/g,"ج")); add(x.replace(/ج/g,"غ")); }
+  });
+  return [...out].filter(x=>x.length>2);
 }
 /* لينك بوست الهدف نفسه عند القناة الرسمية على X، مش بحث:
    بنجيب بوستات الحساب الرسمي المفهرسة في نفس يوم الماتش ونطابق
@@ -2222,7 +2246,7 @@ function goalLinkHTML(league, event, k, scorer){
   const teams = cs.map(c => (c.team||{}).displayName).filter(Boolean);
   const teamsAr = cs.map(c => TEAM_AR[(c.team||{}).displayName] || (c.team||{}).displayName).filter(Boolean);
   const min = ((k.clock||{}).displayValue || "").replace(/[^0-9+]/g,"");
-  const data = {handle:info[0], channel:info[1], scorer:scorer||"", scorerAr:scorerArabic(scorer),
+  const data = {handle:info[0], alts:info[2]||[], channel:info[1], scorer:scorer||"", scorerAr:scorerArabic(scorer), scorerVars:scorerVariants(scorer),
     teams, teamsAr, min, kickoff:(event||{}).date || "", team:(k.team||{}).displayName || ""};
   return `<span class="goal-link goal-pending" data-goal-post="${esc(JSON.stringify(data))}">⏳ بنجيب لينك الهدف…</span>`;
 }
@@ -2231,38 +2255,57 @@ function goalNorm(t){
   return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
     .replace(/ى/g,"ي").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g," ").replace(/\s+/g," ").trim().toLowerCase();
 }
-async function fetchGoalPosts(handle, teamsAr){
-  const key = handle + "|" + teamsAr.join("|");
+async function fetchGoalPosts(handle, teamsAr, opts){
+  opts = opts || {};
+  const handles = [handle, ...(opts.alts||[])];
+  const key = handles.join("+") + "|" + teamsAr.join("|") + "|" + (opts.teams||[]).join("|");
   if(goalPostCache[key] && Date.now() - goalPostCache[key].at < 5*60*1000) return goalPostCache[key].items;
-  const q = `site:x.com/${handle}/status (${teamsAr.join(" OR ")}) هدف`;
-  const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=ar&gl=EG&ceid=EG:ar";
-  const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
-    encodeURIComponent(feed) + "&count=30", 10000);
-  const data = await r.json();
-  if(!data || data.status !== "ok" || !Array.isArray(data.items)) throw new Error("bad feed");
-  const items = data.items.map(it => ({title:it.title||"", link:it.link||"",
-    at:Date.parse(String(it.pubDate||"").replace(" ","T") + "Z") || 0})).filter(x => x.link);
+  const queries = [];
+  for(const h of handles){
+    queries.push({q:`site:x.com/${h}/status (${teamsAr.join(" OR ")}) هدف`, loc:"hl=ar&gl=EG&ceid=EG:ar"});
+    if((opts.teams||[]).length)
+      queries.push({q:`site:x.com/${h}/status (${opts.teams.join(" OR ")}) goal`, loc:"hl=en-US&gl=US&ceid=US:en"});
+    (opts.scorers||[]).slice(0,6).forEach(sc=>{
+      if(sc) queries.push({q:`site:x.com/${h}/status "${sc}"`, loc:/[\u0600-\u06FF]/.test(sc)?"hl=ar&gl=EG&ceid=EG:ar":"hl=en-US&gl=US&ceid=US:en"});
+    });
+  }
+  const settled = await Promise.allSettled(queries.map(async ({q,loc})=>{
+    const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&" + loc;
+    const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
+      encodeURIComponent(feed) + "&count=30", 10000);
+    const data = await r.json();
+    if(!data || data.status !== "ok" || !Array.isArray(data.items)) return [];
+    return data.items.map(it => ({title:it.title||"", link:it.link||"",
+      at:Date.parse(String(it.pubDate||"").replace(" ","T") + "Z") || 0})).filter(x => x.link);
+  }));
+  const seen = new Set(), items = [];
+  settled.forEach(r=>{ if(r.status==="fulfilled") r.value.forEach(it=>{
+    if(!seen.has(it.link)){ seen.add(it.link); items.push(it); } }); });
   goalPostCache[key] = {at:Date.now(), items};
   return items;
 }
 function matchGoalPost(items, d, used){
   const kick = Date.parse(d.kickoff) || 0;
-  const scorerAr = goalNorm(d.scorerAr), scorerLastAr = scorerAr.split(" ").pop() || "";
-  const scorerEn = goalNorm(String(d.scorer||"").split(/\s+/).pop());
-  const teamAr = goalNorm(TEAM_AR[d.team] || d.team);
+  const vars = (d.scorerVars && d.scorerVars.length ? d.scorerVars : [d.scorerAr, d.scorer]).filter(Boolean).map(goalNorm);
+  const teamAr = goalNorm(TEAM_AR[d.team] || d.team), teamEn = goalNorm(d.team);
+  const teamsAll = [...(d.teamsAr||[]), ...(d.teams||[])].map(goalNorm).filter(Boolean);
+  const minNum = parseInt(String(d.min||"").split("+")[0], 10) || 0;
+  const goalAt = kick && minNum ? kick + (minNum + (minNum>45?15:0))*60000 : 0;
   let best = null, bestScore = 0;
   for(const it of items){
     if(used.has(it.link)) continue;
-    if(kick && (it.at < kick - 30*60*1000 || it.at > kick + 5*3600*1000)) continue;
+    if(kick && (it.at < kick - 30*60*1000 || it.at > kick + 6*3600*1000)) continue;
     const t = goalNorm(it.title);
-    if(/ملخص|اهداف المباراه|اهداف الماتش/.test(t)) continue;
-    if(!/هدف|يسجل|سجل|تعادل|تقدم|يفتتح|يضاعف|يقلص|يحسم|ثنائيه|هاتريك/.test(t)) continue;
-    let score = 0;
-    if(scorerAr && t.includes(scorerAr)) score += 6;
-    else if(scorerLastAr && scorerLastAr.length > 2 && t.includes(scorerLastAr)) score += 4;
-    if(scorerEn && t.includes(scorerEn)) score += 4;
-    if(teamAr && t.includes(teamAr)) score += 2;
+    if(/ملخص|اهداف المباراه|اهداف الماتش|highlights/.test(t)) continue;
+    if(!/هدف|يسجل|سجل|تعادل|تقدم|يفتتح|يضاعف|يقلص|يحسم|ثنائيه|هاتريك|goal|scores|scored|equali|opener|brace|hat trick/.test(t)) continue;
+    let score = 0, scorerHit = false;
+    for(const v of vars){ if(v.length>2 && t.includes(v)){ score += v.includes(" ") ? 6 : 4; scorerHit = true; break; } }
+    if((teamAr && t.includes(teamAr)) || (teamEn && t.includes(teamEn))) score += 2;
+    const bothTeams = teamsAll.filter(x=>t.includes(x)).length >= 2;
+    if(bothTeams) score += 2;
+    if(goalAt && it.at >= goalAt - 5*60000 && it.at <= goalAt + 30*60000) score += 3;
     if(d.min && new RegExp("(^| )" + d.min.replace("+","\\+") + "( |$)").test(t)) score += 1;
+    if(!scorerHit && !(bothTeams && goalAt && it.at >= goalAt - 5*60000 && it.at <= goalAt + 30*60000)) continue;
     if(score > bestScore){ bestScore = score; best = it; }
   }
   return bestScore >= 4 ? best : null;
@@ -2281,7 +2324,9 @@ async function resolveGoalPosts(root){
   for(const key of Object.keys(groups)){
     const list = groups[key];
     let items = [];
-    try{ items = await fetchGoalPosts(list[0].d.handle, list[0].d.teamsAr); }catch(e){}
+    try{ items = await fetchGoalPosts(list[0].d.handle, list[0].d.teamsAr,
+      {alts:list[0].d.alts, teams:list[0].d.teams,
+       scorers:list.flatMap(x=>x.d.scorerVars||[])}); }catch(e){}
     const used = new Set();
     list.forEach(({el, d}) => {
       const hit = items.length ? matchGoalPost(items, d, used) : null;
@@ -2559,7 +2604,7 @@ function fullGoalsBtnHTML(league,event,state){
   const cs=(((event||{}).competitions||[])[0]||{}).competitors||[];
   const teams=cs.map(c=>(c.team||{}).displayName).filter(Boolean);
   const teamsAr=cs.map(c=>TEAM_AR[(c.team||{}).displayName]||(c.team||{}).displayName).filter(Boolean);
-  const data={handle:info[0],channel:info[1],teams,teamsAr,kickoff:(event||{}).date||""};
+  const data={handle:info[0],alts:info[2]||[],channel:info[1],teams,teamsAr,kickoff:(event||{}).date||""};
   return `<span class="mc-btn goal-full goal-pending" data-full-goals="${esc(JSON.stringify(data))}">⏳ بنجيب الأهداف كاملة…</span>`;
 }
 async function resolveFullGoals(root){
@@ -2568,11 +2613,11 @@ async function resolveFullGoals(root){
     let d; try{ d=JSON.parse(el.dataset.fullGoals); }catch(e){ el.remove(); continue; }
     let hit=null;
     try{
-      const items=await fetchGoalPosts(d.handle,d.teamsAr);
+      const items=await fetchGoalPosts(d.handle,d.teamsAr,{alts:d.alts,teams:d.teams});
       const kick=Date.parse(d.kickoff)||0;
       hit=items.filter(it=>!kick||(it.at>=kick-30*60*1000&&it.at<=kick+14*3600*1000))
-        .find(it=>/ملخص|اهداف/.test(goalNorm(it.title)) &&
-          d.teamsAr.some(t=>goalNorm(it.title).includes(goalNorm(t))));
+        .find(it=>/ملخص|اهداف|highlights|goals/.test(goalNorm(it.title)) &&
+          [...d.teamsAr,...(d.teams||[])].some(t=>goalNorm(it.title).includes(goalNorm(t))));
     }catch(e){}
     if(hit) el.outerHTML=`<a class="mc-btn goal-full" href="${esc(hit.link)}" target="_blank" rel="noopener" title="بوست أهداف الماتش عند ${esc(d.channel)} الرسمية على X">▶️ شاهد الأهداف كاملة</a>`;
     else{
@@ -2610,9 +2655,13 @@ function matchOverviewHTML(league, event, summary){
       ${league.tv ? `<span>📺 ${esc(league.tv)}</span>` : ""}
       <span>🕐 ${esc(cairo(new Date(event.date), {weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}))} بتوقيت القاهرة</span>
     </div>
+    ${state !== "pre" && matchGoalsCount(event) > 0 && isBigMatch(league, event)
+      ? `<div class="goals-banner"><b>▶️ أهداف الماتش</b>
+         <button type="button" class="mc-btn goal-full" data-goto-events>شاهد كل هدف لوحده</button>
+         ${fullGoalsBtnHTML(league,event,state)}</div>` : ""}
     <div class="mc-actions">${followBtnHTML(league.slug, event.id)}
       <button type="button" class="mc-btn" data-match-share>🔗 شارك الماتش</button>
-      ${state === "pre" ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}${fullGoalsBtnHTML(league,event,state)}
+      ${state === "pre" ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}
     </div>
     ${summary ? lastFiveHTML(summary) + headToHeadHTML(summary) + matchLeadersHTML(summary) : ""}`;
 }
@@ -2621,6 +2670,9 @@ function bindMatchCentre(league, event){
   body.querySelectorAll("[data-mtab]").forEach(b => b.onclick = () => {
     body.querySelectorAll("[data-mtab]").forEach(x => x.classList.toggle("on", x === b));
     body.querySelectorAll("[data-mpanel]").forEach(p => p.hidden = p.dataset.mpanel !== b.dataset.mtab);
+  });
+  body.querySelectorAll("[data-goto-events]").forEach(b => b.onclick = () => {
+    const tab = body.querySelector('[data-mtab="events"]'); if(tab) tab.click();
   });
   body.querySelectorAll("[data-follow-match]").forEach(b => b.onclick = () => toggleFollowMatch(league.slug, event.id));
   body.querySelectorAll("[data-team-open]").forEach(b => b.onclick = () => {
@@ -2641,7 +2693,7 @@ function bindMatchCentre(league, event){
   };
 }
 function matchTabsHTML(overview, events, lineups, stats){
-  const tabs = [["overview","👀 نظرة عامة",overview],["events","📋 الأحداث",events],
+  const tabs = [["overview","👀 نظرة عامة",overview],["events","▶️ الأحداث والأهداف",events],
     ["lineups","👥 التشكيلات",lineups],["stats","📊 الإحصائيات",stats]]
     .filter(t => t[2]);
   if(tabs.length <= 1) return overview || events || lineups || stats || "";
@@ -2652,7 +2704,7 @@ function matchTabsHTML(overview, events, lineups, stats){
 
 
 let openMatch = null; // {league, event}
-async function openMatchDetails(leagueSlug, eventId, silent){
+async function openMatchDetails(leagueSlug, eventId, silent, tab){
   const league = LEAGUES.find(l => l.slug === leagueSlug);
   if(!league) return;
   openMatch = {league: leagueSlug, event: eventId};
@@ -2736,6 +2788,7 @@ async function openMatchDetails(leagueSlug, eventId, silent){
       matchStatsHTML(summary, homeId) ||
         `<div class="state">إحصائيات الماتش هتظهر بعد ما يبدأ.</div>`);
     bindMatchCentre(league, event);
+    if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
     resolveGoalPosts($("modalBody")); resolveFullGoals($("modalBody"));
   }catch(e){
     if(!silent && openMatch && String(openMatch.event) === String(eventId))
@@ -2759,6 +2812,9 @@ document.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   const card = e.target.closest(".match[data-event]");
   if(card){
+    const goalsBtn = e.target.closest("[data-goals-open]");
+    if(goalsBtn){ const [slug, eid] = goalsBtn.dataset.goalsOpen.split("|");
+      openMatchDetails(slug, eid, false, "events"); return; }
     const follow = e.target.closest("[data-follow-match]");
     if(follow){ toggleFollowMatch(card.dataset.league, card.dataset.event); return; }
     const teamBtn = e.target.closest("[data-team-open]");
