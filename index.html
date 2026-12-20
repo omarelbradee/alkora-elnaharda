@@ -902,7 +902,10 @@ details.tg-fold .fold-body{padding:2px 0 14px}
 .tg-games{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
 .tg-games::-webkit-scrollbar{display:none}
 .tg-games button{flex:0 0 auto;background:rgba(255,193,7,.13);border:1px solid rgba(255,193,7,.4);color:var(--text);border-radius:999px;padding:9px 15px;font-family:inherit;font-weight:900;cursor:pointer}
-.tg-remove{display:block;margin:16px auto 0;background:none;border:0;color:#ff8a8f;font-family:inherit;font-weight:800;font-size:.85rem;cursor:pointer;padding:8px}
+details.tg-dm-settings{margin-top:22px;opacity:.92}
+details.tg-dm-settings>summary{color:var(--muted);font-size:.82rem;font-weight:800;padding:9px 0}
+.tg-remove{display:block;margin:2px 0 0;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer;padding:6px 2px;text-align:start}
+.tg-remove:active{color:#ff8a8f}
 /* حساب الدخول */
 .acct-card{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:20px 18px;margin:8px 0 14px}
 .acct-hero{text-align:center;padding:2px 2px 8px}
@@ -1299,7 +1302,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v102</div>
+      <div class="set-note">الإصدار v104</div>
     </div>
   </aside>
 </div>
@@ -1565,7 +1568,7 @@ const cairo = (d, opts) => new Intl.DateTimeFormat("ar-EG", Object.assign({timeZ
 
 async function fetchJSON(url, opts){
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 15000);
+  const t = setTimeout(() => ctrl.abort(), (opts && opts.timeoutMs) || 15000);
   try{
     const r = await fetch(url, {signal: ctrl.signal, cache: (opts && opts.cache) || "default"});
     if(!r.ok){
@@ -1600,6 +1603,7 @@ function isValidISODate(iso){
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m-1 && dt.getUTCDate() === d;
 }
 let selectedDate = cairoISODate();
+let followingToday = true; // لو التطبيق فضل مفتوح لبعد نص الليل، ننتقل لانهاردة لوحده
 const isSelectedToday = () => selectedDate === cairoISODate();
 function selectedDateLabelText(){
   const today = cairoISODate();
@@ -1622,7 +1626,9 @@ function renderDateNav(){
   }
 }
 function setSelectedDate(iso){
-  if(!isValidISODate(iso) || iso === selectedDate){ renderDateNav(); return; }
+  if(!isValidISODate(iso)){ renderDateNav(); return; }
+  followingToday = iso === cairoISODate();
+  if(iso === selectedDate){ renderDateNav(); return; }
   selectedDate = iso;
   renderDateNav();
   refreshMatches(true);
@@ -1642,7 +1648,7 @@ async function cachedJSON(url, ttlMs, force, opts){
   if(!force && hit && hit.data !== undefined && Date.now() - hit.at < ttlMs) return hit.data;
   if(hit && hit.promise && (!force || hit.forced)) return hit.promise; // طلب شغال لنفس الرابط: نركب عليه بدل ما نكرر (إلا لو البولينج طالب تحديث فوري والطلب القديم مش فوري)
   const promise = fetchJSON(url, opts).then(data => { jsonCache.set(url, {at:Date.now(), data}); return data; })
-    .catch(e => { if(hit && hit.data !== undefined) return hit.data; jsonCache.delete(url); throw e; });
+    .catch(e => { if(!force && hit && hit.data !== undefined) return hit.data; jsonCache.delete(url); throw e; });
   jsonCache.set(url, {at:hit ? hit.at : 0, data:hit ? hit.data : undefined, promise, forced: !!force});
   return promise;
 }
@@ -2006,7 +2012,7 @@ function fetchTsdbJSON(url, urgent){
   if(urgent){ // بولينج لايف: ما يستناش طابور الترتيب/الجولات، بس نحجز مكانه في التباعد
     const wait = Math.max(0, 350 - (Date.now() - lastTsdbAt));
     lastTsdbAt = Date.now() + wait;
-    return (async () => { if(wait) await sleepMs(wait); return fetchJSON(url, {cache:"no-store"}); })();
+    return (async () => { if(wait) await sleepMs(wait); return fetchJSON(url, {cache:"no-store", timeoutMs:7000}); })();
   }
   const run = async () => {
     const wait = Math.max(0, 350 - (Date.now() - lastTsdbAt));
@@ -2159,6 +2165,7 @@ async function fetchLeagueDateEvents(league, iso, includePrev, force, opts){
   const ttl = iso === cairoISODate() ? 45e3 : 10*60e3;
   const settled = await Promise.allSettled(days.map(d =>
     cachedJSON(API + league.slug + "/scoreboard?dates=" + d, ttl, force, opts)));
+  if(settled[settled.length-1].status === "rejected") throw settled[settled.length-1].reason;
   const seen = new Set(), out = [];
   settled.forEach(r => {
     if(r.status !== "fulfilled") return;
@@ -2263,10 +2270,38 @@ function restoreMatchesSnapshot(){
 function matchesSkeletonHTML(){
   return `<div class="skel-grid" aria-label="بنحمّل الماتشات">${'<div class="skel"><i></i><i></i><i></i></div>'.repeat(4)}</div>`;
 }
-async function loadMatches(seq){
+/* رد قديم من كاش المصدر ما يرجّعش نتيجة/حالة/أحداث لورا أبدًا.
+   نزول النتيجة بيتصدق بس لو الساعة تقدمت أو فيه هدف ملغي موثق (VAR حقيقي). */
+function eventClockMins(e){
+  const m = /^(\d+)(?:\+(\d+))?/.exec(String((e && e.status && e.status.displayClock) || ""));
+  return m ? parseInt(m[1],10) + (parseInt(m[2]||"0",10) / 100) : -1;
+}
+function eventGoalsTotal(e){
+  return (((e && e.competitions || [])[0] || {}).competitors || [])
+    .reduce((a,c) => a + (parseInt(c.score,10) || 0), 0);
+}
+function eventDetailsCount(e){
+  return (((e && e.competitions || [])[0] || {}).details || []).length;
+}
+function fresherEvent(cur, next){
+  if(!cur) return next;
+  if(!next) return cur;
+  const rank = e => ({pre:0,in:1,post:2}[e.status?.type?.state] ?? 0);
+  if(rank(next) < rank(cur)) return cur;
+  if(eventGoalsTotal(next) < eventGoalsTotal(cur)){
+    const disallowed = (((next.competitions||[])[0]||{}).details || []).some(d => isDisallowedGoal(d));
+    if(!disallowed && eventClockMins(next) <= eventClockMins(cur)) return cur;
+  }
+  if(eventGoalsTotal(next) === eventGoalsTotal(cur) &&
+     eventDetailsCount(next) < eventDetailsCount(cur) &&
+     eventClockMins(next) <= eventClockMins(cur)) return cur;
+  return next;
+}
+async function loadMatches(seq, force){
   const leagues = selected === "all" ? LEAGUES.filter(l => !l.extra) : LEAGUES.filter(l => l.slug === selected);
   const iso = selectedDate;
-  const jobs = leagues.map(l => fetchLeagueDateEvents(l, iso));
+  const jobs = leagues.map(l => fetchLeagueDateEvents(l, iso, undefined, !!(force && iso === cairoISODate()),
+    force && iso === cairoISODate() ? {cache:"no-store", timeoutMs:8000} : undefined));
   const collect = settled => {
     const out = [];
     settled.forEach((r,i) => {
@@ -2292,7 +2327,9 @@ async function loadMatches(seq){
       if(seq !== matchLoadSeq || iso !== selectedDate || !evs || !evs.length) return;
       evs.forEach(e => {
         registerEventTeams(leagues[i], e);
-        partial.set(leagues[i].slug + "|" + e.id, {league:leagues[i], event:e});
+        const k = leagues[i].slug + "|" + e.id;
+        const prev = partial.get(k);
+        partial.set(k, {league:leagues[i], event: prev ? fresherEvent(prev.event, e) : e});
       });
       allEvents = [...partial.values()].sort((a,b) => new Date(a.event.date) - new Date(b.event.date));
       allEventsDate = iso;
@@ -2303,11 +2340,9 @@ async function loadMatches(seq){
   if(seq !== matchLoadSeq || iso !== selectedDate) return;
   const results = collect(settled);
   // البولينج ممكن يكون حدّث النتيجة أثناء تحميلنا البطيء: ما نرجعش لورا أبدًا
-  const goalsOf = e => (((e.competitions||[])[0]||{}).competitors||[]).reduce((a,c)=>a+(parseInt(c.score,10)||0),0);
-  const stateRank = e => ({pre:0,in:1,post:2}[e.status?.type?.state] ?? 0);
   results.forEach((r,i) => {
     const cur = allEvents.find(x => x.league.slug === r.league.slug && String(x.event.id) === String(r.event.id));
-    if(cur && (goalsOf(cur.event) > goalsOf(r.event) || stateRank(cur.event) > stateRank(r.event))) results[i] = cur;
+    if(cur) results[i] = {league:r.league, event:fresherEvent(cur.event, r.event)};
   });
   const failedCount = settled.filter(r => r.status === "rejected").length;
   if(!results.length && failedCount){
@@ -2333,7 +2368,7 @@ async function refreshMatches(showLoading){
     $("matches").innerHTML = matchesSkeletonHTML();
   }
   try{
-    await loadMatches(seq);
+    await loadMatches(seq, !!showLoading);
   }catch(e){
     if(seq !== matchLoadSeq) return;
     if(allEvents.length && allEventsDate === selectedDate){
@@ -2586,7 +2621,10 @@ function eventLabel(k){
   if(t.includes("start-2nd")) return ["▶️","بداية الشوط التاني"];
   if(t.includes("end-regular") || t.includes("full-time") || t.includes("end-match")) return ["🏁","نهاية الماتش"];
   if(t.includes("kickoff")) return ["▶️","بداية الماتش"];
-  if(t.includes("var")) return ["📺","فار"];
+  if(t.includes("penalty") && (txt.includes("award") || txt.includes("var"))) return ["📺","بلنتي بعد مراجعة الفار"];
+  if(t.includes("penalty")) return ["⚽","بلنتي"];
+  if(txt.includes("second yellow")) return ["🟥","إنذار تاني وطرد"];
+  if(t.includes("var")) return ["📺","مراجعة فار"];
   return null; // أحداث مش مهمة (تأخير/إصابة…) ما تظهرش
 }
 const GOAL_X = {
@@ -2742,11 +2780,41 @@ async function fetchGoalPosts(handle, teamsAr, opts){
   return items;
 }
 function eventsHTML(summary, league, event){
-  const rows = (summary.keyEvents||[]).map(k => {
+  let keyEvents = (summary.keyEvents||[]).slice();
+  /* لو أحداث الملخص لسه ما وصلتش بس النتيجة فيها أهداف/كروت،
+     نعرض اللي في بيانات الماتش بدل ما نقول مفيش أحداث. */
+  if(event){
+    const comp = (event.competitions||[])[0] || {};
+    const have = new Set(keyEvents.map(k => {
+      const nm = ((k.participants||k.athletesInvolved||[])[0]||{});
+      return ((k.clock||{}).displayValue||"") + "|" + ((nm.athlete||nm).displayName||"") + "|" +
+        (isDisallowedGoal(k) ? "dis" : k.scoringPlay ? "goal" : /red/i.test((k.type||{}).type||"") ? "red" : "x");
+    }));
+    (comp.details||[]).forEach(d => {
+      const kind = isDisallowedGoal(d) ? "dis" : d.scoringPlay ? "goal" : d.redCard ? "red" : null;
+      if(!kind) return;
+      const nm = ((d.athletesInvolved||[])[0]||{}).displayName || "";
+      const key = ((d.clock||{}).displayValue||"") + "|" + nm + "|" + kind;
+      if(have.has(key)) return;
+      have.add(key);
+      keyEvents.push({
+      type:d.type || {type:d.redCard ? "red-card" : "goal", text:d.text || ""},
+      scoringPlay:!!d.scoringPlay && !isDisallowedGoal(d), text:d.text || "", _detail:d._detail || "",
+      participants:(d.athletesInvolved||[]).map(a => ({athlete:a})),
+        team:((comp.competitors||[]).find(c => c.team && d.team && String(c.team.id) === String(d.team.id)) || {}).team || null,
+        clock:d.clock || null
+      });
+    });
+  }
+  const evMins = k => { const m = /^(\d+)(?:\+(\d+))?/.exec(String((k.clock||{}).displayValue || ""));
+    return m ? parseInt(m[1],10) + parseInt(m[2]||"0",10)/100 : 999; };
+  keyEvents = keyEvents.map((k,i) => [k,i]).sort((a,b) => evMins(a[0]) - evMins(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const rows = keyEvents.map(k => {
     const lab = eventLabel(k);
     if(!lab) return "";
     const [ico, label] = lab;
-    const people = (k.participants||[]).map(p => (p.athlete||{}).displayName).filter(Boolean);
+    const people = (k.participants||k.athletesInvolved||[])
+      .map(p => (p.athlete||p).displayName).filter(Boolean);
     const team = k.team ? (TEAM_AR[k.team.displayName] || k.team.displayName) : "";
     const t = ((k.type||{}).type || "").toLowerCase();
     let who = "";
@@ -3315,19 +3383,19 @@ function tsdbStatsBoxscore(rows, raw, event){
                  {team:away.team || {}, statistics:aStats}]};
 }
 const tsdbMatchCache = new Map();
-async function fetchTsdbMatchDetails(eventId, knownEvent){
+async function fetchTsdbMatchDetails(eventId, knownEvent, force){
   const rawId = String(eventId).replace(/^tsdb-/, "");
   const state = knownEvent && knownEvent.status && knownEvent.status.type && knownEvent.status.type.state;
-  const ttl = state === "post" ? 30*60e3 : state === "in" ? 45e3 : 5*60e3;
+  const ttl = state === "post" ? 30*60e3 : state === "in" ? 12e3 : 5*60e3;
   const hit = tsdbMatchCache.get(rawId);
-  if(hit && hit.data && Date.now() - hit.at < ttl) return hit.data;
+  if(hit && hit.data && Date.now() - hit.at < (force && state === "in" ? 8e3 : ttl)) return hit.data;
   if(hit && hit.promise) return hit.promise;
   const promise = (async () => {
     const settled = await Promise.allSettled([
-      fetchTsdbJSON(TSDB + "lookupevent.php?id=" + encodeURIComponent(rawId)),
-      fetchTsdbJSON(TSDB + "lookuptimeline.php?id=" + encodeURIComponent(rawId)),
-      fetchTsdbJSON(TSDB + "lookuplineup.php?id=" + encodeURIComponent(rawId)),
-      fetchTsdbJSON(TSDB + "lookupeventstats.php?id=" + encodeURIComponent(rawId))
+      fetchTsdbJSON(TSDB + "lookupevent.php?id=" + encodeURIComponent(rawId), state === "in"),
+      fetchTsdbJSON(TSDB + "lookuptimeline.php?id=" + encodeURIComponent(rawId), state === "in"),
+      fetchTsdbJSON(TSDB + "lookuplineup.php?id=" + encodeURIComponent(rawId), state === "in"),
+      fetchTsdbJSON(TSDB + "lookupeventstats.php?id=" + encodeURIComponent(rawId), state === "in")
     ]);
     const val = i => settled[i].status === "fulfilled" ? settled[i].value : null;
     const raw = tsdbArray(val(0), ["events"])[0] || (knownEvent && knownEvent._raw) || null;
@@ -3357,6 +3425,10 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
   const league = LEAGUES.find(l => l.slug === leagueSlug);
   if(!league) return;
   openMatch = {league: leagueSlug, event: eventId};
+  if(!silent) lastDetailsAt = Date.now();
+  const modalScroll = silent ? (($("matchModal").querySelector(".modal") || {}).scrollTop || 0) : 0;
+  const restoreScroll = () => { if(silent){ const m = $("matchModal").querySelector(".modal");
+    if(m) m.scrollTop = modalScroll; } };
   const modal = $("matchModal");
   modal.hidden = false; raiseModal("matchModal");
   document.body.style.overflow = "hidden";
@@ -3381,8 +3453,10 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
       $("modalBody").innerHTML = headHTML(event) + matchOverviewHTML(league, event, null) +
         `<div class="state"><div class="spinner"></div>بنحمّل أحداث وتشكيلات وإحصائيات الماتش…</div>`;
     try {
-      const details = await fetchTsdbMatchDetails(eventId, event);
-      event = details.event;
+      const details = await fetchTsdbMatchDetails(eventId, event, !!forceSummary);
+      event = event ? fresherEvent(event, details.event) : details.event;
+      const ai = allEvents.findIndex(x => x.league.slug === leagueSlug && String(x.event.id) === String(eventId));
+      if(ai >= 0) allEvents[ai] = {league, event};
       const summary = details.summary;
       let extra = "";
       try {
@@ -3420,6 +3494,7 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
           `<div class="state">${state === "pre" ? "إحصائيات الماتش هتظهر بعد ما يبدأ." : "إحصائيات الماتش ده مش متاحة عندنا دلوقتي."}</div>`);
       bindMatchCentre(league, event);
       if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
+      restoreScroll();
       resolveFullGoals($("modalBody"));
       $("modalBody").querySelectorAll("[data-open-match]").forEach(b => b.onclick = () => {
         const [slug, eid] = b.dataset.openMatch.split("|"); openMatchDetails(slug, eid);
@@ -3443,7 +3518,8 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
     (found ? headHTML(found.event) : "") +
     `<div class="state"><div class="spinner"></div>بنحمّل مركز الماتش…</div>`;
   try{
-    const summary = await cachedJSON(API + leagueSlug + "/summary?event=" + encodeURIComponent(eventId), 12e3, !!forceSummary, forceSummary ? {cache:"no-store"} : undefined);
+    const summary = await cachedJSON(API + leagueSlug + "/summary?event=" + encodeURIComponent(eventId), 12e3, !!forceSummary,
+      forceSummary ? {cache:"no-store", timeoutMs:7000} : {timeoutMs:10000});
     mergeVarCommentary(summary);
     if(!openMatch || String(openMatch.event) !== String(eventId)) return;
     if(!found){
@@ -3454,6 +3530,16 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
       registerEventTeams(league, event);
     }
     const event = found.event;
+    /* رأس الملخص أحدث من الكارت أحيانًا: ناخد نتيجته وحالته وساعته */
+    const hc2 = ((summary.header || {}).competitions || [])[0] || {};
+    if(hc2.status) event.status = hc2.status;
+    (hc2.competitors || []).forEach(hc => {
+      const mine = (((event.competitions||[])[0]||{}).competitors || [])
+        .find(c => c.homeAway === hc.homeAway || (c.team && hc.team && String(c.team.id) === String(hc.team.id)));
+      if(mine && hc.score != null) mine.score = hc.score;
+    });
+    if(hc2.details && hc2.details.length && event.competitions && event.competitions[0])
+      event.competitions[0].details = hc2.details;
     const rosters = (summary.rosters||[]).slice();
     const cs = ((event.competitions||[])[0]||{}).competitors || [];
     const homeId = (cs.find(c => c.homeAway === "home")||{}).team?.id;
@@ -3469,6 +3555,7 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
         `<div class="state">إحصائيات الماتش هتظهر بعد ما يبدأ.</div>`);
     bindMatchCentre(league, event);
     if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
+    restoreScroll();
     resolveFullGoals($("modalBody"));
   }catch(e){
     if(!silent && openMatch && String(openMatch.event) === String(eventId))
@@ -4553,6 +4640,7 @@ let lastDetailsAt = 0;
    ومن غير تداخل طلبات، وبتهدئة تدريجية لو المصدر رد بخطأ/429. */
 const POLL_FAST_MS = 1500, POLL_LIVE_MS = 5000, POLL_SOON_MS = 10000;
 const leaguePollState = new Map(); // slug -> {nextAt, inFlight, fails}
+const postSeenAt = new Map();
 function leaguePollPlan(nowMs){
   const plans = [];
   LEAGUES.forEach(league => {
@@ -4576,14 +4664,23 @@ function leaguePollPlan(nowMs){
           priority = Math.max(priority, ["caf.confed","caf.champions","egy.1","ksa.1"].includes(league.slug) ? 3 : 2);
         }
         else { tier(POLL_LIVE_MS); priority = Math.max(priority, 1); }
-      } else if(st === "pre" && (followed || fav || big || bigTeam)){
+      } else if(st === "pre"){
         const mins = (new Date(x.event.date).getTime() - nowMs) / 60000;
-        if(mins <= 15 && mins >= -20) tier(POLL_SOON_MS);
+        if((followed || fav || big || bigTeam) && mins <= 15 && mins >= -20) tier(POLL_SOON_MS);
+        else if(mins <= 5 && mins >= -20) tier(15000); // بداية أي ماتش ما تتأخرش لدقيقة
+      } else if(st === "post" && (followed || fav || big || bigTeam || open)){
+        const k = league.slug + "|" + x.event.id;
+        if(!postSeenAt.has(k)) postSeenAt.set(k, nowMs);
+        if(nowMs - postSeenAt.get(k) < 3*60e3) tier(15000); // تأكيد النتيجة النهائية بعد الصافرة
       }
     });
     // المصري الكبير (أهلي/زمالك/بيراميدز) بولينج سريع زي أوروبا، مش كل دقيقة؛
     // ماتشات مصري عادية لايف كل 15 ثانية عشان حد معدل المصدر البديل
     if(interval && league.source === "tsdb" && priority < 2) interval = 15000;
+    if(openMatch && openMatch.league === league.slug && isSelectedToday()){
+      if(!interval || POLL_FAST_MS < interval) interval = POLL_FAST_MS;
+      priority = Math.max(priority, 3);
+    }
     if(interval) plans.push({league, interval, priority});
   });
   /* حد أقصى لدوريين سريعين في نفس الوقت عشان ما نضغطش على المصدر */
@@ -4609,22 +4706,26 @@ async function pollLeague(league, interval){
   try{
     const includePrev = allEvents.some(x => x.league.slug === league.slug &&
       x.event.status?.type?.state === "in" && eventCairoISO(x.event) !== selectedDate);
-    const events = await fetchLeagueDateEvents(league, selectedDate, includePrev, true, {cache:"no-store"});
+    const events = await fetchLeagueDateEvents(league, selectedDate, includePrev, true, {cache:"no-store", timeoutMs:6000});
     state.fails = 0;
     if(!isSelectedToday()) return;
     const fetched = [];
-    (events || []).forEach(ev => {
-      registerEventTeams(league, ev);
+    (events || []).forEach(ev0 => {
+      registerEventTeams(league, ev0);
+      const idx = allEvents.findIndex(x => x.league.slug === league.slug && String(x.event.id) === String(ev0.id));
+      const ev = idx >= 0 ? fresherEvent(allEvents[idx].event, ev0) : ev0;
       fetched.push({league, event: ev});
-      const idx = allEvents.findIndex(x => x.league.slug === league.slug && String(x.event.id) === String(ev.id));
       if(idx >= 0) allEvents[idx] = {league, event: ev};
       else if(ev.status?.type?.state === "in") allEvents.push({league, event: ev});
     });
     checkGoalAlerts(fetched);
     const sig = allEvents.map(x => {
       const cs = ((x.event.competitions || [])[0] || {}).competitors || [];
+      const det = (((x.event.competitions || [])[0] || {}).details || [])
+        .map(d => [d.scoringPlay?1:0, d.redCard?1:0, isDisallowedGoal(d)?1:0,
+          (d.clock||{}).displayValue || "", ((d.athletesInvolved||[])[0]||{}).displayName || ""].join(",")).join(";");
       return x.event.id + ":" + (x.event.status?.type?.state || "") + ":" +
-        cs.map(c => c.score ?? "").join("-") + ":" + (x.event.status?.displayClock || "");
+        cs.map(c => c.score ?? "").join("-") + ":" + (x.event.status?.displayClock || "") + ":" + det;
     }).join("|");
     if(sig !== liveSig){
       liveSig = sig;
@@ -4633,16 +4734,19 @@ async function pollLeague(league, interval){
       tickLiveClocks();
       $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
         " بتوقيت القاهرة • الماتشات الكبيرة بتتحدث كل ثانية ونص";
-      const openChanged = openMatch && openSigBefore && openMatchScoreSig() !== openSigBefore;
-      if(openMatch && (openChanged ? Date.now() - lastDetailsAt > 3000 : Date.now() - lastDetailsAt > 15000)){
-        lastDetailsAt = Date.now();
-        const tabBtn = $("modalBody").querySelector("[data-mtab].on");
-        openMatchDetails(openMatch.league, openMatch.event, true, tabBtn ? tabBtn.dataset.mtab : undefined, !!openChanged);
-      }
+    }
+    /* أحداث مركز الماتش تتحدث لوحدها حتى لو النتيجة ما اتغيرتش
+       (كارت/تبديل/VAR/اسم الهداف بيوصل بعد النتيجة أحيانًا) */
+    const openChanged = openMatch && openSigBefore && openMatchScoreSig() !== openSigBefore;
+    if(openMatch && openMatch.league === league.slug &&
+       (openChanged ? Date.now() - lastDetailsAt > 3000 : Date.now() - lastDetailsAt > 12000)){
+      lastDetailsAt = Date.now();
+      const tabBtn = $("modalBody").querySelector("[data-mtab].on");
+      openMatchDetails(openMatch.league, openMatch.event, true, tabBtn ? tabBtn.dataset.mtab : undefined, true);
     }
   }catch(e){
     state.fails++;
-    let backoff = Math.min(20000, interval * Math.pow(2, state.fails));
+    let backoff = Math.min(15000, interval * (state.fails <= 1 ? 1 : Math.pow(2, state.fails - 1)));
     if(e && e.status === 429) backoff = Math.max(backoff, 10000);
     if(e && e.retryAfterMs) backoff = Math.max(backoff, Math.min(e.retryAfterMs, 120000));
     state.nextAt = Date.now() + backoff;
@@ -4652,7 +4756,16 @@ async function pollLeague(league, interval){
   }
 }
 function pollLiveScheduler(){
-  if((document.hidden && !goalAlertsOn) || !allEvents.length || !isSelectedToday()) return;
+  if(followingToday && !isSelectedToday()){ setSelectedDate(cairoISODate()); loadAll(false); return; }
+  if((document.hidden && !goalAlertsOn) || !isSelectedToday()) return;
+  if(openMatch && !$("matchModal").hidden && Date.now() - lastDetailsAt > 12000){
+    const ox = allEvents.find(x => x.league.slug === openMatch.league && String(x.event.id) === String(openMatch.event));
+    if(!ox || ox.event.status?.type?.state !== "post"){
+      lastDetailsAt = Date.now();
+      const tabBtn = $("modalBody").querySelector("[data-mtab].on");
+      openMatchDetails(openMatch.league, openMatch.event, true, tabBtn ? tabBtn.dataset.mtab : undefined, true);
+    }
+  }
   const nowMs = Date.now();
   leaguePollPlan(nowMs).forEach(({league, interval}) => {
     const state = leaguePollState.get(league.slug);
@@ -4789,9 +4902,15 @@ setTimeout(handleDeepLink, 800);
 refreshTimer = setInterval(() => loadAll(false), 60000);
 document.addEventListener("visibilitychange", () => {
   if(document.hidden) return;
-  leaguePollState.forEach(st => { st.nextAt = Math.min(st.nextAt, Date.now()); });
+  leaguePollState.forEach(st => { st.nextAt = Math.min(st.nextAt, Date.now()); st.fails = 0; });
+  lastDetailsAt = 0;
   pollLiveScheduler(); // تحديث فوري أول ما ترجع للتطبيق
   if(Date.now() - lastLoadAt > 30000) loadAll(false);
+});
+window.addEventListener("online", () => {
+  leaguePollState.forEach(st => { st.nextAt = Math.min(st.nextAt, Date.now()); st.fails = 0; });
+  lastDetailsAt = 0;
+  pollLiveScheduler();
 });
 /* visitor counter: one count per browser session, invisible */
 try {
@@ -17333,7 +17452,7 @@ var seenSet={}; seen.forEach(function(x){seenSet[x]=1;});
 var presence={}; /* id -> {name,at} */
 var clients=[], connected=0, view={kind:"home",friendId:""}, status="";
 var cloud=load("grintaCloud",null); /* {username,salt,verifier,key} على الجهاز بس */
-var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, showUpgrade=false, showChangePass=false;
+var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, showUpgrade=false, showChangePass=false, addBusy=false;
 var formDraft={}, formFocus=null; /* اللي اتكتب مبيتمسحش لو الشاشة اترسمت تاني */
 var DRAFT_IDS=["authName","authUser","authPass","authPass2","upUser","upPass","upPass2","acctNewPass","acctEditName","acctAddId","acctDmInput","acctSearch"];
 var renderPending=false; /* تحديث خلفي وصل وانت بتكتب: يتأجل لحد ما تخلص، عشان إعادة الرسم بتقفل الكيبورد في أندرويد */
@@ -17561,6 +17680,20 @@ function fetchRegistry(username){
         timers.push(setTimeout(finish,4500));
       }).catch(function(){resolve({records:[],opened:0});});
     });
+  });
+}
+/* إضافة صاحب باليوزرنيم: سجل الحساب فيه الاسم والـID باينين،
+   فبندوّر باليوزر (من غير حساسية لحروف كبيرة/صغيرة أو مسافات زيادة)
+   ونبعت طلب الصداقة للـID بتاعه. الضيف ملوش يوزر، فده بالـID بس. */
+function lookupUsername(raw){
+  var username=normUser(raw);
+  if(!username)return Promise.resolve({opened:0,id:""});
+  return fetchRegistry(username).then(function(found){
+    if(!found.records.length)return {opened:found.opened,id:""};
+    var rec=found.records.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0);})[0];
+    return {opened:found.opened,id:normId(rec.id),
+      name:String(rec.name||rec.usernameDisplay||"").slice(0,20),
+      username:String(rec.usernameDisplay||displayUser(raw)).slice(0,40)};
   });
 }
 function setSession(username,salt,verifier,master){
@@ -17904,9 +18037,9 @@ function render(){
     '<div class="tg-me-sub"><span>'+(connected?"🟢 متصل":"⏳ بنوصّل…")+'</span><span>•</span><span class="tg-id">'+dispId(me.id)+'</span></div></div></div>';
   if(friends.length>1)
     html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
-  html+='<div class="tg-add"><input id="acctAddId" maxlength="9" autocomplete="off" placeholder="GR-XXXXXX">'+
-    '<button id="acctAddBtn">➕ ضيف صاحب</button></div>'+
-    '<div class="tg-note">ابعت الـID بتاعك لصاحبك، أو اكتب الـID بتاعه هنا وابعتله طلب صداقة.</div>';
+  html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
+    '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
+    '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Omar Elbradee) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
   if(reqs.inn.length){
     html+='<div class="tg-sec">👋 طلبات صداقة ('+reqs.inn.length+')</div><div class="tg-list">'+reqs.inn.map(function(r){
       return '<div class="tg-row">'+avaHtml(r.name,"",true)+
@@ -17920,12 +18053,12 @@ function render(){
     html+='<div class="tg-sec">⏳ طلبات بعتها</div><div class="tg-list">'+reqs.out.map(function(r){
       return '<div class="tg-row">'+avaHtml(r.name||dispId(r.id),"",true)+
       '<div class="grow"><div class="tg-row-name">'+esc(r.name||dispId(r.id))+'</div>'+
-      '<div class="tg-preview">مستني يقبل…</div></div></div>';
+      '<div class="tg-preview">مستني يقبل…'+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+'</div></div></div>';
     }).join("")+'</div>';
   }
   html+='<div class="tg-sec">💬 المحادثات'+(friends.length?' ('+friends.length+')':"")+'</div><div class="tg-list" id="acctFriendList">';
   if(!friends.length)
-    html+='<div class="tg-empty"><span class="big">👥</span>لسه مفيش صحاب هنا<br>ابعت الـID بتاعك لصاحبك أو ضيفه بالـID بتاعه فوق 👆</div>';
+    html+='<div class="tg-empty"><span class="big">👥</span>لسه مفيش صحاب هنا<br>ضيف صاحبك باليوزرنيم أو الـID بتاعه فوق 👆</div>';
   html+=sorted.map(function(f){
     var last=(dms[f.id]||[]).slice(-1)[0],un=unread[f.id]||0;
     var preview=last?((last.mine?"انت: ":"")+last.text)
@@ -17976,7 +18109,7 @@ function render(){
     else toast2("الـID بتاعك",dispId(me.id));
   };
   $("acctShareId").onclick=function(){
-    var text="ضيفني صاحب في Grinta 🎮 اسمي "+me.name+" والـID بتاعي "+dispId(me.id)+"\nhttps://omarelbradee.github.io/alkora-elnaharda/";
+    var text="ضيفني صاحب في Grinta 🎮 اسمي "+me.name+(me.username?" واليوزرنيم بتاعي "+me.username:"")+" والـID بتاعي "+dispId(me.id)+"\nhttps://omarelbradee.github.io/alkora-elnaharda/";
     if(navigator.share)navigator.share({title:"Grinta",text:text}).catch(function(){});
     else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast2("📋 اتنسخ","ابعته لصاحبك");});
   };
@@ -18018,17 +18151,50 @@ function render(){
       .catch(function(e){authBusy=false;authErr=(e&&e.message)||"حصلت مشكلة — حاول تاني.";
         formFocus={id:/متاخد|يوزر/.test(authErr)?"upUser":"upPass"};render();});
   };
-  $("acctAddBtn").onclick=function(){
-    var id=normId($("acctAddId").value);
-    if(!id){toast2("⚠️ الـID مش مظبوط","شكله GR-XXXXXX");return;}
-    if(id===me.id){toast2("😄 ده الـID بتاعك انت");return;}
+  function requestFriend(id,name,username){
+    if(id===me.id){toast2("😄 ده حسابك انت");return;}
     if(friendById(id)){toast2("👥 ده صاحبك أصلًا");return;}
     if(reqs.out.some(function(r){return r.id===id;})){toast2("⏳ بعتله طلب قبل كده","مستني يقبل");return;}
     if(reqs.inn.some(function(r){return r.id===id;})){toast2("👋 هو باعتلك طلب","اقبله من طلبات الصداقة تحت");return;}
     var sent=sendEvent(id,"friend-request",{});
-    reqs.out.push({id:id,name:"",at:Date.now()});persist();render();
-    toast2(sent?"📨 طلب الصداقة اتبعت":"📨 الطلب اتسجل","هيوصله لما يفتح التطبيق ويقبل");
-  };
+    reqs.out.push({id:id,name:name||"",username:username||"",at:Date.now()});
+    delete formDraft.acctAddId;persist();render();
+    toast2(sent?"📨 طلب الصداقة اتبعت":"📨 الطلب اتسجل",
+      (name?name+" • ":"")+"هيوصله لما يفتح التطبيق ويقبل");
+  }
+  function addFriend(){
+    if(addBusy)return;
+    var raw=($("acctAddId").value||"").trim();
+    if(!raw){toast2("✍️ اكتب يوزرنيم صاحبك أو الـID بتاعه");return;}
+    var id=normId(raw);
+    /* GR-XXXXXX صريح: ده ID على طول من غير بحث */
+    if(/^GR-/i.test(raw)){
+      if(!id){toast2("⚠️ الـID مش مظبوط","شكله GR-XXXXXX");return;}
+      requestFriend(id,"","");return;
+    }
+    if(me.username&&normUser(me.username)===normUser(raw)){toast2("😄 ده اليوزرنيم بتاعك انت");return;}
+    if(!normUser(raw)){
+      if(id)requestFriend(id,"","");
+      else toast2("⚠️ مش مظبوط","اكتب يوزرنيم صاحبك أو الـID بتاعه GR-XXXXXX");
+      return;
+    }
+    /* يوزرنيم الأول (ممكن يبقى شبه ID)، ولو ملقيناهوش والمدخل شكله ID نرجع للـID */
+    addBusy=true;render();
+    lookupUsername(raw).then(function(found){
+      addBusy=false;
+      if(found.id){requestFriend(found.id,found.name,found.username);return;}
+      if(id){requestFriend(id,"","");return;}
+      render();
+      toast2(found.opened?"🔍 ملقيناش اليوزر ده":"⚠️ مش عارفين نوصل لخدمة الحسابات",
+        found.opened?"اتأكد من اليوزرنيم، أو ضيفه بالـID لو هو ضيف":"اتأكد من النت وحاول تاني، أو ضيفه بالـID");
+    }).catch(function(){
+      addBusy=false;
+      if(id)requestFriend(id,"","");
+      else{render();toast2("⚠️ حصلت مشكلة","حاول تاني، أو ضيفه بالـID");}
+    });
+  }
+  $("acctAddBtn").onclick=addFriend;
+  $("acctAddId").addEventListener("keydown",function(e){if(e.key==="Enter")addFriend();});
   box.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){
     var id=b.getAttribute("data-accept"),r=reqs.inn.filter(function(x){return x.id===id;})[0];
     if(!friendById(id))friends.push({id:id,name:r?r.name:"صاحبك",
@@ -18086,7 +18252,10 @@ function renderDm(box){
     '</div>'+
     '<div class="chat-send"><input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">'+
     '<button id="acctDmSend" aria-label="ابعت">➤</button></div>'+
-    '<button class="tg-remove" id="acctRemoveFriend">شيل '+esc(f.name)+' من صحابي</button>';
+    '<details class="tg-fold tg-dm-settings"><summary>⚙️ إعدادات المحادثة</summary><div class="fold-body">'+
+    '<button class="tg-remove" id="acctRemoveFriend">شيل '+esc(f.name)+' من صحابي</button>'+
+    '<div class="tg-note">لو شلته، الرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد.</div>'+
+    '</div></details>';
   var panel=box.closest(".drawer-panel");if(panel)panel.scrollTop=panel.scrollHeight;
   $("acctBack").onclick=function(){view={kind:"home",friendId:""};render();};
   function sendDm(){
@@ -18112,7 +18281,7 @@ function renderDm(box){
     location.href=location.pathname+"?"+GAMES[game].param+"="+code+(host?"&host=1":"");
   };});
   $("acctRemoveFriend").onclick=function(){
-    if(!confirm("تشيل "+f.name+" من صحابك؟ الرسايل اللي بينكم هتتمسح من جهازك."))return;
+    if(!confirm("متأكد إنك عايز تشيل "+f.name+" من صحابك؟\nالرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد."))return;
     friends=friends.filter(function(x){return x.id!==f.id;});
     delete dms[f.id];delete unread[f.id];persist();badge();
     view={kind:"home",friendId:""};render();
@@ -18134,7 +18303,7 @@ badge();render();
 window.grintaAccountOpened=function(){if(view.kind==="dm")render();};
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
   _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
-    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,
+    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,lookupUsername:lookupUsername,
     setMqttLib:function(lib){window.mqtt=lib;},
     canSaveDm:canSaveDm,savedDms:savedDms,addDm:addDm,onMessage:onMessage,
     inboxTopic:inboxTopic,sendEvent:sendEvent,
