@@ -8968,14 +8968,15 @@ const TEAM_ATTRS = [
   {key: "contribLast", label: "مساهمات الدوري 2025-2026", icon: "🔥", group: "season", unit: " مساهمة"},
   {key: "saves", label: "تصديات الدوري 2025-2026", icon: "🧤", group: "season", unit: " تصدي", gkOnly: true},
   {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026", icon: "🛡️", group: "season", unit: " كلين شيت", gkOnly: true},
-  {key: "height", label: "الأطول يكسب (الطول)", icon: "📏", group: "body", unit: " سم"}
+  {key: "height", label: "الأطول يكسب (الطول)", icon: "📏", group: "body", unit: " سم"},
+  {key: "heightLow", label: "الأقصر يكسب (الطول)", icon: "🤏", group: "body", unit: " سم", lower: true}
 ];
 const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
 /* تحديات موثقة بس (طول/وزن/سن من كروت FIFA/EA FC): اللي مالوش رقم موثق
    قيمته null وبره التحدي خالص — ممنوع أي رقم تقديري. */
-const TEAM_DOCUMENTED_KEYS = ["height"];
+const TEAM_DOCUMENTED_KEYS = ["height", "heightLow"];
 function teamIsDocumentedAttr(attrKey){ return TEAM_DOCUMENTED_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -11881,7 +11882,7 @@ function teamBuildPlayers(raw){
     const attrs = {};
     /* قدرات: تقييم + إزاحة مركز فقط، من غير هاش عشوائي */
     TEAM_ATTRS.forEach(a => {
-      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","ovr"].indexOf(a.key) >= 0) return;
+      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ovr"].indexOf(a.key) >= 0) return;
       const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
       attrs[a.key] = Math.max(40, Math.min(99, r[10] + off));
     });
@@ -11894,6 +11895,7 @@ function teamBuildPlayers(raw){
     const heightKnown = TEAM_HEIGHT_OVERRIDES[r[1]] || null;
     /* الطول الموثق بس؛ اللي مش موثق null وبره تحدي الطول — مفيش تقدير */
     attrs.height = heightKnown;
+    attrs.heightLow = heightKnown;
     Object.assign(attrs, TEAM_ATTR_OVERRIDES[r[1]] || {});
     Object.assign(attrs, TEAM_SEASON_OVERRIDES[r[1]] || {});
     if(r[6]){ /* معتزل: مالوش إحصائيات موسم 2025-2026 أصلًا */
@@ -12333,7 +12335,7 @@ function teamLiveAdd(d, fromCache){
   const pClubs = (d.clubs || []).map(teamLiveClubAr);
   attrs.ovr = 78;
   teamApplyEaRatings(attrs, primary, d.latin, 78);
-  attrs.height = null;
+  attrs.height = null; attrs.heightLow = null;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
     primary: primary, nationality: pNat, league: d.league || "other",
@@ -13046,7 +13048,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، فهي مقفولة مع المعتزلين.</div>` : ""}
         </div>
         <div class="gq-step"><span class="gq-stepno">4</span><h3>التحدي (صفة المقارنة)</h3></div>
-        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، والأعلى يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
+        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، والأعلى يكسب إلا لو مكتوب الأقل يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
           <button data-attr="random" class="tm-attr-wide ${T.setupAttr === "random" ? "active" : ""}">🎲 عشوائي</button>
           ${Object.keys(TEAM_ATTR_GROUPS).map(g =>
             `<div class="tm-attr-head" style="grid-column:1/-1">${TEAM_ATTR_GROUPS[g]}</div>` +
@@ -13062,7 +13064,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحدي الطول (الأطول يكسب) بأطوال موثقة بس — اللي مالوش طول موثق بره التحدي ده. الأعلى يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحدي الطول (الأطول يكسب أو الأقصر يكسب) بأطوال موثقة بس — اللي مالوش طول موثق بره التحديين دول. الأعلى يكسب إلا في «الأقصر يكسب» فالأقل هو اللي يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
