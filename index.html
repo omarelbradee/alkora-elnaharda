@@ -35,6 +35,27 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
 <meta name="twitter:description" content="نتائج لايف بتوقيت القاهرة + لعبة درافت الأساطير وانتش واجري وتحدي الأصدقاء أونلاين.">
 <meta name="twitter:image" content="https://omarelbradee.github.io/alkora-elnaharda/grinta-logo.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://omarelbradee.github.io/alkora-elnaharda/#website","name":"Grinta","alternateName":["جرينتا","Grinta جرينتا"],"url":"https://omarelbradee.github.io/alkora-elnaharda/","inLanguage":"ar-EG","description":"Grinta جرينتا — نتائج مباريات اليوم لحظة بلحظة، أهداف وتشكيلات وترتيب الدوري المصري والسعودي والدوريات الكبرى، وألعاب كورة أونلاين: درافت الأساطير وانتش واجري وتحدي الأصدقاء."},{"@type":"WebApplication","name":"Grinta","alternateName":"جرينتا","url":"https://omarelbradee.github.io/alkora-elnaharda/","applicationCategory":"SportsApplication","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"}},{"@type":"VideoGame","name":"لعبة درافت الأساطير","url":"https://omarelbradee.github.io/alkora-elnaharda/#draft","description":"لعبة درافت الأساطير على Grinta: جاوب صح أو الأقرب للإجابة واكسب النجم، وابني فريقك من 5 لـ11 لاعب أونلاين ضد صحابك أو ضد الكمبيوتر.","genre":["Sports","Football"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Grinta","url":"https://omarelbradee.github.io/alkora-elnaharda/"}},{"@type":"VideoGame","name":"لعبة انتش واجري","url":"https://omarelbradee.github.io/alkora-elnaharda/#entish","description":"لعبة انتش واجري على Grinta: شرط بيتغير كل مركز وصفة مقارنة ثابتة، مين يعرف لاعيبة أكتر؟ العب أونلاين ضد صاحبك أو على نفس الموبايل.","genre":["Sports","Football"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Grinta","url":"https://omarelbradee.github.io/alkora-elnaharda/"}},{"@type":"VideoGame","name":"لعبة تحدي الأصدقاء","url":"https://omarelbradee.github.io/alkora-elnaharda/#quiz","description":"لعبة تحدي الأصدقاء على Grinta: 640 سؤال كورة متدرج الصعوبة بين 2 لـ4 لاعيبة، مين فيكم الملك؟","genre":["Sports","Football"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","inLanguage":"ar-EG","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EGP"},"publisher":{"@type":"Organization","name":"Grinta","url":"https://omarelbradee.github.io/alkora-elnaharda/"}}]}</script>
+<script>/* مكتبة الشات/الأونلاين: 3 مصادر بديلة، فشل واحد ما يوقعش الأونلاين كله */
+window.GrintaLoadMqtt=function(){if(window.mqtt&&window.mqtt.connect)return Promise.resolve(window.mqtt);
+if(window.__grintaMqttP)return window.__grintaMqttP;
+var urls=["https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+"https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js",
+"https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"];
+window.__grintaMqttP=new Promise(function(resolve,reject){var i=0;
+(function next(){if(window.mqtt&&window.mqtt.connect)return resolve(window.mqtt);
+if(i>=urls.length){window.__grintaMqttP=null;return reject(new Error("mqtt-load"));}
+var sc=document.createElement("script"),done=false;
+var t=setTimeout(function(){if(!done){done=true;sc.remove();next();}},7000);
+sc.src=urls[i++];sc.async=true;
+sc.onload=function(){if(done)return;done=true;clearTimeout(t);
+(window.mqtt&&window.mqtt.connect)?resolve(window.mqtt):next();};
+sc.onerror=function(){if(done)return;done=true;clearTimeout(t);sc.remove();next();};
+document.head.appendChild(sc);})();});
+return window.__grintaMqttP;};
+/* حالة اتصال واضحة بدل ما الصفحة تبان مهنجة */
+window.addEventListener("offline",function(){try{showGoalToast("📴 النت قطع","اللي شايفه آخر بيانات وصلتنا — هنحدّث أول ما النت يرجع","","","");}catch(e){}});
+window.addEventListener("online",function(){try{showGoalToast("✅ النت رجع","بنحدّث النتايج والأخبار دلوقتي","","","");}catch(e){}
+try{if(typeof loadAll==="function")loadAll(false);}catch(e){}});</script>
 <link rel="preconnect" href="https://site.api.espn.com" crossorigin>
 <link rel="preconnect" href="https://www.thesportsdb.com" crossorigin>
 <link rel="dns-prefetch" href="https://a.espncdn.com">
@@ -169,6 +190,14 @@ td.pts{font-weight:900;color:var(--gold)}
 .news-card:hover{transform:translateY(-3px);border-color:var(--green)}
 .news-card:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
 .news-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--navy2)}
+.empty-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.empty-actions button,.news-act{background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+.empty-actions button:hover,.news-act:hover{border-color:var(--green)}
+.stale-note{background:rgba(255,193,7,.12);border:1px solid rgba(255,193,7,.45);color:var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:.88rem;text-align:center}
+.news-actions{display:flex;gap:8px;margin-top:10px}
+.news-act.on{background:var(--green);color:#04150a;font-weight:700}
+.news-page-badge{background:var(--gold)!important;color:#231a00!important;font-weight:800}
+.sg-head{padding:8px 12px 2px;color:var(--muted);font-size:.8rem;font-weight:700}
 .news-hint{color:var(--green2);font-size:.8rem;font-weight:800;margin-top:6px}
 .news-modal-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:14px;background:var(--navy2);margin-bottom:14px}
 .news-full{font-size:1rem;line-height:1.9;color:var(--text)}
@@ -1018,6 +1047,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
       <button type="button" class="feed-filter" data-news-filter="injuries">إصابات 🚑</button>
       <button type="button" class="feed-filter" data-news-filter="saudi">السعودية 🇸🇦</button>
       <button type="button" class="feed-filter" data-news-filter="matches">ماتشات ⚽</button>
+      <button type="button" class="feed-filter" data-news-filter="saved">المحفوظة 🔖</button>
     </div>
     <div id="news"><div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div></div>
   </section>
@@ -1203,13 +1233,13 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
       <button class="set-btn" id="setClearCache">🧹 حذف النسخة المحفوظة وتحميل أحدث نسخة</button>
       <div class="set-note">دي بتشيل نسخة التطبيق القديمة المحفوظة على موبايلك وبتحمّل أحدث نسخة. فرقك المفضلة وبياناتك هتفضل زي ما هي.</div>
       <button class="set-btn danger" id="setClearData">امسح بياناتي من الجهاز ده</button>
-      <div class="set-note">مسح البيانات بيشيل المفضلة والتنبيهات واسم الشات من الجهاز ده بس.</div>
+      <div class="set-note">مسح البيانات بيشيل المفضلة والتنبيهات وحساب الشات وصحابك من الجهاز ده بس — حسابك نفسه لسه موجود وتقدر تدخل بيه باليوزر والباسورد من أي جهاز.</div>
     </div>
 
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v98</div>
+      <div class="set-note">الإصدار v99</div>
     </div>
   </aside>
 </div>
@@ -2106,6 +2136,7 @@ let matchLoadSeq = 0;
 /* ---------- فتح فوري: آخر نتايج محفوظة على الجهاز تظهر لحظيًا،
    والشبكة تحدّث فوقها في الخلفية (cache-first) ---------- */
 let allEventsDate = "";
+let matchesStaleNote = "";
 let lastSnapSaveAt = 0;
 const MATCH_SNAP_KEY = "grintaMatchesSnapV1";
 function slimEventForSnap(e){
@@ -2217,7 +2248,17 @@ async function loadMatches(seq){
     const cur = allEvents.find(x => x.league.slug === r.league.slug && String(x.event.id) === String(r.event.id));
     if(cur && (goalsOf(cur.event) > goalsOf(r.event) || stateRank(cur.event) > stateRank(r.event))) results[i] = cur;
   });
-  if(!results.length && settled.length && settled.every(r => r.status === "rejected")) throw new Error("all failed");
+  const failedCount = settled.filter(r => r.status === "rejected").length;
+  if(!results.length && failedCount){
+    /* مصدر وقع والباقي فاضي: ما نمسحش آخر نتايج معروضة ونقول إنها قديمة */
+    if(allEvents.length && allEventsDate === iso){
+      matchesStaleNote = "⚠️ النت مهنج عندنا دلوقتي — دي آخر نتايج وصلتنا، وبنحاول نحدّثها.";
+      renderMatches(); return;
+    }
+    throw new Error("all failed");
+  }
+  matchesStaleNote = failedCount
+    ? "⚠️ جزء من البطولات ما اتحمّلش دلوقتي — اللي شايفه هو اللي وصلنا، وبنحاول نكمّل الباقي." : "";
   allEvents = results;
   allEventsDate = iso;
   renderMatches();
@@ -2233,7 +2274,11 @@ async function refreshMatches(showLoading){
   try{
     await loadMatches(seq);
   }catch(e){
-    if(seq === matchLoadSeq && (showLoading || !allEvents.length)){
+    if(seq !== matchLoadSeq) return;
+    if(allEvents.length && allEventsDate === selectedDate){
+      matchesStaleNote = "⚠️ مش عارفين نحدّث النتايج دلوقتي — دي آخر نتايج وصلتنا.";
+      renderMatches();
+    } else if(showLoading || !allEvents.length){
       $("liveSection").hidden = true;
       errorBox($("matches"), "مش عارفين نجيب ماتشات التاريخ ده دلوقتي، شكله النت مهنج.", () => refreshMatches(true));
     }
@@ -2315,7 +2360,8 @@ let favTeams = [];
 try { favTeams = JSON.parse(localStorage.getItem("grintaFavs") || "[]"); } catch(e){}
 let favOnly = false;
 const isFav = name => !!name && favTeams.includes(name);
-function saveFavs(){ try{ localStorage.setItem("grintaFavs", JSON.stringify(favTeams)); }catch(e){} renderFavBar(); }
+function saveFavs(){ try{ localStorage.setItem("grintaFavs", JSON.stringify(favTeams)); }catch(e){} renderFavBar();
+  try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){} }
 function toggleFav(name){
   favTeams = isFav(name) ? favTeams.filter(x => x !== name) : favTeams.concat(name);
   saveFavs(); renderMatches();
@@ -2393,13 +2439,29 @@ function renderMatches(){
 
   const box = $("matches");
   const mainItems = live.length ? items.filter(x => x.event.status?.type?.state !== "in") : items;
+  const staleHTML = matchesStaleNote ? `<div class="stale-note">${esc(matchesStaleNote)}</div>` : "";
   if(!mainItems.length){
-    box.innerHTML = live.length ? "" :
-      `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده " : ""}في ${esc(selectedDateLabelText())}… جرّب اليوم اللي قبله أو اللي بعده من فوق.</div>`;
+    box.innerHTML = live.length ? staleHTML :
+      `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده " : favOnly ? "لفرقك المفضلة " : ""}في ${esc(selectedDateLabelText())}.
+        <div class="empty-actions">
+          <button type="button" data-empty-day="-1">◀ نتايج اليوم اللي قبله</button>
+          <button type="button" data-empty-day="1">ماتشات اليوم اللي بعده ▶</button>
+          ${query || favOnly ? `<button type="button" data-empty-clear="1">✕ شيل البحث/المفضلة واعرض الكل</button>` : ""}
+          <button type="button" data-empty-tab="feed">📰 اقرأ آخر الأخبار</button>
+          <button type="button" data-empty-tab="games">🎮 العب مع صحابك</button>
+        </div></div>`;
+    box.querySelectorAll("[data-empty-day]").forEach(b => b.onclick = () =>
+      setSelectedDate(addDaysISO(selectedDate, Number(b.dataset.emptyDay))));
+    box.querySelectorAll("[data-empty-clear]").forEach(b => b.onclick = () => {
+      query = ""; favOnly = false; const si = $("search"); if(si) si.value = "";
+      renderFavBar(); renderMatches();
+    });
+    box.querySelectorAll("[data-empty-tab]").forEach(b => b.onclick = () =>
+      window.GrintaI18n && window.GrintaI18n.setTab(b.dataset.emptyTab));
     return;
   }
   if(selected === "all"){
-    box.innerHTML = LEAGUES.map(l => {
+    box.innerHTML = staleHTML + LEAGUES.map(l => {
       const mine = mainItems.filter(x => x.league.slug === l.slug);
       if(!mine.length) return "";
       return `<div class="league-title">${l.flag} ${l.name}</div>
@@ -2407,7 +2469,7 @@ function renderMatches(){
     }).join("");
   } else {
     const l = LEAGUES.find(x => x.slug === selected);
-    box.innerHTML = `<div class="grid">${mainItems.map(x => matchCard(l, x.event)).join("")}</div>`;
+    box.innerHTML = staleHTML + `<div class="grid">${mainItems.map(x => matchCard(l, x.event)).join("")}</div>`;
   }
 }
 /* ---------- match details: events + lineups ---------- */
@@ -3390,6 +3452,20 @@ document.addEventListener("keydown", e => {
 $("modalClose").onclick = closeMatchDetails;
 
 /* ---------- standings ---------- */
+/* كاش دائم على الجهاز لآخر ترتيب/هدافين اتعرضوا: لو المصدر وقع
+   بنعرض آخر نسخة مع تنبيه، بدل شاشة فشل أو جدول دوري تاني قديم. */
+function sectionCacheSave(kind, slug, html){
+  try{ localStorage.setItem("grintaSec|" + kind + "|" + slug,
+    JSON.stringify({at:Date.now(), html:String(html||"").slice(0,120000)})); }catch(e){}
+}
+function sectionCacheLoad(kind, slug){
+  try{ const v = JSON.parse(localStorage.getItem("grintaSec|" + kind + "|" + slug) || "null");
+    return v && v.html ? v : null; }catch(e){ return null; }
+}
+function sectionStaleNote(at){
+  const mins = Math.max(1, Math.round((Date.now() - (at||Date.now())) / 60000));
+  return `<div class="stale-note">⚠️ ده آخر تحديث وصلنا له من ${mins < 60 ? mins + " دقيقة" : Math.round(mins/60) + " ساعة"} — وبنحاول نحدّثه دلوقتي.</div>`;
+}
 let standingsReqSeq = 0;
 let standingsInFlight = null; // {key, promise}
 function egyStandingsRowsHTML(list){
@@ -3419,7 +3495,8 @@ function renderTsdbStandings(rows, note){
     : `<div class="state">الترتيب مش متاح دلوقتي.<br><button class="retry" onclick="loadStandings(0,true)">حاول تاني</button></div>`;
   $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFav(b.dataset.favteam); loadStandings(0); });
   bindStandingsRows();
-  if(rows) $("standings").dataset.loaded = "1";
+  if(rows){ $("standings").dataset.loaded = "1";
+    sectionCacheSave("standings", (selected === "all" ? "eng.1" : selected), $("standings").innerHTML); }
 }
 function bindStandingsRows(){
   $("standings").querySelectorAll("tr[data-team-open]").forEach(tr => tr.onclick = e => {
@@ -3448,6 +3525,14 @@ async function loadStandings(seq, force){
   $("standingsSection").hidden = !!league.noStandings || !grintaOnHome();
   if(league.noStandings) return;
   $("standingsTitle").textContent = `🏆 ترتيب ${league.name}`;
+  if($("standings").dataset.slug !== slug){
+    $("standings").dataset.slug = slug; delete $("standings").dataset.loaded;
+    const sc0 = sectionCacheLoad("standings", slug);
+    if(sc0){ $("standings").innerHTML = sectionStaleNote(sc0.at) + sc0.html;
+      $("standings").dataset.loaded = "1"; bindStandingsRows();
+      $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFav(b.dataset.favteam); loadStandings(0); });
+    } else $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
+  }
   if(standingsInFlight && standingsInFlight.key === slug && !force) return standingsInFlight.promise;
   const req = ++standingsReqSeq;
   const stillCurrent = () => req === standingsReqSeq && (selected === "all" ? "eng.1" : selected) === slug;
@@ -3563,6 +3648,8 @@ async function loadStandings(seq, force){
     $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFav(b.dataset.favteam); loadStandings(0); });
     bindStandingsRows();
     $("standings").dataset.loaded = "1";
+    if(groups.some(g => ((g.standings||{}).entries||[]).length))
+      sectionCacheSave("standings", slug, $("standings").innerHTML);
   })();
   standingsInFlight = {key: slug, promise: work};
   try { return await work; }
@@ -3598,6 +3685,7 @@ function renderScorers(){
   `<div class="mc-actions"><button type="button" class="mc-btn" id="scorersMore">${scorersExpanded ? "شوف أقل" : "شوف أكتر — أول 20"}</button></div>`;
   const btn = $("scorersMore");
   if(btn) btn.onclick = () => { scorersExpanded = !scorersExpanded; renderScorers(); };
+  if(scorersCache) sectionCacheSave("scorers", scorersCache.slug, $("scorers").innerHTML);
 }
 
 /* هدافين الدوري المصري: بنجمعهم من تفاصيل أهداف كل جولة خلصت.
@@ -3658,6 +3746,7 @@ function renderEgyScorers(data){
     ${data.list.length > 10 ? `<div class="mc-actions"><button type="button" class="mc-btn" id="egyScorersMore">${egyScorersExpanded ? "شوف أقل" : "شوف أكتر — أول 20"}</button></div>` : ""}`;
   const btn = $("egyScorersMore");
   if(btn) btn.onclick = () => { egyScorersExpanded = !egyScorersExpanded; renderEgyScorers(data); };
+  sectionCacheSave("scorers", "egy.1", $("scorers").innerHTML);
 }
 async function loadScorers(seq){
   const slug = selected === "all" ? "eng.1" : selected;
@@ -3665,6 +3754,14 @@ async function loadScorers(seq){
   $("scorersSection").hidden = !!league.noScorers || !grintaOnHome();
   if(league.noScorers) return;
   $("scorersTitle").textContent = `👟 هدافين ${league.name} وصناع اللعب`;
+  if($("scorers").dataset.slug !== slug){
+    $("scorers").dataset.slug = slug;
+    const sc1 = sectionCacheLoad("scorers", slug);
+    $("scorers").innerHTML = sc1 ? sectionStaleNote(sc1.at) + sc1.html
+      : `<div class="state"><div class="spinner"></div>بنحمّل الهدافين…</div>`;
+    const moreBtn = $("scorers").querySelector("#scorersMore,#egyScorersMore");
+    if(moreBtn) moreBtn.onclick = () => loadScorers(loadSeq);
+  }
   if(league.source === "tsdb"){
     if(!(egyScorersCache && Date.now() - egyScorersCache.at < 30*60e3))
       $("scorers").innerHTML = `<div class="state"><div class="spinner"></div>بنحسب هدافين الدوري من أهداف الجولات…</div>`;
@@ -3722,6 +3819,15 @@ function classifyNews(a){
   return "europe";
 }
 let newsFilter = "all";
+/* حفظ/إخفاء أخبار على الجهاز (من غير مصدر ولا لينك خارجي) */
+const newsKeyOf = a => norm(a.headline || "").slice(0, 90);
+let newsSaved = new Set(), newsHidden = new Set();
+try{ newsSaved = new Set(JSON.parse(localStorage.getItem("grintaNewsSaved") || "[]")); }catch(e){}
+try{ newsHidden = new Set(JSON.parse(localStorage.getItem("grintaNewsHidden") || "[]")); }catch(e){}
+function persistNewsPrefs(){
+  try{ localStorage.setItem("grintaNewsSaved", JSON.stringify([...newsSaved].slice(-200)));
+       localStorage.setItem("grintaNewsHidden", JSON.stringify([...newsHidden].slice(-300))); }catch(e){}
+}
 let newsShown = 24; /* كام خبر ظاهر، وبيزيد بزر أكتر / سكرول */
 let newsObserver = null;
 function newsQuestion(a){
@@ -3737,7 +3843,10 @@ function renderNews(){
   const en = (() => { try{ return localStorage.getItem("grinta-lang") === "en"; }catch(e){ return false; } })();
   const list = newsArticles
     .map((a, i) => ({a, i}))
-    .filter(x => newsFilter === "all" || x.a.cat === newsFilter);
+    .filter(x => !newsHidden.has(newsKeyOf(x.a)))
+    .filter(x => newsFilter === "all" ? true
+      : newsFilter === "saved" ? newsSaved.has(newsKeyOf(x.a))
+      : x.a.cat === newsFilter);
   document.querySelectorAll("[data-news-filter]").forEach(b =>
     b.classList.toggle("active", b.dataset.newsFilter === newsFilter));
   const upd = $("newsUpdated");
@@ -3747,7 +3856,9 @@ function renderNews(){
     upd.textContent = (en ? "Updated " : "آخر تحديث ") + clock;
   }
   if(!list.length){
-    $("news").innerHTML = `<div class="state">${en ? "No stories in this category right now." : "مفيش أخبار في القسم ده دلوقتي."}</div>`;
+    $("news").innerHTML = `<div class="state">${newsFilter === "saved"
+      ? "لسه ما حفظتش أخبار 🔖 دوس «احفظ» على أي خبر وهيظهر هنا."
+      : en ? "No stories in this category right now." : "مفيش أخبار في القسم ده دلوقتي."}</div>`;
     return;
   }
   const card = (x, featured) => `
@@ -3755,11 +3866,16 @@ function renderNews(){
       ${x.a.img ? `<img src="${esc(upgradeImg(x.a.img, featured ? 1600 : 1000))}" data-orig="${esc(x.a.img)}" data-w="${featured ? 1600 : 1000}" alt="" loading="lazy" decoding="async" onerror="newsImgError(this)">` : `<div class="news-noimg" aria-hidden="true">⚽<span>GRINTA FEED</span></div>`}
       <div class="news-body">
       ${featured ? `<span class="news-cat">⭐ الخبر الرئيسي</span>` : ""}
+      ${x.a.pagePost ? `<span class="news-cat news-page-badge">📌 من صفحة الكورة النهاردة</span>` : ""}
       <span class="news-cat">${esc(NEWS_CATS[x.a.cat] || "")}</span>
       <h3>${esc(x.a.headline)}</h3>
       ${x.a.description && x.a.description !== x.a.headline ? `<p class="news-desc news-explain">${esc(x.a.description)}</p>` : ""}
       <div class="news-q">${esc(x.a.question || newsQuestion(x.a))}</div>
-      <div class="news-meta">🕐 ${esc(timeAgo(x.a.published))}${newsClock(x.a.published) ? " • " + esc(newsClock(x.a.published)) + " بتوقيت القاهرة" : ""}</div>
+      <div class="news-meta">🕐 ${esc(timeAgo(x.a.published))}${newsClock(x.a.published) ? " • " + esc(newsClock(x.a.published)) + " بتوقيت القاهرة" : ""}${(()=>{try{const d=new Date(x.a.published);return isFinite(d)?" • "+esc(d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",timeZone:"Africa/Cairo"})):"";}catch(e){return "";}})()}</div>
+      <div class="news-actions">
+        <button type="button" class="news-act${newsSaved.has(newsKeyOf(x.a)) ? " on" : ""}" data-news-save="${x.i}">${newsSaved.has(newsKeyOf(x.a)) ? "🔖 محفوظ" : "🔖 احفظ"}</button>
+        <button type="button" class="news-act" data-news-hide="${x.i}">🙈 مش مهتم</button>
+      </div>
       <div class="news-hint">👆 اضغط لقراءة الخبر كامل</div></div>
     </article>`;
   const preview = false; /* Feed tab only: always full news, no home preview */
@@ -3792,7 +3908,8 @@ function renderNews(){
   }
 }
 window.newsMore = function(){
-  const total = newsArticles.filter(a => newsFilter === "all" || a.cat === newsFilter).length;
+  const total = newsArticles.filter(a => !newsHidden.has(newsKeyOf(a)) &&
+    (newsFilter === "all" ? true : newsFilter === "saved" ? newsSaved.has(newsKeyOf(a)) : a.cat === newsFilter)).length;
   if(newsShown >= total) return;
   newsShown += 24;
   renderNews();
@@ -3997,7 +4114,7 @@ async function loadNews(seq, force){
     if(Array.isArray(posts)) posts.forEach(pp => {
       if(pp && pp.headline) articles.push({headline: pp.headline,
         description: pp.text || pp.description || "", fullText: pp.fullText || pp.text || "",
-        published: pp.published || "", img: pp.img || "", question: pp.question || ""});
+        published: pp.published || "", img: pp.img || "", question: pp.question || "", pagePost: true});
     });
   }catch(e){}
   /* تنضيف: وصف بيكرر العنوان + اسم المصدر (أخبار جوجل) يتشال */
@@ -4022,6 +4139,7 @@ async function loadNews(seq, force){
     return hit / Math.min(x.size, y.size) >= 0.8;
   };
   articles.sort((a, b) =>
+    ((b.pagePost ? 1 : 0) - (a.pagePost ? 1 : 0)) ||
     ((b.img ? 1 : 0) - (a.img ? 1 : 0)) ||
     ((b.fullText || "").length - (a.fullText || "").length));
   const kept = [], keptTokens = [];
@@ -4078,6 +4196,18 @@ function closeNews(){
   document.body.style.overflow = "";
 }
 document.addEventListener("click", e => {
+  const saveBtn = e.target.closest("[data-news-save]"), hideBtn = e.target.closest("[data-news-hide]");
+  if(saveBtn || hideBtn){
+    e.stopPropagation();
+    const a = newsArticles[Number((saveBtn || hideBtn).dataset.newsSave ?? (saveBtn || hideBtn).dataset.newsHide)];
+    if(a){
+      const k = newsKeyOf(a);
+      if(saveBtn){ newsSaved.has(k) ? newsSaved.delete(k) : newsSaved.add(k); }
+      else newsHidden.add(k);
+      persistNewsPrefs(); renderNews();
+    }
+    return;
+  }
   const card = e.target.closest(".news-card[data-news]");
   if(card){ openNews(Number(card.dataset.news)); return; }
   if(e.target === $("newsModal")) closeNews();
@@ -4095,10 +4225,12 @@ document.addEventListener("click", e => {
   if(f){ newsFilter = f.dataset.newsFilter; newsShown = 24; renderNews(); }
 });
 if($("newsRefresh")) $("newsRefresh").onclick = () => {
-  $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
+  const btn = $("newsRefresh"); btn.disabled = true; btn.textContent = "⏳ بنحدّث…";
   loadNews(loadSeq, true).catch(() => {
-    $("news").innerHTML = `<div class="state">الأخبار مش متاحة دلوقتي — جرّب تاني كمان شوية.</div>`;
-  });
+    if(!newsArticles.length)
+      errorBox($("news"), "الأخبار مش متاحة دلوقتي — جرّب تاني كمان شوية.", () => $("newsRefresh").click());
+    /* لو فيه أخبار معروضة بنسيبها زي ما هي بدل ما نمسحها */
+  }).finally(() => { btn.disabled = false; btn.textContent = "🔄 تحديث"; });
 };
 /* ---------- تنبيهات الأهداف (زي يلا شوت / 365) ---------- */
 const BIG_TEAMS = new Set([
@@ -4302,6 +4434,7 @@ async function grintaPushSubscribe(){
 async function toggleGoalAlerts(){
   goalAlertsOn = !goalAlertsOn;
   try { localStorage.setItem("grintaGoalAlerts", goalAlertsOn ? "1" : "0"); } catch(e){}
+  try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){}
   renderGoalAlertBtn();
   if(goalAlertsOn){
     // نسجل النتائج الحالية عشان ما يجيش تنبيه على أجوال قديمة
@@ -4463,12 +4596,14 @@ async function loadAll(showLoading){
   lastLoadAt = Date.now();
   if(showLoading){
     if(!restoreMatchesSnapshot()) $("matches").innerHTML = matchesSkeletonHTML();
-    $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
+    if(!sectionCacheLoad("standings", selected === "all" ? "eng.1" : selected))
+      $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
     if(!$("news").dataset.loaded) $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
   }
   const matchesJob = (showLoading || isSelectedToday()) ? refreshMatches(showLoading) : Promise.resolve();
   const restJobs = () => [
-    loadScorers(seq).catch(() => { if(seq === loadSeq) $("scorers").innerHTML = `<div class="state">الهدافين مش بيتحملوا دلوقتي.</div>`; }),
+    loadScorers(seq).catch(() => { if(seq === loadSeq && !sectionCacheLoad("scorers", selected === "all" ? "eng.1" : selected))
+      errorBox($("scorers"), "الهدافين مش بيتحملوا دلوقتي.", () => loadScorers(loadSeq)); }),
     loadStandings(seq).catch(() => { if(seq === loadSeq && !$("standings").dataset.loaded) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadStandings(0,true)); }),
     loadNews(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("news").dataset.loaded)) errorBox($("news"), "الأخبار مش بتتحمّل دلوقتي.", () => loadAll(true)); })
   ];
@@ -4494,10 +4629,34 @@ const GAME_SEARCH = [
   ["انتش واجري","لعبة أونلاين","entish"],["أسئلة أفلام وممثلين","لو ملكش في الكورة","movies"],
   ["أسئلة عامة","لو ملكش في الكورة","general"]
 ];
+function recentSearches(){
+  try{ return JSON.parse(localStorage.getItem("grintaRecentSearch") || "[]"); }catch(e){ return []; }
+}
+function rememberSearch(q){
+  q = String(q||"").trim(); if(q.length < 2) return;
+  try{ const list = [q, ...recentSearches().filter(x => norm(x) !== norm(q))].slice(0, 6);
+    localStorage.setItem("grintaRecentSearch", JSON.stringify(list)); }catch(e){}
+}
 function renderSuggest(q){
   const box = $("suggest"); if(!box) return;
   q = (q||"").trim();
-  if(q.length < 2){ box.hidden = true; box.innerHTML=""; return; }
+  if(q.length < 2){
+    const rec = recentSearches();
+    if(!rec.length || document.activeElement !== $("search")){ box.hidden = true; box.innerHTML=""; return; }
+    box.innerHTML = `<div class="sg-head">🕐 آخر بحث</div>` + rec.map(r =>
+      `<button data-sg-recent="${esc(r)}"><span class="sg-kind">🔍 بحث</span><span>${esc(r)}</span></button>`).join("") +
+      `<button data-sg-clear-recent="1"><span class="sg-kind">🧹 مسح</span><span>امسح آخر بحث</span></button>`;
+    box.hidden = false;
+    box.querySelectorAll("[data-sg-recent]").forEach(b => b.onclick = () => {
+      const si = $("search"); si.value = b.dataset.sgRecent;
+      query = b.dataset.sgRecent; renderMatches(); renderSuggest(query); si.focus();
+    });
+    box.querySelectorAll("[data-sg-clear-recent]").forEach(b => b.onclick = () => {
+      try{ localStorage.removeItem("grintaRecentSearch"); }catch(e){}
+      box.hidden = true; box.innerHTML = "";
+    });
+    return;
+  }
   const out = [];
   const teamNames = new Set();
   allEvents.forEach(x => ((x.event.competitions||[])[0]?.competitors||[]).forEach(c => teamNames.add(c.team.displayName)));
@@ -4518,19 +4677,19 @@ function renderSuggest(q){
   box.innerHTML = out.slice(0,9).join("");
   box.hidden = !out.length;
   box.querySelectorAll("[data-sg-team]").forEach(b => b.onclick = () => {
-    box.hidden = true; openTeamByName(b.dataset.sgTeam);
+    rememberSearch(q); box.hidden = true; openTeamByName(b.dataset.sgTeam);
   });
   box.querySelectorAll("[data-sg-star]").forEach(b => b.onclick = () => {
     toggleFav(b.dataset.sgStar); renderSuggest($("search").value);
   });
   box.querySelectorAll("[data-sg-match]").forEach(b => b.onclick = () => {
-    const [slug,id]=b.dataset.sgMatch.split("|"); box.hidden=true; openMatchDetails(slug,id);
+    const [slug,id]=b.dataset.sgMatch.split("|"); rememberSearch(q); box.hidden=true; openMatchDetails(slug,id);
   });
   box.querySelectorAll("[data-sg-news]").forEach(b => b.onclick = () => {
-    const i=newsArticles.findIndex(a=>a.headline===b.dataset.sgNews); box.hidden=true; if(i>=0) openNews(i);
+    const i=newsArticles.findIndex(a=>a.headline===b.dataset.sgNews); rememberSearch(q); box.hidden=true; if(i>=0) openNews(i);
   });
   box.querySelectorAll("[data-sg-game]").forEach(b => b.onclick = () => {
-    box.hidden=true;
+    rememberSearch(q); box.hidden=true;
     const btn={draft:"draftBtn",entish:"teamBtn",quiz:"gameBtn",movies:"movieBtn",general:"generalBtn"}[b.dataset.sgGame];
     document.getElementById(b.dataset.sgGame)?.scrollIntoView({behavior:"smooth"});
     if(btn) setTimeout(()=>document.getElementById(btn)?.click(),350);
@@ -4539,6 +4698,7 @@ function renderSuggest(q){
 document.addEventListener("click", e => { if(!e.target.closest(".search-wrap")) $("suggest").hidden = true; });
 
 $("search").addEventListener("input", e => { query = e.target.value.trim(); renderMatches(); renderSuggest(query); });
+$("search").addEventListener("focus", e => renderSuggest(e.target.value));
 $("prevDateBtn").onclick = () => setSelectedDate(addDaysISO(selectedDate,-1));
 $("nextDateBtn").onclick = () => setSelectedDate(addDaysISO(selectedDate,1));
 $("todayBtn").onclick = () => setSelectedDate(cairoISODate());
@@ -8281,18 +8441,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   function onLoadMqtt(){
     if(window.mqtt && window.mqtt.connect) return Promise.resolve(window.mqtt);
     if(onMqttLibPromise) return onMqttLibPromise;
-    onMqttLibPromise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("mqtt-load-timeout")), 10000);
-      const sc = document.createElement("script");
-      sc.src = DRAFT_ONLINE_MQTT_CDN;
-      sc.onload = () => {
-        clearTimeout(timer);
-        (window.mqtt && window.mqtt.connect)
-          ? resolve(window.mqtt) : reject(new Error("mqtt-missing"));
-      };
-      sc.onerror = () => { clearTimeout(timer); reject(new Error("mqtt-load")); };
-      document.head.appendChild(sc);
-    }).catch(err => { onMqttLibPromise = null; throw err; });
+    onMqttLibPromise = window.GrintaLoadMqtt().catch(err => { onMqttLibPromise = null; throw err; });
     return onMqttLibPromise;
   }
   function onMqttPublishRaw(client, topic, payload, opts){
@@ -13788,18 +13937,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function tmOnLoadMqtt(){
     if(window.mqtt && window.mqtt.connect) return Promise.resolve(window.mqtt);
     if(tmOnMqttPromise) return tmOnMqttPromise;
-    tmOnMqttPromise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("mqtt-load-timeout")), 10000);
-      const sc = document.createElement("script");
-      sc.src = DRAFT_ONLINE_MQTT_CDN;
-      sc.onload = () => {
-        clearTimeout(timer);
-        (window.mqtt && window.mqtt.connect)
-          ? resolve(window.mqtt) : reject(new Error("mqtt-missing"));
-      };
-      sc.onerror = () => { clearTimeout(timer); reject(new Error("mqtt-load")); };
-      document.head.appendChild(sc);
-    }).catch(err => { tmOnMqttPromise = null; throw err; });
+    tmOnMqttPromise = window.GrintaLoadMqtt().catch(err => { tmOnMqttPromise = null; throw err; });
     return tmOnMqttPromise;
   }
   function tmOnPublishRaw(client, topic, payload, opts){
@@ -16830,6 +16968,7 @@ $id("setTheme").onclick=function(){
   var light=!document.body.classList.contains("light");
   document.body.classList.toggle("light",light);
   try{ localStorage.setItem("grintaTheme",light?"light":"dark"); }catch(e){}
+  try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){}
   renderSettings();
 };
 $id("setInstall").onclick=function(){
@@ -16850,7 +16989,7 @@ $id("setClearCache").onclick=async function(){
   setTimeout(function(){ location.reload(); },700);
 };
 $id("setClearData").onclick=function(){
-  if(!confirm("متأكد؟ هيمسح المفضلة والتنبيهات واسم الشات من الجهاز ده بس.")) return;
+  if(!confirm("متأكد؟ هيمسح المفضلة والتنبيهات وحساب الشات من الجهاز ده بس. حسابك لسه موجود وتقدر تدخل بيه تاني باليوزر والباسورد.")) return;
   try{ Object.keys(localStorage).filter(function(k){ return /^(grinta|alkora)/i.test(k); })
     .forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
   toast("🧹 بياناتك اتمسحت من الجهاز ده");
@@ -16872,16 +17011,7 @@ function chHomeStatus(t){ var el=$id("chatHomeStatus"); if(el) el.textContent=t|
 function chMakeCode(){ var chars="23456789ABCDEFGHJKMNPQRSTUVWXYZ",c="";
   for(var i=0;i<6;i++) c+=chars[Math.floor(Math.random()*chars.length)]; return c; }
 function chLink(){ return location.origin+location.pathname+"?chat="+CH.code+"&b="+CH.brokerIdx; }
-function chLoadMqtt(){
-  if(window.mqtt&&window.mqtt.connect) return Promise.resolve(window.mqtt);
-  return new Promise(function(resolve,reject){
-    var timer=setTimeout(function(){ reject(new Error("timeout")); },10000);
-    var sc=document.createElement("script"); sc.src=CH_CDN;
-    sc.onload=function(){ clearTimeout(timer); (window.mqtt&&window.mqtt.connect)?resolve(window.mqtt):reject(new Error("missing")); };
-    sc.onerror=function(){ clearTimeout(timer); reject(new Error("load")); };
-    document.head.appendChild(sc);
-  });
-}
+function chLoadMqtt(){ return window.GrintaLoadMqtt(); }
 function chTopics(){ var base="grinta/chat/"+CH.code;
   return {msg:base+"/msg", presence:base+"/presence/"+CH.clientId, presenceAll:base+"/presence/+"}; }
 function chPublish(type,obj,retain,topic){
@@ -17182,6 +17312,7 @@ function learnFriend(id,name,username,registered){
 function persist(){save("grintaAccount",me);save("grintaFriends",friends);save("grintaFriendReqs",reqs);
   save("grintaDm",savedDms());save("grintaDmUnread",savedUnread());save("grintaAcctSeen",seen.slice(-300));
   if(cloud&&me&&!restoring)scheduleSync();}
+try{window.addEventListener("grinta-prefs-changed",function(){if(cloud&&me&&!restoring)scheduleSync();});}catch(e){}
 function badge(){
   var n=reqs.inn.length;Object.keys(unread).forEach(function(k){n+=unread[k]||0;});
   var b=$("chatBadge");if(b){b.hidden=!n;b.textContent=n;}
@@ -17238,8 +17369,13 @@ function vaultObj(){
     slim[oldestKey].shift();total--;
     if(!slim[oldestKey].length)delete slim[oldestKey];
   }
+  var prefs={};
+  try{prefs={favs:JSON.parse(localStorage.getItem("grintaFavs")||"[]"),
+    theme:localStorage.getItem("grintaTheme")||"dark",
+    lang:localStorage.getItem("grinta-lang")||"ar",
+    goalAlerts:localStorage.getItem("grintaGoalAlerts")==="1"};}catch(e){}
   return {me:{id:me.id,name:me.name,username:me.username||""},friends:friends,reqs:reqs,
-    dms:slim,unread:savedUnread(),updated:Date.now()};
+    dms:slim,unread:savedUnread(),prefs:prefs,updated:Date.now()};
 }
 async function buildRecord(){
   var master=unb64(cloud.key);
@@ -17371,6 +17507,22 @@ async function doLogin(usernameRaw,password){
     friends=Array.isArray(vault.friends)?vault.friends:[];
     reqs=vault.reqs&&vault.reqs.inn?{inn:vault.reqs.inn||[],out:vault.reqs.out||[]}:{inn:[],out:[]};
     dms=vault.dms||{};unread=vault.unread||{};
+    /* المفضلة والإعدادات بترجع مع الحساب على أي جهاز */
+    if(vault.prefs){
+      try{
+        if(Array.isArray(vault.prefs.favs)){
+          localStorage.setItem("grintaFavs",JSON.stringify(vault.prefs.favs.slice(0,60)));
+          try{ favTeams=vault.prefs.favs.slice(0,60); renderFavBar(); renderMatches(); }catch(e){}
+        }
+        if(vault.prefs.theme){ localStorage.setItem("grintaTheme",vault.prefs.theme);
+          document.body.classList.toggle("light",vault.prefs.theme==="light"); }
+        if(vault.prefs.lang&&window.GrintaI18n) window.GrintaI18n.setLang(vault.prefs.lang);
+        if(typeof vault.prefs.goalAlerts==="boolean"){
+          localStorage.setItem("grintaGoalAlerts",vault.prefs.goalAlerts?"1":"0");
+          try{ goalAlertsOn=vault.prefs.goalAlerts; renderGoalAlertBtn(); }catch(e){}
+        }
+      }catch(e){}
+    }
     markSavedHistory(); /* تاريخ راجع من الحساب مبيتمسحش لو حالة الصاحب لسه مش معروفة */
     setSession(username,rec.salt,rec.verifier,master);
     persist();restoring=false;
@@ -17392,14 +17544,7 @@ var mqttPromise=null;
 function loadMqtt(){
   if(window.mqtt&&window.mqtt.connect)return Promise.resolve(window.mqtt);
   if(mqttPromise)return mqttPromise;
-  mqttPromise=new Promise(function(res,rej){
-    var t=setTimeout(function(){mqttPromise=null;rej(new Error("t"));},10000),sc=document.createElement("script");
-    sc.src=CDN;sc.onload=function(){clearTimeout(t);
-      if(window.mqtt&&window.mqtt.connect)res(window.mqtt);
-      else{mqttPromise=null;rej(new Error("m"));}};
-    sc.onerror=function(){clearTimeout(t);mqttPromise=null;rej(new Error("l"));};
-    document.head.appendChild(sc);
-  });
+  mqttPromise=window.GrintaLoadMqtt().catch(function(e){mqttPromise=null;throw e;});
   return mqttPromise;
 }
 function inboxTopic(to,from,mid){
@@ -18087,18 +18232,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     if(A.mqttLibOverride) return Promise.resolve(A.mqttLibOverride);
     if(window.mqtt&&window.mqtt.connect) return Promise.resolve(window.mqtt);
     if(mqttLibPromise) return mqttLibPromise;
-    mqttLibPromise=new Promise(function(resolve,reject){
-      const timer=setTimeout(()=>reject(new Error("mqtt-load-timeout")),10000);
-      const sc=document.createElement("script");
-      sc.src=DRAFT_ONLINE_MQTT_CDN;
-      sc.onload=function(){
-        clearTimeout(timer);
-        (window.mqtt&&window.mqtt.connect)
-          ? resolve(window.mqtt) : reject(new Error("mqtt-missing"));
-      };
-      sc.onerror=function(){ clearTimeout(timer); reject(new Error("mqtt-load")); };
-      document.head.appendChild(sc);
-    }).catch(function(err){ mqttLibPromise=null; throw err; });
+    mqttLibPromise=window.GrintaLoadMqtt().catch(function(err){ mqttLibPromise=null; throw err; });
     return mqttLibPromise;
   }
   function publishRaw(client, topic, payload, opts){
@@ -19173,8 +19307,8 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
   });
   observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   var arBtn=document.getElementById("setLangAr"), enBtn=document.getElementById("setLangEn");
-  if(arBtn) arBtn.onclick=function(){ applyLang("ar",true); };
-  if(enBtn) enBtn.onclick=function(){ applyLang("en",true); };
+  if(arBtn) arBtn.onclick=function(){ applyLang("ar",true); try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){} };
+  if(enBtn) enBtn.onclick=function(){ applyLang("en",true); try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){} };
 
   /* ---------- التنقّل السفلي ---------- */
   /* التبويب اتحسم قبل أول رسم في سكربت الـhead؛ هنا بنكمل عليه بس */
