@@ -870,7 +870,7 @@ button.tg-row:active{background:rgba(0,200,83,.1)}
 body.light .tg-suggest{background:#fff;border-color:rgba(0,150,70,.35)}
 .tg-pill-btn{border:0;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;cursor:pointer;background:var(--green);color:#04150a;flex:0 0 auto}
 .tg-pill-btn.alt{background:rgba(255,255,255,.1);color:var(--text)}
-/* مكان ثابت وواضح لطلبات الصداقة فوق الشات على طول، باين حتى لو مفيش طلبات */
+/* مكان ثابت وواضح لطلبات الصداقة بعد المحادثات، باين حتى لو مفيش طلبات */
 .tg-reqs{margin:2px 0 14px;background:linear-gradient(160deg,rgba(0,200,83,.14),rgba(255,255,255,.045));border:1.5px solid rgba(0,200,83,.45);border-radius:22px;padding:14px 14px 10px;scroll-margin-top:12px}
 .tg-reqs.has-reqs{border-color:rgba(255,193,7,.75);background:linear-gradient(160deg,rgba(255,193,7,.16),rgba(0,200,83,.1))}
 .tg-reqs.flash{animation:tgReqsFlash 1.1s ease 2}
@@ -943,6 +943,25 @@ button.tg-row:active{transform:scale(.99)}
 .tg-card-title{flex:1;min-width:0;font-weight:900;font-size:1.12rem}
 .tg-card-sub{color:var(--muted);font-size:.83rem;font-weight:700;line-height:1.7;margin:0 0 10px}
 .tg-convs .tg-sec{margin:0}
+/* المحادثات هي الأولوية: أول قسم وأكبر وأوضح كارت في الشات */
+.tg-hero{padding:11px 14px;margin-bottom:10px}
+.tg-convs-primary{margin:2px 0 16px;padding:16px 14px 12px;border:2px solid rgba(0,200,83,.65);background:linear-gradient(160deg,rgba(0,200,83,.18),rgba(255,193,7,.07) 55%,rgba(255,255,255,.045));box-shadow:0 18px 40px rgba(0,0,0,.28),0 0 0 1px rgba(0,230,118,.12)}
+.tg-convs-primary .tg-card-title{font-size:1.34rem}
+.tg-convs-unread{flex:0 0 auto;background:var(--gold);color:#231a00;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:900;animation:tgUnreadPulse 1.6s ease infinite}
+.tg-convs-primary .tg-search{margin:10px 0;background:rgba(0,0,0,.22)}
+.tg-convs-primary .tg-quick{margin:0 0 10px}
+.tg-convs-primary .tg-quick button{min-height:62px;border-radius:16px;background:rgba(0,0,0,.18)}
+.tg-convs-primary .tg-quick button.on{background:linear-gradient(150deg,#00c853,#009e57)}
+.tg-convs-primary .tg-list{margin-top:0;background:rgba(0,0,0,.22)}
+.tg-convs-primary .tg-row{min-height:72px;padding:12px}
+.tg-convs-primary .tg-row-name{font-size:1.06rem}
+.tg-convs-primary .tg-preview{font-size:.9rem}
+.tg-empty-cta{margin-top:12px}
+body.light .tg-convs-primary{background:linear-gradient(160deg,rgba(0,200,83,.14),rgba(255,193,7,.1) 55%,#fff);border-color:rgba(0,150,70,.55)}
+body.light .tg-convs-primary .tg-search{background:rgba(11,39,69,.06)}
+body.light .tg-convs-primary .tg-quick button{background:rgba(11,39,69,.05)}
+body.light .tg-convs-primary .tg-quick button.on{background:linear-gradient(150deg,#00c853,#009e57)}
+body.light .tg-convs-primary .tg-list{background:rgba(11,39,69,.05)}
 .tg-convs .tg-list{margin-top:8px;background:rgba(0,0,0,.18)}
 .tg-add-card .tg-note{margin-bottom:0}
 .tg-flash{animation:tgReqsFlash 1.1s ease 2}
@@ -1505,7 +1524,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v124</div>
+      <div class="set-note">الإصدار v125</div>
     </div>
   </aside>
 </div>
@@ -18853,6 +18872,21 @@ function render(){
   /* واجهة تفاعلية: فلاتر سريعة + شريط المتصلين دلوقتي */
   var onlineFriends=friends.filter(function(f){return isOnline(f.id)||isInChat(f.id);});
   var unreadTotal=0;Object.keys(unread).forEach(function(k){unreadTotal+=unread[k]||0;});
+  /* المحادثات أول حاجة وأهم حاجة في الشات: أول قسم بعد البروفايل،
+     أكبر وأوضح كارت، والبحث والفلاتر جواها */
+  var convs=sorted.filter(function(f){
+    if(!((dms[f.id]&&dms[f.id].length)||unread[f.id]||isInChat(f.id)))return false;
+    if(chatFilter==="online")return isOnline(f.id)||isInChat(f.id);
+    if(chatFilter==="unread")return !!(unread[f.id]);
+    return true;});
+  html+='<section class="tg-convs tg-convs-primary" id="acctConversations" aria-label="المحادثات"><div class="tg-card-head"><div class="tg-card-title">💬 المحادثات</div>'+
+    (unreadTotal?'<span class="tg-convs-unread">🔔 '+unreadTotal+' جديد</span>':"")+
+    '<span class="tg-friends-count" aria-label="عدد المحادثات">'+convs.length+'</span></div>';
+  /* البحث جوه كارت المحادثات على طول، تحت العنوان */
+  if(friends.length)
+    html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر بالاسم أو اليوزرنيم أو الـID أو كلمة من الشات…">'+
+      '<span class="tg-search-count" id="acctSearchCount" hidden></span>'+
+      '<button class="tg-search-clear" id="acctSearchClear" aria-label="امسح البحث" hidden>✕</button></div>';
   html+='<div class="tg-quick" role="group" aria-label="فلترة الشات">'+
     [["all","💬","الكل",friends.length],["online","🟢","متصلين",onlineFriends.length],
      ["unread","🔔","غير مقروء",unreadTotal],["requests","👋","طلبات",reqs.inn.length]
@@ -18862,17 +18896,33 @@ function render(){
         '" aria-pressed="'+(chatFilter===c[0]?"true":"false")+'"><span class="qi">'+c[1]+'</span>'+
         '<span class="qn">'+c[3]+'</span><span class="ql">'+c[2]+'</span></button>';
     }).join("")+'</div>';
-  /* البحث فوق على طول عشان الوصول يبقى أسرع */
-  if(friends.length)
-    html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر بالاسم أو اليوزرنيم أو الـID أو كلمة من الشات…">'+
-      '<span class="tg-search-count" id="acctSearchCount" hidden></span>'+
-      '<button class="tg-search-clear" id="acctSearchClear" aria-label="امسح البحث" hidden>✕</button></div>';
+  html+='<div class="tg-list" id="acctFriendList">';
+  if(!convs.length)
+    html+='<div class="tg-empty"><span class="big">💬</span>'+
+      (chatFilter==="online"?'مفيش محادثات مع حد متصل دلوقتي 🌙'
+       :chatFilter==="unread"?'مفيش رسايل غير مقروءة ✅ كله تمام'
+       :'لسه مفيش محادثات<br>'+(friends.length?'اختار صاحب من خانة «صحابي» تحت وابدأ الكلام 👇':'ضيف صاحبك باليوزرنيم أو الـID وابدأ الكلام 👇')+
+        '<br><button class="tg-pill-btn tg-empty-cta" data-jump="'+(friends.length?"acctFriends":"acctAddFriend")+'">'+
+        (friends.length?"👥 صحابي":"➕ ضيف صاحب")+'</button>')+'</div>';
+  html+=convs.map(function(f){
+    var last=(dms[f.id]||[]).slice(-1)[0],un=unread[f.id]||0;
+    var preview=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
+      :last?((last.mine?"انت: ":"")+dmMsgPreview(last))
+      :(isOnline(f.id)?"متصل دلوقتي":"ابدأ الكلام معاه 👋");
+    return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+
+      esc((String(f.name)+" "+(f.username||"")+" "+f.id+" "+dispId(f.id)+" "+preview).toLowerCase())+'">'+
+      avaHtml(f.name,f.id)+
+      '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
+      '<div class="tg-preview'+(un?" unread-txt":"")+'">'+esc(preview)+'</div></span>'+
+      '<span class="tg-side">'+(last?'<span class="tg-time">'+timeStr(last.at)+'</span>':"")+
+      (un?'<span class="tg-unread">'+un+'</span>':"")+'</span></button>';
+  }).join("")+'</div></section>';
   /* تنقّل سريع ثابت بين أقسام الشات */
   html+='<nav class="tg-jump" aria-label="أقسام الشات">'+
+    '<button data-jump="acctConversations">💬 المحادثات</button>'+
     '<button data-jump="acctFriendRequests">👋 الطلبات</button>'+
     '<button data-jump="acctFriends">👥 صحابي</button>'+
-    '<button data-jump="acctAddFriend">➕ ضيف صاحب</button>'+
-    '<button data-jump="acctConversations">💬 المحادثات</button></nav>';
+    '<button data-jump="acctAddFriend">➕ ضيف صاحب</button></nav>';
   if(onlineFriends.length){
     html+='<div class="tg-online-label">🟢 متصلين دلوقتي — دوس وكلمهم</div><div class="tg-online-strip" aria-label="المتصلين دلوقتي">'+onlineFriends.map(function(f){
       var un=unread[f.id]||0;
@@ -18882,8 +18932,8 @@ function render(){
         '<span class="nm">'+esc(f.name)+'</span></button>';
     }).join("")+'</div>';
   }
-  /* مكان معين لطلبات الصداقة: أول حاجة في الشات وباين دايمًا،
-     حتى لو مفيش طلبات، عشان عمر يلاقيه على طول من غير ما يدوّر */
+  /* مكان معين لطلبات الصداقة بعد المحادثات: باين دايمًا حتى لو
+     مفيش طلبات، عشان عمر يلاقيه على طول من غير ما يدوّر */
   html+='<section class="tg-reqs'+(reqs.inn.length?" has-reqs":"")+'" id="acctFriendRequests" aria-label="طلبات الصداقة">'+
     '<div class="tg-reqs-head"><div class="tg-reqs-title">👋 طلبات الصداقة</div>'+
     '<span class="tg-reqs-count" aria-label="عدد الطلبات اللي مستنية قرارك">'+reqs.inn.length+'</span></div>'+
@@ -18954,28 +19004,6 @@ function render(){
     '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
     '<div id="acctSuggest"></div>'+
     '<div class="tg-note">اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div></section>';
-  var convs=sorted.filter(function(f){
-    if(!((dms[f.id]&&dms[f.id].length)||unread[f.id]||isInChat(f.id)))return false;
-    if(chatFilter==="online")return isOnline(f.id)||isInChat(f.id);
-    if(chatFilter==="unread")return !!(unread[f.id]);
-    return true;});
-  html+='<section class="tg-convs" id="acctConversations" aria-label="المحادثات"><div class="tg-card-head"><div class="tg-card-title">💬 المحادثات</div>'+
-    '<span class="tg-friends-count">'+convs.length+'</span></div><div class="tg-list" id="acctFriendList">';
-  if(!convs.length)
-    html+='<div class="tg-empty"><span class="big">💬</span>لسه مفيش محادثات<br>اختار صاحب من خانة «صحابي» فوق وابدأ الكلام 👆</div>';
-  html+=convs.map(function(f){
-    var last=(dms[f.id]||[]).slice(-1)[0],un=unread[f.id]||0;
-    var preview=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
-      :last?((last.mine?"انت: ":"")+dmMsgPreview(last))
-      :(isOnline(f.id)?"متصل دلوقتي":"ابدأ الكلام معاه 👋");
-    return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+
-      esc((String(f.name)+" "+(f.username||"")+" "+f.id+" "+dispId(f.id)+" "+preview).toLowerCase())+'">'+
-      avaHtml(f.name,f.id)+
-      '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
-      '<div class="tg-preview'+(un?" unread-txt":"")+'">'+esc(preview)+'</div></span>'+
-      '<span class="tg-side">'+(last?'<span class="tg-time">'+timeStr(last.at)+'</span>':"")+
-      (un?'<span class="tg-unread">'+un+'</span>':"")+'</span></button>';
-  }).join("")+'</div></section>';
   html+='<details class="tg-fold"'+((showUpgrade||showChangePass||authErr||status)?" open":"")+'><summary>👤 حسابي وإعداداتي</summary><div class="fold-body">'+
     (me.username?'<div class="tg-note" style="direction:ltr;text-align:start;margin-top:0">@'+esc(me.username)+' — تدخل بيه من أي جهاز</div>':"")+
     '<div class="set-row"><div class="grow">إخفاء إني متصل<span class="sub">صحابك هيشوفوك «مش متصل دلوقتي» حتى وانت فاتح التطبيق</span></div>'+
@@ -19071,7 +19099,7 @@ function render(){
   function requestFriend(id,name,username){
     if(id===me.id){toast2("😄 ده حسابك انت");return;}
     if(friendById(id)){toast2("👥 ده صاحبك أصلًا");return;}
-    if(reqs.inn.some(function(r){return r.id===id;})){toast2("👋 هو باعتلك طلب","اقبله من قسم طلبات الصداقة فوق في الشات");return;}
+    if(reqs.inn.some(function(r){return r.id===id;})){toast2("👋 هو باعتلك طلب","اقبله من قسم طلبات الصداقة في الشات");return;}
     var existingOut=reqs.out.filter(function(r){return r.id===id;})[0];
     if(existingOut){
       /* دوسة تانية = إعادة إرسال نفس الطلب للتأكيد، مش طلب جديد */
