@@ -561,12 +561,23 @@ footer .fb-btn{margin:0 0 14px}
 .tm-sug:hover,.tm-sug.sel{border-color:var(--green)}
 .tm-err{min-height:1.7em;text-align:center;color:#ff8a90;font-weight:900;margin:8px 0}
 .tm-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:13px 14px;margin-bottom:14px;font-weight:900}
-.tm-filters{border:1px solid rgba(0,230,118,.45);border-radius:20px;padding:12px;background:radial-gradient(300px 120px at 50% 0,rgba(0,230,118,.14),transparent),rgba(255,255,255,.03);margin-bottom:8px}
-.tm-filters .gq-seg{margin-bottom:10px;gap:6px}
-.tm-filters .gq-seg button{min-width:0;min-height:44px;padding:8px 10px;font-size:.92rem;border-radius:999px}
-.tm-filter-note{text-align:center;font-weight:900;color:var(--green2);font-size:.88rem;line-height:1.7}
+.tm-filters{border:1px solid rgba(0,230,118,.45);border-radius:20px;padding:14px 12px;background:radial-gradient(300px 120px at 50% 0,rgba(0,230,118,.14),transparent),rgba(255,255,255,.03);margin-bottom:8px}
+.tm-filter-title{font-weight:900;font-size:.95rem;color:#fff;margin:2px 2px 8px}
+.tm-filter-grid{display:grid;gap:8px;margin-bottom:14px}
+.tm-filter-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tm-filter-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm-filter-grid button,.tm-attr-grid button{min-width:0;min-height:52px;padding:10px 8px;font-size:.95rem;line-height:1.45;border-radius:16px;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+.tm-attr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tm-attr-grid .tm-attr-wide{grid-column:1/-1;min-height:52px}
+.tm-attr-head{font-weight:900;font-size:.9rem;color:var(--gold);margin:14px 2px 8px}
+.tm-buzz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.tm-buzz button{min-height:68px;padding:12px 10px;font-size:1.12rem;line-height:1.45;border-radius:18px;white-space:normal;overflow-wrap:anywhere}
+.tm-buzz button:only-child{grid-column:1/-1}
+.tm-race-note{text-align:center;font-weight:900;color:var(--gold);font-size:.95rem;line-height:1.7;margin:6px 0}
+.tm-filter-note{text-align:center;font-weight:900;color:var(--green2);font-size:.9rem;line-height:1.7}
 .tm-filter-note.bad{color:#ff8a90}
 #teamOverlay .gq-seg button:disabled{opacity:.35;cursor:default;box-shadow:none}
+#teamOverlay .gq-seg button{flex:1 1 30%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 /* شاشة الدور كلها على شاشة واحدة: الكلوهات والملعب والكتابة والاقتراحات باينين من غير سكرول */
 #teamOverlay:has(.tm-fit) .gq-shell{padding:8px 10px 10px}
 #teamOverlay:has(.tm-fit) .gq-head{padding:4px 2px}
@@ -598,6 +609,11 @@ footer .fb-btn{margin:0 0 14px}
 #teamOverlay .tm-fit .mini-board span{font-size:.8rem;padding:4px 11px}
 #teamOverlay .tm-fit .gq-feedback{margin:8px 0 2px;font-size:1.05rem}
 #teamOverlay:has(.tm-fit) #tmChatBtn{padding:8px 13px;font-size:.85rem;bottom:10px;inset-inline-end:10px}
+/* الكيبورد مفتوحة: الملعب يختفي عشان خانة الكتابة والاقتراحات يفضلوا باينين، والتايمر شغال عادي */
+#teamOverlay .tm-fit.tm-typing,#teamOverlay .tm-fit:focus-within{height:auto;max-height:none;overflow:visible}
+#teamOverlay .tm-fit.tm-typing .tm-pitch,#teamOverlay .tm-fit:focus-within .tm-pitch{display:none}
+#teamOverlay .tm-fit.tm-typing .mini-board,#teamOverlay .tm-fit:focus-within .mini-board{display:none}
+#teamOverlay .tm-fit.tm-typing .tm-sugs{margin-top:8px}
 @media(max-height:700px){
   #teamOverlay .tm-fit .mini-board{display:none}
   #teamOverlay .tm-fit .gq-turnline{font-size:.98rem}
@@ -1138,7 +1154,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v80</div>
+      <div class="set-note">الإصدار v81</div>
     </div>
   </aside>
 </div>
@@ -8046,7 +8062,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <div class="gq-question">${esc(q.q)}</div>
         <div id="onAnswerArea">${inputHtml}
           <div class="gq-mini" id="onOppStatus" style="margin-top:12px">${view.answered[1 - ON.myIdx]
-            ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…"}</div>
+            ? "⚡ صاحبك سبق وخد لاعب — اختار غيره" : "⏳ صاحبك لسه بيجاوب…"}</div>
         </div>
       </div>` + onBoard(view);
     if(!ON.myAnswered){
@@ -8235,22 +8251,22 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
 const TEAM_ATTRS = [
   {key: "speed", label: "السرعة", icon: "⚡", group: "skill"},
   {key: "shooting", label: "التسديد", icon: "🎯", group: "skill"},
-  {key: "finishing", label: "الإنهاء والحس التهديفي", icon: "🥅", group: "skill"},
+  {key: "finishing", label: "الإنهاء", icon: "🥅", group: "skill"},
   {key: "passing", label: "التمرير", icon: "🎩", group: "skill"},
   {key: "passAcc", label: "دقة الباص %", icon: "🧭", group: "skill", unit: "%"},
   {key: "dribbling", label: "المراوغة", icon: "🌀", group: "skill"},
   {key: "defense", label: "الدفاع", icon: "🧱", group: "skill"},
-  {key: "tackles", label: "الافتكاك والاعتراضات", icon: "✂️", group: "skill"},
+  {key: "tackles", label: "الافتكاك", icon: "✂️", group: "skill"},
   {key: "physical", label: "القوة البدنية", icon: "💪", group: "skill"},
   {key: "freeKick", label: "الضربات الحرة", icon: "🏆", group: "skill"},
   {key: "heading", label: "ضربات الرأس", icon: "🦁", group: "skill"},
   {key: "ovr", label: "التقييم العام", icon: "⭐", group: "skill"},
-  {key: "minutes", label: "دقائق لعب الدوري 2025-2026", icon: "⏱️", group: "season", unit: " دقيقة"},
+  {key: "minutes", label: "دقائق الدوري 2025-2026", icon: "⏱️", group: "season", unit: " دقيقة"},
   {key: "goalsLast", label: "أهداف الدوري 2025-2026", icon: "⚽", group: "season", unit: " هدف"},
   {key: "assistsLast", label: "أسيست الدوري 2025-2026", icon: "🎯", group: "season", unit: " أسيست"},
-  {key: "contribLast", label: "مساهمات الدوري 2025-2026 (هدف+أسيست)", icon: "🔥", group: "season", unit: " مساهمة"},
-  {key: "saves", label: "تصديات الدوري 2025-2026 (حراس بس)", icon: "🧤", group: "season", unit: " تصدي", gkOnly: true},
-  {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026 (حراس بس)", icon: "🛡️", group: "season", unit: " كلين شيت", gkOnly: true}
+  {key: "contribLast", label: "مساهمات الدوري 2025-2026", icon: "🔥", group: "season", unit: " مساهمة"},
+  {key: "saves", label: "تصديات الدوري 2025-2026", icon: "🧤", group: "season", unit: " تصدي", gkOnly: true},
+  {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026", icon: "🛡️", group: "season", unit: " كلين شيت", gkOnly: true}
 ];
 const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
@@ -8287,18 +8303,16 @@ const TEAM_FAMOUS_NATS = {};
   .forEach((tier, i) => tier.forEach(n => { TEAM_FAMOUS_NATS[n] = [2, 1][i]; }));
 const TEAM_POS_LABEL = {gk: "حارس مرمى", def: "مدافع", mid: "لاعب وسط",
   cam: "صانع ألعاب", fwd: "مهاجم"};
-/* فلاتر Grinta الخاصة: عصر + منطقة/دوري + مستوى، بهوية اللعبة نفسها */
+/* فلاتر Grinta الخاصة: عصر + منطقة/دوري بس، بهوية اللعبة نفسها */
 const TEAM_FILTER_OPTIONS = {
   era: [["all","⚽ الكل"],["current","🟢 حاليين بس"],["retired","👴 معتزلين بس"]],
   region: [["all","🌍 كل المناطق"],["big5","🏟️ لعب في الدوريات الخمسة الكبرى"],
-    ["egySau","🇪🇬 لعب في مصر أو السعودية"],["arab","🌙 لاعبين عرب"],
+    ["egySau","🇪🇬 لعب في مصر أو السعودية"],
     ["europe","🇪🇺 منتخبات أوروبا"],["africa","🌍 منتخبات أفريقيا"],
-    ["latam","🌎 أمريكا اللاتينية"]],
-  level: [["all","⭐ كل المستويات"],["stars","🔥 نجوم كبار (84+)"],
-    ["legends","👑 أساطير (87+)"],["champions","🏆 أبطال أوروبا أو العالم"]]
+    ["latam","🌎 أمريكا اللاتينية"]]
 };
 function teamNormalizeFilters(f){
-  const out = {era: "all", region: "all", level: "all"};
+  const out = {era: "all", region: "all"};
   if(f) Object.keys(out).forEach(k => {
     if(TEAM_FILTER_OPTIONS[k].some(o => o[0] === f[k])) out[k] = f[k];
   });
@@ -8306,7 +8320,7 @@ function teamNormalizeFilters(f){
 }
 function teamFilterKey(f){
   const n = teamNormalizeFilters(f);
-  return n.era + "|" + n.region + "|" + n.level;
+  return n.era + "|" + n.region;
 }
 function teamFilterLabel(f){
   const n = teamNormalizeFilters(f);
@@ -8321,13 +8335,9 @@ function teamPlayerInFilters(player, f){
   if(n.region === "big5" && teamClubLeagues(player).size === 0) return false;
   if(n.region === "egySau" && !player.clubs.some(c =>
     TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS).indexOf(c) >= 0)) return false;
-  if(n.region === "arab" && TEAM_ARAB_NATS.indexOf(player.nationality) < 0) return false;
   if(n.region === "europe" && player.continent !== "أوروبا") return false;
   if(n.region === "africa" && player.continent !== "أفريقيا") return false;
   if(n.region === "latam" && player.continent !== "أمريكا اللاتينية") return false;
-  if(n.level === "stars" && player.ovr < 84) return false;
-  if(n.level === "legends" && player.ovr < 87) return false;
-  if(n.level === "champions" && !player.ucl && !player.wc) return false;
   return true;
 }
 function teamFilterCounts(f, attrKey){
@@ -11846,6 +11856,9 @@ function teamOnlineSubmit(S, idx, playerId){
   let player = null;
   if(playerId !== null && playerId !== undefined){
     player = teamPlayerById(playerId);
+    /* سباق: الأسرع بياخد اللاعب، والتاني لو اختار نفس اللاعب يختار غيره */
+    if(player && S.picks.some(pk => pk.playerId === player.id))
+      return {ok: false, reason: "صاحبك سبقك وخد " + player.ar + " ⚡ اختار لاعب تاني بسرعة!"};
     const check = teamValidate(player, S.formation[S.round].key, S.cond,
       new Set(S.taken), S.attr && S.attr.key, S.filters);
     if(!check.ok) return check;
@@ -11903,9 +11916,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   const T = {
     setupCount: 2, names: ["", "", "", ""], aiDiff: "mid",
     setupSize: 6, setupTime: 30, suggestions: true, setupAttr: "random",
-    setupFilters: {era: "all", region: "all", level: "all"},
-    matchFilters: {era: "all", region: "all", level: "all"},
-    showRules: false, players: [], formation: [], round: 0, turnOrder: [],
+    setupFilters: {era: "all", region: "all"},
+    matchFilters: {era: "all", region: "all"},
+    showRules: false, players: [], formation: [], round: 0, remaining: [],
     turnPos: 0, attr: null, cond: null, usedConds: new Set(), lastKind: "",
     taken: new Set(), picks: [], selectedId: null, error: "",
     timerInt: null, aiTimeout: null, deadline: 0, reveal: null,
@@ -11963,6 +11976,26 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <span class="tm-v">${attr.icon} ${esc(attr.label)} — ${attr.lower ? "الأقل يكسب" : "الأعلى يكسب"}</span></div>
     </div>`;
   }
+  function tmKeyboardWatch(input){
+    /* أول ما الكيبورد تفتح الملعب يختفي، فخانة الكتابة والاقتراحات يفضلوا
+       باينين فوق الكيبورد. التايمر بيكمل عادي من غير وقوف. */
+    if(!input) return;
+    const card = input.closest(".tm-fit");
+    if(!card) return;
+    let blurTimer = null;
+    input.addEventListener("focus", () => {
+      clearTimeout(blurTimer);
+      card.classList.add("tm-typing");
+      setTimeout(() => {
+        if(document.activeElement === input)
+          input.scrollIntoView({block: "nearest", behavior: "smooth"});
+      }, 320);
+    });
+    input.addEventListener("blur", () => {
+      /* تأخير صغير عشان دوسة الاقتراح تسجل قبل ما الملعب يرجع ويزق الشاشة */
+      blurTimer = setTimeout(() => card.classList.remove("tm-typing"), 300);
+    });
+  }
   function tmScrollToClues(){
     /* الدور يبدأ من خانات الكلوهات (الشرط + الصفة) عشان اللاعب يقراهم الأول،
        مش من خانة الإجابة — هو يدوس على الخانة بنفسه لما يبقى جاهز */
@@ -11987,9 +12020,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       T.setupCount === 0 || T.setupCount === 1 ? 2 : T.setupCount);
     const fltMinPos = ["gk","def","mid","cam","fwd"]
       .reduce((a, b) => fltCounts[a] <= fltCounts[b] ? a : b);
-    const filterGroup = (key, title) => `
-        <div class="gq-mini" style="margin-bottom:6px">${title}</div>
-        <div class="gq-seg" id="tmFilter_${key}">
+    const filterGroup = (key, title, cols) => `
+        <div class="tm-filter-title">${title}</div>
+        <div class="gq-seg tm-filter-grid cols-${cols}" id="tmFilter_${key}">
           ${TEAM_FILTER_OPTIONS[key].map(o =>
             `<button data-filter="${o[0]}" class="${flt[key] === o[0] ? "active" : ""}">${o[1]}</button>`).join("")}
         </div>`;
@@ -12032,19 +12065,18 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         </div>
         <div class="gq-step"><span class="gq-stepno">3</span><h3>فلاتر اللاعيبة 🎛️</h3></div>
         <div class="tm-filters">
-          ${filterGroup("era", "العصر")}
-          ${filterGroup("region", "المنطقة والدوري")}
-          ${filterGroup("level", "المستوى")}
+          ${filterGroup("era", "العصر", 3)}
+          ${filterGroup("region", "المنطقة والدوري", 2)}
           <div class="tm-filter-note ${fltPlayable ? "" : "bad"}">${fltPlayable
             ? `✅ متاح ${fltCounts.total} لاعب ضمن الفلاتر • أضيق مركز: ${TEAM_POS_LABEL[fltMinPos]} (${fltCounts[fltMinPos]})`
             : `⚠️ التركيبة دي ضيقة قوي على فريق ${T.setupSize} (${fltCounts.total} لاعب، وأضيق مركز ${TEAM_POS_LABEL[fltMinPos]} ${fltCounts[fltMinPos]} بس) — خفف فلتر، أو صغّر الفريق، أو غيّر صفة المقارنة عشان الماتش ما يعلّقش.`}</div>
           ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، فهي مقفولة مع المعتزلين.</div>` : ""}
         </div>
         <div class="gq-step"><span class="gq-stepno">4</span><h3>التحدي (صفة المقارنة)</h3></div>
-        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش</div><div class="gq-seg" id="tmAttrSeg" style="margin-bottom:0">
-          <button data-attr="random" class="${T.setupAttr === "random" ? "active" : ""}">🎲 عشوائي</button>
+        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، والأعلى يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
+          <button data-attr="random" class="tm-attr-wide ${T.setupAttr === "random" ? "active" : ""}">🎲 عشوائي</button>
           ${Object.keys(TEAM_ATTR_GROUPS).map(g =>
-            `<div class="gq-mini" style="flex-basis:100%;margin:8px 0 2px">${TEAM_ATTR_GROUPS[g]}</div>` +
+            `<div class="tm-attr-head" style="grid-column:1/-1">${TEAM_ATTR_GROUPS[g]}</div>` +
             TEAM_ATTRS.filter(a => a.group === g).map(a =>
               `<button data-attr="${a.key}" ${flt.era === "retired" && a.group === "season" ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
           ).join("")}
@@ -12055,11 +12087,11 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <button class="gq-rules-toggle" id="tmRulesToggle">${T.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
         ${T.showRules ? `<div class="dr-rules" style="margin-top:12px">
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
-          🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري والمستوى، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
+          🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
           👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت. الأعلى يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب بيتحسب لاعب وسط كمان، والجناح بيتحسب صانع ومهاجم.<br>
-          كل واحد في دوره يكتب اسم لاعب في المركز وبيحقق الشرط، وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
-          🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. لو اخترتوا نفس اللاعب في نفس الجولة بيبقى تعادل. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
+          ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
+          🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
         </div>` : ""}
       </div>`;
@@ -12076,7 +12108,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("tmSizePlus").onclick = () => { save(); T.setupSize = Math.min(11, T.setupSize + 1); tmSetup(); };
     $("tmSizeMinus").onclick = () => { save(); T.setupSize = Math.max(5, T.setupSize - 1); tmSetup(); };
     seg("tmTimeSeg", b => { T.setupTime = Number(b.dataset.time); });
-    ["era","region","level"].forEach(key =>
+    ["era","region"].forEach(key =>
       seg("tmFilter_" + key, b => {
         T.setupFilters[key] = b.dataset.filter;
         if(T.setupFilters.era === "retired" && teamIsSeasonAttr(T.setupAttr))
@@ -12115,42 +12147,100 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       {key: "any:1", kind: "any", value: "1", label: "أي لاعب ضمن الفلاتر (" + teamFilterLabel(T.matchFilters) + ")", icon: "🎛️"};
     T.usedConds.add(T.cond.key); T.lastKind = T.cond.kind;
     T.picks = [];
-    const start = T.round % T.players.length;
-    T.turnOrder = T.players.map((_, i) => (start + i) % T.players.length);
+    /* سباق مش تناوب: الكل يشوف الشرط في نفس الوقت، والأسرع يختار الأول
+       وياخد اللاعب، والباقي يختار من اللي فاضل. مفيش بداية بتتبدل كل جولة. */
+    T.remaining = T.players.map((_, i) => i);
     T.turnPos = 0;
     tmNextTurn();
   }
   function tmNextTurn(){
     tmClearTimers();
-    if(T.turnPos >= T.turnOrder.length){ tmReveal(); return; }
-    const idx = T.turnOrder[T.turnPos];
-    if(T.players[idx].ai){ tmAiTurn(idx); return; }
-    if(T.players.length > 1 && !(T.players.length === 2 && T.players[1].ai && idx === 0 && T.round === 0 && T.turnPos === 0))
-      tmPass(idx);
-    else tmTurn(idx);
+    if(!T.remaining.length){ tmReveal(); return; }
+    if(T.remaining.length === 1){
+      const idx = T.remaining[0];
+      if(T.players[idx].ai) tmAiTurn(idx);
+      else tmTurn(idx);
+      return;
+    }
+    tmRace();
   }
-  function tmPass(idx){
-    const p = T.players[idx], pos = tmPos();
-    tmBody().innerHTML = `
-      <div class="gq-card gq-pass">
-        <div class="gq-mini">المركز ${T.round + 1} من ${T.formation.length} • ${pos.icon} ${pos.label}</div>
-        <div class="gq-big">${tmAvatar(idx)}</div>
-        <h3>دور ${esc(p.name)}</h3>
-        <button class="gq-main" id="tmReady">▶️ أنا ${esc(p.name)}</button>
-        ${tmBoard(idx)}
-      </div>`;
-    $("tmReady").onclick = () => tmTurn(idx);
-  }
-  function tmTurn(idx){
-    const p = T.players[idx], pos = tmPos();
-    T.selectedId = null; T.error = "";
+  function tmRace(){
+    tmClearTimers();
+    const pos = tmPos();
+    const deadline = T.setupTime ? Date.now() + T.setupTime * 1000 : 0;
+    const picked = T.picks.map(pk => T.players[pk.playerIdx].name);
     tmBody().innerHTML = `
       <div class="gq-card tm-fit">
         <div class="gq-progress"><span>المركز ${T.round + 1} من ${T.formation.length}</span>
           <span class="tm-filter-chip">🎛️ ${esc(teamFilterLabel(T.matchFilters))}</span>
           ${T.setupTime ? `<span>⏱️ <span id="tmSecs">${T.setupTime}</span></span>` : ""}</div>
         ${T.setupTime ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmBar"></div></div>` : ""}
-        <div class="gq-turnline">${tmAvatar(idx)} دور ${esc(p.name)}</div>
+        <div class="gq-turnline">⚡ مين أسرع؟</div>
+        <div class="gq-question" style="margin-bottom:4px">${pos.icon} ${pos.label}</div>
+        ${tmBoxes()}
+        <div class="tm-race-note">${picked.length
+          ? "✅ " + picked.map(esc).join(" و") + " خد لاعب — اللي فاضل يختار من الباقي"
+          : "الكل شايف الشرط… الأسرع يدوس اسمه ويكتب الأول وياخد اللاعب"}</div>
+        <div class="gq-seg tm-buzz" id="tmBuzz">
+          ${T.remaining.filter(i => !T.players[i].ai).map(i =>
+            `<button data-buzz="${i}">${tmAvatar(i)} ${esc(T.players[i].name)}<br>أنا أسرع ⚡</button>`).join("")}
+        </div>
+        ${T.remaining.some(i => T.players[i].ai)
+          ? `<div class="tm-race-note" id="tmAiThinking">🤖 الروبوت بيفكّر… اسبقه!</div>` : ""}
+        ${tmBoard(-1)}
+      </div>`;
+    tmScrollToClues();
+    let done = false;
+    const claim = idx => {
+      if(done) return;
+      done = true;
+      tmClearTimers();
+      if(T.players[idx].ai) tmAiTurn(idx, deadline);
+      else tmTurn(idx, deadline);
+    };
+    tmBody().querySelectorAll("[data-buzz]").forEach(b =>
+      b.onclick = () => claim(Number(b.dataset.buzz)));
+    const aiIdx = T.remaining.find(i => T.players[i].ai);
+    if(aiIdx !== undefined){
+      /* الروبوت بيسبق بعد وقت حسب مستواه، وانت تقدر تسبقه بالدوس */
+      const range = {easy: [6000, 10000], mid: [3500, 7000], hard: [1500, 4000]}[T.aiDiff] || [3500, 7000];
+      let delay = range[0] + Math.random() * (range[1] - range[0]);
+      if(deadline) delay = Math.min(delay, Math.max(800, deadline - Date.now() - 1200));
+      T.aiTimeout = setTimeout(() => claim(aiIdx), delay);
+    }
+    if(deadline){
+      T.timerInt = setInterval(() => {
+        const left = deadline - Date.now();
+        const secs = $("tmSecs"), bar = $("tmBar");
+        if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
+        if(bar){
+          bar.style.width = Math.max(0, left / (T.setupTime * 1000) * 100) + "%";
+          bar.classList.toggle("low", left < 5000);
+        }
+        if(left <= 0 && !done){
+          done = true;
+          tmClearTimers();
+          /* الوقت خلص قبل ما حد يسبق: اللي فاضلين يخسروا المركز */
+          T.remaining.slice().forEach(i => {
+            T.recorded.add(T.round + ":" + i);
+            T.picks.push({playerIdx: i, player: null});
+          });
+          T.remaining = [];
+          tmReveal();
+        }
+      }, 100);
+    }
+  }
+  function tmTurn(idx, deadline){
+    const p = T.players[idx], pos = tmPos();
+    T.selectedId = null; T.error = "";
+    tmBody().innerHTML = `
+      <div class="gq-card tm-fit">
+        <div class="gq-progress"><span>المركز ${T.round + 1} من ${T.formation.length}</span>
+          <span class="tm-filter-chip">🎛️ ${esc(teamFilterLabel(T.matchFilters))}</span>
+          ${T.setupTime ? `<span>⏱️ <span id="tmSecs">${deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : T.setupTime}</span></span>` : ""}</div>
+        ${T.setupTime ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmBar"></div></div>` : ""}
+        <div class="gq-turnline">⚡ ${tmAvatar(idx)} ${esc(p.name)} سبق — اكتب اختيارك</div>
         <div class="gq-question" style="margin-bottom:4px">${pos.icon} ${pos.label}</div>
         ${tmBoxes()}
         ${tmPitch(idx)}
@@ -12162,6 +12252,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmBoard(idx)}
       </div>`;
     const input = $("tmInput");
+    tmKeyboardWatch(input);
     tmScrollToClues();
     input.addEventListener("input", () => {
       T.selectedId = null;
@@ -12179,7 +12270,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("tmConfirm").onclick = () => tmConfirm(idx);
     $("tmSkip").onclick = () => tmRecord(idx, null);
     if(T.setupTime){
-      T.deadline = Date.now() + T.setupTime * 1000;
+      T.deadline = deadline || Date.now() + T.setupTime * 1000;
       T.timerInt = setInterval(() => {
         if(T.searching) return; /* التايمر واقف أثناء البحث الحي */
         const left = T.deadline - Date.now();
@@ -12285,7 +12376,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     tmRecord(idx, player);
   }
-  function tmAiTurn(idx){
+  function tmAiTurn(idx, deadline){
     const pos = tmPos();
     tmBody().innerHTML = `
       <div class="gq-card gq-pass">
@@ -12295,10 +12386,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmBoxes()}
         ${tmBoard(idx)}
       </div>`;
+    let delay = 1000 + Math.random() * 800;
+    if(deadline) delay = Math.min(delay, Math.max(300, deadline - Date.now() - 200));
     T.aiTimeout = setTimeout(() => {
       const pick = teamAiPick(pos.key, T.cond, T.taken, T.attr.key, T.aiDiff, null, T.matchFilters);
       tmRecord(idx, pick);
-    }, 1000 + Math.random() * 800);
+    }, delay);
   }
   function tmRecord(idx, player){
     const guard = T.round + ":" + idx;
@@ -12307,6 +12400,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     tmClearTimers();
     if(player) T.taken.add(player.id);
     T.picks.push({playerIdx: idx, player: player});
+    T.remaining = T.remaining.filter(i => i !== idx);
     T.turnPos++;
     tmNextTurn();
   }
@@ -13177,12 +13271,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmPitch(TO.myIdx, 0, view)}
         <div id="tmOnAnswerArea">${answerHtml}
           <div class="gq-mini" id="tmOnOppStatus" style="margin-top:4px;text-align:center">${view.answered[1 - TO.myIdx]
-            ? "✅ صاحبك جاوب" : "⏳ صاحبك لسه بيجاوب…"}</div>
+            ? "⚡ صاحبك سبق وخد لاعب — اختار غيره" : "⏳ صاحبك لسه بيجاوب…"}</div>
         </div>
         ${tmOnBoard(view)}
       </div>`;
     if(!TO.myAnswered){
       const input = $("tmOnInput");
+      tmKeyboardWatch(input);
       const taken = tmOnTakenSet(view);
       const renderSugs = value => {
         const box = $("tmOnSugs");
