@@ -891,6 +891,34 @@ body.light .tg-suggest{background:#fff;border-color:rgba(0,150,70,.35)}
 .tg-friends-sub{color:var(--muted);font-size:.83rem;font-weight:700;line-height:1.7;margin:3px 0 6px}
 .tg-friends .tg-list{margin:8px 0 4px;background:rgba(0,0,0,.18)}
 .tg-friends-empty{color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.8;padding:4px 2px 8px}
+/* واجهة الشات الخارجية التفاعلية: فلاتر + متصلين + بحث */
+.tg-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.tg-chips::-webkit-scrollbar{display:none}
+.tg-chip{flex:0 0 auto;border:1.5px solid rgba(255,255,255,.13);background:rgba(255,255,255,.055);color:var(--muted);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;font-size:.86rem;cursor:pointer;transition:transform .12s,background .15s,color .15s,border-color .15s}
+.tg-chip:active{transform:scale(.94)}
+.tg-chip.on{background:var(--green);border-color:var(--green);color:#04150a}
+.tg-chip .n{background:rgba(0,0,0,.22);border-radius:999px;padding:0 7px;margin-inline-start:4px;font-size:.76rem}
+.tg-chip:not(.on) .n{background:rgba(255,255,255,.13)}
+.tg-online-strip{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 14px;scrollbar-width:none}
+.tg-online-strip::-webkit-scrollbar{display:none}
+.tg-online-item{flex:0 0 auto;width:62px;background:none;border:0;padding:0;color:var(--text);font-family:inherit;cursor:pointer;text-align:center;transition:transform .12s}
+.tg-online-item:active{transform:scale(.92)}
+.tg-online-item .ring{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 auto;border-radius:50%;padding:2.5px;background:conic-gradient(from 40deg,#00e676,#ffd54f,#00e676)}
+.tg-online-item .tg-ava{width:52px;height:52px;border:2.5px solid var(--navy2)}
+.tg-online-item .nm{display:block;margin-top:5px;font-size:.74rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-online-item .un-dot{position:absolute;top:-2px;inset-inline-end:-2px;background:var(--gold);color:#231a00;border-radius:999px;min-width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:900;padding:0 5px;animation:tgUnreadPulse 1.6s ease infinite}
+@keyframes tgUnreadPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.tg-sync-pill{background:rgba(0,200,83,.14);border:1px solid rgba(0,200,83,.4);color:var(--green2);border-radius:999px;padding:1px 9px;font-size:.72rem}
+.tg-sync-pill.wait{background:rgba(255,193,7,.13);border-color:rgba(255,193,7,.45);color:var(--gold)}
+.tg-search .tg-search-clear{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:var(--text);cursor:pointer;font-family:inherit;font-weight:900}
+.tg-search .tg-search-count{flex:0 0 auto;color:var(--muted);font-size:.76rem;font-weight:900;white-space:nowrap}
+button.tg-row{transition:background .15s,transform .12s}
+@media(hover:hover){button.tg-row:hover{background:rgba(0,200,83,.07)}}
+button.tg-row:active{transform:scale(.99)}
+.tg-unread{animation:tgUnreadPulse 1.6s ease infinite}
+body.light .tg-chip{background:rgba(11,39,69,.06);border-color:rgba(11,39,69,.14)}
+body.light .tg-chip.on{background:var(--green);color:#04150a}
+body.light .tg-online-item .tg-ava{border-color:#fff}
 body.light .tg-friends{background:#fff;border-color:rgba(11,39,69,.12)}
 body.light .tg-friends .tg-list{background:rgba(11,39,69,.05)}
 body.light .tg-reqs{background:linear-gradient(160deg,rgba(0,200,83,.12),#fff)}
@@ -1432,7 +1460,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v117</div>
+      <div class="set-note">الإصدار v118</div>
     </div>
   </aside>
 </div>
@@ -17440,6 +17468,13 @@ var friends=load("grintaFriends",[]);
 var reqs=load("grintaFriendReqs",{inn:[],out:[]});
 var dms=load("grintaDm",{});
 var unread=load("grintaDmUnread",{});
+var readAt=load("grintaDmReadAt",{}); /* آخر وقت قريت فيه محادثة كل صاحب — بيتنقل مع الحساب */
+if(!readAt||typeof readAt!=="object"||Array.isArray(readAt))readAt={};
+var removedFriends=load("grintaRemovedFriends",{}); /* id -> وقت الشيل، عشان نسخة قديمة من جهاز تاني مترجعش صاحب اتشال */
+if(!removedFriends||typeof removedFriends!=="object"||Array.isArray(removedFriends))removedFriends={};
+var chatFilter="all"; /* all | online | unread — فلتر واجهة الشات الخارجية */
+var deviceId="";try{deviceId=localStorage.getItem("grintaDeviceId")||"";
+  if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2,12);localStorage.setItem("grintaDeviceId",deviceId);}}catch(e){deviceId="d?";}
 var seen=load("grintaAcctSeen",[]);
 if(!Array.isArray(seen))seen=[];
 var seenSet={}; seen.forEach(function(x){seenSet[x]=1;});
@@ -17591,6 +17626,7 @@ function learnFriend(id,name,username,registered){
 }
 function persist(){save("grintaAccount",me);save("grintaFriends",friends);save("grintaFriendReqs",reqs);
   save("grintaDm",savedDms());save("grintaDmUnread",savedUnread());save("grintaAcctSeen",seen.slice(-1000));
+  save("grintaDmReadAt",readAt);save("grintaRemovedFriends",removedFriends);
   saveOutbox();save("grintaDeadReqs",deadReqs);
   if(cloud&&me&&!restoring)scheduleSync();}
 try{window.addEventListener("grinta-prefs-changed",function(){if(cloud&&me&&!restoring)scheduleSync();});}catch(e){}
@@ -17692,25 +17728,128 @@ function vaultObj(){
     goalAlerts:localStorage.getItem("grintaGoalAlerts")==="1",
     hideOnline:localStorage.getItem("grintaHideOnline")==="1"};}catch(e){}
   return {me:{id:me.id,name:me.name,username:me.username||""},friends:friends,reqs:reqs,
-    dms:slim,unread:savedUnread(),prefs:prefs,updated:Date.now()};
+    dms:slim,unread:savedUnread(),readAt:readAt,removed:removedFriends,prefs:prefs,updated:Date.now()};
 }
 async function buildRecord(){
   var master=unb64(cloud.key);
-  return {v:2,username:cloud.username,usernameDisplay:me.username||cloud.username,name:me.name,id:me.id,salt:cloud.salt,
+  return {v:2,device:deviceId,username:cloud.username,usernameDisplay:me.username||cloud.username,name:me.name,id:me.id,salt:cloud.salt,
     verifier:cloud.verifier,vault:await vaultEncrypt(master,vaultObj()),updated:Date.now()};
 }
 function scheduleSync(){
   if(syncTimer)clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){syncTimer=null;syncNow();},1500);
 }
+var lastSyncAt=0,lastPulledAt=0,pullBusy=false,lastPullTry=0;
 async function syncNow(){
   if(!cloud||!me||!connected)return;
-  try{var rec=await buildRecord();publishAll(await userTopic(cloud.username),JSON.stringify(rec),true);
+  try{var rec=await buildRecord();lastSyncAt=rec.updated;
+    publishAll(await userTopic(cloud.username),JSON.stringify(rec),true);
     /* بطاقة دليل خفيفة (اسم + يوزرنيم + ID بس) عشان البحث بحروف من
        اليوزرنيم يلاقيك — من غير أي بيانات تانية */
     if(me.username)publishAll(await dirTopic(cloud.username),JSON.stringify(
       {v:1,username:me.username,name:me.name,id:me.id,updated:Date.now()}),true);
   }catch(e){}
+}
+/* ---------- مزامنة بين أكتر من جهاز: دمج مش استبدال ----------
+   لو فتحت حسابك على جهازين، آخر جهاز بيزامن ميمسحش رسايل/صحاب
+   الجهاز التاني: بنعمل اتحاد (صحاب، طلبات، رسايل بالـmid، حالة
+   الرسالة الأعلى، ووقت القراية الأحدث) وشيل صاحب بيتحترم بوقته. */
+function statusRank(st){return {queued:0,sent:1,delivered:2,seen:3}[st||"sent"]||0;}
+function mergeState(remote){
+  if(!remote||typeof remote!=="object")return false;
+  var changed=false;
+  var remRemoved=(remote.removed&&typeof remote.removed==="object")?remote.removed:{};
+  Object.keys(remRemoved).forEach(function(id){
+    if((remRemoved[id]||0)>(removedFriends[id]||0)){removedFriends[id]=remRemoved[id];changed=true;}});
+  (Array.isArray(remote.friends)?remote.friends:[]).forEach(function(f){
+    if(!f||!f.id||(me&&f.id===me.id))return;
+    if((removedFriends[f.id]||0)>(f.added||0))return; /* اتشال بعد ما اتضاف: ميرجعش من نسخة قديمة */
+    var cur=friendById(f.id);
+    if(!cur){friends.push(f);changed=true;}
+    else{
+      if(f.name&&!cur.name){cur.name=f.name;changed=true;}
+      if(f.username&&!cur.username){cur.username=f.username;cur.registered=true;changed=true;}
+      if(f.registered===true&&cur.registered!==true){cur.registered=true;changed=true;}
+    }
+  });
+  /* صاحب اتشال على جهاز تاني بعد إضافته هنا: يتشال هنا كمان */
+  var beforeF=friends.length;
+  friends=friends.filter(function(f){return !((removedFriends[f.id]||0)>(f.added||0));});
+  if(friends.length!==beforeF)changed=true;
+  var rr=remote.reqs||{};
+  ["inn","out"].forEach(function(dir){
+    (Array.isArray(rr[dir])?rr[dir]:[]).forEach(function(r){
+      if(!r||!r.id||friendById(r.id))return;
+      var cur=reqs[dir].filter(function(x){return x.id===r.id;})[0];
+      if(!cur){reqs[dir].push(r);changed=true;}
+      else{
+        if(r.name&&!cur.name){cur.name=r.name;changed=true;}
+        if(r.username&&!cur.username){cur.username=r.username;changed=true;}
+        if(r.delivered&&!cur.delivered){cur.delivered=true;changed=true;}
+        (r.mids||[]).forEach(function(m){
+          if(m&&!(cur.mids||[]).includes(m)){cur.mids=(cur.mids||[]).concat([m]).slice(-20);changed=true;}});
+      }
+    });
+  });
+  var remRead=(remote.readAt&&typeof remote.readAt==="object")?remote.readAt:{};
+  Object.keys(remRead).forEach(function(fid){
+    if((remRead[fid]||0)>(readAt[fid]||0)){readAt[fid]=remRead[fid];changed=true;}});
+  var remDms=(remote.dms&&typeof remote.dms==="object")?remote.dms:{};
+  Object.keys(remDms).forEach(function(fid){
+    if(!Array.isArray(remDms[fid]))return;
+    if(!dms[fid])dms[fid]=[];
+    remDms[fid].forEach(function(m){
+      if(!m||!m.mid)return;
+      var cur=dms[fid].filter(function(x){return x.mid===m.mid;})[0];
+      if(!cur){dms[fid].push(m);changed=true;}
+      else{
+        if(statusRank(m.status)>statusRank(cur.status)){cur.status=m.status;changed=true;}
+        if(m.seenAck&&!cur.seenAck){cur.seenAck=true;changed=true;}
+        if(m.keep===false&&cur.keep!==false){cur.keep=false;changed=true;}
+      }
+    });
+    dms[fid].sort(function(a,b){return (a.at||0)-(b.at||0);});
+    if(dms[fid].length>100)dms[fid]=dms[fid].slice(-100);
+  });
+  /* غير المقروء بيتحسب من وقت القراية الأحدث بين الجهازين،
+     فاللي قريته على جهاز ميبانش غير مقروء على التاني */
+  var remUnread=(remote.unread&&typeof remote.unread==="object")?remote.unread:{};
+  var fids={};Object.keys(dms).forEach(function(k){fids[k]=1;});
+  Object.keys(remUnread).forEach(function(k){fids[k]=1;});
+  Object.keys(fids).forEach(function(fid){
+    var n;
+    if(readAt[fid])n=(dms[fid]||[]).filter(function(m){
+      return !m.mine&&(m.at||0)>readAt[fid];}).length;
+    else n=Math.max(unread[fid]||0,remUnread[fid]||0);
+    if(n&&(unread[fid]||0)!==n){unread[fid]=n;changed=true;}
+    if(!n&&unread[fid]){delete unread[fid];changed=true;}
+  });
+  normalizeReqs();markSavedHistory();
+  return changed;
+}
+/* بنجيب نسخة الحساب من البروكرات ونّدمجها لو جاية من جهاز تاني،
+   وبعد الدمج بنزامن الاتحاد فالجهازين يوصلوا لنفس الحالة */
+async function pullSync(force){
+  if(!cloud||!me||pullBusy)return;
+  if(!force&&Date.now()-lastPullTry<45000)return;
+  lastPullTry=Date.now();pullBusy=true;
+  try{
+    var found=await fetchRegistry(cloud.username);
+    var recs=found.records.filter(function(r){
+      return r.id===me.id&&r.device!==deviceId;})
+      .sort(function(a,b){return (b.updated||0)-(a.updated||0);});
+    if(!recs.length||(recs[0].updated||0)<=lastPulledAt)return;
+    var master=unb64(cloud.key);
+    for(var i=0;i<recs.length;i++){
+      try{
+        var vault=await vaultDecrypt(master,recs[i].vault);
+        lastPulledAt=recs[i].updated||Date.now();
+        if(mergeState(vault)){persist();badge();renderBackground();
+          scheduleSync();} /* الاتحاد يرجع للبروكرات فالجهاز التاني يلقطه — بس لو فيه تغيير فعلًا، عشان الجهازين ميفضلوش يزامنوا لبعض على الفاضي */
+        break;
+      }catch(e){/* نسخة بباسورد قديم: جرّب اللي بعدها */}
+    }
+  }catch(e){}finally{pullBusy=false;}
 }
 /* نقرأ سجل اليوزر من البروكرات التلاتة: retained بيوصل أول ما نشترك */
 function fetchRegistry(username){
@@ -17926,6 +18065,7 @@ async function doLogin(usernameRaw,password){
     var vault;
     try{vault=await vaultDecrypt(master,rec.vault);}catch(e){continue;}
     var prevMeId=me?me.id:"",prevFriends=friends,prevReqs=reqs;
+    var prevState={friends:friends,reqs:reqs,dms:dms,unread:unread,readAt:readAt,removed:removedFriends};
     restoring=true;
     var savedDisplay=(vault.me&&displayUser(vault.me.username))||displayUser(rec.usernameDisplay)||usernameDisplay;
     if(normUser(savedDisplay)!==username)savedDisplay=usernameDisplay;
@@ -17943,8 +18083,12 @@ async function doLogin(usernameRaw,password){
       ((prevReqs&&prevReqs.out)||[]).forEach(function(r){
         if(r&&r.id&&!reqs.out.some(function(x){return x.id===r.id;}))reqs.out.push(r);});
     }
-    normalizeReqs();
     dms=vault.dms||{};unread=vault.unread||{};
+    readAt=(vault.readAt&&typeof vault.readAt==="object")?vault.readAt:{};
+    removedFriends=(vault.removed&&typeof vault.removed==="object")?vault.removed:{};
+    /* نفس الحساب على نفس الجهاز: رسايل هنا لسه متزامنتش متضيعش مع الدخول */
+    if(prevMeId&&prevMeId===me.id)mergeState(prevState);
+    normalizeReqs();
     /* المفضلة والإعدادات بترجع مع الحساب على أي جهاز */
     if(vault.prefs){
       try{
@@ -17976,7 +18120,7 @@ function doLogout(){
   leaveInChat(false);
   if(me)publishAll(presenceTopic(me.id),"",true);
   resetClients();
-  me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};presence={};legacyHistory=false;
+  me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};readAt={};removedFriends={};presence={};legacyHistory=false;chatFilter="all";
   cloud=null;try{localStorage.removeItem("grintaCloud");}catch(e){}
   view={kind:"home",friendId:""};authMode="login";authErr="";authOk="تسجلت خروج 👋 حسابك وصحابك محفوظين، ادخل باليوزر والباسورد من أي جهاز.";
   persist();badge();render();
@@ -18136,19 +18280,28 @@ function ticksHtml(m){
   if(st==="delivered")return '<span class="ticks" title="وصلت">✓✓</span>';
   return '<span class="ticks" title="اتبعتت">✓</span>';
 }
-function resendQueued(){
+/* وصول الرسايل حتى لو صاحبك Offline: الرسالة محفوظة retained على
+   البروكرات بموضوع لوحدها، ولو تأكيد الوصول مجاش بنبعتها تاني بنفس
+   الـmid (عنده بتتكررش) لحد ما يوصل ✓✓ — فحتى لو نسخة بروكر ضاعت
+   أو صاحبك قافل أيام، الرسالة بتوصل أول ما يفتح */
+function resendQueued(force){
   if(!me||!connected)return;
+  var now=Date.now(),dirty=false;
   friends.forEach(function(f){
     (dms[f.id]||[]).forEach(function(m){
-      if(m.mine&&m.status==="queued"&&m.mid){
-        var sent=sendEvent(f.id,m.invite?"game-invite":"dm",
-          {mid:m.mid,text:m.text,game:m.game||"",code:m.code||"",
-           sticker:m.sticker||"",reply:m.reply||null});
-        if(sent)m.status="sent";
-      }
+      if(!m.mine||!m.mid)return;
+      if(m.status!=="queued"&&m.status!=="sent")return;
+      var age=now-(m.at||now);
+      if(m.invite&&age>2*3600*1000)return; /* دعوة لعب قديمة متتبعتش تاني */
+      if(age>14*24*3600*1000)return;
+      if(m.status==="sent"&&!force&&now-(m.lastTry||m.at||0)<45000)return;
+      var sent=sendEvent(f.id,m.invite?"game-invite":"dm",
+        {mid:m.mid,text:m.text,game:m.game||"",code:m.code||"",
+         sticker:m.sticker||"",reply:m.reply||null});
+      if(sent){m.status="sent";m.lastTry=now;dirty=true;}
     });
   });
-  persist();
+  if(dirty){persist();if(view.kind==="dm")updateDmTicks(view.friendId);}
 }
 function subscribeFriends(c){
   if(!c||!c.connected||!me)return;
@@ -18174,7 +18327,7 @@ function connect(){
         /* +/+ للرسايل الجديدة (topic لكل رسالة)، و+ لرسايل النسخ القديمة */
         try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+/+",
           "grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
-        subscribeFriends(c);resendQueued();flushOutbox(true);renderBackground();
+        subscribeFriends(c);resendQueued(true);flushOutbox(true);pullSync(false);renderBackground();
       });
       c.on("message",function(topic,payload){onMessage(topic,payload);});
       c.on("close",function(){connected=Math.max(0,connected-1);renderBackground();});
@@ -18182,7 +18335,7 @@ function connect(){
     });
     if(!connectTimersStarted){connectTimersStarted=true;
       setInterval(function(){publishPresence();renderPresenceDots();},20000);
-      setInterval(function(){flushOutbox(false);},30000);}
+      setInterval(function(){flushOutbox(false);resendQueued(false);pullSync(false);},30000);}
   }).catch(function(){status="مش عارفين نوصل لخدمة الشات دلوقتي — اتأكد من النت وافتح التطبيق تاني.";renderBackground();});
 }
 /* التأخير كان بييجي من اتصال واقع مستني دوره: أول ما تفتح الشات أو النت
@@ -18195,7 +18348,7 @@ function chatWake(){
     if(c&&c.connected)anyConnected=true;
     else if(c&&typeof c.reconnect==="function"){try{c.reconnect();}catch(e){}}
   });
-  if(anyConnected){publishPresence();resendQueued();flushOutbox(true);}
+  if(anyConnected){publishPresence();resendQueued(false);flushOutbox(true);pullSync(false);}
 }
 function clearRetained(fromId,topic){
   /* نمسح الحدث المحفوظ بعد ما استلمناه عشان ميجيش تاني كل فتح */
@@ -18256,7 +18409,15 @@ function onMessage(topic,payload){
   /* تأكيد الاستلام بيتبعت حتى لو الحدث مكرر، عشان اللي بيبعت يوقف
      إعادة الإرسال وميعملش لغبطة */
   if(RELIABLE[data.type])sendEvent(data.from,"event-ack",{ref:data.mid,refType:data.type});
-  if(isDup&&data.type!=="friend-request"){clearRetained(data.from,topic);persist();return;}
+  if(isDup&&data.type!=="friend-request"){
+    /* رسالة مكررة (إعادة إرسال لحد ما يوصل تأكيد): نأكد وصولها
+       تاني عشان اللي بيبعت يوقف وعلامات ✓✓ تكمل عنده */
+    if((data.type==="dm"||data.type==="game-invite")&&friendById(data.from)){
+      var lookingDup=view.kind==="dm"&&view.friendId===data.from&&!$("chatDrawer").hidden&&!document.hidden;
+      ackDm(data.from,lookingDup?"dm-seen":"dm-delivered",[data.mid]);
+    }
+    clearRetained(data.from,topic);persist();return;
+  }
   var from=data.from,fromName=String(data.fromName||"صاحبك").slice(0,20);
   var fromUser=String(data.fromUsername||"").slice(0,40);
   var fromReg=typeof data.fromRegistered==="boolean"?data.fromRegistered:undefined;
@@ -18308,6 +18469,7 @@ function onMessage(topic,payload){
     clearRetained(from,topic);
   }else if(data.type==="friend-accept"){
     var wasPending=reqs.out.some(function(r){return r.id===from;});
+    delete removedFriends[from];
     var isNewFriend=!friendById(from);
     if(isNewFriend)friends.push({id:from,name:fromName,username:fromUser,
       registered:fromReg,added:Date.now()});
@@ -18483,7 +18645,29 @@ function render(){
   });
   var html='<div class="tg-me">'+avaHtml(me.name,hideOnline()?"":me.id)+
     '<div class="grow"><div class="tg-me-name">'+esc(me.name)+'</div>'+
-    '<div class="tg-me-sub"><span>'+(hideOnline()?"🙈 مخفي عن صحابك":connected?"🟢 متصل":"⏳ بنوصّل…")+'</span><span>•</span><span class="tg-id">'+dispId(me.id)+'</span></div></div></div>';
+    '<div class="tg-me-sub"><span>'+(hideOnline()?"🙈 مخفي عن صحابك":connected?"🟢 متصل":"⏳ بنوصّل…")+'</span>'+
+    (me.username?'<span class="tg-sync-pill'+(connected?"":" wait")+'">'+(connected?"💾 محفوظ وبيتزامن":"💾 هيتزامن لما النت يرجع")+'</span>':"")+
+    '<span>•</span><span class="tg-id">'+dispId(me.id)+'</span></div></div></div>';
+  /* واجهة تفاعلية: فلاتر سريعة + شريط المتصلين دلوقتي */
+  var onlineFriends=friends.filter(function(f){return isOnline(f.id)||isInChat(f.id);});
+  var unreadTotal=0;Object.keys(unread).forEach(function(k){unreadTotal+=unread[k]||0;});
+  html+='<div class="tg-chips" role="group" aria-label="فلترة الشات">'+
+    [["all","💬 الكل",friends.length],["online","🟢 متصلين",onlineFriends.length],
+     ["unread","🔔 غير مقروء",unreadTotal],["requests","👋 طلبات",reqs.inn.length]
+    ].map(function(c){
+      return '<button class="tg-chip'+(chatFilter===c[0]?" on":"")+'" data-chat-filter="'+c[0]+
+        '" aria-pressed="'+(chatFilter===c[0]?"true":"false")+'">'+c[1]+
+        '<span class="n">'+c[2]+'</span></button>';
+    }).join("")+'</div>';
+  if(onlineFriends.length){
+    html+='<div class="tg-online-strip" aria-label="المتصلين دلوقتي">'+onlineFriends.map(function(f){
+      var un=unread[f.id]||0;
+      return '<button class="tg-online-item" data-open-dm="'+f.id+'" aria-label="كلم '+esc(f.name)+'">'+
+        '<span class="ring"><span style="position:relative;display:block">'+avaHtml(f.name,f.id)+
+        (un?'<span class="un-dot">'+un+'</span>':"")+'</span></span>'+
+        '<span class="nm">'+esc(f.name)+'</span></button>';
+    }).join("")+'</div>';
+  }
   /* مكان معين لطلبات الصداقة: أول حاجة في الشات وباين دايمًا،
      حتى لو مفيش طلبات، عشان عمر يلاقيه على طول من غير ما يدوّر */
   html+='<section class="tg-reqs'+(reqs.inn.length?" has-reqs":"")+'" id="acctFriendRequests" aria-label="طلبات الصداقة">'+
@@ -18525,12 +18709,22 @@ function render(){
     '<div class="tg-friends-sub">'+(friends.length
       ?(onlineCount?onlineCount+" منهم متصل دلوقتي 🟢 — ":"")+"دوس على صاحبك وكلمه على طول"
       :"صحابك اللي تقبلهم أو يقبلوك هيظهروا هنا على طول")+'</div>';
-  if(friends.length){
-    html+='<div class="tg-list">'+friendsSorted.map(function(f){
+  var friendsShown=friendsSorted.filter(function(f){
+    if(chatFilter==="online")return isOnline(f.id)||isInChat(f.id);
+    if(chatFilter==="unread")return !!(unread[f.id]);
+    return true;});
+  if(friends.length&&!friendsShown.length){
+    html+='<div class="tg-friends-empty">'+(chatFilter==="online"
+      ?"مفيش حد متصل دلوقتي 🌙 أول ما صاحبك يفتح هيظهر هنا"
+      :"مفيش رسايل غير مقروءة ✅ كله تمام")+'</div>';
+  }else if(friends.length){
+    html+='<div class="tg-list">'+friendsShown.map(function(f){
       var un=unread[f.id]||0;
       var st=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
         :isOnline(f.id)?"🟢 متصل دلوقتي":"مش متصل دلوقتي";
-      return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+esc(String(f.name).toLowerCase())+'">'+
+      var lastF=(dms[f.id]||[]).slice(-1)[0];
+      return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+
+        esc((String(f.name)+" "+(f.username||"")+" "+(lastF?dmMsgPreview(lastF):"")).toLowerCase())+'">'+
         avaHtml(f.name,f.id)+
         '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
         '<div class="tg-preview" data-presence-txt="'+f.id+'">'+st+'</div></span>'+
@@ -18540,14 +18734,19 @@ function render(){
     html+='<div class="tg-friends-empty">لسه مفيش صحاب هنا 👥 ضيف صاحبك باليوزرنيم أو الـID تحت 👇</div>';
   }
   html+='</section>';
-  if(friends.length>1)
-    html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
+  if(friends.length)
+    html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر بالاسم أو اليوزرنيم أو كلمة من الشات…">'+
+      '<span class="tg-search-count" id="acctSearchCount" hidden></span>'+
+      '<button class="tg-search-clear" id="acctSearchClear" aria-label="امسح البحث" hidden>✕</button></div>';
   html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
     '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
     '<div id="acctSuggest"></div>'+
     '<div class="tg-note">اكتب حروف من يوزرنيم صاحبك وهيظهرلك اقتراحات تختار منها، أو اكتب الـID بتاعه كامل. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
   var convs=sorted.filter(function(f){
-    return (dms[f.id]&&dms[f.id].length)||unread[f.id]||isInChat(f.id);});
+    if(!((dms[f.id]&&dms[f.id].length)||unread[f.id]||isInChat(f.id)))return false;
+    if(chatFilter==="online")return isOnline(f.id)||isInChat(f.id);
+    if(chatFilter==="unread")return !!(unread[f.id]);
+    return true;});
   html+='<div class="tg-sec">💬 المحادثات'+(convs.length?' ('+convs.length+')':"")+'</div><div class="tg-list" id="acctFriendList">';
   if(!convs.length)
     html+='<div class="tg-empty"><span class="big">💬</span>لسه مفيش محادثات<br>اختار صاحب من خانة «صحابي» فوق وابدأ الكلام 👆</div>';
@@ -18556,7 +18755,8 @@ function render(){
     var preview=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
       :last?((last.mine?"انت: ":"")+dmMsgPreview(last))
       :(isOnline(f.id)?"متصل دلوقتي":"ابدأ الكلام معاه 👋");
-    return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+esc(String(f.name).toLowerCase())+'">'+
+    return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+
+      esc((String(f.name)+" "+(f.username||"")+" "+preview).toLowerCase())+'">'+
       avaHtml(f.name,f.id)+
       '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
       '<div class="tg-preview'+(un?" unread-txt":"")+'">'+esc(preview)+'</div></span>'+
@@ -18785,6 +18985,7 @@ function render(){
   $("acctAddId").addEventListener("keydown",function(e){if(e.key==="Enter")addFriend();});
   box.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){
     var id=b.getAttribute("data-accept"),r=reqs.inn.filter(function(x){return x.id===id;})[0];
+    delete removedFriends[id];
     if(!friendById(id))friends.push({id:id,name:r?r.name:"صاحبك",
       username:r?r.username||"":"",registered:r?r.registered:undefined,added:Date.now()});
     reqs.inn=reqs.inn.filter(function(x){return x.id!==id;});
@@ -18810,16 +19011,34 @@ function render(){
   box.querySelectorAll("[data-open-dm]").forEach(function(b){b.onclick=function(){
     view={kind:"dm",friendId:b.getAttribute("data-open-dm")};render();
   };});
+  box.querySelectorAll("[data-chat-filter]").forEach(function(b){
+    b.onclick=function(){
+      var v=b.getAttribute("data-chat-filter");
+      if(v==="requests"){openChatFromToast("",true);return;}
+      chatFilter=(chatFilter===v&&v!=="all")?"all":v;
+      try{if(navigator.vibrate)navigator.vibrate(20);}catch(e){}
+      render();
+    };
+  });
   restoreForm(box);
   var srch=$("acctSearch");
   if(srch){
     var applySearch=function(){
       var q=(srch.value||"").trim().toLowerCase();
-      box.querySelectorAll("[data-open-dm]").forEach(function(row){
-        row.style.display=(!q||(row.getAttribute("data-name")||"").indexOf(q)>=0)?"":"none";
+      var shown=0,total=0;
+      box.querySelectorAll(".tg-friends [data-open-dm], #acctFriendList [data-open-dm]").forEach(function(row){
+        total++;
+        var hit=!q||(row.getAttribute("data-name")||"").indexOf(q)>=0;
+        row.style.display=hit?"":"none";if(hit)shown++;
       });
+      var cnt=$("acctSearchCount"),clr=$("acctSearchClear");
+      if(cnt){cnt.hidden=!q;cnt.textContent=q?(shown?"لقينا "+shown:"مفيش نتايج 🔍"):"";}
+      if(clr)clr.hidden=!q;
     };
     srch.addEventListener("input",applySearch);applySearch();
+    var clrBtn=$("acctSearchClear");
+    if(clrBtn)clrBtn.onclick=function(){srch.value="";delete formDraft.acctSearch;
+      applySearch();srch.focus();};
   }
 }
 
@@ -18929,7 +19148,8 @@ function renderDm(box){
   if(!f){view={kind:"home",friendId:""};render();return;}
   /* غير المقروء بيتصفر بس لو المحادثة باينة فعلًا، مش وهي مرسومة في الخلفية والدرج مقفول */
   if(!$("chatDrawer").hidden&&!document.hidden){
-    unread[f.id]=0;markSeenInDm(f.id);enterInChat(f.id);persist();badge();
+    unread[f.id]=0;readAt[f.id]=Date.now();
+    markSeenInDm(f.id);enterInChat(f.id);persist();badge();
   }
   var msgs=(dms[f.id]||[]).map(dmBubbleHtml).join("");
   box.innerHTML='<div class="tg-dm"><div class="tg-dm-head"><button class="tg-back" id="acctBack" aria-label="رجوع لصحابي">→</button>'+
@@ -18982,7 +19202,7 @@ function renderDm(box){
     replyDraft=null;refreshReplyBar(f.id);
     var sent=sendEvent(f.id,"dm",{mid:mid,text:text.slice(0,500),reply:reply});
     var msg={mine:true,mid:mid,text:text,at:Date.now(),reply:reply,
-      status:sent?"sent":"queued"};
+      status:sent?"sent":"queued",lastTry:Date.now()};
     addDm(f.id,msg);persist();
     if(!appendDmBubble(f.id,msg))render();
     inp.focus();
@@ -18999,7 +19219,7 @@ function renderDm(box){
     /* text هو الإيموجي نفسه عشان النسخ القديمة تشوفه، وsticker بيخليه كبير هنا */
     var sent=sendEvent(f.id,"dm",{mid:mid,text:emoji,sticker:emoji,reply:reply});
     var msg={mine:true,mid:mid,text:emoji,sticker:emoji,at:Date.now(),reply:reply,
-      status:sent?"sent":"queued"};
+      status:sent?"sent":"queued",lastTry:Date.now()};
     addDm(f.id,msg);persist();
     if(!appendDmBubble(f.id,msg))render();
     if(!sent)toast2("⏳ الستيكر هيوصل","لما الاتصال يرجع وصاحبك يفتح التطبيق");
@@ -19018,7 +19238,7 @@ function renderDm(box){
     var text="🎮 تعالى نلعب "+GAMES[game].label+" أونلاين!";
     var sentInv=sendEvent(f.id,"game-invite",{mid:mid,text:text,game:game,code:code});
     var invMsg={mine:true,mid:mid,text:text,at:Date.now(),game:game,code:code,invite:true,
-      status:sentInv?"sent":"queued"};
+      status:sentInv?"sent":"queued",lastTry:Date.now()};
     addDm(f.id,invMsg);persist();
     if(!appendDmBubble(f.id,invMsg))render();
     toast2("🎮 الدعوة اتبعتت","دوس «ادخل الأوضة» واستنى صاحبك يقبل");
@@ -19027,8 +19247,9 @@ function renderDm(box){
     if(!confirm("متأكد إنك عايز تشيل "+f.name+" من صحابك؟\nالرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد."))return;
     leaveInChat(false);
     friends=friends.filter(function(x){return x.id!==f.id;});
+    removedFriends[f.id]=Date.now();
     dropOutbox(f.id);
-    delete dms[f.id];delete unread[f.id];persist();badge();
+    delete dms[f.id];delete unread[f.id];delete readAt[f.id];persist();badge();
     view={kind:"home",friendId:""};render();
   };
   restoreForm(box);
@@ -19092,6 +19313,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     chatPresence:function(){return chatPresence;},
     inboxTopic:inboxTopic,sendEvent:sendEvent,
     sendReliable:sendReliable,flushOutbox:flushOutbox,normalizeReqs:normalizeReqs,
+    mergeState:mergeState,pullSync:pullSync,resendQueued:resendQueued,statusRank:statusRank,
     killReqMids:killReqMids,isDeadReq:isDeadReq,dropOutbox:dropOutbox,
     outbox:function(){return outbox;},
     dmBubbleHtml:dmBubbleHtml,dmMsgPreview:dmMsgPreview,STICKERS:STICKERS,
