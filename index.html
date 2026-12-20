@@ -9270,7 +9270,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey){
    من غير ما يعطّل التايمر أو الإجابة. مصدر عام بلا براندنج في الواجهة،
    حد مجاني 30 طلب/دقيقة ونتيجة واحدة، وبياناته تعريف بس (مركز/جنسية/نادي/
    حالة) من غير إحصائيات موسم — فاللاعب الحي ممنوع في جولات الموسم. */
-const TEAM_LIVE_CACHE_KEY = "grinta-entish-live-v1";
+const TEAM_LIVE_CACHE_KEY = "grinta-entish-live-v2";
 const teamLivePending = {};
 function teamLiveLoadCache(){
   try {
@@ -9280,21 +9280,42 @@ function teamLiveLoadCache(){
 }
 function teamLiveSaveCache(){
   try {
-    const live = TEAM_PLAYERS.filter(p => p.live).slice(-120)
+    const live = TEAM_PLAYERS.filter(p => p.live || p.liveSeason).slice(-160)
       .map(p => ({latin: p.latin, nationality: p.nationality, clubs: p.clubs,
-        retired: p.retired, foot: p.foot, primary: p.primary, birthYear: p.birthYear}));
+        retired: p.retired, foot: p.foot, primary: p.primary, birthYear: p.birthYear,
+        league: p.league, season: p.liveSeason || null}));
     localStorage.setItem(TEAM_LIVE_CACHE_KEY, JSON.stringify(live));
   } catch(e){}
+}
+function teamLiveApplySeason(player, season){
+  if(!player || !season) return player;
+  let changed = false;
+  TEAM_SEASON_KEYS.forEach(k => {
+    if(season[k] !== null && season[k] !== undefined && isFinite(season[k])){
+      if(player.attrs[k] == null){ player.attrs[k] = season[k]; changed = true; }
+    }
+  });
+  if(player.attrs.contribLast == null && player.attrs.goalsLast != null && player.attrs.assistsLast != null){
+    player.attrs.contribLast = player.attrs.goalsLast + player.attrs.assistsLast; changed = true;
+  }
+  if(changed){ player.liveSeason = season; teamLiveSaveCache(); }
+  return player;
 }
 function teamLiveAdd(d, fromCache){
   if(!d || !d.latin) return null;
   const existing = TEAM_PLAYERS.find(p => teamNorm(p.latin) === teamNorm(d.latin));
-  if(existing) return existing;
+  if(existing){
+    if(d.clubs && d.clubs.length && !existing.clubs.length) existing.clubs = d.clubs;
+    return teamLiveApplySeason(existing, d.season);
+  }
   const posMap = {gk:["gk"], def:["def"], mid:["mid"], cam:["cam","mid"], fwd:["fwd"]};
   const primary = posMap[d.primary] ? d.primary : "mid";
   const attrs = {};
   TEAM_ATTRS.forEach(a => {
-    if(teamIsSeasonAttr(a.key)) { attrs[a.key] = null; return; }
+    if(teamIsSeasonAttr(a.key)) {
+      attrs[a.key] = (d.season && d.season[a.key] != null) ? d.season[a.key] : null;
+      return;
+    }
     const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
     attrs[a.key] = Math.max(40, Math.min(99, 78 + off));
   });
@@ -9303,13 +9324,14 @@ function teamLiveAdd(d, fromCache){
   attrs.height = null;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
-    primary: primary, nationality: d.nationality || "غير معروف", league: "other",
+    primary: primary, nationality: d.nationality || "غير معروف", league: d.league || "other",
     clubs: d.clubs || [], retired: !!d.retired, foot: d.foot || "R",
     ucl: false, wc: false, ovr: 78, attrs: attrs,
     birthYear: d.birthYear || 1997, birthKnown: !!d.birthYear,
     heightKnown: false, age: 2026 - (d.birthYear || 1997),
     continent: TEAM_CONTINENT[d.nationality] || "أوروبا",
-    flags: {}, live: true};
+    flags: {}, live: true, liveSeason: d.season || null};
+  if(primary !== "gk"){ p.attrs.saves = null; p.attrs.cleanSheets = null; }
   TEAM_PLAYERS.push(p);
   if(!fromCache) teamLiveSaveCache();
   return p;
@@ -9321,39 +9343,105 @@ const TEAM_LIVE_NAT = {England:"إنجلترا",France:"فرنسا",Spain:"إس�
   Croatia:"كرواتيا",Denmark:"الدنمارك",Norway:"النرويج",Sweden:"السويد",Poland:"بولندا",
   Uruguay:"أوروجواي",Colombia:"كولومبيا",Mexico:"المكسيك",USA:"أمريكا",Canada:"كندا",
   Japan:"اليابان","South Korea":"كوريا الجنوبية",Turkey:"تركيا",Serbia:"صربيا",Ukraine:"أوكرانيا"};
+function teamLiveFetchJson(url, ms){
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 1200) : null;
+  return fetch(url, ctrl ? {signal: ctrl.signal} : {})
+    .then(r => r.ok ? r.json() : null)
+    .catch(() => null)
+    .then(d => { if(timer) clearTimeout(timer); return d; });
+}
+const TEAM_LIVE_LEAGUE = {"eng.1":"eng","esp.1":"esp","ita.1":"ita","ger.1":"ger",
+  "fra.1":"fra","ksa.1":"sau","egy.1":"egy"};
+function teamLiveEspnStats(athleteId, leagueSlug){
+  return teamLiveFetchJson("https://sports.core.api.espn.com/v2/sports/soccer/leagues/" +
+    leagueSlug + "/seasons/2025/types/1/athletes/" + athleteId + "/statistics", 1200)
+  .then(data => {
+    const cats = data && data.splits && data.splits.categories;
+    if(!cats) return null;
+    const vals = {};
+    cats.forEach(c => (c.stats || []).forEach(st => { vals[st.name] = st.value; }));
+    if(!vals.appearances) return null;
+    const season = {minutes: vals.minutes != null ? Math.round(vals.minutes) : null,
+      goalsLast: vals.totalGoals != null ? Math.round(vals.totalGoals) : null,
+      assistsLast: vals.goalAssists != null ? Math.round(vals.goalAssists) : null,
+      saves: vals.saves != null ? Math.round(vals.saves) : null,
+      cleanSheets: vals.cleanSheet != null ? Math.round(vals.cleanSheet) : null};
+    if(season.goalsLast != null && season.assistsLast != null)
+      season.contribLast = season.goalsLast + season.assistsLast;
+    return season;
+  });
+}
 function teamLiveFetch(query, onDone){
   const q = String(query || "").trim();
-  /* المصدر بيبحث بالإنجليزي بس؛ العربي بيتحل من القاعدة المحلية */
-  if(q.length < 3 || /[\u0600-\u06FF]/.test(q)) return;
+  if(q.length < 3 || /[\u0600-\u06FF]/.test(q)) return Promise.resolve(null);
   const key = teamNorm(q);
-  if(teamLivePending[key]) return;
-  teamLivePending[key] = true;
-  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 1200) : null;
-  fetch("https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=" +
-      encodeURIComponent(q.replace(/ /g, "_")),
-      ctrl ? {signal: ctrl.signal} : {})
-    .then(r => r.ok ? r.json() : null)
-    .then(data => {
-      if(timer) clearTimeout(timer);
-      delete teamLivePending[key];
+  if(teamLivePending[key]) return teamLivePending[key];
+  const tsdb = teamLiveFetchJson(
+    "https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=" +
+    encodeURIComponent(q.replace(/ /g, "_")), 1200).then(data => {
       const row = data && data.player && data.player[0];
-      if(!row || row.strSport !== "Soccer") return;
+      if(!row || row.strSport !== "Soccer") return null;
       const posTxt = String(row.strPosition || "").toLowerCase();
-      const primary = posTxt.includes("goalkeeper") ? "gk"
-        : posTxt.includes("back") || posTxt.includes("defen") ? "def"
-        : posTxt.includes("forward") || posTxt.includes("striker") || posTxt.includes("wing") ? "fwd"
-        : posTxt.includes("attacking") ? "cam" : "mid";
-      const p = teamLiveAdd({latin: row.strPlayer,
+      return {latin: row.strPlayer,
         nationality: TEAM_LIVE_NAT[row.strNationality] || row.strNationality,
         clubs: row.strTeam ? [row.strTeam] : [],
         retired: String(row.strStatus || "").toLowerCase() === "retired",
         foot: String(row.strSide || "").toLowerCase().startsWith("l") ? "L" : "R",
-        primary: primary,
-        birthYear: row.dateBorn ? Number(String(row.dateBorn).slice(0, 4)) : null});
-      if(p && onDone) onDone(p);
-    })
-    .catch(() => { if(timer) clearTimeout(timer); delete teamLivePending[key]; });
+        primary: posTxt.includes("goalkeeper") ? "gk"
+          : posTxt.includes("back") || posTxt.includes("defen") ? "def"
+          : posTxt.includes("forward") || posTxt.includes("striker") || posTxt.includes("wing") ? "fwd"
+          : posTxt.includes("attacking") ? "cam" : "mid",
+        birthYear: row.dateBorn ? Number(String(row.dateBorn).slice(0, 4)) : null};
+    });
+  const espn = teamLiveFetchJson(
+    "https://site.web.api.espn.com/apis/search/v2?query=" + encodeURIComponent(q) + "&limit=5", 1200)
+    .then(data => {
+      const grp = data && data.results && data.results.find(r => r.type === "player");
+      const hits = (grp && grp.contents || []).filter(c => c.sport === "soccer" && c.uid);
+      const hit = hits.find(c => teamNorm(c.displayName) === key) || hits[0];
+      if(!hit) return null;
+      const athleteId = String(hit.uid).split("a:")[1];
+      if(!athleteId) return null;
+      return teamLiveFetchJson(
+        "https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/" + athleteId, 1200)
+      .then(detail => {
+        const a = detail && detail.athlete;
+        if(!a) return null;
+        let leagueSlug = null;
+        const links = (a.team && a.team.links) || [];
+        const st = links.find(l => (l.rel || []).includes("standings"));
+        if(st) { const m = String(st.href).match(/league\/([a-z0-9.]+)/); if(m) leagueSlug = m[1]; }
+        if(!leagueSlug && TEAM_LIVE_LEAGUE[hit.defaultLeagueSlug]) leagueSlug = hit.defaultLeagueSlug;
+        const posName = String((a.position && a.position.name) || "").toLowerCase();
+        const info = {latin: a.displayName || hit.displayName,
+          nationality: TEAM_LIVE_NAT[a.citizenship] || a.citizenship,
+          clubs: a.team && a.team.displayName ? [a.team.displayName] : [],
+          retired: a.active === false,
+          primary: posName.includes("goalkeeper") ? "gk"
+            : posName.includes("defen") ? "def"
+            : posName.includes("forward") || posName.includes("striker") ? "fwd" : "mid",
+          league: TEAM_LIVE_LEAGUE[leagueSlug] || "other"};
+        if(!leagueSlug) return info;
+        return teamLiveEspnStats(athleteId, leagueSlug)
+          .then(season => { if(season) info.season = season; return info; });
+      });
+    });
+  const promise = Promise.all([espn, tsdb]).then(pair => {
+    delete teamLivePending[key];
+    const merged = pair[1] || pair[0];
+    if(!merged) return null;
+    if(pair[0] && pair[1]){
+      merged.season = pair[0].season || null;
+      merged.league = pair[0].league || merged.league;
+      if(pair[0].clubs && pair[0].clubs.length) merged.clubs = pair[0].clubs;
+    }
+    const p = teamLiveAdd(merged);
+    if(p && onDone) onDone(p);
+    return p;
+  }).catch(() => { delete teamLivePending[key]; return null; });
+  teamLivePending[key] = promise;
+  return promise;
 }
 teamLiveLoadCache();
 function teamSearch(query, limit){
@@ -9386,12 +9474,23 @@ function teamResolve(input){
 function teamFindExact(input){
   return teamResolve(input).player;
 }
+function teamPlayerById(id){
+  return TEAM_PLAYERS.find(p => p.id === Number(id)) || null;
+}
+function teamFuzzySuggestions(input, limit){
+  const q = teamNorm(input);
+  if(q.length < 2) return [];
+  return TEAM_PLAYERS.map(p => ({p: p, score: teamMatchScore(q, p)}))
+    .filter(x => x.score >= 30)
+    .sort((a, b) => b.score - a.score || b.p.ovr - a.p.ovr)
+    .slice(0, limit || 8).map(x => x.p);
+}
 function teamValidate(player, posKey, cond, taken, attrKey){
-  if(!player) return {ok: false, reason: "مش لاقيين اللاعب ده في قاعدة اللعبة — اكتب الاسم كامل أو اختار من الاقتراحات."};
+  if(!player) return {ok: false, reason: "لسه بندور على اللاعب ده — استنى ثانية أو اختار من أقرب الأسماء."};
   if(teamIsSeasonAttr(attrKey) && player.retired)
     return {ok: false, reason: player.ar + " معتزل، وإحصائيات 2025-2026 للحاليين بس — اختار لاعب لسه بيلعب."};
   if(teamIsSeasonAttr(attrKey) && player.attrs[attrKey] == null)
-    return {ok: false, reason: "مالناش رقم موثق لـ" + player.ar + " في إحصائية الموسم دي، ومش بنحط أرقام تقديرية — اختار لاعب رقمه موثق."};
+    return {ok: false, reason: "دورنا على رقم " + player.ar + " في إحصائية الموسم دي ولسه ما وصلناش لرقم موثق، ومش بنحط أرقام تقديرية — جرّب تاني أو اختار من الاقتراحات."};
   if(taken && taken.has(player.id))
     return {ok: false, reason: player.ar + " اتاخد خلاص في الماتش ده، اختار غيره."};
   if(player.positions.indexOf(posKey) < 0)
@@ -9483,7 +9582,7 @@ function teamOnlineReveal(S){
   const picks = [0, 1].map(idx => {
     const pk = S.picks.find(x => x.playerIdx === idx);
     return {playerIdx: idx, player: pk && pk.playerId !== null && pk.playerId !== undefined
-      ? TEAM_PLAYERS[pk.playerId] : null};
+      ? teamPlayerById(pk.playerId) : null};
   });
   const scored = teamScoreRound(picks, S.attr.key);
   picks.forEach((pk, i) => {
@@ -9512,7 +9611,7 @@ function teamOnlineSubmit(S, idx, playerId){
     return {ok: false, reason: "إجابتك اتسجلت خلاص."};
   let player = null;
   if(playerId !== null && playerId !== undefined){
-    player = TEAM_PLAYERS[Number(playerId)];
+    player = teamPlayerById(playerId);
     const check = teamValidate(player, S.formation[S.round].key, S.cond,
       new Set(S.taken), S.attr && S.attr.key);
     if(!check.ok) return check;
@@ -9830,7 +9929,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <small>${TEAM_POS_LABEL[p.primary]}</small>
       </button>`).join("");
     box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
-      const player = TEAM_PLAYERS[Number(b.dataset.id)];
+      const player = teamPlayerById(b.dataset.id);
       T.selectedId = player.id;
       $("tmInput").value = player.ar;
       box.querySelectorAll(".tm-sug").forEach(x => x.classList.toggle("sel", x === b));
@@ -9845,7 +9944,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           <small>${TEAM_POS_LABEL[p.primary]}</small>
         </button>`).join("");
     box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
-      const player = TEAM_PLAYERS[Number(b.dataset.id)];
+      const player = teamPlayerById(b.dataset.id);
       const check = teamValidate(player, tmPos().key, T.cond, T.taken, T.attr && T.attr.key);
       if(!check.ok){
         const err = $("tmErr");
@@ -9855,9 +9954,20 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       tmRecord(idx, player);
     });
   }
-  function tmConfirm(idx){
+  function tmConfirm(idx, retried){
     const input = $("tmInput");
-    let player = T.selectedId !== null ? TEAM_PLAYERS[T.selectedId] : null;
+    let player = T.selectedId !== null ? teamPlayerById(T.selectedId) : null;
+    const needLive = !player || (teamIsSeasonAttr(T.attr && T.attr.key) &&
+      !player.retired && player.attrs[T.attr.key] == null);
+    if(needLive && !retried){
+      const err = $("tmErr");
+      if(err) err.textContent = "🔎 بندور على اللاعب وإحصائياته…";
+      const typed = player ? player.latin : input.value;
+      teamLiveFetch(typed).then(() => {
+        if($("tmInput") === input) tmConfirm(idx, true);
+      });
+      return;
+    }
     if(!player){
       const res = teamResolve(input.value);
       if(res.ambiguous.length){
@@ -9869,10 +9979,11 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       player = res.player;
       if(!player){
         const err = $("tmErr");
-        if(err) err.textContent = res.suggestions.length
+        const near = res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value);
+        if(err) err.textContent = near.length
           ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
-          : "مش لاقيين اللاعب ده في قاعدة اللعبة — جرّب تكتب الاسم بشكل تاني أو اختار من الاقتراحات.";
-        tmRenderChoices(res.suggestions, idx, "أقرب أسماء لقيناها:");
+          : "دورنا عليه ولسه مش ظاهر — جرّب الاسم بالإنجليزي أو اختار من الاقتراحات.";
+        tmRenderChoices(near, idx, "أقرب أسماء لقيناها:");
         return;
       }
     }
@@ -10565,8 +10676,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     if(!S) return;
     if(data.type === "answer" && data.qid === S.qid){
+      let pid = data.playerId;
+      if(data.liveData && data.liveData.latin){
+        const lp = teamLiveAdd(data.liveData);
+        if(lp) pid = lp.id;
+      }
       const res = teamOnlineSubmit(S, 1,
-        data.playerId === null || data.playerId === undefined ? null : data.playerId);
+        pid === null || pid === undefined ? null : pid);
       if(res.ok) tmOnBroadcast();
       else tmOnSend({type: "reject", qid: S.qid, reason: res.reason});
       return;
@@ -10709,6 +10825,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     return taken;
   }
   function tmOnSubmit(view, playerId){
+    const livePlayer = playerId !== null && playerId !== undefined
+      ? teamPlayerById(playerId) : null;
+    const liveData = livePlayer && (livePlayer.live || livePlayer.liveSeason) ? {
+      latin: livePlayer.latin, nationality: livePlayer.nationality,
+      clubs: livePlayer.clubs, retired: livePlayer.retired, foot: livePlayer.foot,
+      primary: livePlayer.primary, birthYear: livePlayer.birthYear,
+      league: livePlayer.league, season: livePlayer.liveSeason || null} : null;
     if(TO.myAnswered) return;
     TO.myAnswered = true;
     const area = $("tmOnAnswerArea");
@@ -10732,7 +10855,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         tmOnRender(view);
       }
     } else {
-      tmOnSend({type: "answer", qid: view.qid, playerId: playerId});
+      tmOnSend({type: "answer", qid: view.qid, playerId: playerId, liveData: liveData});
     }
   }
   function tmOnRenderQuestion(view){
@@ -10773,7 +10896,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
             <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
         box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
-          const player = TEAM_PLAYERS[Number(b.dataset.id)];
+          const player = teamPlayerById(b.dataset.id);
           TO.selectedId = player.id;
           input.value = player.ar;
           box.querySelectorAll(".tm-sug").forEach(x =>
@@ -10787,14 +10910,21 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           list.map(p => `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
             <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
         box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
-          const player = TEAM_PLAYERS[Number(b.dataset.id)];
+          const player = teamPlayerById(b.dataset.id);
           const check = teamValidate(player, pos.key, view.cond, taken, view.attr && view.attr.key);
           if(!check.ok){ $("tmOnErr").textContent = check.reason; return; }
           tmOnSubmit(view, player.id);
         });
       };
-      const confirm = () => {
-        let player = TO.selectedId !== null ? TEAM_PLAYERS[TO.selectedId] : null;
+      const confirm = retried => {
+        let player = TO.selectedId !== null ? teamPlayerById(TO.selectedId) : null;
+        const needLive = !player || (teamIsSeasonAttr(view.attr && view.attr.key) &&
+          !player.retired && player.attrs[view.attr.key] == null);
+        if(needLive && !retried){
+          $("tmOnErr").textContent = "🔎 بندور على اللاعب وإحصائياته…";
+          teamLiveFetch(player ? player.latin : input.value).then(() => confirm(true));
+          return;
+        }
         if(!player){
           const res = teamResolve(input.value);
           if(res.ambiguous.length){
@@ -10804,10 +10934,11 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           }
           player = res.player;
           if(!player){
-            $("tmOnErr").textContent = res.suggestions.length
+            const near = res.suggestions.length ? res.suggestions : teamFuzzySuggestions(input.value);
+            $("tmOnErr").textContent = near.length
               ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
-              : "مش لاقيين اللاعب ده في قاعدة اللعبة — جرّب تكتب الاسم بشكل تاني.";
-            renderChoices(res.suggestions, "أقرب أسماء لقيناها:");
+              : "دورنا عليه ولسه مش ظاهر — جرّب الاسم بالإنجليزي.";
+            renderChoices(near, "أقرب أسماء لقيناها:");
             return;
           }
         }
@@ -10818,6 +10949,11 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       input.addEventListener("input", () => {
         TO.selectedId = null;
         renderSugs(input.value);
+        const v = input.value;
+        clearTimeout(TO.liveDebounce);
+        TO.liveDebounce = setTimeout(() => teamLiveFetch(v, () => {
+          if(input.value === v) renderSugs(v);
+        }), 250);
       });
       input.addEventListener("keydown", e => { if(e.key === "Enter") confirm(); });
       $("tmOnConfirm").onclick = confirm;
