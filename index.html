@@ -884,6 +884,8 @@ details.tg-fold .fold-body{padding:2px 0 14px}
 .chat-msg .who{display:block;font-size:.76rem;color:var(--gold);font-weight:900}
 .chat-msg.me .who{display:none}
 .chat-msg .when{float:inline-end;font-size:.66rem;opacity:.65;margin:8px 0 0 10px;font-weight:700}
+.chat-msg .ticks{font-size:.78rem;letter-spacing:-3px;margin-inline-start:5px;opacity:.85}
+.chat-msg .ticks.seen{color:#53bdeb;opacity:1}
 .chat-send{display:flex;gap:8px;align-items:center;position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--navy) 26%);padding:14px 0 4px}
 .chat-send input{flex:1;min-width:0;background:rgba(255,255,255,.09);border:1px solid transparent;border-radius:999px;padding:13px 17px;color:var(--text);font-family:inherit;font-size:1rem;outline:none}
 .chat-send input:focus{border-color:rgba(0,200,83,.55)}
@@ -989,6 +991,52 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
 .news-noimg span{font-size:.8rem;font-weight:900;letter-spacing:.14em;opacity:.75}
 .news-count{text-align:center;opacity:.75;font-weight:700;margin:14px 0 4px}
 .news-more-btn{width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:var(--green);color:#04150a;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer}
+
+/* ===== ثبات التخطيط: مفيش عوم يمين وشمال ولا اهتزاز مع التحديث =====
+   أسباب الاهتزاز اللي اتصلحت هنا: عنصر أعرض من الشاشة بيفتح سكرول
+   أفقي للصفحة كلها، سكرول الشرايط/الجداول كان بيشد الصفحة معاه،
+   أرقام الساعة/النتيجة عرضها بيتغير كل ثانية، وارتفاع dvh بيتحرك
+   مع ظهور واختفاء شريط المتصفح أثناء السكرول. */
+html{scrollbar-gutter:stable;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip;max-width:100%}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+body{min-height:100svh;overscroll-behavior-x:none}
+main,header,footer,section{min-width:0}
+img,video,canvas,svg{max-width:100%}
+input,button,select,textarea{max-width:100%}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.news-grid,.leaders-grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.skel-grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.mc-grid{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.dr-cards{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.grid>*,.news-grid>*,.leaders-grid>*,.skel-grid>*,.mc-grid>*,.dr-cards>*{min-width:0}
+.chips,.feed-filters,.mc-tabs,.tg-games,.stand-wrap{max-width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.date-current{min-width:min(210px,100%)}
+.date-current input{max-width:100%}
+.match-top>span:first-child{min-width:0;overflow-wrap:anywhere}
+.badge{white-space:nowrap;flex:0 0 auto}
+.team img{display:block;margin-inline:auto}
+.team .name{min-height:1.6em}
+.score{font-variant-numeric:tabular-nums;justify-content:center;min-width:2.7em}
+.score>span:not(.dash){min-width:.62em;text-align:center}
+.live-clock{display:inline-block;min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+.num,.clock,.updated,.kickoff,.tg-time,.chat-msg .when{font-variant-numeric:tabular-nums}
+.updated{min-height:1.6em}
+.news-body h3,.news-desc,.news-full,.hero h1,.hero p{overflow-wrap:break-word}
+.modal{max-height:92svh}
+#matchModal .modal{height:92svh;max-height:92svh}
+#teamOverlay .tm-fit{height:calc(100svh - 76px);max-height:calc(100svh - 76px)}
+.drawer-panel{width:min(390px,92%)}
+#chatDrawer .drawer-panel{width:min(430px,100%)}
+.dr-chat-panel{width:min(92%,380px);height:min(70svh,520px)}
+.gq-overlay,.drawer,.modal-back{overscroll-behavior:contain}
+.bottom-nav{transform:translateZ(0);backface-visibility:hidden}
+.match{transition:border-color .2s,box-shadow .2s}
+.news-card{transition:border-color .2s}
+@media(hover:none){
+  .match:hover,.news-card:hover,.game-card:hover,.dr-pcard:hover,.game-btn:hover,
+  .draft-btn:hover,.fb-btn:hover,.install-btn:hover,.gq-opt:hover:not(:disabled){transform:none}
+}
 </style>
 </head>
 <body>
@@ -1276,6 +1324,12 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
 
 
     <div class="set-sec">
+      <h4>🙈 الخصوصية والشات</h4>
+      <div class="set-row"><div class="grow">إخفاء إني متصل<span class="sub">صحابك هيشوفوك «مش متصل دلوقتي» حتى وانت فاتح التطبيق — الرسايل وطلبات الصداقة شغالة عادي</span></div>
+      <button class="switch" id="setHideOnline" aria-label="إخفاء إني متصل"></button></div>
+    </div>
+
+    <div class="set-sec">
       <h4>🌐 العرض</h4>
       <div class="set-row"><div class="grow">المظهر الفاتح<span class="sub">الافتراضي داكن</span></div>
       <button class="switch" id="setTheme" aria-label="المظهر الفاتح"></button></div>
@@ -1302,7 +1356,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v104</div>
+      <div class="set-note">الإصدار v106</div>
     </div>
   </aside>
 </div>
@@ -2365,7 +2419,7 @@ async function refreshMatches(showLoading){
   const seq = ++matchLoadSeq;
   if(showLoading && !restoreMatchesSnapshot()){
     $("liveSection").hidden = true;
-    $("matches").innerHTML = matchesSkeletonHTML();
+    $("matches")._stableHTML = null; $("matches").innerHTML = matchesSkeletonHTML();
   }
   try{
     await loadMatches(seq, !!showLoading);
@@ -2521,6 +2575,21 @@ function matchesQuery(league, e){
 }
 
 function grintaOnHome(){ return (document.documentElement.dataset.tab||"home")==="home"; }
+/* التحديث اللايف والتحميل كل دقيقة كانوا بيعيدوا بناء كروت الماتشات
+   من الصفر حتى لو مفيش أي تغيير، فالصور والارتفاعات تتهز والصفحة
+   تعوم تحت صباعك. لو المحتوى نفسه (بغض النظر عن ساعة اللايف اللي
+   بتتحدث لوحدها كل ثانية) ما نلمسش الـDOM خالص. */
+function setStableHTML(el, html){
+  if(!el) return false;
+  const norm = h => String(h)
+    .replace(/data-at="\d+"/g, 'data-at=""')
+    .replace(/(<span class="clock live-clock" data-clock=")[^"]*(" data-at="">)[^<]*(<\/span>)/g, "$1$2$3");
+  const key = norm(html);
+  if(el._stableHTML === key) return false;
+  el._stableHTML = key;
+  el.innerHTML = html;
+  return true;
+}
 function renderMatches(){
   renderDateNav();
   const items = allEvents.filter(x => matchesQuery(x.league, x.event)).slice().sort((a,b) => {
@@ -2530,14 +2599,14 @@ function renderMatches(){
   });
   const live = isSelectedToday() ? items.filter(x => x.event.status?.type?.state === "in") : [];
   $("liveSection").hidden = !(live.length && grintaOnHome()); /* اللايف للرئيسية بس: التحديث كل 5 ثواني كان بيكشفه فوق الـFeed */
-  if(live.length) $("liveMatches").innerHTML =
-    `<div class="grid">${live.map(x => matchCard(x.league, x.event)).join("")}</div>`;
+  if(live.length) setStableHTML($("liveMatches"),
+    `<div class="grid">${live.map(x => matchCard(x.league, x.event)).join("")}</div>`);
 
   const box = $("matches");
   const mainItems = live.length ? items.filter(x => x.event.status?.type?.state !== "in") : items;
   const staleHTML = matchesStaleNote ? `<div class="stale-note">${esc(matchesStaleNote)}</div>` : "";
   if(!mainItems.length){
-    box.innerHTML = live.length ? staleHTML :
+    setStableHTML(box, live.length ? staleHTML :
       `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده " : favOnly ? "لفرقك المفضلة " : ""}في ${esc(selectedDateLabelText())}.
         <div class="empty-actions">
           <button type="button" data-empty-day="-1">◀ نتايج اليوم اللي قبله</button>
@@ -2545,7 +2614,7 @@ function renderMatches(){
           ${query || favOnly ? `<button type="button" data-empty-clear="1">✕ شيل البحث/المفضلة واعرض الكل</button>` : ""}
           <button type="button" data-empty-tab="feed">📰 اقرأ آخر الأخبار</button>
           <button type="button" data-empty-tab="games">🎮 العب مع صحابك</button>
-        </div></div>`;
+        </div></div>`);
     box.querySelectorAll("[data-empty-day]").forEach(b => b.onclick = () =>
       setSelectedDate(addDaysISO(selectedDate, Number(b.dataset.emptyDay))));
     box.querySelectorAll("[data-empty-clear]").forEach(b => b.onclick = () => {
@@ -2557,15 +2626,15 @@ function renderMatches(){
     return;
   }
   if(selected === "all"){
-    box.innerHTML = staleHTML + LEAGUES.map(l => {
+    setStableHTML(box, staleHTML + LEAGUES.map(l => {
       const mine = mainItems.filter(x => x.league.slug === l.slug);
       if(!mine.length) return "";
       return `<div class="league-title">${l.flag} ${l.name}</div>
               <div class="grid">${mine.map(x => matchCard(l, x.event)).join("")}</div>`;
-    }).join("");
+    }).join(""));
   } else {
     const l = LEAGUES.find(x => x.slug === selected);
-    box.innerHTML = staleHTML + `<div class="grid">${mainItems.map(x => matchCard(l, x.event)).join("")}</div>`;
+    setStableHTML(box, staleHTML + `<div class="grid">${mainItems.map(x => matchCard(l, x.event)).join("")}</div>`);
   }
 }
 /* ---------- match details: events + lineups ---------- */
@@ -4777,6 +4846,7 @@ setInterval(pollLiveScheduler, 250);
 
 /* ---------- orchestration ---------- */
 function errorBox(el, msg, retryFn){
+  el._stableHTML = null;
   el.innerHTML = `<div class="state">⚠️ ${msg}<br><button class="retry">حاول تاني</button></div>`;
   el.querySelector(".retry").onclick = retryFn;
 }
@@ -4785,7 +4855,7 @@ async function loadAll(showLoading){
   const seq = ++loadSeq;
   lastLoadAt = Date.now();
   if(showLoading){
-    if(!restoreMatchesSnapshot()) $("matches").innerHTML = matchesSkeletonHTML();
+    if(!restoreMatchesSnapshot()) $("matches")._stableHTML = null; $("matches").innerHTML = matchesSkeletonHTML();
     if(!sectionCacheLoad("standings", selected === "all" ? "eng.1" : selected))
       $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
     if(!$("news").dataset.loaded) $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
@@ -17157,6 +17227,8 @@ function renderSettings(){
       : "التنبيهات شغالة والتطبيق مفتوح أو في الخلفية القريبة.";
   }
   var th=$id("setTheme"); if(th) th.classList.toggle("on", document.body.classList.contains("light"));
+  var ho=$id("setHideOnline"); if(ho){ var hide=false; try{ hide=localStorage.getItem("grintaHideOnline")==="1"; }catch(e){}
+    ho.classList.toggle("on",hide); ho.setAttribute("aria-pressed",hide?"true":"false"); }
   var tz=$id("setTz");
   if(tz){ var t=""; try{ t=new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"}).format(new Date()); }catch(e){}
     tz.textContent="القاهرة (Africa/Cairo)"+(t?(" — دلوقتي "+t):""); }
@@ -17182,6 +17254,15 @@ $id("setTheme").onclick=function(){
   try{ localStorage.setItem("grintaTheme",light?"light":"dark"); }catch(e){}
   try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){}
   renderSettings();
+};
+$id("setHideOnline").onclick=function(){
+  var hide=false; try{ hide=localStorage.getItem("grintaHideOnline")!=="1";
+    localStorage.setItem("grintaHideOnline",hide?"1":"0"); }catch(e){}
+  try{ window.dispatchEvent(new Event("grinta-presence-changed")); }catch(e){}
+  try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){}
+  renderSettings();
+  toast(hide?"🙈 حالتك بقت مخفية":"🟢 حالتك بقت ظاهرة",
+    hide?"صحابك هيشوفوك مش متصل، والرسايل شغالة عادي":"صحابك هيشوفوك متصل وانت فاتح التطبيق");
 };
 $id("setInstall").onclick=function(){
   var b=$id("installBtn");
@@ -17450,6 +17531,8 @@ var unread=load("grintaDmUnread",{});
 var seen=load("grintaAcctSeen",[]);
 var seenSet={}; seen.forEach(function(x){seenSet[x]=1;});
 var presence={}; /* id -> {name,at} */
+var chatPresence={}; /* id -> {state:"in"|"out",at} صاحبك جوه المحادثة ولا خرج */
+var currentInChat=""; /* الصاحب اللي أنا فاتح محادثته دلوقتي */
 var clients=[], connected=0, view={kind:"home",friendId:""}, status="";
 var cloud=load("grintaCloud",null); /* {username,salt,verifier,key} على الجهاز بس */
 var authMode="login", authBusy=false, authErr="", authOk="", showPass=false, showUpgrade=false, showChangePass=false, addBusy=false;
@@ -17625,7 +17708,8 @@ function vaultObj(){
   try{prefs={favs:JSON.parse(localStorage.getItem("grintaFavs")||"[]"),
     theme:localStorage.getItem("grintaTheme")||"dark",
     lang:localStorage.getItem("grinta-lang")||"ar",
-    goalAlerts:localStorage.getItem("grintaGoalAlerts")==="1"};}catch(e){}
+    goalAlerts:localStorage.getItem("grintaGoalAlerts")==="1",
+    hideOnline:localStorage.getItem("grintaHideOnline")==="1"};}catch(e){}
   return {me:{id:me.id,name:me.name,username:me.username||""},friends:friends,reqs:reqs,
     dms:slim,unread:savedUnread(),prefs:prefs,updated:Date.now()};
 }
@@ -17787,6 +17871,8 @@ async function doLogin(usernameRaw,password){
           localStorage.setItem("grintaGoalAlerts",vault.prefs.goalAlerts?"1":"0");
           try{ goalAlertsOn=vault.prefs.goalAlerts; renderGoalAlertBtn(); }catch(e){}
         }
+        if(typeof vault.prefs.hideOnline==="boolean")
+          localStorage.setItem("grintaHideOnline",vault.prefs.hideOnline?"1":"0");
       }catch(e){}
     }
     markSavedHistory(); /* تاريخ راجع من الحساب مبيتمسحش لو حالة الصاحب لسه مش معروفة */
@@ -17799,6 +17885,8 @@ async function doLogin(usernameRaw,password){
 }
 function doLogout(){
   formDraft={authUser:(me&&me.username)||""};formFocus=null;
+  leaveInChat(false);
+  if(me)publishAll(presenceTopic(me.id),"",true);
   resetClients();
   me=null;friends=[];reqs={inn:[],out:[]};dms={};unread={};presence={};legacyHistory=false;
   cloud=null;try{localStorage.removeItem("grintaCloud");}catch(e){}
@@ -17823,7 +17911,7 @@ function publishAll(topic,payload,retain){
 }
 function sendEvent(to,type,extra){
   if(!me)return 0;
-  var ev={mid:me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  var ev={mid:(extra&&extra.mid)||(me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8)),
     type:type,from:me.id,fromName:me.name,fromUsername:me.username||"",
     fromRegistered:meRegistered(),at:Date.now()};
   if(extra)Object.keys(extra).forEach(function(k){ev[k]=extra[k];});
@@ -17831,14 +17919,99 @@ function sendEvent(to,type,extra){
   /* topic لوحده لكل حدث: كذا رسالة وصاحبك قافل = كلهم بيوصلوا لما يفتح */
   return publishAll(inboxTopic(to,me.id,ev.mid),JSON.stringify(ev),true);
 }
-function publishPresence(){
+function hideOnline(){try{return localStorage.getItem("grintaHideOnline")==="1";}catch(e){return false;}}
+var presenceHiddenCleared=false;
+function publishPresence(force){
   if(!me)return;
+  if(hideOnline()){
+    /* مخفي: نمسح الحضور المحفوظ عند البروكرات عشان صحابك يشوفوك
+       «مش متصل» على طول، ومنبعتش حضور جديد طول ما الإخفاء شغال.
+       force عند كل اتصال/تبديل عشان أي نسخة قديمة تتمسح من كل بروكر. */
+    if(force||!presenceHiddenCleared){
+      publishAll(presenceTopic(me.id),"",true);
+      presenceHiddenCleared=true;
+    }
+    return;
+  }
+  presenceHiddenCleared=false;
   publishAll(presenceTopic(me.id),JSON.stringify({id:me.id,name:me.name,
     username:me.username||"",registered:meRegistered(),at:Date.now()}),true);
 }
+try{window.addEventListener("grinta-presence-changed",function(){
+  publishPresence(true);
+  if(hideOnline())leaveInChat(true);
+  renderBackground();
+});}catch(e){}
+/* ---------- علامات واتساب + صاحبك جوه المحادثة ولا خرج ---------- */
+function makeMid(){return me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);}
+function ackDm(fid,type,mids){
+  if(!mids||!mids.length)return;
+  /* وانت مخفي حالتك، «اتشافت» مش بتتبعت عشان متكشفش إنك فتحت */
+  if(type==="dm-seen"&&hideOnline())return;
+  sendEvent(fid,type,{mids:mids.slice(-100)});
+}
+function markSeenInDm(fid){
+  var mids=[];
+  (dms[fid]||[]).forEach(function(m){
+    if(!m.mine&&m.mid&&!m.seenAck){m.seenAck=true;mids.push(m.mid);}
+  });
+  if(mids.length)ackDm(fid,"dm-seen",mids);
+}
+function inChatTopic(to,from){return "grinta/acct/v1/"+to+"/inchat/"+from;}
+function publishInChat(fid,state){
+  if(!me||!fid)return;
+  publishAll(inChatTopic(fid,me.id),
+    state?JSON.stringify({id:me.id,state:state,at:Date.now()}):"",true);
+}
+function enterInChat(fid){
+  if(hideOnline()){leaveInChat(true);return;}
+  if(currentInChat&&currentInChat!==fid)publishInChat(currentInChat,"out");
+  currentInChat=fid;publishInChat(fid,"in");
+}
+function leaveInChat(clearOnly){
+  if(!currentInChat)return;
+  publishInChat(currentInChat,clearOnly?"":"out");
+  currentInChat="";
+}
+function isInChat(id){
+  var cp=chatPresence[id];
+  return !!(cp&&cp.state==="in"&&Date.now()-cp.at<40000);
+}
+function inChatText(id){
+  if(isInChat(id))return "👀 جوه المحادثة دلوقتي";
+  var cp=chatPresence[id];
+  if(cp&&cp.state==="out"&&cp.at&&Date.now()-cp.at<2*3600*1000)
+    return "خرج من المحادثة • "+timeStr(cp.at);
+  return "";
+}
+function ticksHtml(m){
+  if(!m.mine)return "";
+  var st=m.status||"sent";
+  if(st==="queued")return '<span class="ticks" title="لسه بتتبعت">🕐</span>';
+  if(st==="seen")return '<span class="ticks seen" title="اتشافت">✓✓</span>';
+  if(st==="delivered")return '<span class="ticks" title="وصلت">✓✓</span>';
+  return '<span class="ticks" title="اتبعتت">✓</span>';
+}
+function resendQueued(){
+  if(!me||!connected)return;
+  friends.forEach(function(f){
+    (dms[f.id]||[]).forEach(function(m){
+      if(m.mine&&m.status==="queued"&&m.mid){
+        var sent=sendEvent(f.id,m.invite?"game-invite":"dm",
+          {mid:m.mid,text:m.text,game:m.game||"",code:m.code||""});
+        if(sent)m.status="sent";
+      }
+    });
+  });
+  persist();
+}
 function subscribeFriends(c){
-  if(!c||!c.connected)return;
-  var topics=friends.map(function(f){return presenceTopic(f.id);});
+  if(!c||!c.connected||!me)return;
+  var topics=[];
+  friends.forEach(function(f){
+    topics.push(presenceTopic(f.id));
+    topics.push(inChatTopic(me.id,f.id));
+  });
   if(topics.length)try{c.subscribe(topics,{qos:1});}catch(e){}
 }
 function connect(){
@@ -17851,11 +18024,11 @@ function connect(){
         will:{topic:presenceTopic(me.id),payload:"",qos:1,retain:true}});}catch(e){return;}
       clients.push(c);
       c.on("connect",function(){
-        connected++;status="";publishPresence();scheduleSync();
+        connected++;status="";publishPresence(true);scheduleSync();
         /* +/+ للرسايل الجديدة (topic لكل رسالة)، و+ لرسايل النسخ القديمة */
         try{c.subscribe(["grinta/acct/v1/"+me.id+"/inbox/+/+",
           "grinta/acct/v1/"+me.id+"/inbox/+"],{qos:1});}catch(e){}
-        subscribeFriends(c);renderBackground();
+        subscribeFriends(c);resendQueued();renderBackground();
       });
       c.on("message",function(topic,payload){onMessage(topic,payload);});
       c.on("close",function(){connected=Math.max(0,connected-1);renderBackground();});
@@ -17881,9 +18054,29 @@ function addDm(fid,msg){
   return true;
 }
 function onMessage(topic,payload){
-  var text=payload.toString();if(!text)return;
+  var text=payload.toString();
+  if(!text){
+    /* حضور اتمسح (صاحبك خفى حالته أو سجل خروج أو قفل): يبقى مش متصل على طول */
+    var pm=topic.match(/\/acct\/v1\/([^/]+)\/presence$/);
+    if(pm){delete presence[pm[1]];renderPresenceDots();}
+    var im=topic.match(/\/acct\/v1\/[^/]+\/inchat\/([^/]+)$/);
+    if(im&&friendById(im[1])){
+      chatPresence[im[1]]={state:"out",at:Date.now()};renderPresenceDots();
+    }
+    return;
+  }
+  var inchatM=topic.match(/\/acct\/v1\/[^/]+\/inchat\/([^/]+)$/);
+  if(inchatM){
+    var cpData;try{cpData=JSON.parse(text);}catch(e){return;}
+    if(friendById(inchatM[1])&&(cpData.state==="in"||cpData.state==="out")){
+      chatPresence[inchatM[1]]={state:cpData.state,at:cpData.at||Date.now()};
+      renderPresenceDots();
+    }
+    return;
+  }
   var data;try{data=JSON.parse(text);}catch(e){return;}
   if(topic.indexOf("/presence")>0&&data.id){
+    if(data.hidden){delete presence[data.id];renderPresenceDots();return;}
     presence[data.id]={name:String(data.name||"").slice(0,20),at:data.at||Date.now()};
     if(friendById(data.id)){
       learnFriend(data.id,data.name,data.username,
@@ -17919,6 +18112,16 @@ function onMessage(topic,payload){
   }else if(data.type==="friend-reject"){
     reqs.out=reqs.out.filter(function(r){return r.id!==from;});
     clearRetained(from,topic);
+  }else if(data.type==="dm-delivered"||data.type==="dm-seen"){
+    if(friendById(from)&&Array.isArray(data.mids)){
+      var rank={queued:0,sent:1,delivered:2,seen:3};
+      var target=data.type==="dm-seen"?"seen":"delivered";
+      (dms[from]||[]).forEach(function(m){
+        if(m.mine&&m.mid&&data.mids.indexOf(m.mid)>=0&&
+           (rank[m.status||"sent"]||0)<rank[target])m.status=target;
+      });
+    }
+    clearRetained(from,topic);
   }else if(data.type==="dm"||data.type==="game-invite"){
     if(!friendById(from)){
       /* رسالة وصلت قبل حدث القبول (ترتيب retained مش مضمون) وده حد
@@ -17932,6 +18135,14 @@ function onMessage(topic,payload){
     if(data.type==="game-invite"&&Date.now()-(data.at||0)>2*3600*1000){clearRetained(from,topic);persist();return;}
     var added=addDm(from,{mine:false,mid:data.mid,text:String(data.text||"").slice(0,500),at:data.at||Date.now(),
       game:data.game||"",code:data.code||"",invite:data.type==="game-invite"});
+    if(added){
+      var looking=view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden&&!document.hidden;
+      var stored=(dms[from]||[]).filter(function(m){return m.mid===data.mid;})[0];
+      if(looking){
+        if(stored)stored.seenAck=true;
+        ackDm(from,"dm-seen",[data.mid]);
+      }else ackDm(from,"dm-delivered",[data.mid]);
+    }
     if(added&&!(view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden)){
       unread[from]=(unread[from]||0)+1;
       msgAlert(from,fromName,data.text,data.type==="game-invite");
@@ -17955,8 +18166,9 @@ function renderPresenceDots(){
     el.className="pres"+(on?" on":"");
   });
   document.querySelectorAll("[data-presence-txt]").forEach(function(el){
-    var on2=isOnline(el.getAttribute("data-presence-txt"));
-    el.textContent=on2?"متصل دلوقتي":"مش متصل دلوقتي";
+    var pid=el.getAttribute("data-presence-txt");
+    var on2=isOnline(pid)||isInChat(pid);
+    el.textContent=inChatText(pid)||(on2?"متصل دلوقتي":"مش متصل دلوقتي");
     if(el.classList.contains("tg-dm-status"))el.classList.toggle("on",on2);
   });
 }
@@ -17973,10 +18185,10 @@ function render(){
       '<div class="acct-tabs"><button id="authTabLogin" '+(authBusy?"disabled ":"")+'class="'+(reg?"":"active")+'">دخول</button>'+
       '<button id="authTabRegister" '+(authBusy?"disabled ":"")+'class="'+(reg?"active":"")+'">حساب جديد</button></div>'+
       (reg?'<label class="acct-label" for="authName">اسمك اللي هيظهر لصحابك</label>'+
-        '<div class="acct-field"><input id="authName" maxlength="20" autocomplete="name" '+(authBusy?"disabled":"")+' placeholder="مثال: عمر"></div>':"")+
+        '<div class="acct-field"><input id="authName" maxlength="20" autocomplete="name" '+(authBusy?"disabled":"")+' placeholder="مثال: أحمد"></div>':"")+
       '<label class="acct-label" for="authUser">اليوزرنيم</label>'+
-      '<div class="acct-field"><input id="authUser" class="ltr" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" '+(authBusy?"disabled":"")+' placeholder="Omar Elbradee"></div>'+
-      '<div class="acct-help">اكتبه زي ما تحب، بمسافات عادي — مثال: Omar Elbradee. الحروف الكبيرة والصغيرة مش هتفرق وقت الدخول.</div>'+
+      '<div class="acct-field"><input id="authUser" class="ltr" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" '+(authBusy?"disabled":"")+' placeholder="Your Name"></div>'+
+      '<div class="acct-help">اكتبه زي ما تحب، بمسافات عادي — مثال: Your Name. الحروف الكبيرة والصغيرة مش هتفرق وقت الدخول.</div>'+
       '<label class="acct-label" for="authPass">الباسورد</label>'+
       '<div class="acct-field"><input id="authPass" class="ltr" type="'+(showPass?"text":"password")+'" maxlength="64" autocomplete="'+(reg?"new-password":"current-password")+'" '+(authBusy?"disabled":"")+' placeholder="••••••••">'+
       '<button class="eye" id="authEye" aria-label="اظهر الباسورد">'+(showPass?"🙈":"👁️")+'</button></div>'+
@@ -18006,7 +18218,7 @@ function render(){
       var username=displayUser($("authUser").value),password=$("authPass").value||"";
       authErr="";authOk="";
       if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome أو حدّث التطبيق.";render();return;}
-      if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Omar Elbradee";formFocus={id:"authUser"};render();return;}
+      if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Your Name";formFocus={id:"authUser"};render();return;}
       if(password.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل، والأحسن أطول من كده.";formFocus={id:"authPass"};render();return;}
       var name="";
       if(reg){
@@ -18028,18 +18240,19 @@ function render(){
     return;
   }
   if(view.kind==="dm"){renderDm(box);return;}
+  leaveInChat(false);
   var sorted=friends.slice().sort(function(a,b){
     var la=(dms[a.id]||[]).slice(-1)[0],lb=(dms[b.id]||[]).slice(-1)[0];
     return ((lb?lb.at:0)-(la?la.at:0))||String(a.name).localeCompare(String(b.name),"ar");
   });
-  var html='<div class="tg-me">'+avaHtml(me.name,me.id)+
+  var html='<div class="tg-me">'+avaHtml(me.name,hideOnline()?"":me.id)+
     '<div class="grow"><div class="tg-me-name">'+esc(me.name)+'</div>'+
-    '<div class="tg-me-sub"><span>'+(connected?"🟢 متصل":"⏳ بنوصّل…")+'</span><span>•</span><span class="tg-id">'+dispId(me.id)+'</span></div></div></div>';
+    '<div class="tg-me-sub"><span>'+(hideOnline()?"🙈 مخفي عن صحابك":connected?"🟢 متصل":"⏳ بنوصّل…")+'</span><span>•</span><span class="tg-id">'+dispId(me.id)+'</span></div></div></div>';
   if(friends.length>1)
     html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
   html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
     '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
-    '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Omar Elbradee) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
+    '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Your Name) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
   if(reqs.inn.length){
     html+='<div class="tg-sec">👋 طلبات صداقة ('+reqs.inn.length+')</div><div class="tg-list">'+reqs.inn.map(function(r){
       return '<div class="tg-row">'+avaHtml(r.name,"",true)+
@@ -18061,7 +18274,8 @@ function render(){
     html+='<div class="tg-empty"><span class="big">👥</span>لسه مفيش صحاب هنا<br>ضيف صاحبك باليوزرنيم أو الـID بتاعه فوق 👆</div>';
   html+=sorted.map(function(f){
     var last=(dms[f.id]||[]).slice(-1)[0],un=unread[f.id]||0;
-    var preview=last?((last.mine?"انت: ":"")+last.text)
+    var preview=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
+      :last?((last.mine?"انت: ":"")+last.text)
       :(isOnline(f.id)?"متصل دلوقتي":"ابدأ الكلام معاه 👋");
     return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+esc(String(f.name).toLowerCase())+'">'+
       avaHtml(f.name,f.id)+
@@ -18072,6 +18286,8 @@ function render(){
   }).join("")+'</div>';
   html+='<details class="tg-fold"'+((showUpgrade||showChangePass||authErr||status)?" open":"")+'><summary>👤 حسابي وإعداداتي</summary><div class="fold-body">'+
     (me.username?'<div class="tg-note" style="direction:ltr;text-align:start;margin-top:0">@'+esc(me.username)+' — تدخل بيه من أي جهاز</div>':"")+
+    '<div class="set-row"><div class="grow">إخفاء إني متصل<span class="sub">صحابك هيشوفوك «مش متصل دلوقتي» حتى وانت فاتح التطبيق</span></div>'+
+    '<button class="switch'+(hideOnline()?" on":"")+'" id="acctHideOnline" aria-label="إخفاء إني متصل" aria-pressed="'+(hideOnline()?"true":"false")+'"></button></div>'+
     '<div class="tg-actions"><button id="acctCopyId">📋 انسخ الـID</button>'+
     '<button id="acctShareId">📤 ابعت الـID لصاحبك</button></div>'+
     '<div class="tg-add" style="margin-top:10px;padding-inline-start:14px"><input id="acctEditName" maxlength="20" value="'+esc(me.name)+'" style="direction:rtl;text-align:start;letter-spacing:0">'+
@@ -18088,7 +18304,7 @@ function render(){
        '<button class="acct-main" id="acctUpgradeBtn">فعّل الدخول من أي جهاز 🚀</button>'+
        (showUpgrade
          ?'<label class="acct-label" for="upUser">اليوزرنيم</label>'+
-          '<div class="acct-field"><input id="upUser" class="ltr" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Omar Elbradee"></div>'+
+          '<div class="acct-field"><input id="upUser" class="ltr" maxlength="40" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Your Name"></div>'+
           '<div class="acct-help">بمسافات عادي، والحروف الكبيرة والصغيرة مش هتفرق وقت الدخول.</div>'+
           '<label class="acct-label" for="upPass">الباسورد</label>'+
           '<div class="acct-field"><input id="upPass" class="ltr" type="password" maxlength="64" autocomplete="new-password" placeholder="••••••••"></div>'+
@@ -18101,9 +18317,18 @@ function render(){
     (status?'<div class="tg-note" style="color:#ff8a8f">'+esc(status)+'</div>':"")+
     '</div></details>';
   html+='<details class="tg-fold"><summary>🔒 الحفظ والخصوصية</summary><div class="fold-body">'+
-    '<div class="tg-note" style="margin-top:0">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>'+
+    '<div class="tg-note" style="margin-top:0">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. علامات الرسايل زي واتساب: ✓ اتبعتت، ✓✓ وصلت، و✓✓ الزرقا اتشافت، وتحت اسم صاحبك بيبان لو هو جوه المحادثة أو خرج منها. تقدر تخفي إنك متصل من «حسابي وإعداداتي» أو من إعدادات التطبيق، وساعتها صحابك هيشوفوك مش متصل ومش هيبان إنك جوه المحادثة ولا إنك شفت الرسايل، والرسايل هتوصلك عادي. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>'+
     '</div></details>';
   box.innerHTML=html;
+  $("acctHideOnline").onclick=function(){
+    var hide=!hideOnline();
+    try{localStorage.setItem("grintaHideOnline",hide?"1":"0");}catch(e){}
+    publishPresence(true);
+    if(hide)leaveInChat(true);
+    persist();render();
+    toast2(hide?"🙈 حالتك بقت مخفية":"🟢 حالتك بقت ظاهرة",
+      hide?"صحابك هيشوفوك مش متصل، والرسايل شغالة عادي":"صحابك هيشوفوك متصل وانت فاتح التطبيق");
+  };
   $("acctCopyId").onclick=function(){
     if(navigator.clipboard)navigator.clipboard.writeText(dispId(me.id)).then(function(){toast2("📋 الـID اتنسخ",dispId(me.id));});
     else toast2("الـID بتاعك",dispId(me.id));
@@ -18141,7 +18366,7 @@ function render(){
     var username=displayUser($("upUser").value),pw=$("upPass").value||"";
     authErr="";
     if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome.";render();return;}
-    if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Omar Elbradee";formFocus={id:"upUser"};render();return;}
+    if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Your Name";formFocus={id:"upUser"};render();return;}
     if(pw.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل.";formFocus={id:"upPass"};render();return;}
     if(pw!==($("upPass2").value||"")){authErr="الباسوردين مش زي بعض.";formFocus={id:"upPass2"};render();return;}
     authBusy=true;render();
@@ -18227,7 +18452,9 @@ function renderDm(box){
   var f=friendById(view.friendId);
   if(!f){view={kind:"home",friendId:""};render();return;}
   /* غير المقروء بيتصفر بس لو المحادثة باينة فعلًا، مش وهي مرسومة في الخلفية والدرج مقفول */
-  if(!$("chatDrawer").hidden){unread[f.id]=0;persist();badge();}
+  if(!$("chatDrawer").hidden&&!document.hidden){
+    unread[f.id]=0;markSeenInDm(f.id);enterInChat(f.id);persist();badge();
+  }
   var msgs=(dms[f.id]||[]).map(function(m){
     var btn="";
     if(m.invite&&m.game&&m.code&&GAMES[m.game]){
@@ -18235,12 +18462,12 @@ function renderDm(box){
         (m.mine?"🏠 ادخل الأوضة واستنى صاحبك":"🎮 العب دلوقتي")+'</button>';
     }
     return '<div class="chat-msg'+(m.mine?" me":"")+'"><div>'+esc(m.text)+'</div>'+btn+
-      '<span class="when">'+timeStr(m.at)+'</span></div>';
+      '<span class="when">'+timeStr(m.at)+ticksHtml(m)+'</span></div>';
   }).join("");
   box.innerHTML='<div class="tg-dm-head"><button class="tg-back" id="acctBack" aria-label="رجوع لصحابي">→</button>'+
     avaHtml(f.name,f.id,true)+
     '<div class="grow"><div class="tg-dm-name">'+esc(f.name)+'</div>'+
-    '<div class="tg-dm-status'+(isOnline(f.id)?" on":"")+'" data-presence-txt="'+f.id+'">'+(isOnline(f.id)?"متصل دلوقتي":"مش متصل دلوقتي")+'</div></div></div>'+
+    '<div class="tg-dm-status'+((isOnline(f.id)||isInChat(f.id))?" on":"")+'" data-presence-txt="'+f.id+'">'+(inChatText(f.id)||(isOnline(f.id)?"متصل دلوقتي":"مش متصل دلوقتي"))+'</div></div></div>'+
     '<div class="tg-saved">'+(canSaveDm(f.id)
       ?"💾 الشات بينكم محفوظ"
       :explicitGuestPair(f.id)
@@ -18257,21 +18484,24 @@ function renderDm(box){
     '<div class="tg-note">لو شلته، الرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد.</div>'+
     '</div></details>';
   var panel=box.closest(".drawer-panel");if(panel)panel.scrollTop=panel.scrollHeight;
-  $("acctBack").onclick=function(){view={kind:"home",friendId:""};render();};
+  $("acctBack").onclick=function(){leaveInChat(false);view={kind:"home",friendId:""};render();};
   function sendDm(){
     var inp=$("acctDmInput"),text=inp.value.trim();if(!text)return;
     inp.value="";
-    var sent=sendEvent(f.id,"dm",{text:text.slice(0,500)});
-    addDm(f.id,{mine:true,text:text,at:Date.now()});persist();render();
+    var mid=makeMid();
+    var sent=sendEvent(f.id,"dm",{mid:mid,text:text.slice(0,500)});
+    addDm(f.id,{mine:true,mid:mid,text:text,at:Date.now(),status:sent?"sent":"queued"});
+    persist();render();
     if(!sent)toast2("⏳ الرسالة هتوصل","لما الاتصال يرجع وصاحبك يفتح التطبيق");
   }
   $("acctDmSend").onclick=sendDm;
   $("acctDmInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendDm();});
   box.querySelectorAll("[data-invite-game]").forEach(function(b){b.onclick=function(){
-    var game=b.getAttribute("data-invite-game"),code=makeId();
+    var game=b.getAttribute("data-invite-game"),code=makeId(),mid=makeMid();
     var text="🎮 تعالى نلعب "+GAMES[game].label+" أونلاين!";
-    sendEvent(f.id,"game-invite",{text:text,game:game,code:code});
-    addDm(f.id,{mine:true,text:text,at:Date.now(),game:game,code:code,invite:true});
+    var sentInv=sendEvent(f.id,"game-invite",{mid:mid,text:text,game:game,code:code});
+    addDm(f.id,{mine:true,mid:mid,text:text,at:Date.now(),game:game,code:code,invite:true,
+      status:sentInv?"sent":"queued"});
     persist();render();
     toast2("🎮 الدعوة اتبعتت","دوس «ادخل الأوضة» واستنى صاحبك يقبل");
   };});
@@ -18282,6 +18512,7 @@ function renderDm(box){
   };});
   $("acctRemoveFriend").onclick=function(){
     if(!confirm("متأكد إنك عايز تشيل "+f.name+" من صحابك؟\nالرسايل اللي بينكم هتتمسح من جهازك، ومش هترجعوا صحاب إلا بطلب صداقة جديد."))return;
+    leaveInChat(false);
     friends=friends.filter(function(x){return x.id!==f.id;});
     delete dms[f.id];delete unread[f.id];persist();badge();
     view={kind:"home",friendId:""};render();
@@ -18298,6 +18529,28 @@ document.addEventListener("focusout",function(){
   /* مهلة صغيرة: لو نقل لحقل تاني يفضل متأجل، ولو داس زرار الـclick يلحق يتنفذ قبل إعادة الرسم */
   setTimeout(function(){if(renderPending&&!typingInBox($("acctHome")))render();},350);
 });
+/* قفل درج الشات أو الخروج من التطبيق = خرجت من المحادثة عند صاحبك */
+try{
+  var drawerEl=$("chatDrawer");
+  if(drawerEl)new MutationObserver(function(){
+    if(drawerEl.hidden)leaveInChat(false);
+  }).observe(drawerEl,{attributes:true,attributeFilter:["hidden"]});
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)leaveInChat(false);
+    else if(view.kind==="dm"&&!$("chatDrawer").hidden)render();
+  });
+  window.addEventListener("pagehide",function(){leaveInChat(false);});
+}catch(e){}
+/* نبضة «جوه المحادثة» كل 15 ثانية، والمؤشر بيطفي لو النبضة وقفت */
+setInterval(function(){
+  if(currentInChat){
+    if(view.kind==="dm"&&view.friendId===currentInChat&&
+       !$("chatDrawer").hidden&&!document.hidden&&!hideOnline())
+      publishInChat(currentInChat,"in");
+    else leaveInChat(false);
+  }
+  renderPresenceDots();
+},15000);
 badge();render();
 /* فتح درج الشات وانت واقف على محادثة: نرسمها عشان غير المقروء يتصفر وانت شايفها */
 window.grintaAccountOpened=function(){if(view.kind==="dm")render();};
@@ -18306,6 +18559,9 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,lookupUsername:lookupUsername,
     setMqttLib:function(lib){window.mqtt=lib;},
     canSaveDm:canSaveDm,savedDms:savedDms,addDm:addDm,onMessage:onMessage,
+    hideOnline:hideOnline,publishPresence:publishPresence,isOnline:isOnline,
+    ticksHtml:ticksHtml,isInChat:isInChat,inChatText:inChatText,
+    chatPresence:function(){return chatPresence;},
     inboxTopic:inboxTopic,sendEvent:sendEvent,
     state:function(){return {me:me,friends:friends,dms:dms,unread:unread};}}};
 })();
