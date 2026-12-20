@@ -554,6 +554,7 @@ footer .fb-btn{margin:0 0 14px}
 .tm-slot.filled .tm-dot{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
 .tm-slot.now .tm-dot{box-shadow:0 0 0 3px var(--green2)}
 .tm-slot .tm-sname{font-size:.8rem;font-weight:900;color:#fff;line-height:1.4;margin-top:5px;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tm-slot .tm-snat{font-size:.66rem;font-weight:800;color:#ffe082;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .tm-input{width:100%;background:var(--navy2);border:2px solid var(--border);border-radius:16px;padding:17px;color:var(--text);font-family:inherit;font-size:1.25rem;font-weight:800;text-align:center;outline:none;box-sizing:border-box}
 .tm-input:focus{border-color:var(--green)}
 .tm-sugs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
@@ -598,6 +599,7 @@ footer .fb-btn{margin:0 0 14px}
 #teamOverlay .tm-fit .tm-prow{margin:1px 0}
 #teamOverlay .tm-fit .tm-slot .tm-dot{width:clamp(28px,5.4dvh,42px);height:clamp(28px,5.4dvh,42px);font-size:.78rem}
 #teamOverlay .tm-fit .tm-slot .tm-sname{font-size:.64rem;line-height:1.25;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#teamOverlay .tm-fit .tm-slot .tm-snat{display:none} /* شاشة اللعب الواحدة: الجنسية في الاقتراحات والنتيجة، مش تزحم الملعب */
 #teamOverlay .tm-fit .tm-input{padding:10px 12px;font-size:1.08rem;border-radius:14px}
 #teamOverlay .tm-fit .tm-sugs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 0}
 #teamOverlay .tm-fit .tm-sugs .gq-mini{grid-column:1/-1;margin:0!important}
@@ -1221,7 +1223,7 @@ const LEAGUES = [
   {slug:"egy.1",          name:"الدوري المصري",           flag:"🇪🇬", tv:"ON Sport", source:"tsdb", tsdbId:4829},
   {slug:"ksa.1",          name:"الدوري السعودي",          flag:"🇸🇦", tv:"ثمانية"},
   {slug:"caf.champions",  name:"دوري أبطال أفريقيا",      flag:"🏆", tv:"beIN SPORTS"},
-  {slug:"caf.confederation", name:"كأس الكونفدرالية الأفريقية", flag:"🏆", tv:"beIN SPORTS", source:"tsdb", tsdbId:5057},
+  {slug:"caf.confed", name:"كأس الكونفدرالية الأفريقية", flag:"🏆", tv:"beIN SPORTS"},
   {slug:"uefa.europa",    name:"الدوري الأوروبي",          flag:"🟠", tv:"beIN SPORTS"},
   {slug:"uefa.europa.conf", name:"دوري المؤتمر الأوروبي",  flag:"🟢", tv:"beIN SPORTS"},
   {slug:"caf.nations",    name:"أمم أفريقيا",              flag:"🌍", tv:"beIN SPORTS"},
@@ -1359,6 +1361,15 @@ const TEAM_AR = {
   "Zesco United":"زيسكو يونايتد", "Kaizer Chiefs FC":"كايزر تشيفز", "AS Otoho":"أوتوهو",
   "San Pedro":"سان بيدرو", "Djoliba":"ديوليبا", "Olympique Safi":"أولمبيك آسفي",
   "USM Alger":"اتحاد العاصمة", "CR Belouizdad":"شباب بلوزداد", "Étoile du Sahel":"النجم الساحلي", "Etoile du Sahel":"النجم الساحلي",
+  "Al Ahly FC":"الأهلي", "Raja CA":"الرجاء", "AS FAR":"الجيش الملكي", "FAR Rabat":"الجيش الملكي",
+  "ASKO Kara":"أسكو كارا", "ASC Kara":"أسكو كارا", "ASCK":"أسكو كارا",
+  "CD Primeiro de Agosto":"بريميرو دي أغوستو", "Primeiro de Agosto":"بريميرو دي أغوستو", "1º de Agosto":"بريميرو دي أغوستو", "1 de Agosto":"بريميرو دي أغوستو",
+  "AS Maniema Union":"مانيما يونيون", "Maniema Union":"مانيما يونيون", "Red Arrows":"ريد أروز",
+  "CS Sfaxien":"النادي الصفاقسي", "Club Sportif Sfaxien":"النادي الصفاقسي",
+  "Réal Bamako":"ريال باماكو", "Real Bamako":"ريال باماكو", "Black Bulls":"بلاك بولز",
+  "Associação Black Bulls":"بلاك بولز", "Nairobi United":"نيروبي يونايتد",
+  "FC Saint-Éloi Lupopo":"لوبوبو", "Saint Eloi Lupopo":"لوبوبو", "Al Akhdar":"الأخضر الليبي",
+  "Al Ittihad Tripoli":"الاتحاد طرابلس", "Power Dynamos":"باور ديناموس", "Jwaneng Galaxy":"جوانينج جالاكسي",
   /* منتخبات أفريقيا والعالم */
   "Egypt":"مصر","Morocco":"المغرب","Algeria":"الجزائر","Tunisia":"تونس","Senegal":"السنغال",
   "Nigeria":"نيجيريا","Cameroon":"الكاميرون","Ghana":"غانا","Ivory Coast":"كوت ديفوار",
@@ -1815,7 +1826,7 @@ function openTeamByName(name){
   const reg = teamRegistry.get(name);
   if(reg){ openTeamPage(reg.slug, reg.id, reg.name, reg.logo); return true; }
   // فريق مصري/كونفدرالية من كاش الترتيب
-  for(const slug of ["egy.1", "caf.confederation"]){
+  for(const slug of ["egy.1"]){
     try {
       const cached = JSON.parse(localStorage.getItem("grintaStandings|" + slug + "|" + seasonStr()) || "null");
       const t = ((cached && cached.list) || []).find(x => x.n === name);
@@ -1857,18 +1868,51 @@ function fetchTsdbJSON(url){
   tsdbQueue = p.catch(() => {});
   return p;
 }
+/* تفاصيل الأهداف/الكروت بتيجي كنص زي "Player 23'; Player 45+2'" أو "23' Player" */
+function parseTsdbPeople(str){
+  if(!str) return [];
+  const out = [];
+  String(str).split(";").forEach(part => {
+    const raw = part.trim();
+    if(!raw) return;
+    const mins = [...raw.matchAll(/(\d{1,3}(?:\+\d{1,2})?)\s*['’]/g)].map(m => m[1]);
+    let name = raw.replace(/\d{1,3}(?:\+\d{1,2})?\s*['’]/g, " ")
+      .replace(/\((?:pen|penalty|og|own goal|p)\)/gi, " ")
+      .replace(/[(),]/g, " ").replace(/\s+/g, " ").trim();
+    if(!name || /^\d+$/.test(name)) return;
+    const penaltyKick = /\(\s*(?:pen|penalty|p)\s*\)|penalty/i.test(raw);
+    const ownGoal = /\(\s*(?:og|own goal)\s*\)|own goal/i.test(raw);
+    (mins.length ? mins : [""]).forEach(min => out.push({name, minute:min, penaltyKick, ownGoal}));
+  });
+  return out;
+}
+function tsdbDetails(e){
+  const details = [];
+  [["home", e.strHomeGoalDetails, "h"+e.idHomeTeam], ["away", e.strAwayGoalDetails, "a"+e.idAwayTeam]]
+    .forEach(([side, str, teamId]) => parseTsdbPeople(str).forEach(g => details.push({
+      scoringPlay:true, penaltyKick:g.penaltyKick, ownGoal:g.ownGoal, team:{id:teamId},
+      athletesInvolved:[{displayName:g.name}],
+      clock: g.minute ? {displayValue:g.minute + "'"} : null
+    })));
+  [["home", e.strHomeRedCards, "h"+e.idHomeTeam], ["away", e.strAwayRedCards, "a"+e.idAwayTeam]]
+    .forEach(([side, str, teamId]) => parseTsdbPeople(str).forEach(g => details.push({
+      redCard:true, team:{id:teamId}, athletesInvolved:[{displayName:g.name}],
+      clock: g.minute ? {displayValue:g.minute + "'"} : null
+    })));
+  return details;
+}
 function tsdbEvent(e){
   const status = String(e.strStatus || "NS").toUpperCase();
   const state = status === "FT" || status === "AET" || status === "PEN" ? "post"
     : (status === "NS" || status === "TBD" || status === "") ? "pre" : "in";
   const when = e.strTimestamp ? e.strTimestamp + "Z" : ((e.dateEvent || "") + "T" + (e.strTime || "12:00:00") + "Z");
   return {
-    id: "tsdb-" + e.idEvent, date: when, _venue: e.strVenue || "", _round: e.intRound || "",
+    id: "tsdb-" + e.idEvent, date: when, _venue: e.strVenue || "", _round: e.intRound || "", _raw: e,
     status: {type: {state, name: status}, displayClock: state === "in" ? status : ""},
     competitions: [{competitors: [
       {homeAway:"home", score: e.intHomeScore ?? 0, team:{id:"h"+e.idHomeTeam, displayName:e.strHomeTeam||"", logo:e.strHomeTeamBadge||""}},
       {homeAway:"away", score: e.intAwayScore ?? 0, team:{id:"a"+e.idAwayTeam, displayName:e.strAwayTeam||"", logo:e.strAwayTeamBadge||""}}
-    ], details: []}]
+    ], details: tsdbDetails(e)}]
   };
 }
 const sleepMs = ms => new Promise(r => setTimeout(r, ms));
@@ -2247,7 +2291,7 @@ const GOAL_X = {
   "eng.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"esp.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
   "fra.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"uefa.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
   "uefa.europa":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"uefa.europa.conf":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "caf.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"caf.confederation":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
+  "caf.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"caf.confed":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
   "caf.nations":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"fifa.worldq.caf":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
   "eng.fa":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"eng.league_cup":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
   "esp.copa_del_rey":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"fra.coupe_de_france":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
@@ -2263,8 +2307,8 @@ const BIG_MATCH_TEAMS = new Set(["Arsenal","Manchester City","Manchester United"
   "Inter","Inter Milan","Internazionale","AC Milan","Milan","Juventus","Napoli","Roma",
   "Al Ahly","Al-Ahly","Al Ahly SC","الأهلي","Zamalek","الزمالك","Pyramids","بيراميدز",
   "Al Hilal","Al Nassr","Al Ittihad","الهلال","النصر","الاتحاد"]);
-const BIG_MATCH_LEAGUES = new Set(["uefa.champions","uefa.europa","caf.champions","caf.confederation","caf.nations"]);
-function isBigMatch(league, event){
+const BIG_MATCH_LEAGUES = new Set(["uefa.champions","uefa.europa","caf.champions","caf.confed","caf.nations"]);
+function isBigGoalMatch(league, event){
   if(!league || !GOAL_X[league.slug]) return false;
   if(BIG_MATCH_LEAGUES.has(league.slug)) return true;
   const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
@@ -2587,7 +2631,7 @@ function matchLeadersHTML(summary){
    الرسمي لو اتلاقى واتطابق فعلًا — غير كده مفيش زرار خالص. */
 function fullGoalsBtnHTML(league,event,state){
   const info=league&&GOAL_X[league.slug];
-  if(!info||state!=="post"||!isBigMatch(league,event))return "";
+  if(!info||state!=="post"||!isBigGoalMatch(league,event))return "";
   const cs=(((event||{}).competitions||[])[0]||{}).competitors||[];
   const teams=cs.map(c=>(c.team||{}).displayName).filter(Boolean);
   const teamsAr=cs.map(c=>TEAM_AR[(c.team||{}).displayName]||(c.team||{}).displayName).filter(Boolean);
@@ -2650,7 +2694,7 @@ function matchOverviewHTML(league, event, summary){
       ${league.tv ? `<span>📺 ${esc(league.tv)}</span>` : ""}
       <span>🕐 ${esc(cairo(new Date(event.date), {weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}))} بتوقيت القاهرة</span>
     </div>
-    ${state === "post" && matchGoalsCount(event) > 0 && isBigMatch(league, event)
+    ${state === "post" && matchGoalsCount(event) > 0 && isBigGoalMatch(league, event)
       ? `<div class="goals-banner" hidden><b>▶️ الأهداف كاملة</b>
          ${fullGoalsBtnHTML(league,event,state)}</div>` : ""}
     <div class="mc-actions">${followBtnHTML(league.slug, event.id)}
@@ -2694,6 +2738,218 @@ function matchTabsHTML(overview, events, lineups, stats){
 }
 
 
+
+/* ---------- مركز ماتش الدوري المصري: أحداث/تشكيلات/إحصائيات ----------
+   بنطلب تفاصيل الماتش والأحداث والتشكيلة والإحصائيات، وأي جزء يرجع
+   فاضي بنعوّضه من بيانات الماتش المدمجة (أهداف/كروت/تشكيلات نصية)
+   لو موجودة — من غير ما نخترع أي رقم. */
+function tsdbArray(data, keys){
+  if(!data || typeof data !== "object") return [];
+  for(const k of keys) if(Array.isArray(data[k])) return data[k];
+  for(const k of Object.keys(data)) if(Array.isArray(data[k])) return data[k];
+  return [];
+}
+function tsdbMinuteVal(v){
+  const m = String(v ?? "").match(/(\d{1,3})(?:\+(\d{1,2}))?/);
+  return m ? Number(m[1]) + Number(m[2] || 0) / 100 : 999;
+}
+function tsdbTimelineKeyEvents(rows, raw, event){
+  const cs = (((event || {}).competitions || [])[0] || {}).competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+  const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+  const out = [];
+  (rows || []).forEach(r => {
+    const txt = ((r.strTimeline || "") + " " + (r.strTimelineDetail || "")).toLowerCase();
+    let type = null, scoringPlay = false;
+    if(/\bvar\b/.test(txt)) type = "var";
+    else if(/own goal/.test(txt)){ type = "own-goal"; scoringPlay = true; }
+    else if(/penalty/.test(txt) && /(miss|saved|fail)/.test(txt)) type = "penalty-missed";
+    else if(/goal/.test(txt)){ type = /penalty/.test(txt) ? "penalty-goal" : "goal"; scoringPlay = true; }
+    else if(/red card|second yellow/.test(txt)) type = "red-card";
+    else if(/yellow card/.test(txt)) type = "yellow-card";
+    else if(/substitution|substitute/.test(txt)) type = "substitution";
+    else if(/half.?time|half time/.test(txt)) type = "halftime";
+    else if(/full.?time|end of match/.test(txt)) type = "full-time";
+    else if(/kick.?off|start of match/.test(txt)) type = "kickoff";
+    if(!type) return;
+    const isHome = /^(yes|1|true)$/i.test(String(r.strHome || "")) ||
+      (raw && r.idTeam != null && String(r.idTeam) === String(raw.idHomeTeam));
+    const teamName = r.strTeam || (isHome ? (home.team || {}).displayName : (away.team || {}).displayName) || "";
+    const people = [];
+    if(r.strPlayer) people.push({athlete:{id:"tsdb-" + (r.idPlayer || r.strPlayer), displayName:r.strPlayer}});
+    if(r.strAssist) people.push({athlete:{id:"tsdb-" + (r.idAssist || r.strAssist), displayName:r.strAssist}});
+    const min = String(r.intTime ?? "").trim();
+    out.push({type:{type}, scoringPlay, participants:people,
+      team:{displayName:teamName},
+      clock: min ? {displayValue:min.replace(/'$/, "") + "'"} : null,
+      _sort: tsdbMinuteVal(min)});
+  });
+  return out.sort((a, b) => a._sort - b._sort);
+}
+function tsdbFallbackKeyEvents(raw, event){
+  if(!raw) return [];
+  const cs = (((event || {}).competitions || [])[0] || {}).competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+  const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+  const out = [];
+  const add = (str, team, kind) => parseTsdbPeople(str).forEach(g => out.push({
+    type:{type: kind === "goal" ? (g.ownGoal ? "own-goal" : g.penaltyKick ? "penalty-goal" : "goal")
+      : kind === "red" ? "red-card" : "yellow-card"},
+    scoringPlay: kind === "goal",
+    participants:[{athlete:{id:"tsdb-" + g.name, displayName:g.name}}],
+    team:{displayName:(team.team || {}).displayName || ""},
+    clock: g.minute ? {displayValue:g.minute + "'"} : null,
+    _sort: tsdbMinuteVal(g.minute)
+  }));
+  add(raw.strHomeGoalDetails, home, "goal"); add(raw.strAwayGoalDetails, away, "goal");
+  add(raw.strHomeYellowCards, home, "yellow"); add(raw.strAwayYellowCards, away, "yellow");
+  add(raw.strHomeRedCards, home, "red"); add(raw.strAwayRedCards, away, "red");
+  return out.sort((a, b) => a._sort - b._sort);
+}
+function tsdbPosAbbr(v){
+  const t = String(v || "").trim();
+  const map = {"goalkeeper":"GK","defender":"CB","midfielder":"CM","forward":"ST","striker":"ST",
+    "centre-back":"CB","center-back":"CB","left-back":"LB","right-back":"RB",
+    "defensive midfield":"DM","central midfield":"CM","attacking midfield":"AM",
+    "left wing":"LW","right wing":"RW","centre-forward":"CF","center-forward":"CF"};
+  if(map[t.toLowerCase()]) return map[t.toLowerCase()];
+  return t.length <= 4 ? t.toUpperCase() : "";
+}
+function tsdbRosterEntry(name, opts){
+  opts = opts || {};
+  const clean = String(name || "").replace(/^\d{1,2}[.)]\s*/, "").trim();
+  if(!clean) return null;
+  const parts = clean.split(/\s+/);
+  return {
+    starter: opts.starter !== false,
+    jersey: opts.jersey || "",
+    position:{abbreviation: opts.pos || ""},
+    athlete:{id:"tsdb-" + (opts.id || clean), displayName:clean,
+      lastName:parts[parts.length - 1],
+      headshot: opts.cutout ? {href:opts.cutout} : null}
+  };
+}
+function tsdbLineupRosters(rows, raw, event){
+  if(!rows || !rows.length) return [];
+  const cs = (((event || {}).competitions || [])[0] || {}).competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+  const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+  const sides = {home:{team:home.team || {}, roster:[], formation:""},
+                 away:{team:away.team || {}, roster:[], formation:""}};
+  rows.forEach(r => {
+    const isHome = /^(yes|1|true)$/i.test(String(r.strHome || "")) ||
+      (raw && r.idTeam != null && String(r.idTeam) === String(raw.idHomeTeam)) ||
+      (r.strTeam && r.strTeam === (home.team || {}).displayName);
+    const side = isHome ? sides.home : sides.away;
+    if(r.strFormation && !side.formation) side.formation = r.strFormation;
+    const entry = tsdbRosterEntry(r.strPlayer, {
+      starter: !/^(yes|1|true)$/i.test(String(r.strSubstitute || "")),
+      jersey: r.intSquadNumber || "",
+      pos: tsdbPosAbbr(r.strPositionShort || r.strPosition),
+      id: r.idPlayer, cutout: r.strCutout
+    });
+    if(entry) side.roster.push(entry);
+  });
+  return [sides.home, sides.away].filter(x => x.roster.length);
+}
+function tsdbEmbeddedRosters(raw, event){
+  if(!raw) return [];
+  const cs = (((event || {}).competitions || [])[0] || {}).competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+  const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+  const names = str => String(str || "").split(/[;\n]/).flatMap(x => x.includes(";") ? [x] : x.split(","))
+    .map(x => x.trim()).filter(Boolean);
+  const build = (prefix, comp) => {
+    const groups = [["LineupGoalkeeper","GK",true],["LineupDefense","CB",true],
+      ["LineupMidfield","CM",true],["LineupForward","ST",true],["LineupSubstitutes","",false]];
+    const roster = [];
+    groups.forEach(([field, pos, starter]) => names(raw["str" + prefix + field])
+      .forEach(n => { const e = tsdbRosterEntry(n, {pos, starter}); if(e) roster.push(e); }));
+    return {team:comp.team || {}, roster, formation: raw["str" + prefix + "Formation"] || ""};
+  };
+  return [build("Home", home), build("Away", away)].filter(x => x.roster.length);
+}
+const TSDB_STAT_MAP = {
+  possession:"possessionPct", ballpossession:"possessionPct", possessionpct:"possessionPct",
+  shots:"totalShots", totalshots:"totalShots", shotstotal:"totalShots",
+  shotsontarget:"shotsOnTarget", shotsongoal:"shotsOnTarget",
+  blockedshots:"blockedShots", corners:"wonCorners", woncorners:"wonCorners", cornerkicks:"wonCorners",
+  fouls:"foulsCommitted", foulscommitted:"foulsCommitted",
+  offsides:"offsides", saves:"saves", goalkeepersaves:"saves",
+  yellowcards:"yellowCards", redcards:"redCards",
+  passes:"totalPasses", totalpasses:"totalPasses",
+  passaccuracy:"passPct", passpct:"passPct", accuratepasspercentage:"passPct",
+  accuratepasses:"accuratePasses", crosses:"accurateCrosses", accuratecrosses:"accurateCrosses",
+  interceptions:"interceptions", tackles:"effectiveTackles", effectivetackles:"effectiveTackles"
+};
+function tsdbStatsBoxscore(rows, raw, event){
+  const cs = (((event || {}).competitions || [])[0] || {}).competitors || [];
+  const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
+  const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
+  const hStats = [], aStats = [];
+  const seen = new Set();
+  const push = (name, h, a) => {
+    const hv = parseFloat(String(h ?? "").replace("%", "")), av = parseFloat(String(a ?? "").replace("%", ""));
+    if(!name || seen.has(name) || !isFinite(hv) || !isFinite(av)) return;
+    seen.add(name);
+    hStats.push({name, displayValue:String(hv)});
+    aStats.push({name, displayValue:String(av)});
+  };
+  (rows || []).forEach(r => {
+    const key = String(r.strStat || "").toLowerCase().replace(/[^a-z]/g, "");
+    push(TSDB_STAT_MAP[key], r.intHome, r.intAway);
+  });
+  if(raw){
+    push("totalShots", raw.intHomeShots, raw.intAwayShots);
+    push("shotsOnTarget", raw.intHomeShotsOnTarget ?? raw.intHomeShotsOnGoal,
+         raw.intAwayShotsOnTarget ?? raw.intAwayShotsOnGoal);
+    push("possessionPct", raw.intHomePossession, raw.intAwayPossession);
+    push("wonCorners", raw.intHomeCorners, raw.intAwayCorners);
+    push("foulsCommitted", raw.intHomeFouls, raw.intAwayFouls);
+    push("offsides", raw.intHomeOffsides, raw.intAwayOffsides);
+  }
+  if(!hStats.length) return null;
+  return {teams:[{team:home.team || {}, statistics:hStats},
+                 {team:away.team || {}, statistics:aStats}]};
+}
+const tsdbMatchCache = new Map();
+async function fetchTsdbMatchDetails(eventId, knownEvent){
+  const rawId = String(eventId).replace(/^tsdb-/, "");
+  const state = knownEvent && knownEvent.status && knownEvent.status.type && knownEvent.status.type.state;
+  const ttl = state === "post" ? 30*60e3 : state === "in" ? 45e3 : 5*60e3;
+  const hit = tsdbMatchCache.get(rawId);
+  if(hit && hit.data && Date.now() - hit.at < ttl) return hit.data;
+  if(hit && hit.promise) return hit.promise;
+  const promise = (async () => {
+    const settled = await Promise.allSettled([
+      fetchTsdbJSON(TSDB + "lookupevent.php?id=" + encodeURIComponent(rawId)),
+      fetchTsdbJSON(TSDB + "lookuptimeline.php?id=" + encodeURIComponent(rawId)),
+      fetchTsdbJSON(TSDB + "lookuplineup.php?id=" + encodeURIComponent(rawId)),
+      fetchTsdbJSON(TSDB + "lookupeventstats.php?id=" + encodeURIComponent(rawId))
+    ]);
+    const val = i => settled[i].status === "fulfilled" ? settled[i].value : null;
+    const raw = tsdbArray(val(0), ["events"])[0] || (knownEvent && knownEvent._raw) || null;
+    const event = raw ? tsdbEvent(raw) : knownEvent;
+    if(!event) throw new Error("tsdb match not found");
+    let keyEvents = tsdbTimelineKeyEvents(tsdbArray(val(1), ["timeline", "events"]), raw, event);
+    if(!keyEvents.length) keyEvents = tsdbFallbackKeyEvents(raw, event);
+    let rosters = tsdbLineupRosters(tsdbArray(val(2), ["lineup", "events"]), raw, event);
+    if(!rosters.length) rosters = tsdbEmbeddedRosters(raw, event);
+    const boxscore = tsdbStatsBoxscore(tsdbArray(val(3), ["eventstats", "stats", "events"]), raw, event);
+    return {event, summary:{keyEvents, rosters, boxscore}};
+  })();
+  tsdbMatchCache.set(rawId, {at: hit ? hit.at : 0, data: hit ? hit.data : null, promise});
+  try {
+    const data = await promise;
+    tsdbMatchCache.set(rawId, {at:Date.now(), data});
+    return data;
+  } catch(e){
+    if(hit && hit.data) return hit.data;
+    tsdbMatchCache.delete(rawId);
+    throw e;
+  }
+}
+
 let openMatch = null; // {league, event}
 async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
   const league = LEAGUES.find(l => l.slug === leagueSlug);
@@ -2717,38 +2973,68 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
     return scoreLine + sub;
   };
   if(found) $("modalTitle").textContent = "تفاصيل الماتش";
-  if(found && league.source === "tsdb"){
-    const event = found.event;
-    let extra = "";
+  if(league.source === "tsdb"){
+    let event = found && found.event;
+    if(event && !silent)
+      $("modalBody").innerHTML = headHTML(event) + matchOverviewHTML(league, event, null) +
+        `<div class="state"><div class="spinner"></div>بنحمّل أحداث وتشكيلات وإحصائيات الماتش…</div>`;
     try {
-      const pool = await fetchTsdbEvents(league).catch(() => []);
-      const cs = (((event.competitions||[])[0]||{}).competitors||[]);
-      const names = cs.map(c => c.team.displayName);
-      const meetings = pool.filter(e => String(e.id) !== String(event.id) &&
-        (((e.competitions||[])[0]||{}).competitors||[]).every(c => names.includes(c.team.displayName)) &&
-        teamEventState(e) === "post")
-        .sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
-      if(meetings.length)
-        extra = `<h4>⚔️ آخر مواجهات بينهم عندنا</h4>` + meetings.map(e => teamEventRow(league, e)).join("");
+      const details = await fetchTsdbMatchDetails(eventId, event);
+      event = details.event;
+      const summary = details.summary;
+      let extra = "";
       try {
-        const cached = JSON.parse(localStorage.getItem("grintaStandings|" + leagueSlug + "|" + seasonStr()) || "null");
-        const list = (cached && cached.list) || [];
-        const bits = names.map(n => {
-          const i = list.findIndex(t => t.n === n);
-          return i >= 0 ? `${esc(TEAM_AR[n]||n)}: المركز ${i+1} ${formDotsHTML(list[i].form || [])}` : "";
-        }).filter(Boolean);
-        if(bits.length) extra += `<div class="mc-facts">${bits.map(b => `<span>${b}</span>`).join("")}</div>`;
+        const pool = await fetchTsdbEvents(league).catch(() => []);
+        const cs0 = (((event.competitions||[])[0]||{}).competitors||[]);
+        const names = cs0.map(c => c.team.displayName);
+        const meetings = pool.filter(e => String(e.id) !== String(event.id) &&
+          (((e.competitions||[])[0]||{}).competitors||[]).every(c => names.includes(c.team.displayName)) &&
+          teamEventState(e) === "post")
+          .sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+        if(meetings.length)
+          extra = `<h4>⚔️ آخر مواجهات بينهم عندنا</h4>` + meetings.map(e => teamEventRow(league, e)).join("");
+        try {
+          const cached = JSON.parse(localStorage.getItem("grintaStandings|" + leagueSlug + "|" + seasonStr()) || "null");
+          const list = (cached && cached.list) || [];
+          const bits = names.map(n => {
+            const i = list.findIndex(t => t.n === n);
+            return i >= 0 ? `${esc(TEAM_AR[n]||n)}: المركز ${i+1} ${formDotsHTML(list[i].form || [])}` : "";
+          }).filter(Boolean);
+          if(bits.length) extra += `<div class="mc-facts">${bits.map(b => `<span>${b}</span>`).join("")}</div>`;
+        } catch(e){}
       } catch(e){}
-    } catch(e){}
-    if(!openMatch || String(openMatch.event) !== String(eventId)) return;
-    $("modalBody").innerHTML = headHTML(event) +
-      matchOverviewHTML(league, event, null) + extra +
-      `<div class="state" style="padding:16px;margin-top:14px">أحداث وتشكيلات ماتشات البطولة دي مش متاحة عندنا دلوقتي بشكل موثوق، النتيجة والموعد والملعب بس.</div>`;
-    bindMatchCentre(league, event);
-    resolveFullGoals($("modalBody"));
-    $("modalBody").querySelectorAll("[data-open-match]").forEach(b => b.onclick = () => {
-      const [slug, eid] = b.dataset.openMatch.split("|"); openMatchDetails(slug, eid);
-    });
+      if(!openMatch || String(openMatch.event) !== String(eventId)) return;
+      const cs = ((event.competitions||[])[0]||{}).competitors || [];
+      const homeId = (cs.find(c => c.homeAway === "home")||{}).team?.id;
+      const state = event.status?.type?.state;
+      const hasLineups = (summary.rosters || []).some(r => (r.roster || []).length);
+      $("modalBody").innerHTML = headHTML(event) + matchTabsHTML(
+        matchOverviewHTML(league, event, null) + extra,
+        (summary.keyEvents || []).length ? eventsHTML(summary, league, event)
+          : `<div class="state">${state === "pre" ? "الماتش لسه ما بدأش، الأحداث هتظهر هنا أول ما يبدأ." : "أحداث الماتش ده مش متاحة عندنا دلوقتي، النتيجة فوق محدثة."}</div>`,
+        hasLineups ? lineupsHTML(summary.rosters, summary, eventId)
+          : `<div class="state">التشكيلات لسه ما اتعلنتش أو مش متاحة عندنا للماتش ده.</div>`,
+        matchStatsHTML(summary, homeId) ||
+          `<div class="state">${state === "pre" ? "إحصائيات الماتش هتظهر بعد ما يبدأ." : "إحصائيات الماتش ده مش متاحة عندنا دلوقتي."}</div>`);
+      bindMatchCentre(league, event);
+      if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
+      resolveFullGoals($("modalBody"));
+      $("modalBody").querySelectorAll("[data-open-match]").forEach(b => b.onclick = () => {
+        const [slug, eid] = b.dataset.openMatch.split("|"); openMatchDetails(slug, eid);
+      });
+    } catch(e){
+      if(openMatch && String(openMatch.event) === String(eventId)){
+        if(event){
+          $("modalBody").innerHTML = headHTML(event) + matchOverviewHTML(league, event, null) +
+            `<div class="state" style="padding:16px;margin-top:14px">مش عارفين نجيب أحداث وتشكيلات الماتش دلوقتي، النتيجة والموعد والملعب فوق.</div>`;
+          bindMatchCentre(league, event);
+          resolveFullGoals($("modalBody"));
+        } else {
+          $("modalBody").innerHTML = `<div class="state">⚠️ مش عارفين نجيب مركز الماتش دلوقتي.<br>
+            <button class="retry" onclick="openMatchDetails('${esc(leagueSlug)}','${esc(eventId)}')">حاول تاني</button></div>`;
+        }
+      }
+    }
     return;
   }
   if(!silent) $("modalBody").innerHTML =
@@ -2838,7 +3124,7 @@ function egyStandingsRowsHTML(list){
     <td><span class="form-dots">${(t.form||[]).slice(-5).map(f=>`<i class="${f}">${f==="W"?"ف":f==="D"?"ت":"خ"}</i>`).join("")}</span></td></tr>`).join("");
 }
 function tsdbTableRowsHTML(table){
-  return (table || []).map(r => `<tr data-team-open="caf.confederation|${esc(r.strTeam)}|${esc(r.strTeam)}|${esc(r.strBadge || "")}" title="افتح صفحة الفريق">
+  return (table || []).map(r => `<tr data-team-open="egy.1|${esc(r.strTeam)}|${esc(r.strTeam)}|${esc(r.strBadge || "")}" title="افتح صفحة الفريق">
     <td><span class="num">${esc(r.intRank)}</span></td>
     <td class="team-cell">${r.strBadge ? `<img src="${esc(r.strBadge)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[r.strTeam] || r.strTeam)} <button class="fav-star" data-favteam="${esc(r.strTeam)}" title="تابع الفريق">${isFav(r.strTeam)?"⭐":"☆"}</button></td>
     <td><span class="num">${esc(r.intPlayed)}</span></td><td><span class="num">${esc(r.intWin)}</span></td>
@@ -3011,6 +3297,10 @@ function renderScorers(){
   const {data} = scorersCache;
   const limit = scorersExpanded ? 20 : 10;
   const cats = [["goalsLeaders","⚽ الهدافين","جول"],["assistsLeaders","🎯 صناع اللعب","أسيست"]];
+  if(!cats.some(([name]) => ((data.stats||[]).find(x => x.name === name)?.leaders || []).length)){
+    $("scorers").innerHTML = `<div class="state">قائمة الهدافين وصناع اللعب للبطولة دي لسه مش متاحة عندنا، هتظهر أول ما تتوفر أرقام موثوقة.</div>`;
+    return;
+  }
   $("scorers").innerHTML = `<div class="leaders-grid">` + cats.map(([name,title,unit]) => {
     const cat = (data.stats||[]).find(x => x.name === name);
     const leaders = (cat?.leaders || []).slice(0, limit);
@@ -3018,14 +3308,76 @@ function renderScorers(){
     const rows = leaders.map((l,i) => {
       const apps = (String(l.displayValue || "").match(/Matches:\s*(\d+)/) || [])[1];
       const aid = l.athlete && l.athlete.id;
+      const scorerTeam = (l.athlete && l.athlete.team && l.athlete.team.displayName) ||
+        (l.team && l.team.displayName) || "";
       return `<tr><td><span class="num">${i+1}</span></td>
-      <td class="team-cell">${aid ? `<img class="scorer-face" src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<bdi>${esc(l.athlete?.displayName||"")}</bdi>${apps ? ` <span class="mc-date">${esc(apps)} ماتش</span>` : ""}</td>
+      <td class="team-cell">${aid ? `<img class="scorer-face" src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<bdi>${esc(l.athlete?.displayName||"")}</bdi>${scorerTeam ? ` <span class="mc-date">${esc(TEAM_AR[scorerTeam] || scorerTeam)}</span>` : ""}${apps ? ` <span class="mc-date">${esc(apps)} ماتش</span>` : ""}</td>
       <td class="pts"><span class="num">${esc(l.value)}</span> ${unit}</td></tr>`;}).join("");
     return `<div><div class="league-title">${title}</div><table><tbody>${rows}</tbody></table></div>`;
   }).join("") + `</div>` +
   `<div class="mc-actions"><button type="button" class="mc-btn" id="scorersMore">${scorersExpanded ? "شوف أقل" : "شوف أكتر — أول 20"}</button></div>`;
   const btn = $("scorersMore");
   if(btn) btn.onclick = () => { scorersExpanded = !scorersExpanded; renderScorers(); };
+}
+
+/* هدافين الدوري المصري: بنجمعهم من تفاصيل أهداف كل جولة خلصت.
+   لو التفاصيل ناقصة بنقول كده صراحة، والأسيست مش بنخترعه. */
+let egyScorersCache = null, egyScorersPromise = null, egyScorersExpanded = false;
+async function egyScorersData(league){
+  if(egyScorersCache && Date.now() - egyScorersCache.at < 30*60e3) return egyScorersCache.data;
+  if(egyScorersPromise) return egyScorersPromise;
+  egyScorersPromise = (async () => {
+    if(!egyCurrentRound){
+      const nx = await fetchTsdbJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId);
+      egyCurrentRound = parseInt(((nx.events||[])[0]||{}).intRound, 10) || 12;
+    }
+    const tally = new Map();
+    let totalGoals = 0, parsedGoals = 0, okRounds = 0, failedRounds = 0;
+    for(let r = 1; r <= egyCurrentRound; r++){
+      let evs;
+      try { evs = await tsdbRound(league, r, seasonStr(), 2); okRounds++; }
+      catch(e){ failedRounds++; continue; }
+      (evs || []).forEach(e => {
+        const st = String(e.strStatus || "").toUpperCase();
+        if(!["FT","AET","PEN"].includes(st)) return;
+        totalGoals += (parseInt(e.intHomeScore, 10) || 0) + (parseInt(e.intAwayScore, 10) || 0);
+        [[e.strHomeGoalDetails, e.strHomeTeam], [e.strAwayGoalDetails, e.strAwayTeam]]
+          .forEach(([str, team]) => parseTsdbPeople(str).forEach(g => {
+            parsedGoals++;
+            const key = g.name.toLowerCase() + "|" + (team || "");
+            const row = tally.get(key) || {name:g.name, team:team || "", goals:0};
+            row.goals++; tally.set(key, row);
+          }));
+      });
+    }
+    const list = [...tally.values()].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name));
+    return {list, totalGoals, parsedGoals, okRounds, failedRounds, rounds:egyCurrentRound};
+  })();
+  try {
+    const data = await egyScorersPromise;
+    egyScorersCache = {at:Date.now(), data};
+    return data;
+  } finally { egyScorersPromise = null; }
+}
+function renderEgyScorers(data){
+  if(!data || !data.list.length){
+    $("scorers").innerHTML = `<div class="state">قائمة هدافين الدوري المصري مش متاحة عندنا دلوقتي بشكل موثوق، الترتيب والماتشات كاملين فوق.</div>`;
+    return;
+  }
+  const limit = egyScorersExpanded ? 20 : 10;
+  const rows = data.list.slice(0, limit).map((r, i) => `<tr><td><span class="num">${i+1}</span></td>
+    <td class="team-cell"><bdi>${esc(r.name)}</bdi>${r.team ? ` <span class="mc-date">${esc(TEAM_AR[r.team] || r.team)}</span>` : ""}</td>
+    <td class="pts"><span class="num">${r.goals}</span> جول</td></tr>`).join("");
+  const coverage = data.parsedGoals >= data.totalGoals && !data.failedRounds
+    ? `محسوبة من أهداف كل الماتشات اللي خلصت لحد الجولة ${data.rounds}.`
+    : `حسب الأهداف الموثقة عندنا: ${data.parsedGoals} من ${data.totalGoals} هدف في الماتشات اللي خلصت لحد الجولة ${data.rounds}، فممكن الترتيب يتغير لما تكتمل التفاصيل.`;
+  $("scorers").innerHTML = `<div class="leaders-grid"><div>
+    <div class="league-title">⚽ الهدافين</div><table><tbody>${rows}</tbody></table></div></div>
+    <div class="mc-note" style="text-align:start">${esc(coverage)}
+    صناع اللعب مش متاحين عندنا بشكل موثوق للدوري ده، فمش هنعرض أرقام مش متأكدين منها.</div>
+    ${data.list.length > 10 ? `<div class="mc-actions"><button type="button" class="mc-btn" id="egyScorersMore">${egyScorersExpanded ? "شوف أقل" : "شوف أكتر — أول 20"}</button></div>` : ""}`;
+  const btn = $("egyScorersMore");
+  if(btn) btn.onclick = () => { egyScorersExpanded = !egyScorersExpanded; renderEgyScorers(data); };
 }
 async function loadScorers(seq){
   const slug = selected === "all" ? "eng.1" : selected;
@@ -3034,7 +3386,15 @@ async function loadScorers(seq){
   if(league.noScorers) return;
   $("scorersTitle").textContent = `👟 هدافين ${league.name} وصناع اللعب`;
   if(league.source === "tsdb"){
-    $("scorers").innerHTML = `<div class="state">قائمة هدافين البطولة دي مش متاحة عندنا دلوقتي بشكل موثوق، الترتيب والماتشات كاملين فوق.</div>`;
+    if(!(egyScorersCache && Date.now() - egyScorersCache.at < 30*60e3))
+      $("scorers").innerHTML = `<div class="state"><div class="spinner"></div>بنحسب هدافين الدوري من أهداف الجولات…</div>`;
+    try {
+      const data = await egyScorersData(league);
+      if(seq !== loadSeq || selected !== slug) return;
+      renderEgyScorers(data);
+    } catch(e){
+      if(seq === loadSeq && selected === slug) renderEgyScorers(null);
+    }
     return;
   }
   if(scorersCache && scorersCache.slug === slug && Date.now() - scorersCache.at < 30*60e3){
@@ -3483,7 +3843,7 @@ function isBigMatch(league, homeName, awayName){
   if(h && a) return true;
   if(DERBIES.some(([x,y]) => (x===homeName&&y===awayName)||(x===awayName&&y===homeName))) return true;
   // ماتشات أبطال أوروبا وأفريقيا اللي فيها فريق كبير = ماتش مهم
-  if(["uefa.champions","uefa.europa","caf.champions","caf.confederation","caf.nations","fifa.worldq.caf"].includes(league.slug) && (h || a)) return true;
+  if(["uefa.champions","uefa.europa","caf.champions","caf.confed","caf.nations","fifa.worldq.caf"].includes(league.slug) && (h || a)) return true;
   if(homeName === "Egypt" || awayName === "Egypt") return true;
   return false;
 }
@@ -8335,31 +8695,37 @@ const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري
    من غير ما الدايرة تضيق — عشرات الأندية والمنتخبات المعروفة لسه موجودة،
    والفرق الصغيرة/الدرجة التانية (شتوتجارت وأشباهها) بره شروط الأندية خالص. */
 const TEAM_FAMOUS_CLUBS = {};
-[["ريال مدريد","برشلونة","تشيلسي","مانشستر يونايتد","ميلان","بايرن ميونخ","يوفنتوس",
+/* طلب عمر: أندية كبيرة بس في الشروط — ألمانيا بايرن ودورتموند، إسبانيا
+   الكبار 3-4، إيطاليا الكبار 5-7، إنجلترا الكبار ~10، ومفيش فرق ضعيفة
+   خالص كشرط نادي. */
+[["ريال مدريد","برشلونة","تشيلسي","مانشستر يونايتد","ميلان","بايرن ميونخ","بايرن ميونيخ","يوفنتوس",
   "إنتر","إنتر ميلان","باريس سان جيرمان","الأهلي","أرسنال","مانشستر سيتي","ليفربول",
-  "روما","الزمالك","أتلتيكو مدريد","مارسيليا","أياكس","الهلال"],
- ["نابولي","موناكو","بوروسيا دورتموند","بنفيكا","باير ليفركوزن","ليون","نيوكاسل يونايتد",
-  "بيراميدز","فالنسيا","بورتو","النصر","ليل","فياريال","إشبيلية","توتنهام","توتنهام هوتسبير",
-  "أستون فيلا","إيفرتون","أتالانتا","فيورنتينا","آيندهوفن","آينتراخت فرانكفورت","لاتسيو",
-  "الأهلي السعودي","فينورد","فنربخشة","الاتحاد","غلطة سراي","جالاتا سراي","سبورتينغ لشبونة",
-  "سبورتنج لشبونة","ريفر بليت","بوكا جونيورز","فلامنغو","سانتوس","كورينثيانز","بالميراس"],
- ["برايتون","وولفرهامبتون","وست هام","وست هام يونايتد","ليدز يونايتد","كريستال بالاس",
-  "برينتفورد","فولهام","بورنموث","نوتينغهام فورست","ليستر سيتي","ريال سوسيداد","ريال بيتيس",
-  "أتلتيك بيلباو","أتلتيك بلباو","جيرونا","رين","نيس","لانس","نانت","تولوز","بريست",
-  "لايبزيج","لايبزيغ","الإسماعيلي","المصري","الاتحاد السكندري","سموحة","إنبي","غزل المحلة",
-  "المقاولون العرب","الشباب","القادسية","الاتفاق","التعاون","الفتح","نيوم","سلتيك","رينجرز",
-  "الترجي","الوداد","الرجاء","ساو باولو"]].forEach((tier, i) =>
-  tier.forEach(c => { TEAM_FAMOUS_CLUBS[c] = [3.5, 2, 1][i]; }));
+  "روما","الزمالك","أتلتيكو مدريد","مارسيليا","أياكس","الهلال","بوروسيا دورتموند"],
+ ["نابولي","موناكو","بنفيكا","ليون","نيوكاسل يونايتد","بيراميدز","بورتو","النصر",
+  "إشبيلية","توتنهام","توتنهام هوتسبير","أستون فيلا","إيفرتون","أتالانتا","لاتسيو",
+  "الأهلي السعودي","آيندهوفن","فينورد","فنربخشة","الاتحاد","غلطة سراي","جالاتا سراي",
+  "سبورتينغ لشبونة","سبورتنج لشبونة","ريفر بليت","بوكا جونيورز","فلامنغو","سانتوس",
+  "كورينثيانز","بالميراس","سلتيك","رينجرز","الترجي","الوداد","الرجاء","ساو باولو",
+  "وست هام","وست هام يونايتد"]].forEach((tier, i) =>
+  tier.forEach(c => { TEAM_FAMOUS_CLUBS[c] = [3.5, 2][i]; }));
 const TEAM_FAMOUS_NATS = {};
 [["إسبانيا","فرنسا","ألمانيا","مصر","البرازيل","إنجلترا","إيطاليا","الأرجنتين","هولندا",
   "البرتغال","السعودية","المغرب","بلجيكا"],
  ["الدنمارك","الجزائر","السنغال","أوروغواي","أوروجواي","صربيا","تركيا","السويد","كولومبيا",
   "كرواتيا","النرويج","نيجيريا","غانا","سويسرا","بولندا","تونس","ساحل العاج","كوت ديفوار",
   "النمسا","الكاميرون","أمريكا","الولايات المتحدة","أوكرانيا","ويلز","اليابان","المكسيك",
-  "تشيكيا","اسكتلندا","أيرلندا","اليونان","المجر","كوريا الجنوبية","قطر","كندا","روسيا"]]
-  .forEach((tier, i) => tier.forEach(n => { TEAM_FAMOUS_NATS[n] = [1.6, 1][i]; }));
+  "تشيكيا","اسكتلندا","أيرلندا","اليونان","المجر","كوريا الجنوبية","قطر","كندا","روسيا",
+  "العراق","الأردن","الإمارات","الكويت","عمان","لبنان","سوريا","فلسطين","ليبيا","السودان",
+  "رومانيا","بلغاريا","سلوفاكيا","سلوفينيا","فنلندا","آيسلندا","أيرلندا الشمالية"]]
+  .forEach((tier, i) => tier.forEach(n => { TEAM_FAMOUS_NATS[n] = [2.2, 1.4][i]; }));
 const TEAM_POS_LABEL = {gk: "حارس مرمى", def: "مدافع", mid: "لاعب وسط",
   cam: "لاعب وسط", fwd: "مهاجم"};
+/* صيغة واحدة لكل جنسية عشان العرض والشروط يبقوا ثابتين (طلب عمر: الجنسية
+   باينة جنب اسم اللاعب في الاقتراحات والنتائج) */
+const TEAM_NAT_CANON = {"أوروجواي":"أوروغواي","كوت ديفوار":"ساحل العاج",
+  "الولايات المتحدة":"أمريكا","أنغولا":"أنجولا","الجابون":"الغابون",
+  "باراجواي":"باراغواي","أيسلندا":"آيسلندا"};
+function teamNatCanon(n){ return TEAM_NAT_CANON[n] || n || "غير معروف"; }
 /* فلاتر Grinta الخاصة: عصر + منطقة/دوري بس، بهوية اللعبة نفسها */
 const TEAM_FILTER_OPTIONS = {
   era: [["all","⚽ الكل"],["current","🟢 حاليين بس"],["retired","👴 معتزلين بس"]],
@@ -11263,11 +11629,11 @@ function teamBuildPlayers(raw){
     }
     return {id: idx, ar: r[0], latin: r[1], aliases: (TEAM_ALIASES[r[1]] || []).concat([r[1].split(" ").slice(-1)[0], r[0].split(" ").slice(-1)[0]]),
       positions: positions, primary: primary,
-      nationality: r[3], league: league, clubs: clubs,
+      nationality: teamNatCanon(r[3]), league: league, clubs: clubs,
       retired: !!r[6], foot: r[7], ucl: !!r[8], wc: !!r[9], ovr: r[10], attrs: attrs,
       birthYear: birthYear, birthKnown: !!birthKnown, heightKnown: !!heightKnown,
       age: 2026 - birthYear,
-      continent: TEAM_CONTINENT[r[3]] || "غير معروف", flags: flags};
+      continent: TEAM_CONTINENT[teamNatCanon(r[3])] || TEAM_CONTINENT[r[3]] || "غير معروف", flags: flags};
   });
 }
 const TEAM_PLAYERS = teamBuildPlayers(TEAM_PLAYERS_RAW);
@@ -11569,8 +11935,8 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     kindCount[kind] = (kindCount[kind] || 0) + 1;
   });
   const varied = pool.filter(c =>
-    (famCount[famOf(c.kind)] || 0) < (famOf(c.kind) === "clubFam" ? 3 : 2) &&
-    (kindCount[c.kind] || 0) < 2);
+    (famCount[famOf(c.kind)] || 0) < (["clubFam","leagueFam","natFam"].indexOf(famOf(c.kind)) >= 0 ? 3 : 2) &&
+    (kindCount[c.kind] || 0) < (["league","nat","club"].indexOf(c.kind) >= 0 ? 3 : 2));
   if(varied.length >= 5) pool = varied;
   const notLast = pool.filter(c => c.kind !== lastKind);
   if(notLast.length >= 3) pool = notLast;
@@ -11581,10 +11947,10 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     if(noBroad.length >= 3) pool = noBroad;
   }
   const rand = rng || Math.random;
-  const kindWeight = {league: 4, playedBig5: 2.5, playedWC: 3, ucl: 3, leagueChamp: 3,
+  const kindWeight = {league: 6, playedBig5: 3, leaguePair: 2.5, playedWC: 3, ucl: 3, leagueChamp: 3,
     twoBigLeagues: 3, realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, wc: 2.5,
     egyptSaudi: 2.5, uclOrWc: 2.5, journeyman: 2, goals10: 2, contrib15: 2,
-    retired: 1.5, captain: 1.5, leaguePair: 1.5, wcFinal: 1.5, topScorer: 1.2,
+    retired: 1.5, captain: 1.5, wcFinal: 1.5, topScorer: 1.2,
     continentalNT: 1.2, young: 1.2, veteran: 1.2, prime: 1.2, tall: 1, short: 1,
     twoClubs: 1, retiredAfter2015: 1, threeBigLeagues: 0.8, caps100: 0.8,
     ntCaptain: 0.8, leagueTwoCountries: 0.8, academy: 0.8, ballonOrWc: 0.8,
@@ -11650,6 +12016,10 @@ function teamLiveAdd(d, fromCache){
   if(!d || !d.latin) return null;
   const existing = TEAM_PLAYERS.find(p => teamNorm(p.latin) === teamNorm(d.latin));
   if(existing){
+    if(d.nationality && (!existing.nationality || existing.nationality === "غير معروف")){
+      existing.nationality = teamNatCanon(TEAM_LIVE_NAT[d.nationality] || d.nationality);
+      existing.continent = TEAM_CONTINENT[existing.nationality] || existing.continent;
+    }
     if(d.clubs && d.clubs.length && !existing.clubs.length)
       existing.clubs = d.clubs.map(c => (typeof teamLiveClubAr === "function" ? teamLiveClubAr(c) : c));
     return teamLiveApplySeason(existing, d.season);
@@ -11665,7 +12035,7 @@ function teamLiveAdd(d, fromCache){
     const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
     attrs[a.key] = Math.max(40, Math.min(99, 78 + off));
   });
-  const pNat = TEAM_LIVE_NAT[d.nationality] || d.nationality || "غير معروف";
+  const pNat = teamNatCanon(TEAM_LIVE_NAT[d.nationality] || d.nationality);
   const pClubs = (d.clubs || []).map(teamLiveClubAr);
   attrs.ovr = 78;
   teamApplyEaRatings(attrs, primary, d.latin, 78);
@@ -11802,7 +12172,31 @@ Qatar:"قطر",Palestine:"فلسطين",Jordan:"الأردن",Iran:"إيران",
 "United Arab Emirates":"الإمارات",Oman:"عمان",Kuwait:"الكويت",Bahrain:"البحرين",
 Lebanon:"لبنان",Syria:"سوريا",Yemen:"اليمن",Uzbekistan:"أوزبكستان",China:"الصين",
 India:"الهند",Thailand:"تايلاند",Vietnam:"فيتنام",Indonesia:"إندونيسيا",Malaysia:"ماليزيا",
-Australia:"أستراليا","New Zealand":"نيوزيلندا","United States":"الولايات المتحدة"};
+Australia:"أستراليا","New Zealand":"نيوزيلندا","United States":"أمريكا",
+"Faroe Islands":"جزر فارو",Gibraltar:"جبل طارق",Andorra:"أندورا","San Marino":"سان مارينو",
+Liechtenstein:"ليختنشتاين",Moldova:"مولدوفا",Kazakhstan:"كازاخستان",Azerbaijan:"أذربيجان",
+"Kyrgyzstan":"قيرغيزستان",Tajikistan:"طاجيكستان",Turkmenistan:"تركمانستان",Afghanistan:"أفغانستان",
+Pakistan:"باكستان",Bangladesh:"بنغلاديش","Sri Lanka":"سريلانكا",Nepal:"نيبال",Myanmar:"ميانمار",
+Cambodia:"كمبوديا",Laos:"لاوس",Philippines:"الفلبين",Singapore:"سنغافورة","Hong Kong":"هونج كونج",
+Taiwan:"تايوان","North Korea":"كوريا الشمالية",Mongolia:"منغوليا",Bhutan:"بوتان",Maldives:"المالديف",
+Brunei:"بروناي","Timor-Leste":"تيمور الشرقية",Fiji:"فيجي","Papua New Guinea":"بابوا غينيا الجديدة",
+"Solomon Islands":"جزر سليمان",Vanuatu:"فانواتو","New Caledonia":"كاليدونيا الجديدة",Tahiti:"تاهيتي",
+Samoa:"ساموا",Tonga:"تونجا",Guam:"غوام","Puerto Rico":"بورتوريكو",Cuba:"كوبا",
+"Dominican Republic":"الدومينيكان",Haiti:"هايتي","El Salvador":"السلفادور",Guatemala:"غواتيمالا",
+Nicaragua:"نيكاراغوا",Belize:"بليز",Guyana:"غيانا",Suriname:"سورينام",Curacao:"كوراساو",
+"Curaçao":"كوراساو",Aruba:"أروبا",Bermuda:"برمودا",Bahamas:"جزر البهاما",Barbados:"بربادوس",
+Grenada:"غرينادا","Saint Lucia":"سانت لوسيا","Antigua and Barbuda":"أنتيغوا وباربودا",
+Dominica:"دومينيكا","Saint Kitts and Nevis":"سانت كيتس ونيفيس",
+"Saint Vincent and the Grenadines":"سانت فينسنت",Montserrat:"مونتسيرات",
+"British Virgin Islands":"جزر فيرجن البريطانية","US Virgin Islands":"جزر فيرجن الأمريكية",
+"Turks and Caicos Islands":"جزر توركس وكايكوس","Cayman Islands":"جزر كايمان",
+Anguilla:"أنغويلا",Somalia:"الصومال",Djibouti:"جيبوتي",Eritrea:"إريتريا",
+"South Sudan":"جنوب السودان",Chad:"تشاد",Niger:"النيجر","Central African Republic":"أفريقيا الوسطى",
+"Congo Republic":"الكونغو","Sao Tome and Principe":"ساو تومي وبرينسيبي",Rwanda:"رواندا",
+Burundi:"بوروندي",Malawi:"مالاوي",Zimbabwe:"زيمبابوي",Botswana:"بوتسوانا",Namibia:"ناميبيا",
+Lesotho:"ليسوتو",Eswatini:"إسواتيني",Swaziland:"إسواتيني",Mauritius:"موريشيوس",
+Seychelles:"سيشل","Guinea-Bissau":"غينيا بيساو","Sierra Leone":"سيراليون",Benin:"بنين",
+"Cabo Verde":"الرأس الأخضر","Cape Verde Islands":"الرأس الأخضر"};
 function teamLiveFetchJson(url, ms){ ms = ms || 2200;
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 1200) : null;
@@ -11914,6 +12308,7 @@ function teamLiveFetchOne(query, onDone){
     const merged = pair[1] || pair[0];
     if(!merged) return null;
     if(pair[0] && pair[1]){
+      if(!merged.nationality) merged.nationality = pair[0].nationality;
       merged.season = pair[0].season || null;
       merged.league = pair[0].league || merged.league;
       if(pair[0].clubs && pair[0].clubs.length) merged.clubs = pair[0].clubs;
@@ -12122,6 +12517,7 @@ function teamOnlineReveal(S){
     rows: picks.map((pk, i) => ({idx: pk.playerIdx,
       playerId: pk.player ? pk.player.id : null,
       playerName: pk.player ? pk.player.ar : "من غير لاعب",
+      playerNat: pk.player ? pk.player.nationality : "",
       value: scored.values[i],
       won: scored.winners.indexOf(pk.playerIdx) >= 0}))
   };
@@ -12241,6 +12637,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         return `<div class="tm-slot ${pick ? "filled" : ""} ${now ? "now" : ""}">
           <div class="tm-dot">${pick && attrKey ? pick.attrs[attrKey] : "+"}</div>
           <div class="tm-sname">${pick ? esc(pick.ar) : esc(x.pos.label)}</div>
+          ${pick ? `<div class="tm-snat">${esc(pick.nationality)}</div>` : ""}
         </div>`;
       }).join("") + `</div>`;
     }).join("");
@@ -12573,7 +12970,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       teamLiveFillMissing(results[0], T.attr && T.attr.key);
     box.innerHTML = results.map(p =>
       `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
-        <small>${TEAM_POS_LABEL[p.primary]}</small>
+        <small>${TEAM_POS_LABEL[p.primary]} • ${esc(p.nationality)}</small>
       </button>`).join("");
     box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
       const player = teamPlayerById(b.dataset.id);
@@ -12589,7 +12986,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     box.innerHTML = `<div class="gq-mini" style="margin:4px 0">${heading}</div>` +
       list.map(p =>
         `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
-          <small>${TEAM_POS_LABEL[p.primary]}</small>
+          <small>${TEAM_POS_LABEL[p.primary]} • ${esc(p.nationality)}</small>
         </button>`).join("");
     box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
       const player = teamPlayerById(b.dataset.id);
@@ -12699,7 +13096,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       const won = scored.winners.indexOf(pk.playerIdx) >= 0;
       return `<div class="gq-row ${won ? "first" : ""}">
         <span class="gq-medal">${won ? "🏆" : tmAvatar(pk.playerIdx)}</span>
-        <span class="gq-rname">${esc(T.players[pk.playerIdx].name)} — ${pk.player ? esc(pk.player.ar) : "من غير لاعب"}</span>
+        <span class="gq-rname">${esc(T.players[pk.playerIdx].name)} — ${pk.player ? esc(pk.player.ar) + " (" + esc(pk.player.nationality) + ")" : "من غير لاعب"}</span>
         <span class="gq-rmeta">${T.attr.icon} ${T.attr.label}</span>
         <span class="gq-rscore">${scored.values[i]}</span>
       </div>`;
@@ -13568,7 +13965,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           teamLiveFillMissing(resultsOn[0], view.attr && view.attr.key);
         box.innerHTML = resultsOn.map(p =>
           `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
-            <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
+            <small>${TEAM_POS_LABEL[p.primary]} • ${esc(p.nationality)}</small></button>`).join("");
         box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
           const player = teamPlayerById(b.dataset.id);
           TO.selectedId = player.id;
@@ -13583,7 +13980,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         if(!box || !list.length) return;
         box.innerHTML = `<div class="gq-mini" style="margin:4px 0">${heading}</div>` +
           list.map(p => `<button class="tm-sug" data-id="${p.id}">${esc(p.ar)}
-            <small>${TEAM_POS_LABEL[p.primary]}</small></button>`).join("");
+            <small>${TEAM_POS_LABEL[p.primary]} • ${esc(p.nationality)}</small></button>`).join("");
         box.querySelectorAll(".tm-sug").forEach(b => b.onclick = () => {
           const player = teamPlayerById(b.dataset.id);
           const check = teamValidate(player, pos.key, view.cond, taken, view.attr && view.attr.key, view.filters);
@@ -13688,7 +14085,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const rows = r.rows.map(row => `
       <div class="gq-row ${row.won ? "first" : ""}">
         <span class="gq-medal">${row.won ? "🏆" : QUIZ_AVATARS[row.idx]}</span>
-        <span class="gq-rname">${esc(view.players[row.idx].name)} — ${esc(row.playerName)}</span>
+        <span class="gq-rname">${esc(view.players[row.idx].name)} — ${esc(row.playerName)}${row.playerNat ? " (" + esc(row.playerNat) + ")" : ""}</span>
         <span class="gq-rmeta">${view.attr.icon} ${esc(view.attr.label)}</span>
         <span class="gq-rscore">${row.value}</span>
       </div>`).join("");
