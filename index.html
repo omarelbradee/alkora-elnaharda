@@ -1154,7 +1154,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v81</div>
+      <div class="set-note">الإصدار v82</div>
     </div>
   </aside>
 </div>
@@ -1204,7 +1204,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
 <div id="goalToasts" aria-live="polite"></div>
 <footer data-view="home">
   <a class="fb-btn" href="https://www.facebook.com/profile.php?id=61597473552631" target="_blank" rel="noopener">👍 تابعنا على فيسبوك</a>
-  <div>النتائج اللايف بتتحدث كل 5 ثواني • المواعيد بتوقيت القاهرة</div>
+  <div>الماتشات الكبيرة بتتحدث كل ثانية ونص • المواعيد بتوقيت القاهرة</div>
   <div class="powered" style="margin-top:8px">Powered by Omar Elbradee</div>
 </footer>
 
@@ -1406,12 +1406,18 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const teamName = t => TEAM_AR[t.displayName] || t.displayName || "";
 const cairo = (d, opts) => new Intl.DateTimeFormat("ar-EG", Object.assign({timeZone:"Africa/Cairo"}, opts)).format(d);
 
-async function fetchJSON(url){
+async function fetchJSON(url, opts){
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 15000);
   try{
-    const r = await fetch(url, {signal: ctrl.signal});
-    if(!r.ok) throw new Error("HTTP " + r.status);
+    const r = await fetch(url, {signal: ctrl.signal, cache: (opts && opts.cache) || "default"});
+    if(!r.ok){
+      const err = new Error("HTTP " + r.status);
+      err.status = r.status;
+      const ra = parseInt(r.headers.get("retry-after") || "", 10);
+      if(isFinite(ra) && ra > 0) err.retryAfterMs = ra * 1000;
+      throw err;
+    }
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -1474,11 +1480,11 @@ const norm = s => String(s||"").toLowerCase()
 
 /* ---------- مركز الماتش + صفحة الفريق + متابعة ومشاركة ---------- */
 const jsonCache = new Map();
-async function cachedJSON(url, ttlMs, force){
+async function cachedJSON(url, ttlMs, force, opts){
   const hit = jsonCache.get(url);
   if(!force && hit && hit.data !== undefined && Date.now() - hit.at < ttlMs) return hit.data;
-  if(!force && hit && hit.promise) return hit.promise;
-  const promise = fetchJSON(url).then(data => { jsonCache.set(url, {at:Date.now(), data}); return data; })
+  if(hit && hit.promise) return hit.promise; // طلب شغال لنفس الرابط: نركب عليه بدل ما نكرر
+  const promise = fetchJSON(url, opts).then(data => { jsonCache.set(url, {at:Date.now(), data}); return data; })
     .catch(e => { if(hit && hit.data !== undefined) return hit.data; jsonCache.delete(url); throw e; });
   jsonCache.set(url, {at:hit ? hit.at : 0, data:hit ? hit.data : undefined, promise});
   return promise;
@@ -1943,13 +1949,13 @@ async function fetchLeagueScoreboard(league){
   if(league.source === "tsdb") return {events: await fetchTsdbEvents(league)};
   return fetchJSON(API + league.slug + "/scoreboard");
 }
-async function fetchLeagueDateEvents(league, iso, includePrev, force){
+async function fetchLeagueDateEvents(league, iso, includePrev, force, opts){
   if(league.source === "tsdb") return fetchTsdbDateEvents(league, iso);
   // تاريخ المصدر قد يكون اليوم اللي قبل يوم القاهرة للماتشات بعد نص الليل
   const days = (includePrev === false ? [iso] : [addDaysISO(iso,-1), iso]).map(d => d.replace(/-/g, ""));
   const ttl = iso === cairoISODate() ? 45e3 : 10*60e3;
   const settled = await Promise.allSettled(days.map(d =>
-    cachedJSON(API + league.slug + "/scoreboard?dates=" + d, ttl, force)));
+    cachedJSON(API + league.slug + "/scoreboard?dates=" + d, ttl, force, opts)));
   const seen = new Set(), out = [];
   settled.forEach(r => {
     if(r.status !== "fulfilled") return;
@@ -2688,7 +2694,7 @@ function matchTabsHTML(overview, events, lineups, stats){
 
 
 let openMatch = null; // {league, event}
-async function openMatchDetails(leagueSlug, eventId, silent, tab){
+async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
   const league = LEAGUES.find(l => l.slug === leagueSlug);
   if(!league) return;
   openMatch = {league: leagueSlug, event: eventId};
@@ -2748,7 +2754,7 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab){
     (found ? headHTML(found.event) : "") +
     `<div class="state"><div class="spinner"></div>بنحمّل مركز الماتش…</div>`;
   try{
-    const summary = await cachedJSON(API + leagueSlug + "/summary?event=" + encodeURIComponent(eventId), 12e3);
+    const summary = await cachedJSON(API + leagueSlug + "/summary?event=" + encodeURIComponent(eventId), 12e3, !!forceSummary, forceSummary ? {cache:"no-store"} : undefined);
     if(!openMatch || String(openMatch.event) !== String(eventId)) return;
     if(!found){
       const hc = ((summary.header || {}).competitions || [])[0] || {};
@@ -3631,63 +3637,113 @@ setInterval(tickLiveClocks, 1000);
 
 let liveSig = "";
 let lastDetailsAt = 0;
-let lastEgyPollAt = 0;
-async function pollLiveScores(){
-  if(document.hidden || !allEvents.length || !isSelectedToday()) return;
-  /* polling سريع بس للدوريات اللي فيها لايف أو ماتش متابَع/مفضل/كبير قرب يبدأ،
-     وباقي الدوريات تتحدث مع loadAll كل دقيقة — عشان ما نضربش الشبكة على الفاضي */
-  const nowMs = Date.now();
-  const hotSlugs = new Set();
-  allEvents.forEach(x => {
-    const st = x.event.status?.type?.state;
-    const cs = ((x.event.competitions||[])[0]||{}).competitors || [];
-    const names = cs.map(c => c.team.displayName);
-    const soon = Math.abs(new Date(x.event.date).getTime() - nowMs) < 3*3600e3;
-    if(st === "in" || isFollowedMatch(x.league.slug, x.event.id) ||
-       (goalAlertsOn && soon && (names.some(n => isFav(n) || BIG_TEAMS.has(n)) ||
-        (names.length === 2 && isBigMatch(x.league, names[0], names[1])))))
-      hotSlugs.add(x.league.slug);
-  });
-  [...followMatches].forEach(k => hotSlugs.add(k.split("|")[0]));
-  let leagues = LEAGUES.filter(l => hotSlugs.has(l.slug) ||
-    (selected !== "all" && l.slug === selected && allEvents.some(x => x.league.slug === l.slug && x.event.status?.type?.state === "in")));
-  if(!leagues.length) return;
-  if(Date.now() - lastEgyPollAt < 60000) leagues = leagues.filter(l => l.source !== "tsdb");
-  else if(leagues.some(l => l.source === "tsdb")) lastEgyPollAt = Date.now();
-  const includePrev = allEvents.some(x => x.event.status?.type?.state === "in" && eventCairoISO(x.event) !== selectedDate);
-  const settled = await Promise.allSettled(leagues.map(l => fetchLeagueDateEvents(l, selectedDate, includePrev, true)));
-  if(!isSelectedToday()) return;
-  let changed = false;
-  const fetched = [];
-  settled.forEach((s, i) => {
-    if(s.status !== "fulfilled") return;
-    (s.value || []).forEach(ev => {
-      registerEventTeams(leagues[i], ev);
-      fetched.push({league: leagues[i], event: ev});
-      const idx = allEvents.findIndex(x => x.league.slug === leagues[i].slug && String(x.event.id) === String(ev.id));
-      if(idx >= 0) allEvents[idx] = {league: leagues[i], event: ev};
-      else if(ev.status?.type?.state === "in"){ allEvents.push({league: leagues[i], event: ev}); }
+/* تحديث لحظي: الماتشات الكبيرة/المتابَعة/المفضلة/المفتوحة كل 1.5 ثانية،
+   باقي اللايف كل 5 ثواني، قرب البداية كل 10 ثواني، والمصدر البديل كل دقيقة.
+   من غير كاش متصفح (المصدر بيبعت max-age ثواني فكان بيأخر الهدف)،
+   ومن غير تداخل طلبات، وبتهدئة تدريجية لو المصدر رد بخطأ/429. */
+const POLL_FAST_MS = 1500, POLL_LIVE_MS = 5000, POLL_SOON_MS = 10000, POLL_TSDB_MS = 60000;
+const leaguePollState = new Map(); // slug -> {nextAt, inFlight, fails}
+function leaguePollPlan(nowMs){
+  const plans = [];
+  LEAGUES.forEach(league => {
+    let interval = 0, priority = 0;
+    allEvents.forEach(x => {
+      if(x.league.slug !== league.slug) return;
+      const st = x.event.status?.type?.state;
+      const cs = ((x.event.competitions||[])[0]||{}).competitors || [];
+      const names = cs.map(c => c.team.displayName);
+      const followed = isFollowedMatch(league.slug, x.event.id);
+      const fav = names.some(n => isFav(n));
+      const big = names.length === 2 && isBigMatch(league, names[0], names[1]);
+      const bigTeam = names.some(n => BIG_TEAMS.has(n));
+      const open = openMatch && openMatch.league === league.slug && String(openMatch.event) === String(x.event.id);
+      const tier = ms => { if(!interval || ms < interval) interval = ms; };
+      if(st === "in"){
+        if(followed || fav || open){ tier(POLL_FAST_MS); priority = Math.max(priority, 3); }
+        else if(big || bigTeam || selected === league.slug){ tier(POLL_FAST_MS); priority = Math.max(priority, 2); }
+        else { tier(POLL_LIVE_MS); priority = Math.max(priority, 1); }
+      } else if(st === "pre" && (followed || fav || big || bigTeam)){
+        const mins = (new Date(x.event.date).getTime() - nowMs) / 60000;
+        if(mins <= 15 && mins >= -20) tier(POLL_SOON_MS);
+      }
     });
+    if(interval && league.source === "tsdb") interval = POLL_TSDB_MS;
+    if(interval) plans.push({league, interval, priority});
   });
-  checkGoalAlerts(fetched);
-  const sig = allEvents.map(x => {
-    const cs = ((x.event.competitions || [])[0] || {}).competitors || [];
-    return x.event.id + ":" + (x.event.status?.type?.state || "") + ":" +
-      cs.map(c => c.score ?? "").join("-") + ":" + (x.event.status?.displayClock || "");
-  }).join("|");
-  if(sig !== liveSig){ liveSig = sig; changed = true; }
-  if(changed){
-    renderMatches();
-    tickLiveClocks();
-    $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
-      " بتوقيت القاهرة • النتائج اللايف بتتحدث كل 5 ثواني";
-    if(openMatch && Date.now() - lastDetailsAt > 15000){
-      lastDetailsAt = Date.now();
-      openMatchDetails(openMatch.league, openMatch.event, true);
+  /* حد أقصى لدوريين سريعين في نفس الوقت عشان ما نضغطش على المصدر */
+  plans.filter(pl => pl.interval === POLL_FAST_MS)
+    .sort((a,b) => b.priority - a.priority)
+    .slice(2).forEach(pl => { pl.interval = POLL_LIVE_MS; });
+  return plans;
+}
+function openMatchScoreSig(){
+  if(!openMatch) return "";
+  const x = allEvents.find(y => y.league.slug === openMatch.league && String(y.event.id) === String(openMatch.event));
+  if(!x) return "";
+  const cs = ((x.event.competitions||[])[0]||{}).competitors || [];
+  return (x.event.status?.type?.state || "") + ":" + cs.map(c => c.score ?? "").join("-") +
+    ":" + (((x.event.competitions||[])[0]||{}).details || []).length;
+}
+async function pollLeague(league, interval){
+  const state = leaguePollState.get(league.slug) || {nextAt:0, inFlight:false, fails:0};
+  leaguePollState.set(league.slug, state);
+  state.inFlight = true;
+  state.nextAt = Date.now() + interval; // الإيقاع من بداية الطلب، مش من نهايته
+  const openSigBefore = openMatchScoreSig();
+  try{
+    const includePrev = allEvents.some(x => x.league.slug === league.slug &&
+      x.event.status?.type?.state === "in" && eventCairoISO(x.event) !== selectedDate);
+    const events = await fetchLeagueDateEvents(league, selectedDate, includePrev, true, {cache:"no-store"});
+    state.fails = 0;
+    if(!isSelectedToday()) return;
+    const fetched = [];
+    (events || []).forEach(ev => {
+      registerEventTeams(league, ev);
+      fetched.push({league, event: ev});
+      const idx = allEvents.findIndex(x => x.league.slug === league.slug && String(x.event.id) === String(ev.id));
+      if(idx >= 0) allEvents[idx] = {league, event: ev};
+      else if(ev.status?.type?.state === "in") allEvents.push({league, event: ev});
+    });
+    checkGoalAlerts(fetched);
+    const sig = allEvents.map(x => {
+      const cs = ((x.event.competitions || [])[0] || {}).competitors || [];
+      return x.event.id + ":" + (x.event.status?.type?.state || "") + ":" +
+        cs.map(c => c.score ?? "").join("-") + ":" + (x.event.status?.displayClock || "");
+    }).join("|");
+    if(sig !== liveSig){
+      liveSig = sig;
+      renderMatches();
+      tickLiveClocks();
+      $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
+        " بتوقيت القاهرة • الماتشات الكبيرة بتتحدث كل ثانية ونص";
+      const openChanged = openMatch && openSigBefore && openMatchScoreSig() !== openSigBefore;
+      if(openMatch && (openChanged ? Date.now() - lastDetailsAt > 3000 : Date.now() - lastDetailsAt > 15000)){
+        lastDetailsAt = Date.now();
+        const tabBtn = $("modalBody").querySelector("[data-mtab].on");
+        openMatchDetails(openMatch.league, openMatch.event, true, tabBtn ? tabBtn.dataset.mtab : undefined, !!openChanged);
+      }
     }
+  }catch(e){
+    state.fails++;
+    let backoff = Math.min(60000, interval * Math.pow(2, state.fails));
+    if(e && e.status === 429) backoff = Math.max(backoff, 30000);
+    if(e && e.retryAfterMs) backoff = Math.max(backoff, Math.min(e.retryAfterMs, 120000));
+    state.nextAt = Date.now() + backoff;
+  }finally{
+    state.inFlight = false;
+    state.nextAt = Math.max(state.nextAt, Date.now() + 300); // فاصل أدنى بعد طلب بطيء
   }
 }
-setInterval(pollLiveScores, 5000);
+function pollLiveScheduler(){
+  if(document.hidden || !allEvents.length || !isSelectedToday()) return;
+  const nowMs = Date.now();
+  leaguePollPlan(nowMs).forEach(({league, interval}) => {
+    const state = leaguePollState.get(league.slug);
+    if(state && (state.inFlight || nowMs < state.nextAt)) return;
+    pollLeague(league, interval);
+  });
+}
+setInterval(pollLiveScheduler, 250);
 
 /* ---------- orchestration ---------- */
 function errorBox(el, msg, retryFn){
@@ -3711,7 +3767,7 @@ async function loadAll(showLoading){
   await Promise.allSettled(jobs);
   if(seq !== loadSeq) return;
   $("updatedAt").textContent = "آخر تحديث: " + cairo(new Date(), {hour:"numeric",minute:"2-digit",second:"2-digit"}) +
-    " بتوقيت القاهرة • النتائج اللايف بتتحدث كل 5 ثواني";
+    " بتوقيت القاهرة • الماتشات الكبيرة بتتحدث كل ثانية ونص";
   if(openMatch) openMatchDetails(openMatch.league, openMatch.event, true);
 }
 
@@ -17069,7 +17125,7 @@ window.GrintaChat={state:function(){ return {code:CH.code,joined:CH.joined,peopl
     "تنبيه فوري لأهداف الفرق الكبيرة والمفضلة، وتابع أي ماتش بعينه من زرار الجرس — التنبيهات شغالة والتطبيق مفتوح.":
       "Instant alerts for big-team and favourite goals — alerts work while the app is open.",
     "👍 تابعنا على فيسبوك":"👍 Follow us on Facebook",
-    "النتائج اللايف بتتحدث كل 5 ثواني • المواعيد بتوقيت القاهرة":"Live scores update every 5 seconds • Times in Cairo time",
+    "الماتشات الكبيرة بتتحدث كل ثانية ونص • المواعيد بتوقيت القاهرة":"Big matches update every 1.5 seconds • Times in Cairo time",
     "تفاصيل الماتش":"Match details","صفحة الفريق":"Team page","الخبر":"Story",
     "اقفل":"Close","اقفل اللعبة":"Close game","اقفل الشات":"Close chat",
     "اقفل الإعدادات":"Close settings",
