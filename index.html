@@ -865,6 +865,22 @@ button.tg-row:active{background:rgba(0,200,83,.1)}
 .tg-add button{flex:0 0 auto;background:var(--green);color:#04150a;border:0;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:900;cursor:pointer}
 .tg-pill-btn{border:0;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;cursor:pointer;background:var(--green);color:#04150a;flex:0 0 auto}
 .tg-pill-btn.alt{background:rgba(255,255,255,.1);color:var(--text)}
+/* مكان ثابت وواضح لطلبات الصداقة فوق الشات على طول، باين حتى لو مفيش طلبات */
+.tg-reqs{margin:2px 0 14px;background:linear-gradient(160deg,rgba(0,200,83,.14),rgba(255,255,255,.045));border:1.5px solid rgba(0,200,83,.45);border-radius:22px;padding:14px 14px 10px;scroll-margin-top:12px}
+.tg-reqs.has-reqs{border-color:rgba(255,193,7,.75);background:linear-gradient(160deg,rgba(255,193,7,.16),rgba(0,200,83,.1))}
+.tg-reqs.flash{animation:tgReqsFlash 1.1s ease 2}
+@keyframes tgReqsFlash{0%,100%{box-shadow:0 0 0 0 rgba(255,193,7,0)}50%{box-shadow:0 0 0 5px rgba(255,193,7,.55)}}
+.tg-reqs-head{display:flex;align-items:center;gap:9px}
+.tg-reqs-title{flex:1;min-width:0;font-weight:900;font-size:1.12rem}
+.tg-reqs-count{flex:0 0 auto;background:var(--green);color:#04150a;border-radius:999px;min-width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:900;padding:0 8px}
+.tg-reqs.has-reqs .tg-reqs-count{background:var(--gold);color:#231a00}
+.tg-reqs-sub{color:var(--muted);font-size:.83rem;font-weight:700;line-height:1.7;margin:3px 0 6px}
+.tg-reqs .tg-list{margin:8px 0 4px;background:rgba(0,0,0,.18)}
+.tg-reqs-empty{color:var(--muted);font-weight:700;font-size:.9rem;line-height:1.8;padding:4px 2px 8px}
+.tg-reqs-out{color:var(--muted);font-size:.82rem;font-weight:900;margin:12px 2px 0}
+body.light .tg-reqs{background:linear-gradient(160deg,rgba(0,200,83,.12),#fff)}
+body.light .tg-reqs.has-reqs{background:linear-gradient(160deg,rgba(255,193,7,.22),#fff)}
+body.light .tg-reqs .tg-list{background:rgba(11,39,69,.05)}
 details.tg-fold{margin-top:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:4px 14px}
 details.tg-fold>summary{cursor:pointer;font-weight:900;padding:11px 0;list-style:none}
 details.tg-fold>summary::-webkit-details-marker{display:none}
@@ -1369,7 +1385,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v109</div>
+      <div class="set-note">الإصدار v110</div>
     </div>
   </aside>
 </div>
@@ -17437,12 +17453,17 @@ function toast2(t,sub){try{showGoalToast(t,sub||"","","","",{ms:7000});}catch(e)
 /* إشعار رسالة جوه التطبيق زي إشعار الهدف: بيظهر وانت في أي خانة،
    والدوس عليه بيفتح المحادثة على طول */
 var lastMsgAlertAt=0;
-function openChatFromToast(fid){
+function openChatFromToast(fid,toRequests){
   if(fid)view={kind:"dm",friendId:fid};else view={kind:"home",friendId:""};
   var drawer=$("chatDrawer"),btn=document.querySelector('.bottom-nav [data-tab="chat"]');
   if(drawer&&drawer.hidden&&btn)btn.click();
   else if(window.openGrintaChat)window.openGrintaChat();
   render();
+  if(toRequests)setTimeout(function(){
+    var sec=$("acctFriendRequests");
+    if(sec){try{sec.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){sec.scrollIntoView();}
+      sec.classList.remove("flash");void sec.offsetWidth;sec.classList.add("flash");}
+  },80);
 }
 function msgAlert(from,fromName,text,isInvite){
   var n=unread[from]||1;
@@ -17906,7 +17927,7 @@ function onMessage(topic,payload){
       reqs.inn.push({id:from,name:fromName,username:fromUser,registered:fromReg,at:data.at||Date.now()});
       try{showGoalToast("👋 طلب صداقة جديد",fromName+" عايز يضيفك في Grinta","دوس عشان تقبل أو ترفض","","",
         {tag:"freq-"+from,className:"msg-toast",ms:10000,avatar:String(fromName||"؟").slice(0,1),
-         avatarBg:avaColor(fromName),onClick:function(){openChatFromToast("");}});}catch(e){}
+         avatarBg:avaColor(fromName),onClick:function(){openChatFromToast("",true);}});}catch(e){}
     }
     clearRetained(from,topic);
   }else if(data.type==="friend-accept"){
@@ -18060,27 +18081,38 @@ function render(){
   var html='<div class="tg-me">'+avaHtml(me.name,hideOnline()?"":me.id)+
     '<div class="grow"><div class="tg-me-name">'+esc(me.name)+'</div>'+
     '<div class="tg-me-sub"><span>'+(hideOnline()?"🙈 مخفي عن صحابك":connected?"🟢 متصل":"⏳ بنوصّل…")+'</span><span>•</span><span class="tg-id">'+dispId(me.id)+'</span></div></div></div>';
-  if(friends.length>1)
-    html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
-  html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
-    '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
-    '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Your Name) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
+  /* مكان معين لطلبات الصداقة: أول حاجة في الشات وباين دايمًا،
+     حتى لو مفيش طلبات، عشان عمر يلاقيه على طول من غير ما يدوّر */
+  html+='<section class="tg-reqs'+(reqs.inn.length?" has-reqs":"")+'" id="acctFriendRequests" aria-label="طلبات الصداقة">'+
+    '<div class="tg-reqs-head"><div class="tg-reqs-title">👋 طلبات الصداقة</div>'+
+    '<span class="tg-reqs-count" aria-label="عدد الطلبات اللي مستنية قرارك">'+reqs.inn.length+'</span></div>'+
+    '<div class="tg-reqs-sub">'+(reqs.inn.length
+      ?"عندك "+reqs.inn.length+" طلب مستني قرارك — اقبل أو ارفض من هنا 👇"
+      :"اللي يبعتلك طلب صداقة هيظهر هنا على طول")+'</div>';
   if(reqs.inn.length){
-    html+='<div class="tg-sec">👋 طلبات صداقة ('+reqs.inn.length+')</div><div class="tg-list">'+reqs.inn.map(function(r){
+    html+='<div class="tg-list">'+reqs.inn.map(function(r){
       return '<div class="tg-row">'+avaHtml(r.name,"",true)+
       '<div class="grow"><div class="tg-row-name">'+esc(r.name)+'</div>'+
-      '<div class="tg-preview">عايز يبقى صاحبك • <span class="tg-id">'+dispId(r.id)+'</span></div></div>'+
+      '<div class="tg-preview">عايز يبقى صاحبك'+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+' • <span class="tg-id">'+dispId(r.id)+'</span></div></div>'+
       '<button class="tg-pill-btn" data-accept="'+r.id+'">اقبل</button>'+
       '<button class="tg-pill-btn alt" data-reject="'+r.id+'">رفض</button></div>';
     }).join("")+'</div>';
+  }else{
+    html+='<div class="tg-reqs-empty">مفيش طلبات صداقة دلوقتي ✅</div>';
   }
   if(reqs.out.length){
-    html+='<div class="tg-sec">⏳ طلبات بعتها</div><div class="tg-list">'+reqs.out.map(function(r){
+    html+='<div class="tg-reqs-out">⏳ طلبات بعتها ('+reqs.out.length+')</div><div class="tg-list">'+reqs.out.map(function(r){
       return '<div class="tg-row">'+avaHtml(r.name||dispId(r.id),"",true)+
       '<div class="grow"><div class="tg-row-name">'+esc(r.name||dispId(r.id))+'</div>'+
       '<div class="tg-preview">مستني يقبل…'+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+'</div></div></div>';
     }).join("")+'</div>';
   }
+  html+='</section>';
+  if(friends.length>1)
+    html+='<div class="tg-search"><span>🔍</span><input id="acctSearch" autocomplete="off" placeholder="دوّر على صاحبك…"></div>';
+  html+='<div class="tg-add"><input id="acctAddId" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" dir="auto" style="direction:auto;text-align:start;letter-spacing:0;font-weight:700" placeholder="Username أو GR-XXXXXX" '+(addBusy?"disabled":"")+'>'+
+    '<button id="acctAddBtn" '+(addBusy?"disabled":"")+'>'+(addBusy?"بدوّر… ⏳":"➕ ضيف صاحب")+'</button></div>'+
+    '<div class="tg-note">اكتب يوزرنيم صاحبك (زي Your Name) أو الـID بتاعه، وابعتله طلب صداقة. اليوزرنيم للمسجلين بس — لو صاحبك ضيف، ضيفه بالـID.</div>';
   html+='<div class="tg-sec">💬 المحادثات'+(friends.length?' ('+friends.length+')':"")+'</div><div class="tg-list" id="acctFriendList">';
   if(!friends.length)
     html+='<div class="tg-empty"><span class="big">👥</span>لسه مفيش صحاب هنا<br>ضيف صاحبك باليوزرنيم أو الـID بتاعه فوق 👆</div>';
@@ -18192,7 +18224,7 @@ function render(){
     if(id===me.id){toast2("😄 ده حسابك انت");return;}
     if(friendById(id)){toast2("👥 ده صاحبك أصلًا");return;}
     if(reqs.out.some(function(r){return r.id===id;})){toast2("⏳ بعتله طلب قبل كده","مستني يقبل");return;}
-    if(reqs.inn.some(function(r){return r.id===id;})){toast2("👋 هو باعتلك طلب","اقبله من طلبات الصداقة تحت");return;}
+    if(reqs.inn.some(function(r){return r.id===id;})){toast2("👋 هو باعتلك طلب","اقبله من قسم طلبات الصداقة فوق في الشات");return;}
     var sent=sendEvent(id,"friend-request",{});
     reqs.out.push({id:id,name:name||"",username:username||"",at:Date.now()});
     delete formDraft.acctAddId;persist();render();
