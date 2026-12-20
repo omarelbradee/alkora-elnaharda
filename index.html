@@ -1503,7 +1503,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v119</div>
+      <div class="set-note">الإصدار v120</div>
     </div>
   </aside>
 </div>
@@ -4939,9 +4939,32 @@ try {
     document.body.appendChild(px);
   }
 } catch (e) { /* counter must never break the page */ }
-/* installable app (PWA) */
+/* installable app (PWA) + تحديث الكاش: النسخة الجديدة توصل من أول فتح
+   من غير قفل وفتح مرتين — بنفحص تحديث الـSW عند الفتح وكل رجوع
+   للواجهة، ولو نسخة جديدة مسكت الصفحة بنعمل reload مرة واحدة بس. */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const hadController = !!navigator.serviceWorker.controller;
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || swReloaded) return; /* أول تثبيت مش تحديث */
+    try {
+      const last = +sessionStorage.getItem("grinta-sw-reload") || 0;
+      if (Date.now() - last < 60000) return; /* حماية من لوب reload */
+      sessionStorage.setItem("grinta-sw-reload", String(Date.now()));
+    } catch (e) {}
+    swReloaded = true;
+    location.reload();
+  });
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(reg => {
+        const check = () => { try { reg.update(); } catch (e) {} };
+        check();
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+        setInterval(check, 30 * 60 * 1000);
+      })
+      .catch(() => {});
+  });
 }
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", e => {
@@ -18499,7 +18522,8 @@ function onMessage(topic,payload){
         if(fromUser)existing.username=fromUser;
         if(fromReg!==undefined)existing.registered=fromReg;
         existing.mid=data.mid;
-        existing.mids=((existing.mids||[]).concat([data.mid])).slice(-20);
+        if(!(existing.mids||[]).includes(data.mid))
+          existing.mids=((existing.mids||[]).concat([data.mid])).slice(-20);
       }else{
         reqs.inn.push({id:from,name:fromName,username:fromUser,registered:fromReg,
           at:data.at||Date.now(),mid:data.mid,mids:[data.mid]});

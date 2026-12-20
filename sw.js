@@ -1,9 +1,15 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v119";
+const CACHE = "alkora-v120";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./grinta-logo.png", "./grinta-wordmark.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  /* cache:"reload" عشان الشيل الجديد ما يتاخدش من كاش HTTP القديم
+     (GitHub Pages بيخزن 10 دقايق) فيتخزن قديم جوه الكاش الجديد */
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {
@@ -70,7 +76,9 @@ self.addEventListener("fetch", e => {
   // (stale-while-revalidate) بدل تحميل الملف كله قبل كل فتح
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(cached => {
-      const network = fetch(e.request)
+      /* no-cache: التحديث في الخلفية يجيب أحدث نسخة فعلًا مش نسخة
+         كاش HTTP، فالفتح اللي بعده (أو الـreload التلقائي) يبقى جديد */
+      const network = fetch(e.request, { cache: "no-cache" })
         .then(res => {
           if (res && res.ok) {
             const copy = res.clone();
