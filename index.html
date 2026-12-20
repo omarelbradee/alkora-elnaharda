@@ -1208,6 +1208,9 @@ input,button,select,textarea{max-width:100%}
 .hub-tab{flex:1;padding:12px 8px;border-radius:14px;border:1px solid var(--border);background:transparent;color:inherit;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer}
 .hub-tab.active{background:var(--green);color:#04150a;border-color:var(--green)}
 .hub-tab:disabled{opacity:.35;cursor:default}
+.hub-league-label{font-weight:900;color:var(--muted);font-size:.9rem;margin-bottom:6px}
+.hub-leagues{margin-bottom:12px;padding-bottom:8px}
+.hub-leagues .chip{padding:8px 13px;font-size:.9rem}
 .league-hub section{margin-top:14px}
 .league-hub section>h2{font-size:1.12rem}
 .match{transition:border-color .2s,box-shadow .2s}
@@ -1285,6 +1288,8 @@ input,button,select,textarea{max-width:100%}
 
   <section class="league-hub" id="leagueHub" data-view="home">
     <h2>🏆 الترتيب والهدافين</h2>
+    <div class="hub-league-label">اختار الدوري:</div>
+    <div class="chips hub-leagues" id="hubLeagues" aria-label="اختيار دوري الترتيب والهدافين"></div>
     <div class="hub-tabs" role="tablist" aria-label="الترتيب والهدافين">
       <button type="button" class="hub-tab active" data-hub-tab="standings" role="tab" aria-selected="true">🏆 الترتيب</button>
       <button type="button" class="hub-tab" data-hub-tab="scorers" role="tab" aria-selected="false">👟 الهدافين</button>
@@ -1541,7 +1546,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v128</div>
+      <div class="set-note">الإصدار v129</div>
     </div>
   </aside>
 </div>
@@ -2245,6 +2250,7 @@ function handleDeepLink(){
   m = h.match(/^league=(.+)$/);
   if(m && LEAGUES.some(l => l.slug === m[1]) && selected !== m[1]){
     selected = m[1]; showExtraLeagues = showExtraLeagues || !!(LEAGUES.find(l => l.slug === m[1]) || {}).extra;
+    if(typeof setHubLeague === "function") setHubLeague(m[1], false);
     renderChips(); loadAll(true);
   }
 }
@@ -2441,6 +2447,9 @@ function renderChips(){
     `<button class="chip" id="extraLeaguesBtn">${showExtraLeagues ? "➖ بطولات أقل" : "➕ بطولات أكتر"}</button>`;
   document.querySelectorAll("#chips .chip[data-slug]").forEach(c => c.onclick = () => {
     selected = c.dataset.slug;
+    /* دوري معين من فوق: الترتيب يمشي معاه. «الكل»: الترتيب يفضل
+       على الدوري اللي اخترته عند الترتيب نفسه، مش يرجع للإنجليزي. */
+    if(selected !== "all" && typeof setHubLeague === "function") setHubLeague(selected, false);
     renderChips();
     loadAll(true);
   });
@@ -3665,6 +3674,35 @@ $("modalClose").onclick = closeMatchDetails;
 /* ---------- الترتيب والهدافين: مكان واحد منظم بتبويبين ---------- */
 let hubTab = "standings";
 try{ if(localStorage.getItem("grintaHubTab") === "scorers") hubTab = "scorers"; }catch(e){}
+/* اختيار دوري الترتيب والهدافين مستقل عن فلتر الماتشات فوق:
+   «الكل» فوق ما ترجّعش الترتيب للإنجليزي، واختيارك هنا بيتحفظ. */
+let hubLeague = "eng.1";
+try{
+  const savedHub = localStorage.getItem("grintaHubLeague");
+  if(savedHub && LEAGUES.some(l => l.slug === savedHub && !(l.noStandings && l.noScorers))) hubLeague = savedHub;
+}catch(e){}
+function renderHubLeagues(){
+  const el = $("hubLeagues"); if(!el) return;
+  const keepScroll = el.scrollLeft;
+  const list = LEAGUES.filter(l => !(l.noStandings && l.noScorers));
+  el.innerHTML = list.map(l =>
+    `<button type="button" class="chip ${hubLeague===l.slug?'active':''}" data-hub-league="${l.slug}" aria-pressed="${hubLeague===l.slug?'true':'false'}">${l.flag} ${l.name}</button>`
+  ).join("");
+  el.querySelectorAll("[data-hub-league]").forEach(c => c.onclick = () => setHubLeague(c.dataset.hubLeague, true));
+  el.scrollLeft = keepScroll;
+}
+function setHubLeague(slug, reload){
+  const league = LEAGUES.find(l => l.slug === slug);
+  if(!league || (league.noStandings && league.noScorers)) return;
+  const changed = hubLeague !== slug;
+  hubLeague = slug;
+  try{ localStorage.setItem("grintaHubLeague", hubLeague); }catch(e){}
+  renderHubLeagues();
+  if(reload && changed){
+    loadStandings(0).catch(() => { if(!$("standings").dataset.loaded) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadStandings(0,true)); });
+    loadScorers(loadSeq).catch(() => { if(!sectionCacheLoad("scorers", hubLeague)) errorBox($("scorers"), "الهدافين مش بيتحملوا دلوقتي.", () => loadScorers(loadSeq)); });
+  }
+}
 function applyLeagueHub(){
   const st = $("standingsSection"), sc = $("scorersSection"), hub = $("leagueHub");
   if(!st || !sc || !hub) return;
@@ -3687,6 +3725,7 @@ document.querySelectorAll("[data-hub-tab]").forEach(b => b.onclick = () => {
   try{ localStorage.setItem("grintaHubTab", hubTab); }catch(e){}
   applyLeagueHub();
 });
+renderHubLeagues();
 applyLeagueHub();
 /* ---------- standings ---------- */
 /* كاش دائم على الجهاز لآخر ترتيب/هدافين اتعرضوا: لو المصدر وقع
@@ -3733,7 +3772,7 @@ function renderTsdbStandings(rows, note){
   $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFav(b.dataset.favteam); loadStandings(0); });
   bindStandingsRows();
   if(rows){ $("standings").dataset.loaded = "1";
-    sectionCacheSave("standings", (selected === "all" ? "eng.1" : selected), $("standings").innerHTML); }
+    sectionCacheSave("standings", hubLeague, $("standings").innerHTML); }
 }
 function bindStandingsRows(){
   $("standings").querySelectorAll("tr[data-team-open]").forEach(tr => tr.onclick = e => {
@@ -3757,7 +3796,7 @@ function zoneAr(desc){
   return "";
 }
 async function loadStandings(seq, force){
-  const slug = selected === "all" ? "eng.1" : selected;
+  const slug = hubLeague;
   const league = LEAGUES.find(l => l.slug === slug);
   $("standingsSection").dataset.suppressed = league.noStandings ? "1" : "";
   applyLeagueHub();
@@ -3773,7 +3812,7 @@ async function loadStandings(seq, force){
   }
   if(standingsInFlight && standingsInFlight.key === slug && !force) return standingsInFlight.promise;
   const req = ++standingsReqSeq;
-  const stillCurrent = () => req === standingsReqSeq && (selected === "all" ? "eng.1" : selected) === slug;
+  const stillCurrent = () => req === standingsReqSeq && hubLeague === slug;
   const work = (async () => {
     if(league.source === "tsdb"){
       const season = seasonStr();
@@ -3987,7 +4026,7 @@ function renderEgyScorers(data){
   sectionCacheSave("scorers", "egy.1", $("scorers").innerHTML);
 }
 async function loadScorers(seq){
-  const slug = selected === "all" ? "eng.1" : selected;
+  const slug = hubLeague;
   const league = LEAGUES.find(l => l.slug === slug);
   $("scorersSection").dataset.suppressed = league.noScorers ? "1" : "";
   applyLeagueHub();
@@ -4006,10 +4045,10 @@ async function loadScorers(seq){
       $("scorers").innerHTML = `<div class="state"><div class="spinner"></div>بنحسب هدافين الدوري من أهداف الجولات…</div>`;
     try {
       const data = await egyScorersData(league);
-      if(seq !== loadSeq || selected !== slug) return;
+      if(seq !== loadSeq || hubLeague !== slug) return;
       renderEgyScorers(data);
     } catch(e){
-      if(seq === loadSeq && selected === slug) renderEgyScorers(null);
+      if(seq === loadSeq && hubLeague === slug) renderEgyScorers(null);
     }
     return;
   }
@@ -4017,7 +4056,7 @@ async function loadScorers(seq){
     renderScorers(); return;
   }
   const data = await cachedJSON(API + slug + "/statistics", 30*60e3);
-  if(seq !== loadSeq) return;
+  if(seq !== loadSeq || hubLeague !== slug) return;
   if(!scorersCache || scorersCache.slug !== slug) scorersExpanded = false;
   scorersCache = {slug, data, at:Date.now()};
   renderScorers();
@@ -4906,7 +4945,7 @@ async function loadAll(showLoading, periodic){
   lastLoadAt = Date.now();
   if(showLoading){
     if(!restoreMatchesSnapshot()) $("matches")._stableHTML = null; $("matches").innerHTML = matchesSkeletonHTML();
-    if(!sectionCacheLoad("standings", selected === "all" ? "eng.1" : selected))
+    if(!sectionCacheLoad("standings", hubLeague))
       $("standings").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الترتيب…</div>`;
     if(!$("news").dataset.loaded) $("news").innerHTML = `<div class="state"><div class="spinner"></div>بنحمّل الأخبار…</div>`;
   }
@@ -4916,7 +4955,7 @@ async function loadAll(showLoading, periodic){
   const restDue = !periodic || Date.now() - lastRestLoadAt > 180000;
   if(restDue) lastRestLoadAt = Date.now();
   const restJobs = () => !restDue ? [] : [
-    loadScorers(seq).catch(() => { if(seq === loadSeq && !sectionCacheLoad("scorers", selected === "all" ? "eng.1" : selected))
+    loadScorers(seq).catch(() => { if(seq === loadSeq && !sectionCacheLoad("scorers", hubLeague))
       errorBox($("scorers"), "الهدافين مش بيتحملوا دلوقتي.", () => loadScorers(loadSeq)); }),
     loadStandings(seq).catch(() => { if(seq === loadSeq && !$("standings").dataset.loaded) errorBox($("standings"), "الترتيب مش بيتحمّل دلوقتي.", () => loadStandings(0,true)); }),
     loadNews(seq).catch(() => { if(seq === loadSeq && (showLoading || !$("news").dataset.loaded)) errorBox($("news"), "الأخبار مش بتتحمّل دلوقتي.", () => loadAll(true)); })
