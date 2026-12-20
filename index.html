@@ -1524,7 +1524,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v125</div>
+      <div class="set-note">الإصدار v126</div>
     </div>
   </aside>
 </div>
@@ -9581,14 +9581,15 @@ const TEAM_ATTRS = [
   {key: "height", label: "الأطول يكسب (الطول)", icon: "📏", group: "body", unit: " سم"},
   {key: "heightLow", label: "الأقصر يكسب (الطول)", icon: "🤏", group: "body", unit: " سم", lower: true},
   {key: "ageOld", label: "الأكبر سنًا يكسب (سنة الميلاد)", icon: "👴", group: "body", lower: true},
-  {key: "ageYoung", label: "الأصغر سنًا يكسب (سنة الميلاد)", icon: "🧒", group: "body"}
+  {key: "ageYoung", label: "الأصغر سنًا يكسب (سنة الميلاد)", icon: "🧒", group: "body"},
+  {key: "weight", label: "الأتقل يكسب (الوزن)", icon: "⚖️", group: "body", unit: " كجم"}
 ];
 const TEAM_ATTR_GROUPS = {skill: "💪 تقييمات لعبة (مش إحصائيات حقيقية)", season: "📊 إحصائيات موثقة 2025-2026 (دوري فقط)", body: "📏 الطول والوزن والسن (أرقام موثقة بس)"};
 const TEAM_SEASON_KEYS = ["minutes","goalsLast","assistsLast","contribLast","saves","cleanSheets"];
 function teamIsSeasonAttr(attrKey){ return TEAM_SEASON_KEYS.indexOf(attrKey) >= 0; }
 /* تحديات موثقة بس (طول/وزن/سن من كروت FIFA/EA FC): اللي مالوش رقم موثق
    قيمته null وبره التحدي خالص — ممنوع أي رقم تقديري. */
-const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld", "ageYoung"];
+const TEAM_DOCUMENTED_KEYS = ["height", "heightLow", "ageOld", "ageYoung", "weight"];
 function teamIsDocumentedAttr(attrKey){ return TEAM_DOCUMENTED_KEYS.indexOf(attrKey) >= 0; }
 const TEAM_LEAGUES = {eng: "الدوري الإنجليزي", esp: "الدوري الإسباني",
   ita: "الدوري الإيطالي", ger: "الدوري الألماني", fra: "الدوري الفرنسي",
@@ -11689,6 +11690,10 @@ Object.assign(TEAM_HEIGHT_OVERRIDES, {"Ryan Giggs":180,"Paul Scholes":168,
 "Jamie Carragher":185,"Tony Adams":191,"Sepp Maier":183,"Igor Akinfeev":186,
 "Mikel Oyarzabal":181,"Lucas Chevalier":188,"Joan Garcia":191,"Marc Guehi":182,
 "Micky van de Ven":193,"Jorrel Hato":182,"Leny Yoro":190});
+/* أوزان موثقة من كروت EA FC 26 (FIFPlay FC 26، وRamos/Reina من CMTracker FC 26،
+   وAguero من FUT.GG Icon) — اللي مش هنا مالوش وزن موثق وبره تحدي الوزن، مفيش تقدير. */
+const TEAM_WEIGHT_OVERRIDES = {"Achraf Hakimi": 73, "Aleksandar Mitrovic": 90, "Alessandro Bastoni": 75, "Alessandro Nesta": 79, "Alex Meret": 82, "Alexander Isak": 77, "Alexander Sorloth": 94, "Alexis Mac Allister": 72, "Alisson Becker": 91, "Alphonso Davies": 77, "Andre Onana": 93, "Andrea Pirlo": 67, "Andres Iniesta": 68, "Andrew Robertson": 64, "Ante Budimir": 75, "Antoine Griezmann": 67, "Antonio Rudiger": 85, "Artem Dovbyk": 78, "Ashley Cole": 66, "Aurelien Tchouameni": 81, "Bart Verbruggen": 89, "Benjamin Sesko": 86, "Bernardo Silva": 65, "Bradley Barcola": 70, "Bruno Fernandes": 69, "Bruno Guimaraes": 74, "Bukayo Saka": 65, "Cafu": 75, "Carles Puyol": 80, "Casemiro": 84, "Chris Wood": 92, "Claude Makelele": 70, "Cristian Romero": 79, "Cristiano Ronaldo": 85, "Dani Carvajal": 73, "David Raya": 75, "Dayot Upamecano": 90, "Dean Huijsen": 87, "Declan Rice": 80, "Denzel Dumfries": 80, "Diogo Costa": 84, "Dusan Vlahovic": 88, "Eder Militao": 79, "Ederson": 86, "Edin Dzeko": 80, "Edouard Mendy": 86, "Eduardo Camavinga": 77, "Edwin van der Sar": 83, "Emiliano Martinez": 88, "Enzo Fernandez": 76, "Erling Haaland": 94, "Fabian Ruiz": 70, "Fabinho": 78, "Fabio Cannavaro": 74, "Federico Dimarco": 76, "Federico Valverde": 74, "Florian Wirtz": 71, "Franco Baresi": 70, "Frank Lampard": 89, "Frenkie de Jong": 74, "Gabriel Magalhaes": 87, "Gavi": 70, "Geronimo Rulli": 84, "Gianluigi Buffon": 82, "Gianluigi Donnarumma": 90, "Giorgi Mamardashvili": 88, "Gleison Bremer": 84, "Gregor Kobel": 88, "Hakan Calhanoglu": 69, "Harry Kane": 86, "Harry Maguire": 100, "Hugo Lloris": 82, "Ibrahima Konate": 95, "Iker Casillas": 80, "Ivan Toney": 76, "Jamal Musiala": 72, "James Trafford": 90, "Jan Oblak": 87, "Joan Garcia": 79, "Joao Neves": 66, "John Stones": 80, "Jonathan Tah": 94, "Jordan Pickford": 77, "Jorge Campos": 65, "Jorrel Hato": 76, "Joshua Kimmich": 75, "Josko Gvardiol": 80, "Jude Bellingham": 75, "Jules Kounde": 75, "Julian Alvarez": 71, "Kalidou Koulibaly": 89, "Karim Benzema": 81, "Kevin De Bruyne": 75, "Khvicha Kvaratskhelia": 70, "Kim Min-jae": 81, "Kyle Walker": 83, "Kylian Mbappe": 75, "Lamine Yamal": 72, "Lautaro Martinez": 72, "Leny Yoro": 75, "Lev Yashin": 82, "Lionel Messi": 67, "Lucas Chevalier": 84, "Luis Suarez": 86, "Luka Modric": 67, "Malcom": 74, "Manuel Neuer": 93, "Marc Guehi": 82, "Marc-Andre ter Stegen": 85, "Marcelo": 75, "Marcelo Brozovic": 72, "Marcus Thuram": 80, "Mark Flekken": 87, "Marquinhos": 75, "Martin Odegaard": 68, "Martin Zubimendi": 74, "Mateo Retegui": 86, "Michele Di Gregorio": 82, "Micky van de Ven": 86, "Mike Maignan": 89, "Mohamed Salah": 72, "Moises Caicedo": 73, "N'Golo Kante": 70, "Nacho Fernandez": 76, "Neymar": 68, "Nick Woltemade": 90, "Nicolo Barella": 68, "Noussair Mazraoui": 65, "Nuno Mendes": 70, "Oliver Baumann": 82, "Oliver Kahn": 90, "Olivier Giroud": 91, "Ousmane Dembele": 67, "Paolo Maldini": 83, "Patrick Vieira": 83, "Patrik Schick": 87, "Pau Cubarsi": 75, "Paul Pogba": 84, "Paul Scholes": 71, "Paulo Dybala": 75, "Pedri": 60, "Pepe Reina": 92, "Peter Gulacsi": 86, "Peter Schmeichel": 92, "Petr Cech": 90, "Philipp Lahm": 65, "Rafael Leao": 81, "Raphinha": 68, "Rio Ferdinand": 87, "Riyad Mahrez": 67, "Robert Lewandowski": 81, "Roberto Carlos": 69, "Robin Le Normand": 80, "Rodri": 82, "Rodrygo": 64, "Romelu Lukaku": 94, "Ronald Araujo": 79, "Ronaldo Nazario": 78, "Ruben Dias": 82, "Ruben Neves": 83, "Ryan Gravenberch": 77, "Sadio Mane": 69, "Sandro Tonali": 79, "Scott McTominay": 88, "Senne Lammens": 92, "Sergej Milinkovic-Savic": 95, "Sergio Aguero": 70, "Sergio Busquets": 74, "Sergio Ramos": 82, "Serhou Guirassy": 82, "Son Heung-min": 78, "Stanislav Lobotka": 68, "Steven Gerrard": 83, "Theo Hernandez": 81, "Thibaut Courtois": 96, "Tijjani Reijnders": 73, "Toni Kroos": 78, "Trent Alexander-Arnold": 69, "Unai Simon": 89, "Victor Osimhen": 77, "Viktor Gyokeres": 94, "Vinicius Junior": 73, "Virgil van Dijk": 92, "Vitinha": 64, "William Saliba": 85, "Wojciech Szczesny": 90, "Wout Weghorst": 84, "Xavi Hernandez": 67, "Yann Sommer": 77, "Yassine Bounou": 78, "Yaya Toure": 90, "Zlatan Ibrahimovic": 95};
+Object.assign(TEAM_WEIGHT_OVERRIDES, {"Thierry Henry": 83, "Wayne Rooney": 82, "Didier Drogba": 88, "Peter Crouch": 75, "Marco van Basten": 78});
 const TEAM_CONTINENT = {};
 [["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|جورجيا|كوسوفو|ويلز|الاتحاد السوفيتي|أيرلندا|أيرلندا الشمالية|اليونان|رومانيا|بلغاريا|فنلندا|أيسلندا|البوسنة والهرسك|الجبل الأسود|ألبانيا|مقدونيا الشمالية|ليتوانيا|لاتفيا|إستونيا|بيلاروسيا|روسيا|قبرص|مالطا|لوكسمبورج|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
  ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|مالي|بوركينا فاسو|غينيا|الجابون|ليبيريا|أنغولا|زامبيا|جنوب أفريقيا|الكونغو|الكونغو الديمقراطية|الرأس الأخضر|موريتانيا|ليبيا|السودان|إثيوبيا|كينيا|أوغندا|تنزانيا|موزمبيق|مدغشقر|جزر القمر|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
@@ -12496,7 +12501,7 @@ function teamBuildPlayers(raw){
     const attrs = {};
     /* قدرات: تقييم + إزاحة مركز فقط، من غير هاش عشوائي */
     TEAM_ATTRS.forEach(a => {
-      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ageOld","ageYoung","ovr"].indexOf(a.key) >= 0) return;
+      if(["goalsLast","assistsLast","contribLast","minutes","saves","cleanSheets","height","heightLow","ageOld","ageYoung","weight","ovr"].indexOf(a.key) >= 0) return;
       const off = (TEAM_ATTR_OFFSETS[primary] || {})[a.key] || 0;
       attrs[a.key] = Math.max(40, Math.min(99, r[10] + off));
     });
@@ -12523,6 +12528,8 @@ function teamBuildPlayers(raw){
     /* الأكبر سنًا: سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي */
     attrs.ageOld = birthKnown;
     attrs.ageYoung = birthKnown;
+    /* الأتقل يكسب: وزن موثق من كارت EA FC بس؛ اللي مالوش وزن موثق null وبره التحدي */
+    attrs.weight = TEAM_WEIGHT_OVERRIDES[r[1]] || null;
     const birthYear = birthKnown || (r[6] ? 1975 : 1997);
     const flags = {};
     Object.keys(TEAM_FLAGS).forEach(k => { flags[k] = TEAM_FLAGS[k].indexOf(r[1]) >= 0; });
@@ -12952,7 +12959,7 @@ function teamLiveAdd(d, fromCache){
   const pClubs = (d.clubs || []).map(teamLiveClubAr);
   attrs.ovr = 78;
   teamApplyEaRatings(attrs, primary, d.latin, 78);
-  attrs.height = null; attrs.heightLow = null;
+  attrs.height = null; attrs.heightLow = null; attrs.weight = null;
   attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
   attrs.ageYoung = attrs.ageOld;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
@@ -13685,7 +13692,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحدي الطول (الأطول يكسب أو الأقصر يكسب) بأطوال موثقة بس — اللي مالوش طول موثق بره التحديين دول. الأعلى يكسب إلا في «الأقصر يكسب» فالأقل هو اللي يكسب. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل يكسب، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. الأعلى يكسب إلا لو مكتوب الأقل يكسب (الأقصر والأكبر سنًا). إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات دي تقييمات لعبة للمقارنة، مش إحصائيات حقيقية. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
