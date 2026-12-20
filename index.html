@@ -1541,7 +1541,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v127</div>
+      <div class="set-note">الإصدار v128</div>
     </div>
   </aside>
 </div>
@@ -5055,31 +5055,53 @@ if ("serviceWorker" in navigator) {
   let swReloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController || swReloaded) return; /* أول تثبيت مش تحديث */
-    try {
-      const last = +sessionStorage.getItem("grinta-sw-reload") || 0;
-      if (Date.now() - last < 60000) return; /* حماية من لوب reload */
-      sessionStorage.setItem("grinta-sw-reload", String(Date.now()));
-    } catch (e) {}
     swReloaded = true;
-    /* متعملش reload في نص لعبة/شات/ماتش مفتوح: استنى لما يقفل */
+    /* متعملش reload في نص لعبة/شات/ماتش مفتوح: استنى لما يقفل.
+       وحماية اللوب ما تلغيش التحديث: لو لسه عاملين reload من قريب
+       (تحديثين ورا بعض) بنأجّل لحد ما تعدي المهلة مش بنرميه. */
     const tryReload = () => {
+      let wait = 0;
+      try {
+        const last = +sessionStorage.getItem("grinta-sw-reload") || 0;
+        wait = 15000 - (Date.now() - last);
+      } catch (e) {}
+      if (wait > 0) { setTimeout(tryReload, wait + 500); return; }
       if (document.querySelector(".gq-overlay:not([hidden]),.drawer:not([hidden]),.modal-back:not([hidden])")) {
         setTimeout(tryReload, 5000); return;
       }
+      try { sessionStorage.setItem("grinta-sw-reload", String(Date.now())); } catch (e) {}
       location.reload();
     };
     tryReload();
   });
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-      .then(reg => {
-        const check = () => { try { reg.update(); } catch (e) {} };
-        check();
-        document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
-        setInterval(check, 30 * 60 * 1000);
-      })
-      .catch(() => {});
-  });
+  /* التسجيل والفحص فورًا مش بعد window load (التحميل الكامل بياخد وقت
+     فالتحديث كان بيتأخر)، وفحص عند كل رجوع للواجهة/فوكس/نت يرجع
+     وكل 5 دقايق وانت فاتح — مش كل 30 دقيقة. */
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then(reg => {
+      const kick = w => { try { w && w.postMessage({ type: "SKIP_WAITING" }); } catch (e) {} };
+      kick(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) kick(w);
+        });
+      });
+      let lastCheck = 0;
+      const check = () => {
+        if (Date.now() - lastCheck < 20000) return; /* ما نضربش الشبكة على الفاضي */
+        lastCheck = Date.now();
+        try { const p = reg.update(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      };
+      check();
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      window.addEventListener("focus", check);
+      window.addEventListener("pageshow", check);
+      window.addEventListener("online", check);
+      setInterval(() => { if (!document.hidden) check(); }, 5 * 60 * 1000);
+    })
+    .catch(() => {});
 }
 let installPrompt = null;
 window.addEventListener("beforeinstallprompt", e => {

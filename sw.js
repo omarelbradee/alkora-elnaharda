@@ -1,15 +1,29 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v127";
+const CACHE = "alkora-v128";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./grinta-logo.png", "./grinta-wordmark.png"];
+const VERSION = CACHE.replace("alkora-", "");
 
 self.addEventListener("install", e => {
-  /* cache:"reload" عشان الشيل الجديد ما يتاخدش من كاش HTTP القديم
-     (GitHub Pages بيخزن 10 دقايق) فيتخزن قديم جوه الكاش الجديد */
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))
-      .then(() => self.skipWaiting())
-  );
+  /* النسخة الجديدة تفعّل فورًا: بنخزّن الصفحة نفسها الأول (بكسر كاش
+     GitHub Pages اللي بيخزّن 10 دقايق عن طريق ?sw=) وبعدين skipWaiting
+     على طول — الأيقونات best-effort ومش بتعطّل التفعيل ولا بتوقّعه
+     لو واحدة فشلت (addAll القديمة كانت all-or-nothing). */
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    try {
+      const res = await fetch("./index.html?sw=" + VERSION, { cache: "reload" });
+      if (res && res.ok) {
+        await c.put("./index.html", res.clone());
+        await c.put("./", res);
+      }
+    } catch (_) { /* أوفلاين وقت التثبيت: الكاش القديم لسه موجود */ }
+    self.skipWaiting();
+    /* باقي الشيل في الخلفية، فشل أي ملف ما يوقّعش التثبيت */
+    Promise.allSettled(SHELL.slice(2).map(u =>
+      fetch(u + "?sw=" + VERSION, { cache: "reload" })
+        .then(r => { if (r && r.ok) return c.put(u, r); })
+    ));
+  })());
 });
 
 self.addEventListener("activate", e => {
@@ -18,6 +32,11 @@ self.addEventListener("activate", e => {
       .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+/* الصفحة تقدر تطلب تفعيل النسخة المنتظرة فورًا */
+self.addEventListener("message", e => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 /* Push (dormant until a push server + VAPID keys exist): shows goal alerts
@@ -72,12 +91,32 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
-  // هيكل التطبيق: يفتح لحظيًا من الكاش، ويتحدّث في الخلفية
-  // (stale-while-revalidate) بدل تحميل الملف كله قبل كل فتح
+  /* فتح الصفحة نفسها (navigation): الشبكة الأول بـno-cache عشان أحدث
+     نسخة توصل من أول فتح على طول من غير ما تستنى دورة تحديث الـSW،
+     ولو النت بطيء/واقع بنرجع للكاش بعد مهلة قصيرة فالفتح ما يعلّقش. */
+  const isNav = e.request.mode === "navigate" ||
+    url.pathname.endsWith("/") || /\/index\.html$/.test(url.pathname);
+  if (isNav) {
+    e.respondWith((async () => {
+      const cached = await caches.match("./index.html", { ignoreSearch: true });
+      const network = fetch(e.request, { cache: "no-cache" })
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => { c.put("./index.html", copy.clone()); c.put("./", copy); });
+          }
+          return res;
+        });
+      if (!cached) return network.catch(() => cached);
+      const timeout = new Promise(r => setTimeout(() => r(null), 3000));
+      const winner = await Promise.race([network.catch(() => null), timeout]);
+      return winner && winner.ok ? winner : cached;
+    })());
+    return;
+  }
+  // باقي هيكل التطبيق (أيقونات/مانيفست): كاش الأول ويتحدّث في الخلفية
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(cached => {
-      /* no-cache: التحديث في الخلفية يجيب أحدث نسخة فعلًا مش نسخة
-         كاش HTTP، فالفتح اللي بعده (أو الـreload التلقائي) يبقى جديد */
       const network = fetch(e.request, { cache: "no-cache" })
         .then(res => {
           if (res && res.ok) {
