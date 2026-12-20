@@ -1577,7 +1577,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v134</div>
+      <div class="set-note">الإصدار v135</div>
     </div>
   </aside>
 </div>
@@ -13690,7 +13690,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       <div class="tm-box"><span class="tm-k">الشرط بيتغير كل مركز</span>
         <span class="tm-v">${cond.icon} ${esc(cond.label)}</span></div>
       <div class="tm-box attr"><span class="tm-k">صفة المقارنة ثابتة طول الماتش</span>
-        <span class="tm-v">${attr.icon} ${esc(attr.label)} — ${attr.lower ? "الأقل يكسب" : "الأعلى يكسب"}</span></div>
+        <span class="tm-v">${attr.icon} ${esc(attr.label)}${attr.label.indexOf("يكسب") >= 0 ? "" : " — " + (attr.lower ? "الأقل يكسب" : "الأعلى يكسب")}</span></div>
     </div>`;
   }
   function tmKeyboardWatch(input){
@@ -13790,12 +13790,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           ${flt.era === "retired" ? `<div class="gq-mini" style="text-align:center;margin-top:4px">إحصائيات موسم 2025-2026 للحاليين بس، وتحديات كروت FIFA لسه مفيهاش حارس معتزل بكارت موثق، فالاتنين مقفولين مع المعتزلين بس — الأساطير الموثقة بتلعب في «الكل».</div>` : ""}
         </div>
         <div class="gq-step"><span class="gq-stepno">4</span><h3>التحدي (صفة المقارنة)</h3></div>
-        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، والأعلى يكسب إلا لو مكتوب الأقل يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
+        <div class="tm-challenge"><div class="gq-mini" style="margin-bottom:8px">⚽ التحدي — الصفة ثابتة طول الماتش، وكل تحدي مكتوب عليه مين يكسب</div><div class="gq-seg tm-attr-grid" id="tmAttrSeg" style="margin-bottom:0">
           <button data-attr="random" class="tm-attr-wide ${T.setupAttr === "random" ? "active" : ""}">🎲 عشوائي</button>
           ${Object.keys(TEAM_ATTR_GROUPS).map(g =>
             `<div class="tm-attr-head" style="grid-column:1/-1">${TEAM_ATTR_GROUPS[g]}</div>` +
             TEAM_ATTRS.filter(a => a.group === g).map(a =>
-              `<button data-attr="${a.key}" ${flt.era === "retired" && (a.group === "season" || a.group === "skill") ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower ? " (الأقل يكسب)" : ""}</button>`).join("")
+              `<button data-attr="${a.key}" ${flt.era === "retired" && (a.group === "season" || a.group === "skill") ? "disabled" : ""} class="${T.setupAttr === a.key ? "active" : ""}">${a.icon} ${a.label}${a.lower && a.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</button>`).join("")
           ).join("")}
         </div></div>
         <div class="gq-step"><span class="gq-stepno">5</span><h3>${nameCount === 1 ? "اسمك" : "الأسماء"}</h3></div>
@@ -13806,7 +13806,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
           👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
-          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. الأعلى يكسب إلا لو مكتوب الأقل يكسب (الأقصر والأخف والأكبر سنًا). إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام دي أرقام كروت FIFA/EA FC الموثقة زي ما هي بالظبط — اللي مالوش كارت موثق عندنا بره تحديات المهارة خالص، ومفيش أي رقم تقديري أو محسوب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
+          👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. وكل تحدي مكتوب عليه مين يكسب: الأطول أو الأقصر، الأتقل أو الأخف، الأكبر سنًا أو الأصغر سنًا. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع في جولات الموسم، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام دي أرقام كروت FIFA/EA FC الموثقة زي ما هي بالظبط — اللي مالوش كارت موثق عندنا بره تحديات المهارة خالص، ومفيش أي رقم تقديري أو محسوب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
           🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
@@ -14173,7 +14173,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied.length > 1
           ? "تعادل بين " + tied.map(r => esc(r.name)).join(" و")
           : esc(top.name) + " كسب!"}</h3>
-        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${T.attr.lower ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${T.attr.lower && T.attr.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</div>
         <div class="gq-rank">${rank.map((r, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈","🥉","4️⃣"][i]}</span>
@@ -15168,7 +15168,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied
           ? "تعادل بين " + r.winners.map(i => esc(view.players[i].name)).join(" و")
           : esc(view.players[r.winners[0]].name) + " كسب!"}</h3>
-        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${view.attr.lower ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${view.attr.lower && view.attr.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</div>
         <div class="gq-rank">${r.rank.map((row, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈"][i]}</span>
