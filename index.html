@@ -195,12 +195,10 @@ td.pts{font-weight:900;color:var(--gold)}
 .timeline{display:flex;flex-direction:column}
 .goal-link{display:inline-flex;align-items:center;gap:4px;margin:6px 0 2px;padding:7px 16px;font-size:.95rem;border-radius:999px;background:#e50914;color:#fff!important;font-weight:800;text-decoration:none;white-space:nowrap}
 .goal-link:active{transform:scale(.97)}
-.goal-pending{opacity:.75;cursor:default}.goal-search{background:#334155}
+.goal-pending{display:none!important}
 .goal-note{font-size:.78rem;color:var(--muted);padding:8px 4px}
 .goal-full{background:#e50914!important;color:#fff!important;text-decoration:none;font-weight:800}
-.card-goals{display:flex;justify-content:center;margin:10px 0 2px}
-.card-goals button{background:#e50914;color:#fff;border:0;border-radius:999px;padding:10px 22px;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(229,9,20,.35)}
-.goals-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.45);border-radius:14px;padding:12px;margin:12px 0}
+.goals-banner[hidden]{display:none!important}.goals-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.45);border-radius:14px;padding:12px;margin:12px 0}
 .goals-banner b{font-size:1.05rem}
 .ev{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px dashed var(--border);font-size:.93rem}
 .ev:last-child{border-bottom:0}
@@ -1097,7 +1095,7 @@ html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"]
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v74</div>
+      <div class="set-note">الإصدار v75</div>
     </div>
   </aside>
 </div>
@@ -2041,8 +2039,6 @@ function matchCard(league, e){
     ${venueText(comp, e) ? `<div class="tv-line">🏟️ <bdi>${esc(venueText(comp, e))}</bdi></div>` : ""}
     ${league.tv ? `<div class="tv-line">📺 القناة الناقلة: ${esc(league.tv)}</div>` : ""}
     ${state !== "pre" ? scorersHTML(comp, home, away) : ""}
-    ${state !== "pre" && matchGoalsCount(e) > 0 && typeof isBigMatch === "function" && isBigMatch(league, e)
-      ? `<div class="card-goals"><button type="button" data-goals-open="${esc(league.slug)}|${esc(e.id)}">▶️ شاهد أهداف الماتش</button></div>` : ""}
     <div class="match-hint">👆 اضغط على الماتش لمركز الماتش، أو على الفريق لصفحته</div>
   </article>`;
 }
@@ -2237,8 +2233,8 @@ function scorerVariants(name){
 }
 /* لينك بوست الهدف نفسه عند القناة الرسمية على X، مش بحث:
    بنجيب بوستات الحساب الرسمي المفهرسة في نفس يوم الماتش ونطابق
-   الهدف بالمسجل والفريق ووقت النشر، والزرار ما يظهرش كـ«شاهد الهدف»
-   إلا لو لقينا البوست فعلًا. لو ما لقيناهوش يبقى زرار بحث متسمي بصراحة. */
+   الهدف بالمسجل والفريق ووقت النشر، والزرار ما يظهرش خالص
+   إلا لو لقينا بوست الهدف الرسمي فعلًا (طلب عمر: مفيش لينك بحث/وهمي). */
 function goalLinkHTML(league, event, k, scorer){
   const info = league && GOAL_X[league.slug];
   if(!info || !k.scoringPlay || !isBigMatch(league, event)) return "";
@@ -2328,16 +2324,20 @@ async function resolveGoalPosts(root){
       {alts:list[0].d.alts, teams:list[0].d.teams,
        scorers:list.flatMap(x=>x.d.scorerVars||[])}); }catch(e){}
     const used = new Set();
+    let foundAny = false;
     list.forEach(({el, d}) => {
       const hit = items.length ? matchGoalPost(items, d, used) : null;
       if(hit){
+        foundAny = true;
         used.add(hit.link);
         el.outerHTML = `<a class="goal-link" href="${esc(hit.link)}" target="_blank" rel="noopener" title="بوست الهدف عند ${esc(d.channel)} الرسمية على X">▶️ شاهد الهدف</a>`;
-      }else{
-        const q = `from:${d.handle} filter:videos (${[d.scorerAr, d.scorer, ...d.teamsAr].filter(Boolean).map(x=>`"${x}"`).join(" OR ")}) هدف`;
-        el.outerHTML = `<a class="goal-link goal-search" href="https://x.com/search?q=${encodeURIComponent(q)}&f=live" target="_blank" rel="noopener" title="لسه ما لقيناش بوست الهدف نفسه، ده بحث في حساب ${esc(d.channel)} الرسمي">🔎 دور على الهدف عند ${esc(d.channel)}</a>`;
-      }
+      }else el.remove(); // مفيش بوست رسمي = مفيش زرار خالص، لا بحث ولا وهمي
     });
+    if(foundAny && root){
+      root.querySelectorAll("[data-goal-note]").forEach(n => n.hidden = false);
+      const banner = root.querySelector(".goals-banner");
+      if(banner){ banner.dataset.hasGoals = "1"; syncGoalsBanner(banner); }
+    }
   }
 }
 function eventsHTML(summary, league, event){
@@ -2364,7 +2364,7 @@ function eventsHTML(summary, league, event){
   if(!rows.length) return `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
   const info = league && GOAL_X[league.slug];
   const note = hasGoalLink && info
-    ? `<div class="goal-note">▶️ «شاهد الهدف» بيفتح بوست الهدف نفسه عند ${esc(info[1])} الرسمية على X. لو البوست لسه ما نزلش أو ما اتفهرسش، هيظهر زرار بحث متسمي كده بصراحة.</div>` : "";
+    ? `<div class="goal-note" data-goal-note hidden>▶️ «شاهد الهدف» بيفتح بوست الهدف نفسه عند ${esc(info[1])} الرسمية على X.</div>` : "";
   return `<div class="timeline">${rows.join("")}</div>${note}`;
 }
 /* ترتيب اللاعبين على الملعب: عمق المركز من الدفاع للهجوم + الجهة يمين/شمال */
@@ -2607,6 +2607,12 @@ function fullGoalsBtnHTML(league,event,state){
   const data={handle:info[0],alts:info[2]||[],channel:info[1],teams,teamsAr,kickoff:(event||{}).date||""};
   return `<span class="mc-btn goal-full goal-pending" data-full-goals="${esc(JSON.stringify(data))}">⏳ بنجيب الأهداف كاملة…</span>`;
 }
+function syncGoalsBanner(banner){
+  if(!banner) return;
+  const gotoBtn = banner.querySelector("[data-goto-events]");
+  if(gotoBtn) gotoBtn.hidden = banner.dataset.hasGoals !== "1";
+  banner.hidden = !(banner.dataset.hasGoals === "1" || banner.dataset.hasFull === "1");
+}
 async function resolveFullGoals(root){
   const slots=[...(root||document).querySelectorAll("[data-full-goals]")];
   for(const el of slots){
@@ -2619,11 +2625,11 @@ async function resolveFullGoals(root){
         .find(it=>/ملخص|اهداف|highlights|goals/.test(goalNorm(it.title)) &&
           [...d.teamsAr,...(d.teams||[])].some(t=>goalNorm(it.title).includes(goalNorm(t))));
     }catch(e){}
-    if(hit) el.outerHTML=`<a class="mc-btn goal-full" href="${esc(hit.link)}" target="_blank" rel="noopener" title="بوست أهداف الماتش عند ${esc(d.channel)} الرسمية على X">▶️ شاهد الأهداف كاملة</a>`;
-    else{
-      const q=`from:${d.handle} filter:videos (${d.teamsAr.map(x=>`"${x}"`).join(" OR ")}) (أهداف OR ملخص)`;
-      el.outerHTML=`<a class="mc-btn goal-full" href="https://x.com/search?q=${encodeURIComponent(q)}&f=live" target="_blank" rel="noopener" title="لسه ما لقيناش بوست الأهداف نفسه، ده بحث في حساب ${esc(d.channel)} الرسمي">🔎 دور على الأهداف كاملة عند ${esc(d.channel)}</a>`;
-    }
+    const banner = el.closest(".goals-banner");
+    if(hit){
+      el.outerHTML=`<a class="mc-btn goal-full" href="${esc(hit.link)}" target="_blank" rel="noopener" title="بوست أهداف الماتش عند ${esc(d.channel)} الرسمية على X">▶️ شاهد الأهداف كاملة</a>`;
+      if(banner){ banner.dataset.hasFull = "1"; syncGoalsBanner(banner); }
+    }else{ el.remove(); syncGoalsBanner(banner); } // مفيش بوست رسمي = مفيش زرار
   }
 }
 function matchOverviewHTML(league, event, summary){
@@ -2656,8 +2662,8 @@ function matchOverviewHTML(league, event, summary){
       <span>🕐 ${esc(cairo(new Date(event.date), {weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}))} بتوقيت القاهرة</span>
     </div>
     ${state !== "pre" && matchGoalsCount(event) > 0 && isBigMatch(league, event)
-      ? `<div class="goals-banner"><b>▶️ أهداف الماتش</b>
-         <button type="button" class="mc-btn goal-full" data-goto-events>شاهد كل هدف لوحده</button>
+      ? `<div class="goals-banner" hidden><b>▶️ أهداف الماتش</b>
+         <button type="button" class="mc-btn goal-full" data-goto-events hidden>شاهد كل هدف لوحده</button>
          ${fullGoalsBtnHTML(league,event,state)}</div>` : ""}
     <div class="mc-actions">${followBtnHTML(league.slug, event.id)}
       <button type="button" class="mc-btn" data-match-share>🔗 شارك الماتش</button>
@@ -2693,7 +2699,7 @@ function bindMatchCentre(league, event){
   };
 }
 function matchTabsHTML(overview, events, lineups, stats){
-  const tabs = [["overview","👀 نظرة عامة",overview],["events","▶️ الأحداث والأهداف",events],
+  const tabs = [["overview","👀 نظرة عامة",overview],["events","📋 الأحداث",events],
     ["lineups","👥 التشكيلات",lineups],["stats","📊 الإحصائيات",stats]]
     .filter(t => t[2]);
   if(tabs.length <= 1) return overview || events || lineups || stats || "";
@@ -2812,9 +2818,6 @@ document.addEventListener("keydown", e => {
 document.addEventListener("click", e => {
   const card = e.target.closest(".match[data-event]");
   if(card){
-    const goalsBtn = e.target.closest("[data-goals-open]");
-    if(goalsBtn){ const [slug, eid] = goalsBtn.dataset.goalsOpen.split("|");
-      openMatchDetails(slug, eid, false, "events"); return; }
     const follow = e.target.closest("[data-follow-match]");
     if(follow){ toggleFollowMatch(card.dataset.league, card.dataset.event); return; }
     const teamBtn = e.target.closest("[data-team-open]");
