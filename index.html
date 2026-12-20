@@ -261,7 +261,10 @@ footer .fb-btn{margin:0 0 14px}
 .goal-toast{pointer-events:auto;cursor:pointer;background:linear-gradient(135deg,#063d22,#0b2745);border:2px solid var(--green2);color:#fff;border-radius:18px;padding:14px 20px;max-width:520px;width:100%;text-align:center;box-shadow:0 16px 44px rgba(0,0,0,.55);animation:goalIn .35s ease}
 .goal-toast .gt-title{font-size:1.35rem;font-weight:900;color:var(--green2)}
 .goal-toast .gt-score{font-size:1.05rem;font-weight:800;margin-top:2px}
-.goal-toast .gt-sub{color:var(--muted);font-size:.85rem}
+.goal-toast .gt-sub{color:#cfe8d8;font-size:.88rem;font-weight:700;margin-top:2px}
+.goal-toast{position:relative}
+.goal-toast .gt-close{position:absolute;top:6px;inset-inline-end:10px;background:none;border:0;color:#fff;font-size:1rem;cursor:pointer;opacity:.75;padding:4px}
+.goal-toast .gt-logo{width:44px;height:44px;object-fit:contain;background:rgba(255,255,255,.92);border-radius:50%;padding:4px;margin:0 auto 4px;display:block}
 @keyframes goalIn{from{transform:translateY(-24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- games zone ---------- */
@@ -3960,52 +3963,76 @@ function goalBeep(){
     });
   }catch(e){}
 }
-function showGoalToast(title, scoreLine, sub, leagueSlug, eventId){
+function showGoalToast(title, scoreLine, sub, leagueSlug, eventId, opts){
   const box = $("goalToasts"); if(!box) return;
+  opts = opts || {};
+  if(opts.tag) box.querySelectorAll(`[data-toast-tag="${CSS.escape(opts.tag)}"]`).forEach(x => x.remove());
   const el = document.createElement("div");
-  el.className = "goal-toast";
-  el.innerHTML = `<div class="gt-title">${esc(title)}</div>
+  el.className = "goal-toast"; el.setAttribute("role","alert");
+  if(opts.tag) el.dataset.toastTag = opts.tag;
+  el.innerHTML = `<button class="gt-close" aria-label="إغلاق">✕</button>
+    ${opts.logo ? `<img class="gt-logo" src="${esc(opts.logo)}" alt="" onerror="this.remove()">` : ""}
+    <div class="gt-title">${esc(title)}</div>
     <div class="gt-score">${esc(scoreLine)}</div>
     ${sub ? `<div class="gt-sub">${esc(sub)}</div>` : ""}`;
+  el.querySelector(".gt-close").onclick = e => { e.stopPropagation(); el.remove(); };
   el.onclick = () => { el.remove(); if(leagueSlug && eventId) openMatchDetails(leagueSlug, eventId); };
-  box.appendChild(el);
-  setTimeout(() => el.remove(), 12000);
-  while(box.children.length > 3) box.firstChild.remove();
+  box.prepend(el);
+  let timer = setTimeout(() => el.remove(), opts.ms || 14000);
+  el.addEventListener("pointerdown", () => { clearTimeout(timer); timer = setTimeout(() => el.remove(), 6000); });
+  while(box.children.length > 3) box.lastChild.remove();
+}
+/* إشعار داخلي فوري: نسجل الـService Worker مرة واحدة بدل انتظار ready كل جون */
+let swRegCached = null;
+if("serviceWorker" in navigator) navigator.serviceWorker.ready.then(r => { swRegCached = r; }).catch(() => {});
+function notifyInternal(title, body, tag, leagueSlug, eventId){
+  try{
+    if(!("Notification" in window) || Notification.permission !== "granted") return;
+    const url = leagueSlug && eventId ? "./#match=" + encodeURIComponent(leagueSlug) + "/" + encodeURIComponent(eventId) : "./";
+    const opts = {body, icon:"icon-192.png", badge:"icon-192.png", tag, renotify:true,
+      dir:"rtl", lang:"ar", vibrate:[200,100,200], timestamp:Date.now(), data:{url}};
+    if(swRegCached) swRegCached.showNotification(title, opts).catch(() => { try{ new Notification(title, opts); }catch(e){} });
+    else if(navigator.serviceWorker?.ready) navigator.serviceWorker.ready.then(r => { swRegCached = r; return r.showNotification(title, opts); }).catch(() => { try{ new Notification(title, opts); }catch(e){} });
+    else { const n = new Notification(title, opts); n.onclick = () => { window.focus(); if(leagueSlug && eventId) openMatchDetails(leagueSlug, eventId); n.close(); }; }
+  }catch(e){}
+}
+/* فتح الصوت من أول لمسة عشان صوت الجون ما يتأخرش/يتمنعش */
+document.addEventListener("pointerdown", () => { if(goalAlertsOn) goalBeepUnlock(); }, {passive:true});
+function goalBeepUnlock(){
+  try{
+    goalAudio = goalAudio || new (window.AudioContext || window.webkitAudioContext)();
+    if(goalAudio.state === "suspended") goalAudio.resume();
+  }catch(e){}
 }
 function fireGoalAlert(league, event, scoring, home, away, hScore, aScore){
   const teamAr = teamName(scoring.team || {});
   const goals = (((event.competitions||[])[0]||{}).details || []).filter(d => d.scoringPlay && d.team && d.team.id === scoring.team.id);
   const last = goals[goals.length - 1];
-  const scorer = last && (last.athletesInvolved||[])[0]?.displayName;
-  const clock = last && last.clock && last.clock.displayValue;
-  const title = `⚽ جووول! ${teamAr} سجل`;
+  const people = (last && (last.athletesInvolved || last.participants)) || [];
+  const scorer = people[0]?.displayName || people[0]?.athlete?.displayName;
+  const assist = people[1]?.displayName || people[1]?.athlete?.displayName;
+  const clock = (last && last.clock && last.clock.displayValue) || event.status?.displayClock || "";
+  const kind = last && (last.ownGoal || /own/i.test(last.type?.type || "")) ? " (هدف عكسي)"
+    : last && (last.penaltyKick || /penalty/i.test(last.type?.type || "")) ? " (من بلنتي)" : "";
+  const title = `⚽ جووول! ${teamAr} سجل${kind}`;
   const scoreLine = `${teamName(home.team||{})} ${hScore} - ${aScore} ${teamName(away.team||{})}`;
-  const sub = [league.flag + " " + league.name, scorer ? "⚽ " + scorer : "", clock || ""].filter(Boolean).join(" • ");
-  showGoalToast(title, scoreLine, sub, league.slug, event.id);
+  const sub = [scorer ? "⚽ " + scorer + (clock ? " " + clock : "") : (clock ? "⏱️ " + clock : ""),
+    assist ? "🎯 صناعة: " + assist : "", league.flag + " " + league.name].filter(Boolean).join(" • ");
+  const tag = "goal-" + league.slug + "-" + event.id + "-" + hScore + "-" + aScore;
+  showGoalToast(title, scoreLine, sub, league.slug, event.id,
+    {tag, logo:(scoring.team||{}).logo, ms:16000});
   goalBeep();
   try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
-  try {
-    if("Notification" in window && Notification.permission === "granted"){
-      const opts = {body: scoreLine + (sub ? "\n" + sub : ""), icon: "icon-192.png", tag: "goal-" + event.id + "-" + hScore + "-" + aScore};
-      if(navigator.serviceWorker?.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try{ new Notification(title, opts); }catch(e){} });
-      else new Notification(title, opts);
-    }
-  } catch(e){}
+  notifyInternal(title, scoreLine + (sub ? "\n" + sub : ""), tag, league.slug, event.id);
 }
 function fireMatchAlert(title, league, event, home, away, hScore, aScore){
   const scoreLine = `${teamName(home.team||{})} ${hScore} - ${aScore} ${teamName(away.team||{})}`;
   const sub = league.flag + " " + league.name;
-  showGoalToast(title, scoreLine, sub, league.slug, event.id);
+  const tag = "match-" + league.slug + "-" + event.id + "-" + title + "-" + hScore + "-" + aScore;
+  showGoalToast(title, scoreLine, sub, league.slug, event.id, {tag});
   goalBeep();
   try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
-  try {
-    if("Notification" in window && Notification.permission === "granted"){
-      const opts = {body: scoreLine + "\n" + sub, icon: "icon-192.png",
-        tag: "match-" + event.id + "-" + title};
-      if(navigator.serviceWorker?.ready) navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try{ new Notification(title, opts); }catch(e){} });
-      else new Notification(title, opts);
-    }
-  } catch(e){}
+  notifyInternal(title, scoreLine + "\n" + sub, tag, league.slug, event.id);
 }
 function checkGoalAlerts(items){
   (items || []).forEach(({league, event}) => {
@@ -4041,10 +4068,15 @@ function checkGoalAlerts(items){
     if(state !== "in" && state !== "post") return;
     const big = isBigMatch(league, homeName, awayName);
     [["home", home, h, prev.h, homeName], ["away", away, a, prev.a, awayName]].forEach(([side, comp2, now, before, name]) => {
-      if(now <= before) return;
-      if(!followed && !BIG_TEAMS.has(name) && !big && !isFav(name)) return;
-      if(!once(side + "|" + h + "-" + a)) return;
-      fireGoalAlert(league, event, comp2, home, away, h, a);
+      const relevant = followed || BIG_TEAMS.has(name) || big || isFav(name);
+      if(now < before && relevant && once("var|" + side + "|" + h + "-" + a))
+        fireMatchAlert("🚫 الهدف اتلغى (VAR)", league, event, home, away, h, a);
+      if(now <= before || !relevant) return;
+      // لو جونين وصلوا في نفس التحديث ننبه على كل واحد بنتيجته الوسيطة
+      for(let g = before + 1; g <= now; g++){
+        const ih = side === "home" ? g : h, ia = side === "away" ? g : a;
+        if(once(side + "|" + ih + "-" + ia)) fireGoalAlert(league, event, comp2, home, away, ih, ia);
+      }
     });
   });
 }
@@ -4225,7 +4257,7 @@ async function pollLeague(league, interval){
   }
 }
 function pollLiveScheduler(){
-  if(document.hidden || !allEvents.length || !isSelectedToday()) return;
+  if((document.hidden && !goalAlertsOn) || !allEvents.length || !isSelectedToday()) return;
   const nowMs = Date.now();
   leaguePollPlan(nowMs).forEach(({league, interval}) => {
     const state = leaguePollState.get(league.slug);
@@ -4322,7 +4354,12 @@ renderChips();
 loadAll(false);
 setTimeout(handleDeepLink, 800);
 refreshTimer = setInterval(() => loadAll(false), 60000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden && Date.now() - lastLoadAt > 30000) loadAll(false); });
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden) return;
+  leaguePollState.forEach(st => { st.nextAt = Math.min(st.nextAt, Date.now()); });
+  pollLiveScheduler(); // تحديث فوري أول ما ترجع للتطبيق
+  if(Date.now() - lastLoadAt > 30000) loadAll(false);
+});
 /* visitor counter: one count per browser session, invisible */
 try {
   if (!sessionStorage.getItem("alkoraVisitCounted")) {
