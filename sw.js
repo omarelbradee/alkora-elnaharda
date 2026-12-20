@@ -1,5 +1,5 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v107";
+const CACHE = "alkora-v109";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./grinta-logo.png", "./grinta-wordmark.png"];
 
 self.addEventListener("install", e => {
@@ -52,7 +52,7 @@ self.addEventListener("notificationclick", e => {
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return; // APIs/news: network only
-  const fresh = /(goals|feed-posts)\.json$/.test(url.pathname);
+  const fresh = /feed-posts\.json$/.test(url.pathname);
   if (fresh) {
     // بيانات بتتحدث كل شوية: الشبكة الأول، والكاش بديل لو وقعت
     e.respondWith(

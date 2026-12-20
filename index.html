@@ -232,10 +232,6 @@ td.pts{font-weight:900;color:var(--gold)}
 .modal-sub{text-align:center;color:var(--muted);font-size:.88rem;margin-bottom:14px}
 .modal h4{font-size:1.05rem;font-weight:900;color:var(--green2);margin:20px 0 10px}
 .timeline{display:flex;flex-direction:column}
-.goal-pending{display:none!important}
-.goal-full{background:#e50914!important;color:#fff!important;text-decoration:none;font-weight:800}
-.goals-banner[hidden]{display:none!important}.goals-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:rgba(229,9,20,.12);border:1px solid rgba(229,9,20,.45);border-radius:14px;padding:12px;margin:12px 0}
-.goals-banner b{font-size:1.05rem}
 .ev{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px dashed var(--border);font-size:.93rem}
 .ev:last-child{border-bottom:0}
 .ev .min{flex:0 0 52px;text-align:center;font-weight:900;color:var(--gold);direction:ltr;unicode-bidi:isolate}
@@ -387,6 +383,8 @@ footer .fb-btn{margin:0 0 14px}
 .gq-opt{background:var(--navy2);border:1px solid var(--border);color:var(--text);padding:15px 16px;border-radius:14px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;text-align:start;transition:.15s}
 .gq-opt:hover:not(:disabled){border-color:var(--green);transform:translateY(-1px)}
 .gq-opt:disabled{cursor:default;opacity:.85}
+.gq-opt.picked{background:rgba(33,150,243,.28);border-color:#2196f3;color:#d6ecff;opacity:1;box-shadow:0 0 0 2px rgba(33,150,243,.45)}
+.gq-opt[data-tag]::after{content:attr(data-tag);display:block;font-size:.8rem;font-weight:900;margin-top:4px;opacity:.95}
 .gq-opt.correct{background:rgba(0,200,83,.25);border-color:var(--green);color:#b9ffd2;opacity:1}
 .gq-opt.wrong{background:rgba(255,61,71,.22);border-color:var(--red);color:#ffc4c8;opacity:1}
 .gq-feedback{margin-top:16px;font-weight:900;font-size:1.1rem;text-align:center;min-height:1.6em}
@@ -1371,7 +1369,7 @@ input,button,select,textarea{max-width:100%}
     <div class="set-sec">
       <h4>ℹ️ عن Grinta</h4>
       <div class="set-note" style="font-size:.9rem;color:var(--text)">نتائج لايف وألعاب كورة وأفلام وأسئلة عامة، بالعربي وبتوقيت القاهرة.</div>
-      <div class="set-note">الإصدار v107</div>
+      <div class="set-note">الإصدار v109</div>
     </div>
   </aside>
 </div>
@@ -2711,158 +2709,6 @@ function eventLabel(k){
   if(t.includes("var")) return ["📺","مراجعة فار"];
   return null; // أحداث مش مهمة (تأخير/إصابة…) ما تظهرش
 }
-const GOAL_X = {
-  "eng.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"esp.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "fra.1":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"uefa.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "uefa.europa":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"uefa.europa.conf":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "caf.champions":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"caf.confed":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "caf.nations":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"fifa.worldq.caf":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "eng.fa":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"eng.league_cup":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "esp.copa_del_rey":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],"fra.coupe_de_france":["beINSPORTS","beIN SPORTS",["beINSPORTS_EN"]],
-  "ita.1":["ADSportsTV","أبوظبي الرياضية"],"ita.coppa_italia":["ADSportsTV","أبوظبي الرياضية"],
-  "ger.1":["mbcaction","MBC Action"],"ger.dfb_pokal":["mbcaction","MBC Action"],
-  "egy.1":["ONTimeSports","ON Sport"],"ksa.1":["thmanyahsports","رياضة ثمانية"]
-};
-/* الماتشات الكبيرة بس (طلب عمر): بطولات أوروبا/أفريقيا الكبيرة،
-   أو فريق كبير، أو الأهلي. */
-const BIG_MATCH_TEAMS = new Set(["Arsenal","Manchester City","Manchester United","Liverpool","Chelsea","Tottenham Hotspur","Newcastle United","Aston Villa",
-  "Real Madrid","Barcelona","FC Barcelona","Atlético Madrid","Atletico Madrid",
-  "Paris Saint-Germain","Bayern Munich","FC Bayern Munich","Borussia Dortmund","Bayer Leverkusen",
-  "Inter","Inter Milan","Internazionale","AC Milan","Milan","Juventus","Napoli","Roma",
-  "Al Ahly","Al-Ahly","Al Ahly SC","Al Ahly FC","الأهلي","Zamalek","Zamalek SC","الزمالك","Pyramids","Pyramids FC","بيراميدز","Raja Club Athletic","Raja CA","Raja Casablanca","Wydad AC","Wydad Casablanca",
-  "Al Hilal","Al Nassr","Al Ittihad","الهلال","النصر","الاتحاد"]);
-const BIG_MATCH_LEAGUES = new Set(["uefa.champions","uefa.europa","caf.champions","caf.confed","caf.nations"]);
-function isBigGoalMatch(league, event){
-  if(!league || !GOAL_X[league.slug]) return false;
-  if(BIG_MATCH_LEAGUES.has(league.slug)) return true;
-  const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
-  return cs.some(c => BIG_MATCH_TEAMS.has((c.team||{}).displayName));
-}
-function matchGoalsCount(event){
-  const cs = (((event||{}).competitions||[])[0]||{}).competitors || [];
-  return cs.reduce((a,c)=>a+(parseInt(c.score,10)||0),0);
-}
-function goalNorm(t){
-  return String(t||"").replace(/[ً-ٰٟ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
-    .replace(/ى/g,"ي").replace(/[^\u0600-\u06FFa-zA-Z0-9 ]/g," ").replace(/\s+/g," ").trim().toLowerCase();
-}
-let goalsFileCache = null;
-async function fetchGoalsFile(force){
-  /* كاش قصير (45 ثانية) + كسر كاش كل دقيقة: ملخص الماتش الكبير
-     بيظهر أول ما goals.json يتحدث، مش بعد 5 دقايق كاش. */
-  if(!force && goalsFileCache && Date.now() - goalsFileCache.at < 45*1000) return goalsFileCache;
-  try{
-    const bust = Math.floor(Date.now() / (60*1000));
-    const r = await fetchWithTimeout("goals.json?cb=" + bust, 5000, {cache:"no-store"});
-    const data = await r.json();
-    const items = Array.isArray(data) ? data : (data.items || []);
-    goalsFileCache = {at:Date.now(), items, updated:Date.parse(data.updated || "") || 0};
-    return goalsFileCache;
-  }catch(e){ return goalsFileCache || {at:0, items:[], updated:0}; }
-}
-/* أسماء بديلة قصيرة زي ما القنوات بتكتبها في بوست الملخص
-   (يونايتد/البارسا/اليوفي…) عشان المطابقة ما تفوّتش البوست. */
-const GOAL_TEAM_ALIASES = {
-  "مانشستر يونايتد":["يونايتد","مان يونايتد","man utd","manchester united","mufc"],
-  "مانشستر سيتي":["السيتي","man city","manchester city","mcfc"],
-  "أرسنال":["arsenal","المدفعجية"], "ليفربول":["liverpool","الريدز"],
-  "تشيلسي":["chelsea","البلوز"], "توتنهام":["spurs","tottenham","السبيرز"],
-  "نيوكاسل":["newcastle"], "أستون فيلا":["aston villa","فيلا"],
-  "ريال مدريد":["الريال","real madrid","los blancos"],
-  "برشلونة":["البارسا","البرسا","barcelona","barca","fc barcelona"],
-  "أتلتيكو مدريد":["أتلتيكو","atletico","atlético"],
-  "باريس سان جيرمان":["باريس","psg","paris saint germain"],
-  "بايرن ميونيخ":["بايرن","bayern"], "دورتموند":["بوروسيا دورتموند","dortmund","bvb"],
-  "باير ليفركوزن":["ليفركوزن","leverkusen"],
-  "إنتر ميلان":["إنتر","inter"], "ميلان":["ac milan","الروسونيري"],
-  "يوفنتوس":["اليوفي","juventus","juve"], "نابولي":["napoli"],
-  "روما":["roma","الذئاب"], "الأهلي":["al ahly","الأهلي المصري"],
-  "الزمالك":["zamalek"], "بيراميدز":["pyramids"],
-  "الرجاء":["الرجاء الرياضي","raja"], "الوداد":["wydad"],
-  "الهلال":["al hilal"], "النصر":["al nassr"], "الاتحاد":["al ittihad"],
-  "الأهلي السعودي":["أهلي جدة","al ahli"]
-};
-function goalTeamNames(ar, en){
-  const out = new Set([ar, en, ...(GOAL_TEAM_ALIASES[ar] || [])].filter(Boolean));
-  return [...out].map(goalNorm).filter(x => x.length >= 3);
-}
-/* مطابقة بوست «الأهداف كاملة» بدرجات، من غير لينك وهمي:
-   لازم صيغة ملخص/أهداف كاملة صريحة + الفريقين، أو فريق واحد
-   + صيغة قوية + (النتيجة في العنوان أو البوست بعد نهاية الماتش).
-   بوستات الهدف الواحد والاستديو والمهرجان مرفوضة. */
-function findFullGoalsHit(items, d){
-  const kick = Date.parse(d.kickoff || "") || 0;
-  const names = (d.teamsAr || []).map((ar, i) => goalTeamNames(ar, (d.teams || [])[i]));
-  const strong = /ملخص|اهداف المباراه|اهداف الماتش|اهداف اللقاء|كل الاهداف|جميع الاهداف|شاهد الاهداف|اهداف فوز|اهداف تعادل|الاهداف كامله|highlights|all goals|extended highlights/;
-  const reject = /مهرجان|قص شريط|محلل|استديو|تصريح|مؤتمر|قبل المباراه|تشكيل|هدف الفوز|هدف التعادل|اول اهداف|ثاني اهداف|ثالث اهداف|رابع اهداف|خامس اهداف/;
-  const sc = (d.scores || []).map(x => parseInt(x, 10)).filter(x => !isNaN(x));
-  let best = null;
-  for(const it of items || []){
-    if(!it || !it.link || !it.title) continue;
-    if(kick && (it.at < kick + 75*60*1000 || it.at > kick + 24*3600*1000)) continue;
-    const t = goalNorm(it.title);
-    if(!strong.test(t) || reject.test(t)) continue;
-    const teamHits = names.filter(ns => ns.some(n => t.includes(n))).length;
-    if(!teamHits) continue;
-    const scoreHit = sc.length === 2 &&
-      (t.includes(sc[0] + " " + sc[1]) || t.includes(sc[1] + " " + sc[0]));
-    const afterEnd = !kick || it.at >= kick + 95*60*1000;
-    if(teamHits < 2 && !scoreHit && !afterEnd) continue;
-    /* فريق واحد بس: لو العنوان ذاكر فريق معروف تاني غير طرفي الماتش
-       يبقى ده ملخص ماتش تاني لنفس الفريق — ارفضه. */
-    if(teamHits < 2 && typeof TEAM_AR !== "undefined"){
-      const mine = names.flat();
-      const other = [...Object.values(TEAM_AR), ...Object.keys(TEAM_AR),
-        ...Object.keys(GOAL_TEAM_ALIASES), ...Object.values(GOAL_TEAM_ALIASES).flat()].some(v => {
-        const n = goalNorm(v);
-        return n.length >= 4 && t.includes(n) &&
-          !mine.some(m => m.includes(n) || n.includes(m));
-      });
-      if(other) continue;
-    }
-    if(teamHits < 2 && names.length > 1 && !scoreHit && it.at < kick + 110*60*1000) continue;
-    const score = teamHits * 4 + (scoreHit ? 3 : 0) + (it.handle === d.handle ? 1 : 0);
-    if(!best || score > best.score || (score === best.score && it.at < best.it.at))
-      best = {it, score};
-  }
-  return best ? best.it : null;
-}
-async function fetchGoalPosts(handle, teamsAr, opts){
-  opts = opts || {};
-  const handles = [handle, ...(opts.alts||[])];
-  const file = await fetchGoalsFile(opts.force);
-  const fileItems = file.items.filter(it => handles.includes(it.handle));
-  /* لو الملف لسه طازة (اتحدث من أقل من 12 دقيقة) وفيه بوستات بعد
-     بداية الماتش، اكتفي بيه. غير كده — وده سبب التأخير القديم:
-     أي بوست بعد الكيك أوف كان بيمنع البحث الحي — دور لايف مرة
-     واحدة بس، بحد أدنى 3 دقايق بين المحاولات عشان الكوتا. */
-  const kick = Date.parse(opts.kickoff || "") || 0;
-  const fileFresh = file.updated && Date.now() - file.updated < 12*60*1000;
-  const recentMatch = kick && Date.now() - kick < 8*3600*1000;
-  if(fileFresh || !recentMatch) return fileItems;
-  const key = handles.join("+") + "|" + teamsAr.join("|");
-  let items = fileItems;
-  try{
-    const lsKey = "grinta-goalposts:" + key;
-    const saved = JSON.parse(localStorage.getItem(lsKey) || "null");
-    if(saved && Array.isArray(saved.items)) items = [...saved.items, ...fileItems];
-    if(saved && Date.now() - saved.at < 3*60*1000) return items;
-    const q = `site:x.com/${handle}/status (ملخص OR "أهداف المباراة" OR "شاهد الأهداف") (${teamsAr.join(" OR ")})`;
-    const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=ar&gl=EG&ceid=EG:ar";
-    const r = await fetchWithTimeout("https://api.rss2json.com/v1/api.json?rss_url=" +
-      encodeURIComponent(feed) + "&count=30", 9000);
-    const data = await r.json();
-    const live = (data && data.status === "ok" && Array.isArray(data.items) ? data.items : [])
-      .map(it => ({title:it.title||"", link:it.link||"", handle,
-        at:Date.parse(String(it.pubDate||"").replace(" ", "T") + "Z") || 0}))
-      .filter(x => x.link && x.title);
-    const merged = [...live, ...items];
-    const seen = new Set();
-    items = merged.filter(x => !seen.has(x.link) && seen.add(x.link));
-    try{ localStorage.setItem(lsKey, JSON.stringify({at:Date.now(), items:live})); }catch(e){}
-  }catch(e){}
-  return items;
-}
 function eventsHTML(summary, league, event){
   let keyEvents = (summary.keyEvents||[]).slice();
   /* لو أحداث الملخص لسه ما وصلتش بس النتيجة فيها أهداف/كروت،
@@ -3168,53 +3014,6 @@ function matchLeadersHTML(summary){
   return cols ? `<h4>⭐ أبرز لاعيبة الفريقين في البطولة</h4><div class="mc-grid">${cols}</div>` : "";
 }
 
-/* الأهداف كاملة بس (طلب عمر): ماتش كبير خلص، ولينك بوست الملخص
-   الرسمي لو اتلاقى واتطابق فعلًا — غير كده مفيش زرار خالص. */
-function fullGoalsBtnHTML(league,event,state){
-  const info=league&&GOAL_X[league.slug];
-  if(!info||state!=="post"||!isBigGoalMatch(league,event))return "";
-  const cs=(((event||{}).competitions||[])[0]||{}).competitors||[];
-  const teams=cs.map(c=>(c.team||{}).displayName).filter(Boolean);
-  const teamsAr=cs.map(c=>TEAM_AR[(c.team||{}).displayName]||(c.team||{}).displayName).filter(Boolean);
-  const data={handle:info[0],alts:info[2]||[],channel:info[1],teams,teamsAr,
-    scores:cs.map(c=>c.score),kickoff:(event||{}).date||""};
-  return `<span class="mc-btn goal-full goal-pending" data-full-goals="${esc(JSON.stringify(data))}">⏳ بنجيب الأهداف كاملة…</span>`;
-}
-function syncGoalsBanner(banner){
-  if(!banner) return;
-  banner.hidden = banner.dataset.hasFull !== "1";
-}
-async function resolveFullGoals(root){
-  const slots=[...(root||document).querySelectorAll("[data-full-goals]")];
-  for(const el of slots){
-    if(el.dataset.goalBusy) continue;
-    el.dataset.goalBusy="1";
-    let d; try{ d=JSON.parse(el.dataset.fullGoals); }catch(e){ el.remove(); continue; }
-    let hit=null;
-    try{
-      const items=await fetchGoalPosts(d.handle,d.teamsAr,
-        {alts:d.alts,teams:d.teams,kickoff:d.kickoff,force:+el.dataset.goalTry>0});
-      hit=findFullGoalsHit(items,d);
-    }catch(e){}
-    if(!el.isConnected) continue;
-    const banner = el.closest(".goals-banner");
-    if(hit){
-      el.outerHTML=`<a class="mc-btn goal-full" href="${esc(hit.link)}" target="_blank" rel="noopener" title="بوست أهداف الماتش عند ${esc(d.channel)} الرسمية على X">▶️ شاهد الأهداف كاملة</a>`;
-      if(banner){ banner.dataset.hasFull = "1"; syncGoalsBanner(banner); }
-    }else{
-      /* لسه ما نزلش: سيب المكان مستخبي وحاول تاني كل دقيقة طول ما
-         مركز الماتش مفتوح (لحد ~12 دقيقة) بدل ما المستخدم يقفل
-         ويفتح. مفيش بوست رسمي = مفيش زرار، زي ما عمر طلب. */
-      const kick=Date.parse(d.kickoff)||0;
-      const tries=+el.dataset.goalTry||0;
-      delete el.dataset.goalBusy;
-      if(kick && Date.now()-kick < 8*3600*1000 && tries < 12){
-        el.dataset.goalTry=String(tries+1);
-        setTimeout(()=>{ if(el.isConnected) resolveFullGoals(el.parentNode||document); }, 60*1000);
-      }else{ el.remove(); syncGoalsBanner(banner); }
-    }
-  }
-}
 function matchOverviewHTML(league, event, summary){
   const comp = (event.competitions || [])[0] || {};
   const cs = comp.competitors || [];
@@ -3244,9 +3043,7 @@ function matchOverviewHTML(league, event, summary){
       ${league.tv ? `<span>📺 ${esc(league.tv)}</span>` : ""}
       <span>🕐 ${esc(cairo(new Date(event.date), {weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"}))} بتوقيت القاهرة</span>
     </div>
-    ${state === "post" && matchGoalsCount(event) > 0 && isBigGoalMatch(league, event)
-      ? `<div class="goals-banner" hidden><b>▶️ الأهداف كاملة</b>
-         ${fullGoalsBtnHTML(league,event,state)}</div>` : ""}
+
     <div class="mc-actions">${followBtnHTML(league.slug, event.id)}
       <button type="button" class="mc-btn" data-match-share>🔗 شارك الماتش</button>
       ${state === "pre" ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}
@@ -3579,7 +3376,6 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
       bindMatchCentre(league, event);
       if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
       restoreScroll();
-      resolveFullGoals($("modalBody"));
       $("modalBody").querySelectorAll("[data-open-match]").forEach(b => b.onclick = () => {
         const [slug, eid] = b.dataset.openMatch.split("|"); openMatchDetails(slug, eid);
       });
@@ -3589,7 +3385,6 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
           $("modalBody").innerHTML = headHTML(event) + matchOverviewHTML(league, event, null) +
             `<div class="state" style="padding:16px;margin-top:14px">مش عارفين نجيب أحداث وتشكيلات الماتش دلوقتي، النتيجة والموعد والملعب فوق.</div>`;
           bindMatchCentre(league, event);
-          resolveFullGoals($("modalBody"));
         } else {
           $("modalBody").innerHTML = `<div class="state">⚠️ مش عارفين نجيب مركز الماتش دلوقتي.<br>
             <button class="retry" onclick="openMatchDetails('${esc(leagueSlug)}','${esc(eventId)}')">حاول تاني</button></div>`;
@@ -3640,7 +3435,6 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
     bindMatchCentre(league, event);
     if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
     restoreScroll();
-    resolveFullGoals($("modalBody"));
   }catch(e){
     if(!silent && openMatch && String(openMatch.event) === String(eventId))
       $("modalBody").innerHTML = `<div class="state">⚠️ مش عارفين نجيب مركز الماتش دلوقتي.<br>
@@ -18749,7 +18543,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     active:false, established:false, joined:false, guestConnected:false,
     leaving:false, brokerIdx:-1, joinBroker:null, joinCode:"",
     tab:"create", myName:"", oppName:"", engine:null, view:null,
-    chat:[], unread:0, chatOpen:false, myAnswered:false, seenQid:-1,
+    chat:[], unread:0, chatOpen:false, myAnswered:false, myPicked:-1, seenQid:-1,
     deadline:0, timerInt:null, hostTimeout:null, heartbeatInt:null,
     watchdogInt:null, helloInt:null, presenceSeen:false,
     foreignPresence:false, joinOutcome:"", lastHostSeen:0, lastGuestSeen:0,
@@ -18915,7 +18709,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       guestId:"", seq:0, seen:{}, busy:false, active:false,
       established:false, joined:false, guestConnected:false, leaving:false,
       brokerIdx:-1, oppName:"", engine:null, view:null, chat:[], unread:0,
-      chatOpen:false, myAnswered:false, seenQid:-1, deadline:0,
+      chatOpen:false, myAnswered:false, myPicked:-1, seenQid:-1, deadline:0,
       presenceSeen:false, foreignPresence:false, joinOutcome:"",
       lastHostSeen:0, lastGuestSeen:0
     }, keep);
@@ -19405,7 +19199,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
   }
   function render(view){
     if(!view||!A.cfg) return;
-    stopQuestionTimer();
+    if(view.phase!=="question") stopQuestionTimer();
     if(view.phase==="lobby") return renderLobby(view);
     if(view.phase==="question") return renderQuestion(view);
     if(view.phase==="reveal") return renderReveal(view);
@@ -19450,18 +19244,41 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     }
     $("mqLeave").onclick=()=>leave(true);
   }
+  function questionNote(view){
+    const oppIdx=1-A.myIdx;
+    if(A.myAnswered){
+      const chosen=(A.myPicked>=0&&view.question&&view.question.opts)
+        ? view.question.opts[A.myPicked] : "";
+      return chosen
+        ? "🔵 اختيارك: "+chosen+" — مستني صاحبك…"
+        : "⏰ الوقت خلص — مستني صاحبك…";
+    }
+    return view.answered[oppIdx]
+      ? "👀 صاحبك جاوب خلاص — دورك انت!"
+      : "🤫 جاوب في السر، صاحبك مش شايف إجابتك";
+  }
+  function paintPicked(){
+    bodyEl().querySelectorAll(".gq-opt").forEach(function(b){
+      const i=Number(b.dataset.i);
+      b.disabled=A.myAnswered;
+      b.classList.toggle("picked", A.myAnswered&&i===A.myPicked);
+      if(A.myAnswered&&i===A.myPicked) b.dataset.tag="🔵 اختيارك";
+      else delete b.dataset.tag;
+    });
+  }
   function answerMine(picked){
     if(A.myAnswered) return;
     const view=A.view;
     if(!view||view.phase!=="question") return;
     A.myAnswered=true;
+    A.myPicked=picked;
     const remaining=Math.max(0, A.deadline-Date.now());
     stopQuestionTimer();
-    bodyEl().querySelectorAll(".gq-opt").forEach(b=>{ b.disabled=true; });
+    /* الاختيار يبان أزرق فورًا في نفس الكارت، من غير إعادة رسم تهز الشاشة.
+       الأخضر/الأحمر بييجوا في الكشف بعد ما الطرف التاني يجاوب. */
+    paintPicked();
     const note=$("mqAnsweredNote");
-    if(note) note.textContent=picked<0
-      ?"⏰ الوقت خلص — مستني صاحبك…"
-      :"✅ إجابتك اتسجلت في السر — مستني صاحبك…";
+    if(note) note.textContent=questionNote(view);
     if(A.role==="host"){
       if(submit(A.engine, 0, picked, remaining)) broadcast();
     }else{
@@ -19469,32 +19286,15 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     }
   }
   function renderQuestion(view){
-    if(view.qid!==A.seenQid){
+    const isNew=view.qid!==A.seenQid;
+    if(isNew){
       A.seenQid=view.qid;
       A.myAnswered=false;
+      A.myPicked=-1;
       A.deadline=Date.now()+view.secs*1000;
     }
     if(view.answered[A.myIdx]) A.myAnswered=true;
     const q=view.question;
-    const oppIdx=1-A.myIdx;
-    bodyEl().innerHTML=`
-      <div class="gq-card">
-        <div class="gq-progress"><span>السؤال ${view.round+1}/${view.total} • ${esc(q.label)}</span><span>⏱️ <span id="mqSecs">${view.secs}</span></span></div>
-        <div class="gq-timerwrap"><div class="gq-timerbar" id="mqBar"></div></div>
-        <div class="gq-question">${esc(q.q)}</div>
-        ${q.emoji?`<div class="mv-emoji">${esc(q.emoji)}</div>`:""}
-        <div class="gq-opts">
-          ${q.opts.map((o,i)=>`<button class="gq-opt" data-i="${i}" ${A.myAnswered?"disabled":""}>${esc(o)}</button>`).join("")}
-        </div>
-        <div class="gq-mini" id="mqAnsweredNote" style="margin-top:12px">${A.myAnswered
-          ?"✅ إجابتك اتسجلت في السر — مستني صاحبك…"
-          :(view.answered[oppIdx]
-            ?"👀 صاحبك جاوب خلاص — دورك انت!"
-            :"🤫 جاوب في السر، صاحبك مش شايف إجابتك")}</div>
-      </div>`+board(view);
-    bodyEl().querySelectorAll(".gq-opt").forEach(function(b){
-      b.onclick=()=>answerMine(Number(b.dataset.i));
-    });
     const tick=function(){
       const left=A.deadline-Date.now();
       const bar=$("mqBar"), secs=$("mqSecs");
@@ -19508,8 +19308,35 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
         if(!A.myAnswered) answerMine(-1);
       }
     };
+    /* نفس السؤال: حدّث الاختيار والملحوظة في مكانهم بس.
+       إعادة بناء الكارت كله مع كل حالة كانت بتهز الشاشة وتمسح
+       تمييز الاختيار عند اللي جاوب الأول. */
+    const existing=bodyEl().querySelector('[data-mq-qid="'+view.qid+'"]');
+    if(existing&&!isNew){
+      paintPicked();
+      const note=$("mqAnsweredNote");
+      if(note) note.textContent=questionNote(view);
+      if(A.myAnswered) stopQuestionTimer();
+      else if(!A.timerInt){ tick(); A.timerInt=setInterval(tick,100); }
+      return;
+    }
+    stopQuestionTimer();
+    bodyEl().innerHTML=`
+      <div class="gq-card" data-mq-qid="${view.qid}">
+        <div class="gq-progress"><span>السؤال ${view.round+1}/${view.total} • ${esc(q.label)}</span><span>⏱️ <span id="mqSecs">${view.secs}</span></span></div>
+        <div class="gq-timerwrap"><div class="gq-timerbar" id="mqBar"></div></div>
+        <div class="gq-question">${esc(q.q)}</div>
+        ${q.emoji?`<div class="mv-emoji">${esc(q.emoji)}</div>`:""}
+        <div class="gq-opts">
+          ${q.opts.map((o,i)=>`<button class="gq-opt${A.myAnswered&&i===A.myPicked?" picked":""}" data-i="${i}"${A.myAnswered&&i===A.myPicked?' data-tag="🔵 اختيارك"':""} ${A.myAnswered?"disabled":""}>${esc(o)}</button>`).join("")}
+        </div>
+        <div class="gq-mini" id="mqAnsweredNote" style="margin-top:12px">${esc(questionNote(view))}</div>
+      </div>`+board(view);
+    bodyEl().querySelectorAll(".gq-opt").forEach(function(b){
+      b.onclick=()=>answerMine(Number(b.dataset.i));
+    });
     tick();
-    A.timerInt=setInterval(tick,100);
+    if(!A.myAnswered) A.timerInt=setInterval(tick,100);
   }
   function renderReveal(view){
     const q=view.question, r=view.reveal;
@@ -19524,10 +19351,15 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
           ${q.opts.map(function(o,i){
             let cls="gq-opt";
             if(i===r.correctIdx) cls+=" correct";
-            else if(i===mine.picked) cls+=" wrong";
-            return `<button class="${cls}" disabled>${esc(o)}</button>`;
+            else if(i===mine.picked||i===opp.picked) cls+=" wrong";
+            const tags=[];
+            if(i===mine.picked) tags.push("اختيارك");
+            if(i===opp.picked) tags.push("اختيار "+view.players[1-A.myIdx].name);
+            const tag=tags.length?' data-tag="'+esc(tags.join(" + "))+'"':"";
+            return `<button class="${cls}"${tag} disabled>${esc(o)}</button>`;
           }).join("")}
         </div>
+        <div class="gq-mini" style="margin-top:12px">انت اخترت: ${mine.picked>=0?esc(q.opts[mine.picked]):"ما جاوبتش ⏰"} • ${esc(view.players[1-A.myIdx].name)} اختار: ${opp.picked>=0?esc(q.opts[opp.picked]):"ما جاوبش ⏰"}</div>
         <span class="gq-correct-answer">الإجابة الصح: ${esc(r.correctText)}</span>
         ${r.expl?`<div class="mv-explain">${esc(r.expl)}</div>`:""}
         <div class="gq-mini" style="margin-top:12px">${avatar(A.myIdx)} انت: ${mine.correct?"✅ +"+mine.points:"❌ 0"} • ${avatar(1-A.myIdx)} ${esc(view.players[1-A.myIdx].name)}: ${opp.correct?"✅ +"+opp.points:"❌ 0"}</div>
@@ -19646,6 +19478,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     _test:{
       topics:topics, createMatch:createMatch, startMatch:startMatch,
       submit:submit, timeout:timeout, next:next, publicState:publicState,
+      render:render, answerMine:answerMine, broadcast:broadcast,
       setMqttLib:function(lib){ A.mqttLibOverride=lib; },
       state:function(){ return A; },
       config:CONFIG
