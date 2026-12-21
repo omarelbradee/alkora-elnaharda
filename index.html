@@ -177,6 +177,8 @@ section>h2::after{content:"";flex:1;height:1px;background:var(--border)}
 .scorers b{color:var(--text);font-weight:600}
 .scorer-head{font-weight:900;color:var(--green2);font-size:.8rem;margin-bottom:4px}
 .scorers .away-col{text-align:end}
+.score-line{direction:rtl;unicode-bidi:isolate;display:inline-block}
+.shootout-line{margin-top:8px;text-align:center;font-weight:800;color:var(--gold);font-size:.9rem}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;font-size:.92rem}
 th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)}
 th{background:var(--navy2);color:var(--muted);font-size:.8rem}
@@ -2092,7 +2094,7 @@ function teamEventRow(league, e, teamId){
   const hs = scoreVal(home.score), as = scoreVal(away.score);
   const center = state === "pre"
     ? `<span class="tp-when">${esc(cairo(new Date(e.date), {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}))}</span>`
-    : `<span class="tp-score num">${esc(hs ?? 0)} - ${esc(as ?? 0)}</span>${state === "in" ? " 🔴" : ""}`;
+    : `<span class="tp-score score-line">${esc(hs ?? 0)} - ${esc(as ?? 0)}</span>${state === "in" ? " 🔴" : ""}`;
   const stage = stageAr(comp.altGameNote);
   return `<button type="button" class="tp-match" data-open-match="${esc(league.slug)}|${esc(e.id)}">
     <span class="tp-side">${home.team && (home.team.logo || (home.team.logos||[])[0]) ? `<img src="${esc(home.team.logo || home.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(home.team || {}))}</span>
@@ -2544,12 +2546,12 @@ function slimEventForSnap(e){
       venue:comp.venue && comp.venue.fullName ? {fullName:comp.venue.fullName,
         address:comp.venue.address && comp.venue.address.city ? {city:comp.venue.address.city} : undefined} : undefined,
       competitors:(comp.competitors || []).map(c => ({
-        homeAway:c.homeAway, score:c.score, form:c.form, advance:c.advance,
+        homeAway:c.homeAway, score:c.score, shootoutScore:c.shootoutScore, form:c.form, advance:c.advance,
         team:c.team ? {id:c.team.id, displayName:c.team.displayName,
           logo:c.team.logo || ((c.team.logos || [])[0] || {}).href || ""} : {}
       })),
       details:(comp.details || []).filter(d => d.scoringPlay || d.redCard).map(d => ({
-        scoringPlay:!!d.scoringPlay, redCard:!!d.redCard, ownGoal:!!d.ownGoal,
+        scoringPlay:!!d.scoringPlay, shootout:!!d.shootout, redCard:!!d.redCard, ownGoal:!!d.ownGoal,
         penaltyKick:!!d.penaltyKick,
         type:d.type ? {type:d.type.type || "", text:d.type.text || ""} : undefined,
         text:d.text || "", _detail:d._detail || "",
@@ -2706,8 +2708,10 @@ async function refreshMatches(showLoading){
   }
 }
 function scorersHTML(comp, home, away){
-  const goals = (comp.details||[]).filter(d => d.scoringPlay && !isDisallowedGoal(d));
-  if(!goals.length) return "";
+  const goals = (comp.details||[]).filter(d => d.scoringPlay && !d.shootout && !isDisallowedGoal(d));
+  const shootout = (comp.details||[]).some(d => d.shootout) ||
+    home.shootoutScore != null || away.shootoutScore != null;
+  if(!goals.length && !shootout) return "";
   // details.team = الفريق اللي الهدف اتحسب له (حتى في الهدف العكسي)
   const side = id => goals.filter(g => g.team && g.team.id === id)
     .map(g => {
@@ -2717,12 +2721,14 @@ function scorersHTML(comp, home, away){
       return `<div>⚽ <b><bdi>${esc(who)}</bdi></b>${tag}${clock ? ` <span class="clock">${esc(clock)}</span>` : ""}</div>`;
     }).join("");
   const h = side(home.team.id), a = side(away.team.id);
-  if(!h && !a) return "";
+  const pens = shootout
+    ? `<div class="shootout-line">🎯 ضربات الترجيح: ${esc(teamName(home.team||{}))} <span class="score-line">${esc(home.shootoutScore ?? 0)} - ${esc(away.shootoutScore ?? 0)}</span> ${esc(teamName(away.team||{}))}</div>` : "";
+  if(!h && !a) return pens;
   // RTL: العمود الأول (صاحب الأرض) على اليمين تحت فريقه، والتاني على الشمال
   return `<div class="scorers">
     <div><div class="scorer-head">${esc(teamName(home.team||{}))}</div>${h}</div>
     <div class="away-col"><div class="scorer-head">${esc(teamName(away.team||{}))}</div>${a}</div>
-  </div>`;
+  </div>${pens}`;
 }
 
 function matchCard(league, e){
@@ -2935,6 +2941,10 @@ function eventText(k){
 }
 function isDisallowedGoal(k){
   const t = eventText(k);
+  /* هدف اتأكد/اتحسب بعد مراجعة الفار مش هدف ملغي:
+     "Goal confirmed/awarded following VAR Review" */
+  if(/goal (confirmed|awarded|stands|given|allowed)/.test(t) &&
+     !/disallow|cancel|no goal|ruled out/.test(t)) return false;
   if(/disallow|cancel/.test(t) && /goal|var|offside/.test(t)) return true;
   if(/\bno goal\b/.test(t)) return true;
   if(/goal/.test(t) && /(offside|handball|foul)/.test(t) && /var|disallow|cancel|no goal|ruled out/.test(t)) return true;
@@ -2949,6 +2959,7 @@ function eventLabel(k){
       : /foul/.test(txt) ? " - فاول" : "";
     return ["🚫", `هدف ملغي (VAR${why})`];
   }
+  if(k.shootout) return ["🎯","ضربة ترجيح ناجحة"];
   if(k.scoringPlay && t.includes("penalty")) return ["⚽","هدف من بلنتي"];
   if(k.scoringPlay && t.includes("own")) return ["⚽","هدف عكسي"];
   if(k.scoringPlay && t.includes("header")) return ["⚽","هدف بالرأس"];
@@ -2988,15 +2999,19 @@ function eventsHTML(summary, league, event){
       have.add(key);
       keyEvents.push({
       type:d.type || {type:d.redCard ? "red-card" : "goal", text:d.text || ""},
-      scoringPlay:!!d.scoringPlay && !isDisallowedGoal(d), text:d.text || "", _detail:d._detail || "",
+      scoringPlay:!!d.scoringPlay && !isDisallowedGoal(d), shootout:!!d.shootout,
+      text:d.text || "", _detail:d._detail || "",
       participants:(d.athletesInvolved||[]).map(a => ({athlete:a})),
         team:((comp.competitors||[]).find(c => c.team && d.team && String(c.team.id) === String(d.team.id)) || {}).team || null,
         clock:d.clock || null
       });
     });
   }
-  const evMins = k => { const m = /^(\d+)(?:\+(\d+))?/.exec(String((k.clock||{}).displayValue || ""));
-    return m ? parseInt(m[1],10) + parseInt(m[2]||"0",10)/100 : 999; };
+  const evMins = k => { if(((k.type||{}).type || "") === "kickoff") return -1;
+    const m = /^(\d+)(?:\+(\d+))?/.exec(String((k.clock||{}).displayValue || ""));
+    if(m) return parseInt(m[1],10) + parseInt(m[2]||"0",10)/100;
+    const v = Number((k.clock||{}).value);
+    return isFinite(v) && (k.clock||{}).value != null ? v/60 : 999; };
   keyEvents = keyEvents.map((k,i) => [k,i]).sort((a,b) => evMins(a[0]) - evMins(b[0]) || a[1] - b[1]).map(x => x[0]);
   const rows = keyEvents.map(k => {
     const lab = eventLabel(k);
@@ -3011,7 +3026,7 @@ function eventsHTML(summary, league, event){
       who = `<bdi>${esc(people[0])}</bdi> نزل مكان <bdi>${esc(people[1])}</bdi>`;
     else if(people.length)
       who = `<bdi>${esc(people[0])}</bdi>` +
-        (k.scoringPlay && !isDisallowedGoal(k) && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
+        (k.scoringPlay && !k.shootout && !isDisallowedGoal(k) && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
     const min = (k.clock||{}).displayValue || "";
     const note = isDisallowedGoal(k) ? ` <span class="assist">(مش محسوب في النتيجة)</span>` : "";
     return `<div class="ev"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
@@ -3174,7 +3189,7 @@ function lineupsHTML(rosters, summary, eventId){
     const first = ((k.participants||[])[0]||{}).athlete;
     if(!first || !first.id) return;
     const m = marks[first.id] = marks[first.id] || {};
-    if(k.scoringPlay && !t.includes("own") && !isDisallowedGoal(k)) m.goals = (m.goals||0) + 1;
+    if(k.scoringPlay && !k.shootout && !t.includes("own") && !isDisallowedGoal(k)) m.goals = (m.goals||0) + 1;
     if(t.includes("yellow")) m.yellow = true;
     if(t.includes("red")) m.red = true;
   });
@@ -3245,7 +3260,7 @@ function headToHeadHTML(summary){
     const hs = Number(scoreVal(home.score)), as = Number(scoreVal(away.score));
     if(isFinite(hs) && isFinite(as)){ if(hs > as) hw++; else if(as > hs) aw++; else dr++; }
     return `<div class="mc-row"><span class="mc-opp">${esc(teamName(home.team || {}))}</span>
-      <b class="num">${esc(scoreVal(home.score) ?? "")} - ${esc(scoreVal(away.score) ?? "")}</b>
+      <b class="score-line">${esc(scoreVal(home.score) ?? "")} - ${esc(scoreVal(away.score) ?? "")}</b>
       <span class="mc-opp end">${esc(teamName(away.team || {}))}</span>
       <span class="mc-date">${esc(cairo(new Date(ev.date), {day:"numeric", month:"short", year:"numeric"}))}</span></div>`;
   }).join("");
@@ -3582,7 +3597,7 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
     const st = (event.status||{}).type || {};
     $("modalTitle").textContent = `${teamName(home.team||{})} × ${teamName(away.team||{})}`;
     const scoreLine = st.state !== "pre"
-      ? `<div class="modal-score"><span class="num">${esc(scoreVal(home.score) ?? 0)} - ${esc(scoreVal(away.score) ?? 0)}</span></div>` : "";
+      ? `<div class="modal-score"><span class="score-line">${esc(scoreVal(home.score) ?? 0)} - ${esc(scoreVal(away.score) ?? 0)}</span></div>` : "";
     const sub = `<div class="modal-sub">${league.flag} ${league.name}${league.tv ? " • 📺 " + esc(league.tv) : ""} • ${st.state === "in" ? "لايف " + esc((event.status||{}).displayClock || "") : st.state === "post" ? "انتهت" : "لسه ما بدأتش"}</div>`;
     return scoreLine + sub;
   };
@@ -4693,7 +4708,7 @@ function goalBeepUnlock(){
 }
 function fireGoalAlert(league, event, scoring, home, away, hScore, aScore){
   const teamAr = teamName(scoring.team || {});
-  const goals = (((event.competitions||[])[0]||{}).details || []).filter(d => d.scoringPlay && d.team && d.team.id === scoring.team.id);
+  const goals = (((event.competitions||[])[0]||{}).details || []).filter(d => d.scoringPlay && !d.shootout && !isDisallowedGoal(d) && d.team && d.team.id === scoring.team.id);
   const last = goals[goals.length - 1];
   const people = (last && (last.athletesInvolved || last.participants)) || [];
   const scorer = people[0]?.displayName || people[0]?.athlete?.displayName;
@@ -4909,7 +4924,7 @@ function openMatchScoreSig(){
   const x = allEvents.find(y => y.league.slug === openMatch.league && String(y.event.id) === String(openMatch.event));
   if(!x) return "";
   const cs = ((x.event.competitions||[])[0]||{}).competitors || [];
-  return (x.event.status?.type?.state || "") + ":" + cs.map(c => c.score ?? "").join("-") +
+  return (x.event.status?.type?.state || "") + ":" + cs.map(c => (c.score ?? "") + "/" + (c.shootoutScore ?? "")).join("-") +
     ":" + (((x.event.competitions||[])[0]||{}).details || []).length;
 }
 async function pollLeague(league, interval){
@@ -4937,10 +4952,10 @@ async function pollLeague(league, interval){
     const sig = allEvents.map(x => {
       const cs = ((x.event.competitions || [])[0] || {}).competitors || [];
       const det = (((x.event.competitions || [])[0] || {}).details || [])
-        .map(d => [d.scoringPlay?1:0, d.redCard?1:0, isDisallowedGoal(d)?1:0,
+        .map(d => [d.scoringPlay?1:0, d.shootout?1:0, d.redCard?1:0, isDisallowedGoal(d)?1:0,
           (d.clock||{}).displayValue || "", ((d.athletesInvolved||[])[0]||{}).displayName || ""].join(",")).join(";");
       return x.event.id + ":" + (x.event.status?.type?.state || "") + ":" +
-        cs.map(c => c.score ?? "").join("-") + ":" + (x.event.status?.displayClock || "") + ":" + det;
+        cs.map(c => (c.score ?? "") + "/" + (c.shootoutScore ?? "")).join("-") + ":" + (x.event.status?.displayClock || "") + ":" + det;
     }).join("|");
     if(sig !== liveSig){
       liveSig = sig;
