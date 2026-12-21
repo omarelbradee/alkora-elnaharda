@@ -13761,8 +13761,9 @@ function teamLiveLoadCache(){
 function teamLiveSaveCache(){
   try {
     const live = TEAM_PLAYERS.filter(p => p.live || p.liveSeason).slice(-160)
-      .map(p => ({latin: p.latin, nationality: p.nationality, clubs: p.clubs,
+      .map(p => ({latin: p.latin, ar: p.ar, nationality: p.nationality, clubs: p.clubs,
         retired: p.retired, foot: p.foot, primary: p.primary, birthYear: p.birthYear,
+        height: p.attrs.height, weight: p.attrs.weight,
         league: p.league, season: p.liveSeason || null}));
     localStorage.setItem(TEAM_LIVE_CACHE_KEY, JSON.stringify(live));
   } catch(e){}
@@ -13791,7 +13792,22 @@ function teamLiveAdd(d, fromCache){
     }
     if(d.clubs && d.clubs.length && !existing.clubs.length)
       existing.clubs = d.clubs.map(c => (typeof teamLiveClubAr === "function" ? teamLiveClubAr(c) : c));
-    return teamLiveApplySeason(existing, d.season);
+    if(d.height && existing.attrs.height == null){
+      existing.attrs.height = d.height; existing.attrs.heightLow = d.height;
+      existing.heightKnown = true;
+    }
+    if(d.weight && existing.attrs.weight == null){
+      existing.attrs.weight = d.weight; existing.attrs.weightLow = d.weight;
+    }
+    if(d.birthYear && !existing.birthKnown){
+      existing.birthYear = d.birthYear; existing.birthKnown = true;
+      existing.attrs.ageOld = d.birthYear; existing.attrs.ageYoung = d.birthYear;
+      existing.age = 2026 - d.birthYear;
+    }
+    if(d.ar && existing.ar === existing.latin) existing.ar = d.ar;
+    const out = teamLiveApplySeason(existing, d.season);
+    if(!fromCache) teamLiveSaveCache();
+    return out;
   }
   const posMap = {gk:["gk"], def:["def"], mid:["mid"], cam:["mid"], fwd:["fwd"]};
   const primary = posMap[d.primary] ? d.primary : "mid";
@@ -13810,16 +13826,18 @@ function teamLiveAdd(d, fromCache){
      غير كده تقدير قريب من الواقع بمركزه — بيلعب عادي في المهارة. */
   teamApplyFifaCard(attrs, d.latin, {ovr: 76, primary: primary,
     retired: !!d.retired, birthYear: d.birthYear || null});
-  attrs.height = null; attrs.heightLow = null; attrs.weight = null; attrs.weightLow = null;
+  attrs.height = d.height || null; attrs.heightLow = d.height || null;
+  attrs.weight = d.weight || null; attrs.weightLow = d.weight || null;
   attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
   attrs.ageYoung = attrs.ageOld;
-  const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.latin, latin: d.latin,
-    aliases: [d.latin.split(" ").slice(-1)[0]], positions: posMap[primary],
+  const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.ar || d.latin, latin: d.latin,
+    aliases: [d.latin.split(" ").slice(-1)[0]].concat(d.ar ? [d.ar] : []),
+    positions: posMap[primary],
     primary: primary, nationality: pNat, league: d.league || "other",
     clubs: pClubs, retired: !!d.retired, foot: d.foot || "R",
     ucl: false, wc: false, ovr: attrs.ovr || 76, attrs: attrs, skillEstimated: !!attrs.skillEstimated,
     birthYear: d.birthYear || 1997, birthKnown: !!d.birthYear,
-    heightKnown: false, age: 2026 - (d.birthYear || 1997),
+    heightKnown: !!d.height, age: 2026 - (d.birthYear || 1997),
     continent: TEAM_CONTINENT[pNat] || "غير معروف",
     flags: {}, live: true, liveSeason: d.season || null};
   if(primary !== "gk"){ p.attrs.saves = null; p.attrs.cleanSheets = null; }
@@ -13865,7 +13883,11 @@ Pharco:"فاركو","El Gouna":"الجونة",Petrojet:"بتروجيت","Al Moka
 "Al Shabab":"الشباب","Al Qadsiah":"القادسية","Al Taawoun":"التعاون","Al Ettifaq":"الاتفاق",
 "Al Fateh":"الفتح","Al Khaleej":"الخليج","Al Fayha":"الفيحاء","Al Riyadh":"الرياض",Damac:"ضمك",
 "Al Kholood":"الخلود","Al Hazem":"الحزم","Al Okhdood":"الأخدود","Al Najma":"النجمة",
-"Al Wehda":"الوحدة","Al Raed":"الرائد",Neom:"نيوم",Fenerbahce:"فنربخشة","Fenerbahçe":"فنربخشة",
+"Al Wehda":"الوحدة","Al Raed":"الرائد",Neom:"نيوم",
+"Modern Sport":"مودرن سبورت","Modern Future":"مودرن سبورت","Talaea El Gaish":"طلائع الجيش",
+"El Gaish":"طلائع الجيش","Haras El Hodood":"حرس الحدود","Ghazl El Mahalla":"غزل المحلة",
+"Wadi Degla":"وادي دجلة","Al Ittihad Jeddah":"الاتحاد","Al-Ahli Saudi":"الأهلي السعودي",
+"Al Oroba":"العروبة","Abha":"أبها","Al Tai":"الطائي","Al Faisaly":"الفيصلي",Fenerbahce:"فنربخشة","Fenerbahçe":"فنربخشة",
 Galatasaray:"جالاتا سراي",Besiktas:"بشكتاش","Beşiktaş":"بشكتاش",Benfica:"بنفيكا",Porto:"بورتو",
 "FC Porto":"بورتو","Sporting CP":"سبورتنج لشبونة",Ajax:"أياكس",PSV:"آيندهوفن","PSV Eindhoven":"آيندهوفن",
 Feyenoord:"فينورد","Celtic":"سلتيك",Rangers:"رينجرز","Hull City":"هال سيتي","Inter Miami":"إنتر ميامي"};
@@ -13970,7 +13992,7 @@ Burundi:"بوروندي",Malawi:"مالاوي",Zimbabwe:"زيمبابوي",Botsw
 Lesotho:"ليسوتو",Eswatini:"إسواتيني",Swaziland:"إسواتيني",Mauritius:"موريشيوس",
 Seychelles:"سيشل","Guinea-Bissau":"غينيا بيساو","Sierra Leone":"سيراليون",Benin:"بنين",
 "Cabo Verde":"الرأس الأخضر","Cape Verde Islands":"الرأس الأخضر"};
-function teamLiveFetchJson(url, ms){ ms = ms || 2200;
+function teamLiveFetchJson(url, ms){ ms = ms || 3500;
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), ms || 1200) : null;
   return fetch(url, ctrl ? {signal: ctrl.signal} : {})
@@ -13982,7 +14004,7 @@ const TEAM_LIVE_LEAGUE = {"eng.1":"eng","esp.1":"esp","ita.1":"ita","ger.1":"ger
   "fra.1":"fra","ksa.1":"sau","egy.1":"egy"};
 function teamLiveEspnStats(athleteId, leagueSlug){
   return teamLiveFetchJson("https://sports.core.api.espn.com/v2/sports/soccer/leagues/" +
-    leagueSlug + "/seasons/2025/types/1/athletes/" + athleteId + "/statistics", 2200)
+    leagueSlug + "/seasons/2025/types/1/athletes/" + athleteId + "/statistics", 3500)
   .then(data => {
     const cats = data && data.splits && data.splits.categories;
     if(!cats) return null;
@@ -13999,50 +14021,173 @@ function teamLiveEspnStats(athleteId, leagueSlug){
     return season;
   });
 }
-function teamLiveFetch(query, onDone){
-  const rawQ = String(query || "").trim();
-  /* اسم معروف محليًا (عربي أو إنجليزي) يرجع فورًا من غير شبكة */
-  const localHit = teamResolve(rawQ).player;
-  if(localHit){ if(onDone) onDone(localHit); return Promise.resolve(localHit); }
-  const queries = /[\u0600-\u06FF]/.test(rawQ)
-    ? teamArabicVariants(rawQ) : [rawQ];
-  if(!queries.length || queries[0].length < 3) return Promise.resolve(null);
-  if(queries.length > 1){
-    /* جرّب الصيغ بالتوازي وخد أول نتيجة حقيقية */
-    return Promise.race(queries.slice(0, 3).map(q =>
-      teamLiveFetchOne(q, onDone).then(p => p || new Promise(() => {})))
-      .concat([Promise.all(queries.slice(0, 3).map(q => teamLiveFetchOne(q, null)))
-        .then(list => { const p = list.find(Boolean) || null;
-          if(p && onDone) onDone(p); return p; })]));
-  }
-  return teamLiveFetchOne(queries[0], onDone);
+/* بحث حي بمراحل سريعة والوقت واقف أثناء التأكيد:
+   1) المحلي فوري من غير شبكة (في teamLiveFetch).
+   2) بالتوازي: ويكيداتا (عربي/إنجليزي) + ESPN + TheSportsDB.
+      العربي بيتحل من ويكيداتا لاسمه الإنجليزي الصح، وبعدين ESPN/TSDB
+      بيشتغلوا بالاسم الصح بالتوازي مع تفاصيل ويكيداتا.
+   3) ويكيبيديا عربي/إنجليزي مرحلة أخيرة بس لو اللي فوق فشل.
+   أول هوية موثوقة بتكفي، والدمج بيكمل طول/وزن/سنة ميلاد موثقين
+   وإحصائيات موسم موثقة لو المصدر عنده. مفيش أرقام مخترعة. */
+function teamLivePosFromText(t){
+  t = String(t || "").toLowerCase();
+  if(t.includes("goalkeeper")) return "gk";
+  if(t.includes("wing") || t.includes("forward") || t.includes("striker")) return "fwd";
+  if(t.includes("attacking midfield")) return "cam";
+  if(t.includes("back") || t.includes("defen")) return "def";
+  if(t.includes("midfield")) return "mid";
+  return null;
 }
-function teamLiveFetchOne(query, onDone){
-  let q = String(query || "").trim();
-  if(q.length < 3) return Promise.resolve(null);
-  const key = teamNorm(q);
-  if(teamLivePending[key]) return teamLivePending[key];
-  const tsdb = teamLiveFetchJson(
+function teamLiveClaimVals(ent, prop){
+  return ((ent && ent.claims && ent.claims[prop]) || [])
+    .map(c => c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value)
+    .filter(v => v !== undefined && v !== null);
+}
+function teamLiveWdLabels(ids){
+  ids = Array.from(new Set(ids.filter(Boolean))).slice(0, 40);
+  if(!ids.length) return Promise.resolve({});
+  return teamLiveFetchJson("https://www.wikidata.org/w/api.php?action=wbgetentities" +
+    "&format=json&origin=*&props=labels&languages=en|ar&ids=" + ids.join("|"), 3500)
+  .then(d => {
+    const out = {};
+    const ents = (d && d.entities) || {};
+    Object.keys(ents).forEach(id => {
+      const lb = ents[id].labels || {};
+      out[id] = {en: lb.en && lb.en.value, ar: lb.ar && lb.ar.value};
+    });
+    return out;
+  });
+}
+function teamLiveWdParse(ent){
+  if(!ent || !ent.labels) return null;
+  const occ = teamLiveClaimVals(ent, "P106").map(v => v.id);
+  const posIds = teamLiveClaimVals(ent, "P413").map(v => v.id).filter(Boolean);
+  if(occ.indexOf("Q937857") < 0 && !posIds.length) return null;
+  const latin = ent.labels.en && ent.labels.en.value;
+  if(!latin) return null;
+  const dobs = teamLiveClaimVals(ent, "P569")
+    .map(v => Number(String(v.time || "").slice(1, 5))).filter(y => y > 1900 && y < 2020);
+  const qty = (prop, units) => {
+    for(const v of teamLiveClaimVals(ent, prop)){
+      const amt = Math.abs(Number(v.amount));
+      const unit = String(v.unit || "").split("/").pop();
+      if(!isFinite(amt) || !amt) continue;
+      if(units[unit]) return Math.round(amt * units[unit]);
+    }
+    return null;
+  };
+  const teamClaims = ((ent.claims && ent.claims.P54) || []).filter(c =>
+    c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value.id);
+  const currentTeams = teamClaims.filter(c => !(c.qualifiers && c.qualifiers.P582));
+  const lastTeam = (currentTeams[currentTeams.length - 1] ||
+    teamClaims[teamClaims.length - 1] || {}).mainsnak;
+  return {_wd: true, latin: latin,
+    ar: ent.labels.ar && ent.labels.ar.value,
+    birthYear: dobs.length ? Math.max.apply(null, dobs) : null,
+    height: qty("P2048", {Q174728: 1, Q11573: 100, Q218593: 2.54}),
+    weight: qty("P2067", {Q11570: 1, Q100995: 0.4536}),
+    _posIds: posIds,
+    _natIds: teamLiveClaimVals(ent, "P27").map(v => v.id).filter(Boolean),
+    _teamId: lastTeam ? lastTeam.datavalue.value.id : null,
+    retired: teamClaims.length > 0 && currentTeams.length === 0};
+}
+function teamLiveWdFinish(info){
+  if(!info) return Promise.resolve(null);
+  const ids = info._posIds.concat(info._natIds, [info._teamId]);
+  return teamLiveWdLabels(ids).then(labels => {
+    for(const id of info._posIds){
+      const p = teamLivePosFromText(labels[id] && labels[id].en);
+      if(p){ info.primary = p; break; }
+    }
+    const nat = info._natIds.map(id => labels[id]).find(Boolean);
+    if(nat) info.nationality = TEAM_LIVE_NAT[nat.en] || nat.ar || nat.en;
+    const team = info._teamId && labels[info._teamId];
+    if(team && (team.en || team.ar)) info.clubs = [team.en || team.ar];
+    delete info._posIds; delete info._natIds; delete info._teamId;
+    return info;
+  });
+}
+function teamLiveWdEntities(ids){
+  ids = Array.from(new Set(ids.filter(Boolean))).slice(0, 6);
+  if(!ids.length) return Promise.resolve([]);
+  return teamLiveFetchJson("https://www.wikidata.org/w/api.php?action=wbgetentities" +
+    "&format=json&origin=*&props=labels|claims&languages=en|ar&ids=" + ids.join("|"), 3500)
+  .then(d => ids.map(id => d && d.entities && d.entities[id]).filter(Boolean));
+}
+function teamLiveWikidata(query){
+  const isAr = /[\u0600-\u06FF]/.test(query);
+  const lang = isAr ? "ar" : "en";
+  return teamLiveFetchJson("https://www.wikidata.org/w/api.php?action=wbsearchentities" +
+    "&format=json&origin=*&type=item&limit=6&language=" + lang + "&uselang=" + lang +
+    "&search=" + encodeURIComponent(query), 3500)
+  .then(d => {
+    const hits = (d && d.search) || [];
+    const scored = hits.map((h, i) => {
+      const label = String(h.label || "");
+      const desc = String(h.description || "").toLowerCase();
+      let s = 100 - i * 4;
+      if(teamNorm(label) === teamNorm(query)) s += 60;
+      else if(teamNorm(label).startsWith(teamNorm(query))) s += 25;
+      if(desc.includes("football") || desc.includes("كرة قدم")) s += 40;
+      return {id: h.id, s: s};
+    }).sort((a, b) => b.s - a.s);
+    if(!scored.length) return null;
+    return teamLiveWdEntities(scored.slice(0, 4).map(x => x.id)).then(ents => {
+      for(const ent of ents){
+        const info = teamLiveWdParse(ent);
+        if(info) return info;
+      }
+      return null;
+    });
+  });
+}
+function teamLiveWikipedia(query){
+  const isAr = /[\u0600-\u06FF]/.test(query);
+  const host = isAr ? "ar.wikipedia.org" : "en.wikipedia.org";
+  return teamLiveFetchJson("https://" + host + "/w/api.php?action=query&format=json&origin=*" +
+    "&generator=search&gsrlimit=5&prop=pageprops&ppprop=wikibase_item&gsrsearch=" +
+    encodeURIComponent(query), 3500)
+  .then(d => {
+    const pages = Object.values((d && d.query && d.query.pages) || {})
+      .sort((a, b) => (a.index || 99) - (b.index || 99));
+    const ids = pages.map(p => p.pageprops && p.pageprops.wikibase_item).filter(Boolean);
+    if(!ids.length) return null;
+    return teamLiveWdEntities(ids.slice(0, 5)).then(ents => {
+      for(const ent of ents){
+        const info = teamLiveWdParse(ent);
+        if(info) return info;
+      }
+      return null;
+    });
+  });
+}
+function teamLiveTsdb(q){
+  return teamLiveFetchJson(
     "https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=" +
-    encodeURIComponent(q.replace(/ /g, "_")), 2200).then(data => {
+    encodeURIComponent(q.replace(/ /g, "_")), 3500).then(data => {
       const rows = (data && data.player || []).filter(r => r.strSport === "Soccer");
       const row = rows.find(r => teamMatchScore(teamNorm(q),
         {ar: r.strPlayer, latin: r.strPlayer, aliases: [], _forms: null}) >= 55) || null;
       if(!row) return null;
-      const posTxt = String(row.strPosition || "").toLowerCase();
+      const team = String(row.strTeam || "");
+      const retiredTeam = /^_?retired/i.test(team);
+      const h = parseFloat(row.strHeight), w = parseFloat(row.strWeight);
       return {latin: row.strPlayer,
         nationality: TEAM_LIVE_NAT[row.strNationality] || row.strNationality,
-        clubs: row.strTeam ? [row.strTeam] : [],
-        retired: String(row.strStatus || "").toLowerCase() === "retired",
+        clubs: team && !retiredTeam ? [team] : [],
+        retired: retiredTeam ||
+          String(row.strStatus || "").toLowerCase() === "retired",
         foot: String(row.strSide || "").toLowerCase().startsWith("l") ? "L" : "R",
-        primary: posTxt.includes("goalkeeper") ? "gk"
-          : posTxt.includes("back") || posTxt.includes("defen") ? "def"
-          : posTxt.includes("forward") || posTxt.includes("striker") || posTxt.includes("wing") ? "fwd"
-          : posTxt.includes("attacking") ? "cam" : "mid",
+        primary: teamLivePosFromText(row.strPosition) || "mid",
+        height: isFinite(h) && h > 100 && h < 230 ? Math.round(h) : null,
+        weight: isFinite(w) && w > 30 && w < 160 ? Math.round(w) : null,
         birthYear: row.dateBorn ? Number(String(row.dateBorn).slice(0, 4)) : null};
     });
-  const espn = teamLiveFetchJson(
-    "https://site.web.api.espn.com/apis/search/v2?query=" + encodeURIComponent(q) + "&limit=5", 2200)
+}
+function teamLiveEspn(q){
+  const key = teamNorm(q);
+  return teamLiveFetchJson(
+    "https://site.web.api.espn.com/apis/search/v2?query=" + encodeURIComponent(q) + "&limit=5", 3500)
     .then(data => {
       const grp = data && data.results && data.results.find(r => r.type === "player");
       const hits = (grp && grp.contents || []).filter(c => c.sport === "soccer" && c.uid);
@@ -14053,7 +14198,7 @@ function teamLiveFetchOne(query, onDone){
       const athleteId = String(hit.uid).split("a:")[1];
       if(!athleteId) return null;
       return teamLiveFetchJson(
-        "https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/" + athleteId, 2200)
+        "https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/" + athleteId, 3500)
       .then(detail => {
         const a = detail && detail.athlete;
         if(!a) return null;
@@ -14062,34 +14207,98 @@ function teamLiveFetchOne(query, onDone){
         const st = links.find(l => (l.rel || []).includes("standings"));
         if(st) { const m = String(st.href).match(/league\/([a-z0-9.]+)/); if(m) leagueSlug = m[1]; }
         if(!leagueSlug && TEAM_LIVE_LEAGUE[hit.defaultLeagueSlug]) leagueSlug = hit.defaultLeagueSlug;
-        const posName = String((a.position && a.position.name) || "").toLowerCase();
+        const hm = String(a.displayHeight || "").match(/(\d+)'\s*(\d+)?/);
+        const wm = String(a.displayWeight || "").match(/([\d.]+)\s*lbs/i);
         const info = {latin: a.displayName || hit.displayName,
           nationality: TEAM_LIVE_NAT[a.citizenship] || a.citizenship,
           clubs: a.team && a.team.displayName ? [a.team.displayName] : [],
           retired: a.active === false,
-          primary: posName.includes("goalkeeper") ? "gk"
-            : posName.includes("defen") ? "def"
-            : posName.includes("forward") || posName.includes("striker") ? "fwd" : "mid",
+          active: a.active === true,
+          height: hm ? Math.round((Number(hm[1]) * 12 + Number(hm[2] || 0)) * 2.54) : null,
+          weight: wm ? Math.round(Number(wm[1]) * 0.4536) : null,
+          primary: teamLivePosFromText(a.position && a.position.name) || "mid",
           league: TEAM_LIVE_LEAGUE[leagueSlug] || "other"};
         if(!leagueSlug) return info;
         return teamLiveEspnStats(athleteId, leagueSlug)
           .then(season => { if(season) info.season = season; return info; });
       });
     });
-  const promise = Promise.all([espn, tsdb]).then(pair => {
-    delete teamLivePending[key];
-    const merged = pair[1] || pair[0];
-    if(!merged) return null;
-    if(pair[0] && pair[1]){
-      if(!merged.nationality) merged.nationality = pair[0].nationality;
-      merged.season = pair[0].season || null;
-      merged.league = pair[0].league || merged.league;
-      if(pair[0].clubs && pair[0].clubs.length) merged.clubs = pair[0].clubs;
+}
+function teamLiveMerge(parts){
+  const found = parts.filter(Boolean);
+  if(!found.length) return null;
+  /* الهوية من أول مصدر موثوق، وباقي المصادر بتكمّل الناقص بس */
+  const base = Object.assign({}, found[0]);
+  found.slice(1).forEach(p => {
+    ["ar","nationality","birthYear","height","weight","foot","league","season"]
+      .forEach(k => { if(base[k] == null && p[k] != null) base[k] = p[k]; });
+    if(p.clubs && p.clubs.length && !p._wd) base.clubs = p.clubs;
+    else if((!base.clubs || !base.clubs.length) && p.clubs && p.clubs.length)
+      base.clubs = p.clubs;
+    if(p.season && !base.season) base.season = p.season;
+    if(p.active) base._active = true;
+    if(p.retired) base._anyRetired = true;
+  });
+  if(base._active) base.retired = false;
+  else if(base._anyRetired) base.retired = true;
+  delete base.active; delete base._active; delete base._anyRetired; delete base._wd;
+  return base;
+}
+const teamLiveNegative = {};
+function teamLiveFetch(query, onDone){
+  const rawQ = String(query || "").trim();
+  const localHit = teamResolve(rawQ).player;
+  if(localHit){ if(onDone) onDone(localHit); return Promise.resolve(localHit); }
+  if(rawQ.length < 3) return Promise.resolve(null);
+  const key = teamNorm(rawQ);
+  if(teamLivePending[key]) return teamLivePending[key];
+  if(teamLiveNegative[key] && Date.now() - teamLiveNegative[key] < 60000)
+    return Promise.resolve(null);
+  const isAr = /[\u0600-\u06FF]/.test(rawQ);
+  const work = (async () => {
+    /* مرحلة 1 بالتوازي: ويكيداتا + مصادر الكورة بصيغ تقريبية لو عربي */
+    const variants = isAr ? teamArabicVariants(rawQ).slice(0, 2) : [rawQ];
+    const stage1 = await Promise.all([
+      teamLiveWikidata(rawQ).catch(() => null),
+      teamLiveEspn(variants[0]).catch(() => null),
+      teamLiveTsdb(variants[0]).catch(() => null)
+    ]);
+    let parts = stage1.filter(Boolean);
+    const wd = stage1[0];
+    /* مرحلة 2: الاسم الإنجليزي الصح من ويكيداتا يروح لمصادر الكورة
+       بالتوازي، عشان النادي/الموسم/الحالة الحالية */
+    if(wd && wd.latin){
+      const stage2 = await Promise.all([
+        teamLiveWdFinish(wd).catch(() => wd),
+        teamLiveEspn(wd.latin).catch(() => null),
+        teamLiveTsdb(wd.latin).catch(() => null)
+      ]);
+      parts = stage2.filter(Boolean).concat(parts.slice(1));
     }
+    /* مرحلة أخيرة: ويكيبيديا لو كل اللي فوق فشل */
+    if(!parts.length){
+      const wiki = await teamLiveWikipedia(rawQ).catch(() => null);
+      if(wiki){
+        const stage3 = await Promise.all([
+          teamLiveWdFinish(wiki).catch(() => wiki),
+          teamLiveEspn(wiki.latin).catch(() => null),
+          teamLiveTsdb(wiki.latin).catch(() => null)
+        ]);
+        parts = stage3.filter(Boolean);
+      }
+    }
+    const merged = teamLiveMerge(parts);
+    if(!merged){ teamLiveNegative[key] = Date.now(); return null; }
+    if(isAr && !merged.ar) merged.ar = rawQ;
     const p = teamLiveAdd(merged);
     if(p && onDone) onDone(p);
     return p;
-  }).catch(() => { delete teamLivePending[key]; return null; });
+  })();
+  /* سقف إجمالي 9 ثواني والوقت واقف أثناء التأكيد */
+  const promise = Promise.race([work,
+    new Promise(res => setTimeout(() => res(null), 9000))])
+    .then(p => { delete teamLivePending[key]; return p; })
+    .catch(() => { delete teamLivePending[key]; return null; });
   teamLivePending[key] = promise;
   return promise;
 }
@@ -14115,9 +14324,24 @@ function teamSearch(query, limit, posKey, filters, attrKey){
     .sort((a, b) => rank(b) - rank(a) || b.p.ovr - a.p.ovr)
     .slice(0, limit || 6).map(x => x.p);
 }
+let teamExactIndex = null, teamExactIndexSize = -1;
 function teamResolve(input){
   const q = teamNorm(input);
   if(!q) return {player: null, ambiguous: [], suggestions: []};
+  /* تطابق تام من فهرس جاهز: المحلي فوري من غير مسح القاعدة كلها */
+  if(teamExactIndexSize !== TEAM_PLAYERS.length){
+    teamExactIndex = {};
+    TEAM_PLAYERS.forEach(p => {
+      [p.ar, p.latin].concat(p.aliases || []).forEach(n => {
+        const k = teamNorm(n);
+        if(k && !(k in teamExactIndex)) teamExactIndex[k] = p;
+        else if(k && teamExactIndex[k] !== p) teamExactIndex[k] = null;
+      });
+    });
+    teamExactIndexSize = TEAM_PLAYERS.length;
+  }
+  if(teamExactIndex[q])
+    return {player: teamExactIndex[q], ambiguous: [], suggestions: []};
   const exactAlias = TEAM_PLAYERS.filter(p =>
     (TEAM_ALIASES[p.latin] || []).some(a => teamNorm(a) === q));
   if(exactAlias.length === 1)
@@ -14721,7 +14945,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         if(local.player){ teamLiveFillMissing(local.player, T.attr && T.attr.key); return; }
         if(local.ambiguous.length) return;
         teamLiveFetch(v, () => { if(input.value === v) tmRenderSugs(v); });
-      }, 250);
+      }, 350);
     });
     input.addEventListener("keydown", e => { if(e.key === "Enter") tmConfirm(idx); });
     $("tmConfirm").onclick = () => tmConfirm(idx);
@@ -14822,7 +15046,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           .filter(p => teamPlayerInFilters(p, T.matchFilters));
         if(err) err.textContent = near.length
           ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
-          : "دورنا عليه ولسه مش ظاهر — جرّب الاسم بالإنجليزي أو اختار من الاقتراحات.";
+          : "دورنا في كل المصادر ومالقيناش لاعب بالاسم ده — اتأكد من الاسم وجرّب تاني.";
         tmRenderChoices(near, idx, "أقرب أسماء لقيناها:");
         return;
       }
@@ -15533,7 +15757,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     if(!S) return;
     if(data.type === "searching" && S.phase === "question" && data.qid === S.qid){
       if(TO.searchExtQid !== S.qid){ TO.searchExtQid = S.qid; TO.searchExtCount = 0; }
-      if(TO.searchExtCount < 3){ TO.searchExtCount++; S.deadline += 5000; tmOnArmHostTimeout(); }
+      if(TO.searchExtCount < 3){ TO.searchExtCount++; S.deadline += 10000; tmOnArmHostTimeout(); }
       return;
     }
     if(data.type === "answer" && data.qid === S.qid){
@@ -15689,9 +15913,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const livePlayer = playerId !== null && playerId !== undefined
       ? teamPlayerById(playerId) : null;
     const liveData = livePlayer && (livePlayer.live || livePlayer.liveSeason) ? {
-      latin: livePlayer.latin, nationality: livePlayer.nationality,
+      latin: livePlayer.latin, ar: livePlayer.ar, nationality: livePlayer.nationality,
       clubs: livePlayer.clubs, retired: livePlayer.retired, foot: livePlayer.foot,
       primary: livePlayer.primary, birthYear: livePlayer.birthYear,
+      height: livePlayer.attrs.height, weight: livePlayer.attrs.weight,
       league: livePlayer.league, season: livePlayer.liveSeason || null} : null;
     if(TO.myAnswered) return;
     TO.myAnswered = true;
@@ -15791,9 +16016,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
            !player.retired && player.attrs[attrKeyOn] == null){
           $("tmOnErr").textContent = "🔎 بنكمّل بيانات " + player.ar + "…";
           TO.searching = true; if(TO.role !== "host") tmOnSend({type:"searching", qid:view.qid});
+          const pauseOn1 = Date.now();
           teamLiveFillMissing(player, attrKeyOn, null, true).then(() => {
             TO.searching = false;
-            if(TO.role === "host" && TO.engine){ TO.engine.deadline += 4000; tmOnArmHostTimeout(); }
+            if(TO.role === "host" && TO.engine){ TO.engine.deadline += Date.now() - pauseOn1; tmOnArmHostTimeout(); }
             confirm(true);
           });
           return;
@@ -15801,9 +16027,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         if(!player && !retried){
           $("tmOnErr").textContent = "🔎 بندور على اللاعب…";
           TO.searching = true; if(TO.role !== "host") tmOnSend({type:"searching", qid:view.qid});
+          const pauseOn2 = Date.now();
           teamLiveFetch(input.value).then(() => {
             TO.searching = false;
-            if(TO.role === "host" && TO.engine){ TO.engine.deadline += 4000; tmOnArmHostTimeout(); }
+            if(TO.role === "host" && TO.engine){ TO.engine.deadline += Date.now() - pauseOn2; tmOnArmHostTimeout(); }
             confirm(true);
           });
           return;
@@ -15821,7 +16048,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
               .filter(p => teamPlayerInFilters(p, view.filters));
             $("tmOnErr").textContent = near.length
               ? "مش متأكدين من الاسم ده — قصدك حد من دول؟"
-              : "دورنا عليه ولسه مش ظاهر — جرّب الاسم بالإنجليزي.";
+              : "دورنا في كل المصادر ومالقيناش لاعب بالاسم ده — اتأكد من الاسم وجرّب تاني.";
             renderChoices(near, "أقرب أسماء لقيناها:");
             return;
           }
@@ -15840,7 +16067,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           if(local.player){ teamLiveFillMissing(local.player, view.attr && view.attr.key); return; }
           if(local.ambiguous.length) return;
           teamLiveFetch(v, () => { if(input.value === v) renderSugs(v); });
-        }, 250);
+        }, 350);
       });
       input.addEventListener("keydown", e => { if(e.key === "Enter") confirm(); });
       $("tmOnConfirm").onclick = confirm;
