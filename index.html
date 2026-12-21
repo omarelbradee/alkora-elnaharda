@@ -241,6 +241,7 @@ td.pts{font-weight:900;color:var(--gold)}
 .ev .who bdi{font-weight:700}
 .ev .team-tag{color:var(--muted);font-size:.82rem}
 .ev .assist{color:var(--muted);font-size:.85rem}
+.ev.disallowed .who,.ev.disallowed .who b,.ev.disallowed .team-tag,.ev.disallowed .assist{color:#ff5252}
 /* ---------- lineups: pitch view ---------- */
 .lu-tabs{display:flex;gap:6px;background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:999px;padding:5px;margin-bottom:12px}
 .lu-tab{flex:1;border:0;background:transparent;color:var(--muted);font-family:inherit;font-weight:900;font-size:.98rem;padding:10px 8px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
@@ -2716,7 +2717,8 @@ function scorersHTML(comp, home, away){
   const side = id => goals.filter(g => g.team && g.team.id === id)
     .map(g => {
       const who = (g.athletesInvolved||[])[0]?.displayName || "هدف";
-      const tag = g.ownGoal ? " (عكسي)" : (g.penaltyKick ? " (بلنتي)" : "");
+      const tag = (g.ownGoal ? " (عكسي)" : (g.penaltyKick ? " (بلنتي)" : "")) +
+        (isVarConfirmedGoal(g) ? ` <span class="assist">· تم تأكيده بالفار 📺</span>` : "");
       const clock = g.clock && g.clock.displayValue;
       return `<div>⚽ <b><bdi>${esc(who)}</bdi></b>${tag}${clock ? ` <span class="clock">${esc(clock)}</span>` : ""}</div>`;
     }).join("");
@@ -2951,13 +2953,23 @@ function isDisallowedGoal(k){
   if(/\bvar\b/.test(t) && /goal/.test(t) && !/penalty|red card/.test(t)) return true;
   return false;
 }
+/* هدف اتأكد بالفار: يظهر مرة واحدة كهدف عادي وبجنبه ملحوظة
+   «تم تأكيده بالفار»، مش سطرين (هدف + هدف تاني). */
+function isVarConfirmedGoal(k){
+  if(!k || k.shootout || isDisallowedGoal(k)) return false;
+  const t = eventText(k);
+  if(!/var/.test(t)) return false;
+  if(!(k.scoringPlay || /goal/.test(((k.type||{}).type || "").toLowerCase()))) return false;
+  return /goal (confirmed|awarded|stands|given|allowed)/.test(t) ||
+    /(confirmed|awarded) following var/.test(t);
+}
 function eventLabel(k){
   const t = ((k.type||{}).type || "").toLowerCase();
   const txt = eventText(k);
   if(isDisallowedGoal(k)){
-    const why = /offside/.test(txt) ? " - تسلل" : /handball/.test(txt) ? " - لمسة يد"
-      : /foul/.test(txt) ? " - فاول" : "";
-    return ["🚫", `هدف ملغي (VAR${why})`];
+    const why = /offside/.test(txt) ? "تسلل" : /handball/.test(txt) ? "لمسة يد"
+      : /foul/.test(txt) ? "فاول" : "";
+    return ["🚫", `هدف ملغي${why ? ` (${why})` : ""}`];
   }
   if(k.shootout) return ["🎯","ضربة ترجيح ناجحة"];
   if(k.scoringPlay && t.includes("penalty")) return ["⚽","هدف من بلنتي"];
@@ -3028,8 +3040,9 @@ function eventsHTML(summary, league, event){
       who = `<bdi>${esc(people[0])}</bdi>` +
         (k.scoringPlay && !k.shootout && !isDisallowedGoal(k) && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
     const min = (k.clock||{}).displayValue || "";
-    const note = isDisallowedGoal(k) ? ` <span class="assist">(مش محسوب في النتيجة)</span>` : "";
-    return `<div class="ev"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
+    const note = isDisallowedGoal(k) ? ` <span class="assist">(مش محسوب في النتيجة)</span>`
+      : isVarConfirmedGoal(k) ? ` <span class="assist">· تم تأكيده بالفار 📺</span>` : "";
+    return `<div class="ev${isDisallowedGoal(k) ? " disallowed" : ""}"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
       <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}${note}</span></div>`;
   }).filter(Boolean);
   if(!rows.length) return `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
@@ -4772,7 +4785,7 @@ function checkGoalAlerts(items){
     [["home", home, h, prev.h, homeName], ["away", away, a, prev.a, awayName]].forEach(([side, comp2, now, before, name]) => {
       const relevant = followed || BIG_TEAMS.has(name) || big || isFav(name);
       if(now < before && relevant && once("var|" + side + "|" + h + "-" + a))
-        fireMatchAlert("🚫 الهدف اتلغى (VAR)", league, event, home, away, h, a);
+        fireMatchAlert("🚫 هدف ملغي", league, event, home, away, h, a);
       if(now <= before || !relevant) return;
       // لو جونين وصلوا في نفس التحديث ننبه على كل واحد بنتيجته الوسيطة
       for(let g = before + 1; g <= now; g++){
