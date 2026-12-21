@@ -2717,7 +2717,9 @@ function scorersHTML(comp, home, away){
   const side = id => goals.filter(g => g.team && g.team.id === id)
     .map(g => {
       const who = (g.athletesInvolved||[])[0]?.displayName || "هدف";
-      const tag = (g.ownGoal ? " (عكسي)" : (g.penaltyKick ? " (بلنتي)" : "")) +
+      const gtext = ((g.type||{}).text || "").toLowerCase();
+      const tag = ((g.ownGoal || gtext.includes("own")) ? " (عكسي)"
+        : ((g.penaltyKick || gtext.includes("penalty")) ? " (بلنتي)" : "")) +
         (isVarConfirmedGoal(g) ? ` <span class="assist">· تم تأكيده بالفار 📺</span>` : "");
       const clock = g.clock && g.clock.displayValue;
       return `<div>⚽ <b><bdi>${esc(who)}</bdi></b>${tag}${clock ? ` <span class="clock">${esc(clock)}</span>` : ""}</div>`;
@@ -2964,30 +2966,41 @@ function isVarConfirmedGoal(k){
     /(confirmed|awarded) following var/.test(t);
 }
 function eventLabel(k){
-  const t = ((k.type||{}).type || "").toLowerCase();
+  /* أحداث بيانات الماتش (details) بييجي نوعها كنص بس من غير type،
+     زي "Own Goal" / "Penalty - Scored" / "Red Card"، فنشتق النوع منه
+     عشان الهدف العكسي/البلنتي ما يتكتبش هدف عادي والكارت الأحمر ما يختفيش. */
+  const t = (((k.type||{}).type || "").toLowerCase()) ||
+    ((k.type||{}).text || "").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-+|-+$/g, "");
   const txt = eventText(k);
   if(isDisallowedGoal(k)){
     const why = /offside/.test(txt) ? "تسلل" : /handball/.test(txt) ? "لمسة يد"
       : /foul/.test(txt) ? "فاول" : "";
     return ["🚫", `هدف ملغي${why ? ` (${why})` : ""}`];
   }
-  if(k.shootout) return ["🎯","ضربة ترجيح ناجحة"];
-  if(k.scoringPlay && t.includes("penalty")) return ["⚽","هدف من بلنتي"];
-  if(k.scoringPlay && t.includes("own")) return ["⚽","هدف عكسي"];
+  if(k.shootout){
+    if(/miss|saved|woodwork|off target/.test(t + " " + txt)) return ["❌","ضربة ترجيح ضاعت"];
+    if(k.scoringPlay || t.includes("scored")) return ["🎯","ضربة ترجيح ناجحة"];
+    return ["🎯","ضربة ترجيح"];
+  }
+  if(k.scoringPlay && (k.ownGoal || t.includes("own"))) return ["⚽","هدف عكسي"];
+  if(k.scoringPlay && (k.penaltyKick || t.includes("penalty"))) return ["⚽","هدف من بلنتي"];
   if(k.scoringPlay && t.includes("header")) return ["⚽","هدف بالرأس"];
   if(k.scoringPlay && t.includes("free-kick")) return ["⚽","هدف من ضربة حرة"];
   if(k.scoringPlay || t === "goal") return ["⚽","هدف"];
-  if(t.includes("penalty") && (t.includes("miss") || t.includes("saved"))) return ["❌","بلنتي ضاعت"];
-  if(t.includes("red")) return ["🟥","كارت أحمر"];
+  if(t.includes("penalty") && /miss|saved|woodwork|off target/.test(t + " " + txt)) return ["❌","بلنتي ضاعت"];
+  /* الإنذار التاني بييجي نوعه red-card ونصه "Second yellow card…"،
+     فلازم يتلقط قبل الكارت الأحمر العادي وإلا يتكتب طرد مباشر. */
+  if((t.includes("red") || t.includes("yellow")) && txt.includes("second yellow"))
+    return ["🟥","إنذار تاني وطرد"];
+  if(t.includes("red") || k.redCard) return ["🟥","كارت أحمر"];
   if(t.includes("yellow")) return ["🟨","كارت أصفر"];
   if(t.includes("substitution")) return ["🔁","تبديل"];
   if(t.includes("halftime")) return ["⏸️","نهاية الشوط الأول"];
   if(t.includes("start-2nd")) return ["▶️","بداية الشوط التاني"];
   if(t.includes("end-regular") || t.includes("full-time") || t.includes("end-match")) return ["🏁","نهاية الماتش"];
   if(t.includes("kickoff")) return ["▶️","بداية الماتش"];
-  if(t.includes("penalty") && (txt.includes("award") || txt.includes("var"))) return ["📺","بلنتي بعد مراجعة الفار"];
-  if(t.includes("penalty")) return ["⚽","بلنتي"];
-  if(txt.includes("second yellow")) return ["🟥","إنذار تاني وطرد"];
+  if(t.includes("penalty") && txt.includes("var")) return ["📺","بلنتي بعد مراجعة الفار"];
+  if(t.includes("penalty")) return ["📌","احتُسبت بلنتي"];
   if(t.includes("var")) return ["📺","مراجعة فار"];
   return null; // أحداث مش مهمة (تأخير/إصابة…) ما تظهرش
 }
@@ -3012,6 +3025,7 @@ function eventsHTML(summary, league, event){
       keyEvents.push({
       type:d.type || {type:d.redCard ? "red-card" : "goal", text:d.text || ""},
       scoringPlay:!!d.scoringPlay && !isDisallowedGoal(d), shootout:!!d.shootout,
+      ownGoal:!!d.ownGoal, penaltyKick:!!d.penaltyKick, redCard:!!d.redCard,
       text:d.text || "", _detail:d._detail || "",
       participants:(d.athletesInvolved||[]).map(a => ({athlete:a})),
         team:((comp.competitors||[]).find(c => c.team && d.team && String(c.team.id) === String(d.team.id)) || {}).team || null,
@@ -3032,18 +3046,28 @@ function eventsHTML(summary, league, event){
     const people = (k.participants||k.athletesInvolved||[])
       .map(p => (p.athlete||p).displayName).filter(Boolean);
     const team = k.team ? (TEAM_AR[k.team.displayName] || k.team.displayName) : "";
-    const t = ((k.type||{}).type || "").toLowerCase();
+    const t = (((k.type||{}).type || "").toLowerCase()) ||
+      ((k.type||{}).text || "").toLowerCase().replace(/[^a-z]+/g, "-");
     let who = "";
     if(t.includes("substitution") && people.length >= 2)
       who = `<bdi>${esc(people[0])}</bdi> نزل مكان <bdi>${esc(people[1])}</bdi>`;
     else if(people.length)
       who = `<bdi>${esc(people[0])}</bdi>` +
-        (k.scoringPlay && !k.shootout && !isDisallowedGoal(k) && people[1] ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
-    const min = (k.clock||{}).displayValue || "";
+        (k.scoringPlay && !k.shootout && !isDisallowedGoal(k) && !k.ownGoal && !k.penaltyKick &&
+         !t.includes("own") && !t.includes("penalty") && people[1]
+          ? ` <span class="assist">(صناعة: <bdi>${esc(people[1])}</bdi>)</span>` : "");
+    /* دقايق ضربات الترجيح أرقام متسلسلة وهمية (91'، 92'… بعد نهاية الماتش)،
+       فتتكتب «ترجيح» بدل دقيقة مش حقيقية. */
+    const min = k.shootout ? "ترجيح" : ((k.clock||{}).displayValue || "");
     const note = isDisallowedGoal(k) ? ` <span class="assist">(مش محسوب في النتيجة)</span>`
       : isVarConfirmedGoal(k) ? ` <span class="assist">· تم تأكيده بالفار 📺</span>` : "";
+    /* في الهدف العكسي الفريق اللي جاي مع الحدث هو المستفيد مش فريق اللاعب،
+       فتتكتب «اتحسب لصالح…» بدل ما يبان اللاعب من الفريق التاني. */
+    const teamTag = !team ? "" : (k.ownGoal || t.includes("own"))
+      ? ` <span class="team-tag">(اتحسب لصالح ${esc(team)})</span>`
+      : ` <span class="team-tag">(${esc(team)})</span>`;
     return `<div class="ev${isDisallowedGoal(k) ? " disallowed" : ""}"><span class="min">${esc(min)}</span><span class="ico">${ico}</span>
-      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${team ? ` <span class="team-tag">(${esc(team)})</span>` : ""}${note}</span></div>`;
+      <span class="who"><b>${label}</b>${who ? " — " + who : ""}${teamTag}${note}</span></div>`;
   }).filter(Boolean);
   if(!rows.length) return `<div class="state">لسه مفيش أحداث في الماتش ده.</div>`;
   return `<div class="timeline">${rows.join("")}</div>`;
