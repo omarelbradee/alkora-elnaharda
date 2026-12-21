@@ -11555,7 +11555,16 @@ const TEAM_PLAYERS_RAW = [
 ["إيبي سمولاريك", "Ebi Smolarek", "fwd", "بولندا", "other", "بوروسيا دورتموند|راسينغ سانتاندير|فينورد", 1, "R", 0, 0, 86],
 ["كلاوديو بيتزارو", "Claudio Pizarro", "fwd", "بيرو", "other", "بايرن ميونخ|فيردر بريمن|تشيلسي", 1, "R", 0, 0, 86],
 ["ديتر هونيس", "Dieter Hoeness", "fwd", "ألمانيا", "other", "بايرن ميونخ|شتوتجارت", 1, "R", 0, 0, 86],
-["أوليفر بيرهوف", "Oliver Bierhoff", "fwd", "ألمانيا", "other", "ميلان|أودينيزي|كييفو فيرونا", 1, "R", 0, 0, 86]
+["أوليفر بيرهوف", "Oliver Bierhoff", "fwd", "ألمانيا", "other", "ميلان|أودينيزي|كييفو فيرونا", 1, "R", 0, 0, 86],
+["ريكاردو كواريزما", "Ricardo Quaresma", "fwd", "البرتغال", "other", "بورتو|برشلونة|تشيلسي|إنتر|بشكتاش|سبورتينج لشبونة", 1, "R", 0, 0, 85],
+["بيتر كراوتش", "Peter Crouch", "fwd", "إنجلترا", "other", "ليفربول|توتنهام|بورتسموث|ستوك سيتي|أستون فيلا", 1, "R", 0, 0, 85],
+["تيم كاهيل", "Tim Cahill", "fwd", "أستراليا", "other", "إيفرتون|ميلوول|نيويورك ريد بولز", 1, "R", 0, 0, 85],
+["كلينت ديمبسي", "Clint Dempsey", "cam/fwd", "أمريكا", "other", "فولهام|توتنهام|سياتل ساوندرز|نيو إنجلاند ريفولوشن", 1, "R", 0, 0, 85],
+["جيرفينيو", "Gervinho", "fwd", "كوت ديفوار", "other", "أرسنال|روما|ليل|بارما|طرابزون سبور", 1, "R", 0, 0, 85],
+["ميكا ريتشاردز", "Micah Richards", "def", "إنجلترا", "other", "مانشستر سيتي|فيورنتينا|أستون فيلا", 1, "R", 0, 0, 85],
+["سعيد العويران", "Saeed Al Owairan", "fwd", "السعودية", "other", "الشباب", 1, "R", 0, 0, 85],
+["محمد نور", "Mohammed Noor", "cam", "السعودية", "other", "الاتحاد|النصر", 1, "R", 0, 0, 85],
+["داماركوس بيزلي", "DaMarcus Beasley", "mid", "أمريكا", "other", "شيكاغو فاير|بي إس في آيندهوفن|مانشستر سيتي|رينجرز|هيوستن دينامو", 1, "L", 0, 0, 85]
 ];
 /* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
@@ -11745,6 +11754,7 @@ Object.assign(TEAM_BIRTH_OVERRIDES, {"Matteo Guendouzi":1999,"Antonee Robinson":
 Object.assign(TEAM_BIRTH_OVERRIDES, {"Victor Boniface":2000,"Milan Skriniar":1995,"Lucas Paqueta":1997,"Wilfried Singo":2000,"Aaron Wan-Bissaka":1997,"Christos Tzolis":2002,"Leon Bailey":1997});
 Object.assign(TEAM_BIRTH_OVERRIDES, {"Xherdan Shaqiri":1991,"Timo Werner":1996,"Endrick":2006,"Mathys Tel":2005,"Juan Cuadrado":1988,"Adama Traoré":1996,"Kurt Zouma":1994,"Renato Sanches":1997});
 Object.assign(TEAM_BIRTH_OVERRIDES, {"Fran Garcia": 1999, "Yann Bisseck": 2000, "Noah Okafor": 2000, "Milot Rashica": 1996, "Raul Albiol": 1985, "Chancel Mbemba": 1994, "Elye Wahi": 2003, "Kyogo Furuhashi": 1995, "Tomas Brolin": 1969, "Daniele De Rossi": 1983, "Ludovic Giuly": 1976, "Landon Donovan": 1982, "Joan Capdevila": 1978, "Sidney Govou": 1979, "Blaise Matuidi": 1987, "Ramires": 1987, "Guti": 1976, "Ebi Smolarek": 1981, "Claudio Pizarro": 1978, "Dieter Hoeness": 1953, "Oliver Bierhoff": 1968});
+Object.assign(TEAM_BIRTH_OVERRIDES, {"Ricardo Quaresma": 1983, "Peter Crouch": 1981, "Tim Cahill": 1979, "Clint Dempsey": 1983, "Gervinho": 1987, "Micah Richards": 1988, "Saeed Al Owairan": 1967, "Mohammed Noor": 1978, "DaMarcus Beasley": 1982});
 const TEAM_HEIGHT_OVERRIDES = {
   "Thibaut Courtois": 200, "Erling Haaland": 194, "Virgil van Dijk": 195,
   "Manuel Neuer": 193, "Gianluigi Donnarumma": 196, "Peter Crouch": 201,
@@ -12619,6 +12629,7 @@ Object.assign(TEAM_ALIASES, {"Rivellino":["ريفيلينو","rivellino"],"Emili
 Object.assign(TEAM_ALIASES, {"Gianluca Vialli": ["فيالي", "gianluca vialli"], "Jurgen Kohler": ["كولر", "jurgen kohler"], "Bixente Lizarazu": ["ليزارازو", "bixente lizarazu"], "Jari Litmanen": ["ليتمانن", "jari litmanen"], "Rafael Marquez": ["ماركيز", "rafael marquez"], "Antonio Di Natale": ["دي ناتالي", "antonio di natale"], "Paulo Futre": ["فوتري", "paulo futre"], "Vincent Kompany": ["كومباني", "vincent kompany"], "Diego Milito": ["ميليتو", "diego milito"], "Diego Forlan": ["فورلان", "diego forlan"], "Cesc Fabregas": ["فابريغاس", "cesc fabregas"], "Jaap Stam": ["ستام", "jaap stam"], "Dimitar Berbatov": ["برباتوف", "dimitar berbatov"], "Marek Hamsik": ["هامشيك", "marek hamsik"], "Hidetoshi Nakata": ["ناكاتا", "hidetoshi nakata"], "Harry Kewell": ["كيويل", "harry kewell"], "Steve McManaman": ["ماكمانامان", "steve mcmanaman"], "Roy Makaay": ["ماكاي", "roy makaay"], "Andrea Barzagli": ["بارزالي", "andrea barzagli"], "Ole Gunnar Solskjaer": ["سولشاير", "ole gunnar solskjaer"], "Nwankwo Kanu": ["كانو", "nwankwo kanu"], "Fredrik Ljungberg": ["ليونغبرغ", "fredrik ljungberg"], "Tomas Rosicky": ["روزيتسكي", "tomas rosicky"], "Dirk Kuyt": ["كاوت", "dirk kuyt"], "Park Ji-sung": ["بارك جي سونغ", "park ji-sung"], "Mario Mandzukic": ["ماندزوكيتش", "mario mandzukic"]});
 Object.assign(TEAM_ALIASES, {"Xherdan Shaqiri":["شاكيري","shaqiri"],"Timo Werner":["فيرنر","werner"],"Endrick":["إندريك","endrick"],"Mathys Tel":["ماتيس تيل","mathys tel"],"Juan Cuadrado":["كوادرادو","cuadrado"],"Adama Traoré":["أداما تراوري","adama traore"],"Kurt Zouma":["زوما","zouma"],"Renato Sanches":["ريناتو سانشيز","renato sanches"]});
 Object.assign(TEAM_ALIASES, {"Fran Garcia": ["فران غارسيا", "fran garcia"], "Yann Bisseck": ["بيسيك", "bisseck"], "Noah Okafor": ["أوكافور", "okafor"], "Milot Rashica": ["راشيكا", "rashica"], "Raul Albiol": ["ألبيول", "albiol"], "Chancel Mbemba": ["مبيمبا", "mbemba"], "Elye Wahi": ["واهي", "wahi"], "Kyogo Furuhashi": ["فوروهاشي", "kyogo", "furuhashi"], "Tomas Brolin": ["برولين", "brolin"], "Daniele De Rossi": ["دي روسي", "de rossi"], "Ludovic Giuly": ["جولي", "giuly"], "Landon Donovan": ["دونوفان", "landon donovan"], "Joan Capdevila": ["كابديفيلا", "capdevila"], "Sidney Govou": ["جوفو", "govou"], "Blaise Matuidi": ["ماتويدي", "matuidi"], "Ramires": ["راميريس", "ramires"], "Guti": ["جوتي", "guti"], "Ebi Smolarek": ["سمولاريك", "smolarek"], "Claudio Pizarro": ["بيتزارو", "pizarro"], "Dieter Hoeness": ["ديتر هونيس", "hoeness"], "Oliver Bierhoff": ["بيرهوف", "bierhoff"]});
+Object.assign(TEAM_ALIASES, {"Ricardo Quaresma": ["كواريزما", "quaresma"], "Peter Crouch": ["كراوتش", "crouch"], "Tim Cahill": ["كاهيل", "cahill"], "Clint Dempsey": ["ديمبسي", "dempsey"], "Gervinho": ["جيرفينيو", "gervinho"], "Micah Richards": ["ميكا ريتشاردز", "micah richards"], "Saeed Al Owairan": ["العويران", "سعيد العويران", "al owairan"], "Mohammed Noor": ["محمد نور", "mohammed noor"], "DaMarcus Beasley": ["بيزلي", "beasley"]});
 Object.assign(TEAM_ALIASES, {"Victor Boniface":["بونيفاس","boniface"],"Milan Skriniar":["شكرينيار","skriniar"],"Lucas Paqueta":["باكيتا","paqueta"],"Wilfried Singo":["سينغو","singo"],"Aaron Wan-Bissaka":["وان بيساكا","wan-bissaka"],"Christos Tzolis":["تزوليس","tzolis"],"Leon Bailey":["ليون بيلي","leon bailey"]});
 Object.assign(TEAM_ALIASES, {"Matteo Guendouzi":["غندوزي","guendouzi"],"Antonee Robinson":["روبنسون","antonee robinson"],"Carlos Augusto":["كارلوس أوغوستو","carlos augusto"],"Goncalo Inacio":["إيناسيو","goncalo inacio"]});
 Object.assign(TEAM_ALIASES, {"Mateo Kovacic":["كوفاتشيتش","kovacic"],"Joao Palhinha":["بالينيا","palhinha"],"Murillo":["موريو","murillo"],"Boubacar Kamara":["كامارا","boubacar kamara"],"Pedro Goncalves":["غونسالفيس","بيدرو غونسالفيس","pedro goncalves"],"Nikola Milenkovic":["ميلينكوفيتش","milenkovic"]});
@@ -12979,7 +12990,35 @@ const TEAM_FIFA_CARDS = {
 "Sidney Govou":[86,89,89,80,88,55,70],"Blaise Matuidi":[86,83,72,79,77,84,85],
 "Ramires":[86,88,78,80,81,84,83],"Guti":[86,77,82,88,85,63,73],
 "Ebi Smolarek":[86,91,85,80,90,41,83],"Claudio Pizarro":[86,77,86,81,84,40,79],
-"Dieter Hoeness":[86,93,81,80,87,39,74],"Oliver Bierhoff":[86,79,85,68,77,39,82]
+"Dieter Hoeness":[86,93,81,80,87,39,74],"Oliver Bierhoff":[86,79,85,68,77,39,82],
+"Brahim Diaz":[82,82,74,79,85,31,58],"Matthijs de Ligt":[82,62,61,62,67,82,83],
+"Joao Pedro":[79,78,78,72,81,37,70],"Nico Paz":[79,78,71,77,82,51,64],
+"Edin Dzeko":[81,55,82,74,77,40,72],"Samu Aghehowa":[79,79,79,58,68,36,83],
+"Alejandro Garnacho":[77,86,77,72,80,37,58],"Fermin Lopez":[83,79,80,80,85,65,61],
+"Santiago Gimenez":[79,78,80,70,77,46,69],"Marc Cucurella":[84,75,64,79,80,82,79],
+"Riccardo Calafiori":[78,72,66,71,75,77,77],"Antoine Semenyo":[80,80,78,73,81,40,79],
+"Alexis Sanchez":[76,68,78,78,81,48,59],"Christoph Baumgartner":[77,74,72,72,79,47,63],
+"Elliot Anderson":[80,71,68,79,81,77,78],"Manuel Akanji":[82,74,48,69,73,82,81],
+"Noussair Mazraoui":[80,75,66,76,80,77,72],"Piotr Zielinski":[80,76,76,80,82,70,59],
+"Teun Koopmeiners":[81,70,79,83,78,75,75],"Thiago Almada":[79,79,74,79,83,51,58],
+"Sven Botman":[82,56,37,62,65,83,82],"Pascal Gross":[80,48,75,84,79,72,76],
+"Carlos Baleba":[81,74,70,75,80,79,79],"Alessandro Buongiorno":[82,69,45,67,65,84,79],
+"Estevao Willian":[78,90,74,73,82,33,57],"Mason Mount":[77,67,76,79,78,62,61],
+"Kobbie Mainoo":[77,68,69,74,81,73,74],"Marc-Andre ter Stegen":[86,48,24,50,32,18,60],
+"Yann Sommer":[87,51,23,38,34,15,56],"Gregor Kobel":[86,46,18,34,34,15,57],
+"Peter Gulacsi":[85,43,20,30,29,21,57],"Unai Simon":[85,49,23,33,22,17,59],
+"Jordan Pickford":[84,52,29,49,38,21,59],"Marco Carnesecchi":[84,32,18,32,23,16,43],
+"Joan Garcia":[83,46,18,39,31,11,47],"Lucas Chevalier":[83,49,18,32,23,10,45],
+"Oliver Baumann":[83,39,22,29,27,17,54],"Yassine Bounou":[82,37,24,37,25,17,54],
+"Alex Meret":[82,45,25,27,29,17,47],"Geronimo Rulli":[82,54,25,38,26,16,56],
+"Koen Casteels":[82,45,24,31,26,15,57],"Michele Di Gregorio":[81,56,21,42,39,16,52],
+"Lukas Hradecky":[81,41,19,30,23,12,45],"Alexander Nubel":[81,47,26,44,38,18,55],
+"Andre Onana":[80,61,24,48,40,15,61],"Edouard Mendy":[80,35,17,40,31,11,53],
+"Mark Flekken":[78,33,24,42,28,14,53],"Ricardo Quaresma":[85,86,80,84,89,29,70],
+"Peter Crouch":[85,74,87,75,78,52,80],"Tim Cahill":[85,80,85,76,81,62,86],
+"Clint Dempsey":[85,82,86,81,85,47,80],"Gervinho":[85,94,75,78,86,41,70],
+"Micah Richards":[85,86,57,73,76,84,89],"Saeed Al Owairan":[85,94,82,80,86,35,72],
+"Mohammed Noor":[85,80,83,83,84,64,80],"DaMarcus Beasley":[85,91,77,79,86,73,74]
 };
 /* تقدير مهارة قريب جدًا من الواقع للي مالوش كارت موثق (طلب عمر:
    محدش بره التحدي). البروفايلات دي معايرة على الـ93 كارت الموثق
