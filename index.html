@@ -19314,17 +19314,18 @@ function teamAttrSumLabel(attr){
   const m = /\(([^)]+)\)\s*$/.exec((attr && attr.label) || "");
   return m ? m[1] : ((attr && attr.label) || "");
 }
-/* قاعدة عمر 2026-12-22: كسر تعادل النقط بمجموع الصفة في اتجاه التحدي —
-   تحديات الأقل (الأصغر سنًا، الأخف، الأقصر، الأبطأ، الأضعف، الأقل مراوغة)
-   المجموع الأقل يكسب، وتحديات الأعلى المجموع الأعلى يكسب. */
+/* قاعدة عمر 2026-12-22 (تصحيح 14:28): مجموع الصفة الإجمالي هو الأساسي
+   في الفوز — تحديات الأقل المجموع الأقل يكسب الماتش كله (163 يكسب 177
+   حتى لو نقط المراكز أقل)، وتحديات الأعلى المجموع الأعلى يكسب.
+   نقط المراكز حاجة جانبية: كسر تعادل بس لو المجموع اتساوى. */
 function teamTotalWinsText(lower){
   return lower ? "المجموع الأقل يكسب" : "المجموع الأعلى يكسب";
 }
 function teamFinalRank(players, lower){
   return players.map((p, i) => ({idx: i, name: p.name, points: p.points,
       attrSum: p.attrSum, ai: !!p.ai}))
-    .sort((a, b) => b.points - a.points ||
-      (lower ? a.attrSum - b.attrSum : b.attrSum - a.attrSum));
+    .sort((a, b) => (lower ? a.attrSum - b.attrSum : b.attrSum - a.attrSum) ||
+      b.points - a.points);
 }
 
 /* ---------- أونلاين انتش واجري: محرك نقي، المضيف هو المرجع ----------
@@ -19646,7 +19647,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. وكل تحدي مكتوب عليه مين يكسب: الأطول أو الأقصر، الأتقل أو الأخف، الأكبر سنًا أو الأصغر سنًا، والأسرع أو الأبطأ، والأقوى أو الأضعف بدنيًا، والأقوى أو الأضعف دفاعيًا، والأحسن أو الأقل مراوغة. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — في جولات الموسم مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع فيها، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام: اللي ليه كارت FIFA/EA FC موثق عندنا رقمه من الكارت زي ما هو بالظبط، واللي مالوش كارت موثق بيلعب برقم تقديري قريب جدًا من الواقع محسوب من تقييمه ومركزه وسنه وبنيته — محدش بره التحدي، وكل اللاعيبة بتلعب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
-          🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها في اتجاه التحدي: في تحديات الأقل (الأصغر سنًا، الأخف وزنًا، الأقصر، الأبطأ، الأضعف، الأقل مراوغة) المجموع الأقل يكسب، وفي تحديات الأعلى المجموع الأعلى يكسب.
+          🏆 الفائز بمجموع الصفة الإجمالي، وهو الأساسي: في تحديات الأقل (الأصغر سنًا، الأخف وزنًا، الأقصر، الأبطأ، الأضعف، الأقل مراوغة) المجموع الأقل يكسب الماتش، وفي تحديات الأعلى المجموع الأعلى يكسب. نقط المراكز حاجة جانبية، وبتحسم بس لو المجموع اتعادل.
         </div>` : ""}
       </div>`;
     const save = () => {
@@ -20002,7 +20003,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const top = rank[0];
     const tied = rank.filter(r => r.points === top.points && r.attrSum === top.attrSum);
     const squads = T.players.map((p, i) => `
-      <div class="dr-squad"><h4>${tmAvatar(i)} ${esc(p.name)} — ${p.points} نقطة</h4>
+      <div class="dr-squad"><h4>${tmAvatar(i)} ${esc(p.name)} — مجموع ${esc(teamAttrSumLabel(T.attr))}: ${p.attrSum}${T.attr.unit || ""} • نقط المراكز: ${p.points}</h4>
       ${tmPitch(i)}</div>`).join("");
     tmBody().innerHTML = `
       <div class="gq-card gq-winner">
@@ -20010,13 +20011,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied.length > 1
           ? "تعادل بين " + tied.map(r => esc(r.name)).join(" و")
           : esc(top.name) + " كسب!"}</h3>
-        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم (${teamTotalWinsText(T.attr.lower)})</div>
+        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • الفائز بمجموع الصفة الإجمالي (${teamTotalWinsText(T.attr.lower)})، ونقط المراكز جانبية وبتحسم بس لو المجموع اتعادل</div>
         <div class="gq-rank">${rank.map((r, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈","🥉","4️⃣"][i]}</span>
             <span class="gq-rname">${esc(r.name)}</span>
-            <span class="gq-rmeta">مجموع ${esc(teamAttrSumLabel(T.attr))}: ${r.attrSum}${T.attr.unit || ""}</span>
-            <span class="gq-rscore">${r.points} <span style="font-size:.8rem">نقطة</span></span>
+            <span class="gq-rmeta">نقط المراكز: ${r.points}</span>
+            <span class="gq-rscore">مجموع ${esc(teamAttrSumLabel(T.attr))}: ${r.attrSum}${T.attr.unit || ""}</span>
           </div>`).join("")}</div>
         <div class="dr-squads">${squads}</div>
         <button class="gq-main" id="tmAgain" style="margin-top:16px">🔁 العب تاني</button>
@@ -21000,7 +21001,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const r = view.reveal;
     const tied = r.winners.length > 1;
     const squads = view.players.map((p, i) => `
-      <div class="dr-squad"><h4>${QUIZ_AVATARS[i]} ${esc(p.name)} — ${p.points} نقطة</h4>
+      <div class="dr-squad"><h4>${QUIZ_AVATARS[i]} ${esc(p.name)} — مجموع ${esc(teamAttrSumLabel(view.attr))}: ${p.attrSum}${view.attr.unit || ""} • نقط المراكز: ${p.points}</h4>
       ${tmPitch(i, 0, view)}</div>`).join("");
     tmBody().innerHTML = `
       <div class="gq-card gq-winner">
@@ -21008,13 +21009,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied
           ? "تعادل بين " + r.winners.map(i => esc(view.players[i].name)).join(" و")
           : esc(view.players[r.winners[0]].name) + " كسب!"}</h3>
-        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم (${teamTotalWinsText(view.attr.lower)})</div>
+        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • الفائز بمجموع الصفة الإجمالي (${teamTotalWinsText(view.attr.lower)})، ونقط المراكز جانبية وبتحسم بس لو المجموع اتعادل</div>
         <div class="gq-rank">${r.rank.map((row, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈"][i]}</span>
             <span class="gq-rname">${esc(row.name)}</span>
-            <span class="gq-rmeta">مجموع ${esc(teamAttrSumLabel(view.attr))}: ${row.attrSum}${view.attr.unit || ""}</span>
-            <span class="gq-rscore">${row.points} <span style="font-size:.8rem">نقطة</span></span>
+            <span class="gq-rmeta">نقط المراكز: ${row.points}</span>
+            <span class="gq-rscore">مجموع ${esc(teamAttrSumLabel(view.attr))}: ${row.attrSum}${view.attr.unit || ""}</span>
           </div>`).join("")}</div>
         <div class="dr-squads">${squads}</div>
         ${TO.role === "host"
