@@ -18274,10 +18274,24 @@ function teamConditionPool(posKey, taken, attrKey, filters){
     cond.fits = eligible.reduce((n, p) => n + (teamCondTest(p, cond) ? 1 : 0), 0);
     if(cond.fits >= 4) pool.push(cond);
   };
+  /* قاعدة عمر 2026-12-22: الشرط المتغير 70% فرق كبيرة ودوريات،
+     و30% بس شروط خاصة كل فين وفين (كابتن، هداف، كأس عالم...).
+     الاختيارات كتيرة: عشرات الأندية الكبيرة + الدوريات الكبرى
+     ومصر والسعودية وتركيباتها، والخاصة موجودة بنسبة أقل. */
   Object.keys(TEAM_LEAGUES).forEach(lg =>
     add("league", lg, "لعب في " + TEAM_LEAGUES[lg], "🏟️"));
   Object.keys(TEAM_FAMOUS_CLUBS).forEach(c =>
     add("club", c, "لعب في " + c, "👕"));
+  add("playedBig5", "1", "لعب في واحدة من الدوريات الخمسة الكبرى", "🏟️");
+  add("twoBigLeagues", "2", "لعب في دوريين كبار مختلفين", "🗺️");
+  add("threeBigLeagues", "3", "لعب في 3 دوريات كبار مختلفة", "🌍");
+  [["eng","esp","إنجلترا وإسبانيا"],["eng","ita","إنجلترا وإيطاليا"],["eng","ger","إنجلترا وألمانيا"],["eng","fra","إنجلترا وفرنسا"],["esp","ita","إسبانيا وإيطاليا"],["esp","ger","إسبانيا وألمانيا"],["esp","fra","إسبانيا وفرنسا"],["ita","ger","إيطاليا وألمانيا"],["ita","fra","إيطاليا وفرنسا"],["ger","fra","ألمانيا وفرنسا"]].forEach(pr =>
+    add("leaguePair", pr[0] + "-" + pr[1], "لعب في " + pr[2], "✈️"));
+  add("leagueChamp", "1", "كسب الدوري قبل كده", "🥇");
+  add("realBarca", "1", "لعب لريال مدريد أو برشلونة", "👑");
+  add("ahlyZamalek", "1", "لعب للأهلي أو الزمالك", "🇪🇬");
+  add("hilalNassr", "1", "لعب للهلال أو النصر", "🇸🇦");
+  /* الشروط الخاصة (30% بس في الاختيار): كابتن/هداف/بطولات/جنسية... */
   Object.keys(TEAM_FAMOUS_NATS).forEach(n =>
     add("nat", n, "جنسيته " + n, "🌍"));
   add("retired", "1", "لاعب معتزل", "👴");
@@ -18295,7 +18309,6 @@ function teamConditionPool(posKey, taken, attrKey, filters){
   add("young", "23", "عمره 23 سنة أو أقل", "🌱");
   add("veteran", "32", "عمره 32 سنة أو أكتر", "🎖️");
   add("prime", "25-29", "في عزّه (25-29 سنة)", "🔥");
-  add("leagueChamp", "1", "كسب الدوري قبل كده", "🥇");
   add("playedWC", "1", "لعب في كأس العالم", "🌎");
   add("topScorer", "1", "هداف دوري قبل كده", "👟");
   add("captain", "1", "كابتن فريق أو منتخب", "©️");
@@ -18304,16 +18317,8 @@ function teamConditionPool(posKey, taken, attrKey, filters){
   add("journeyman", "3", "لعب في 3 أندية أو أكتر", "🧳");
   add("goals10", "10", "سجل 10 أهداف أو أكتر في دوري 2025-2026", "⚽");
   add("contrib15", "15", "عمل 15 مساهمة أو أكتر في دوري 2025-2026", "🔥");
-  add("playedBig5", "1", "لعب في واحدة من الدوريات الخمسة الكبرى", "🏟️");
   add("twoClubs", "2", "لعب في ناديين أو أكتر", "👕");
   add("uclOrWc", "1", "كسب دوري الأبطال أو كأس العالم", "👑");
-  add("twoBigLeagues", "2", "لعب في دوريين كبار مختلفين", "🗺️");
-  add("threeBigLeagues", "3", "لعب في 3 دوريات كبار مختلفة", "🌍");
-  [["eng","esp","إنجلترا وإسبانيا"],["eng","ita","إنجلترا وإيطاليا"],["eng","ger","إنجلترا وألمانيا"],["eng","fra","إنجلترا وفرنسا"],["esp","ita","إسبانيا وإيطاليا"],["esp","ger","إسبانيا وألمانيا"],["esp","fra","إسبانيا وفرنسا"],["ita","ger","إيطاليا وألمانيا"],["ita","fra","إيطاليا وفرنسا"],["ger","fra","ألمانيا وفرنسا"]].forEach(pr =>
-    add("leaguePair", pr[0] + "-" + pr[1], "لعب في " + pr[2], "✈️"));
-  add("realBarca", "1", "لعب لريال مدريد أو برشلونة", "👑");
-  add("ahlyZamalek", "1", "لعب للأهلي أو الزمالك", "🇪🇬");
-  add("hilalNassr", "1", "لعب للهلال أو النصر", "🇸🇦");
   add("egyAndSau", "1", "لعب في مصر والسعودية", "🧳");
   add("wcFinal", "1", "وصل نهائي كأس العالم", "🏆");
   add("continentalNT", "1", "كسب بطولة قارية مع منتخبه", "🌐");
@@ -18372,6 +18377,16 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
   }
   let fresh = pool.filter(c => !(usedKeys && usedKeys.has(c.key)));
   if(fresh.length) pool = fresh;
+  /* قاعدة عمر 2026-12-22: 70% الشرط المتغير فرق كبيرة ودوريات،
+     و30% بس شرط خاص كل فين وفين (كابتن/هداف/كأس عالم...). */
+  const mainKinds = ["league","club","playedBig5","twoBigLeagues",
+    "threeBigLeagues","leaguePair","leagueChamp","realBarca",
+    "ahlyZamalek","hilalNassr"];
+  const mainPool = pool.filter(c => mainKinds.indexOf(c.kind) >= 0);
+  const specialPool = pool.filter(c => mainKinds.indexOf(c.kind) < 0);
+  if(mainPool.length && specialPool.length)
+    pool = ((rng || Math.random)() < 0.7) ? mainPool : specialPool;
+  else if(mainPool.length) pool = mainPool;
   /* ذاكرة عبر الماتشات: شرط ظهر في آخر ماتشات ما يرجعش على طول */
   const recent = teamRecentConds();
   const notRecent = pool.filter(c => recent.indexOf(c.key) < 0);
@@ -18400,14 +18415,18 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     if(noBroad.length >= 3) pool = noBroad;
   }
   const rand = rng || Math.random;
-  const kindWeight = {league: 6, playedBig5: 3, leaguePair: 2.5, playedWC: 3, ucl: 3, leagueChamp: 3,
-    twoBigLeagues: 3, realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, wc: 2.5,
-    egyptSaudi: 2.5, uclOrWc: 2.5, journeyman: 2, goals10: 2, contrib15: 2,
-    retired: 1.5, captain: 1.5, wcFinal: 1.5, topScorer: 1.2,
-    continentalNT: 1.2, young: 1.2, veteran: 1.2, prime: 1.2, tall: 1, short: 1,
-    twoClubs: 1, retiredAfter2015: 1, threeBigLeagues: 0.8, caps100: 0.8,
-    ntCaptain: 0.8, leagueTwoCountries: 0.8, academy: 0.8, ballonOrWc: 0.8,
-    ballon: 0.7, egyAndSau: 0.7, uclAndWc: 0.7, oneClub: 0.6, uclTwoClubs: 0.5};
+  /* أوزان جوه كل مجموعة: الدوريات واخدة حصة كبيرة في مجموعة الـ70%،
+     والأندية الكبيرة بوزن شهرتها، والخاصة بأوزانها المعتادة. */
+  const kindWeight = {league: 10, leaguePair: 4, twoBigLeagues: 4,
+    playedBig5: 3, leagueChamp: 3, threeBigLeagues: 2,
+    realBarca: 3, ahlyZamalek: 3, hilalNassr: 3,
+    playedWC: 3, ucl: 3, wc: 2.5, egyptSaudi: 2.5, uclOrWc: 2.5,
+    journeyman: 2, goals10: 2, contrib15: 2, retired: 1.5, captain: 1.5,
+    wcFinal: 1.5, topScorer: 1.2, continentalNT: 1.2, young: 1.2,
+    veteran: 1.2, prime: 1.2, tall: 1, short: 1, twoClubs: 1,
+    retiredAfter2015: 1, caps100: 0.8, ntCaptain: 0.8,
+    leagueTwoCountries: 0.8, academy: 0.8, ballonOrWc: 0.8, ballon: 0.7,
+    egyAndSau: 0.7, uclAndWc: 0.7, oneClub: 0.6, uclTwoClubs: 0.5};
   const weight = c => broad.indexOf(c.kind) >= 0 ? 0.05
     : c.kind === "club" ? (TEAM_FAMOUS_CLUBS[c.value] || 0)
     : c.kind === "nat" ? (TEAM_FAMOUS_NATS[c.value] || 0)
@@ -19463,7 +19482,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${T.showRules ? `<div class="dr-rules" style="margin-top:12px">
           كل جولة مركز واحد من التشكيلة، من الحارس للمهاجم.<br>
           🎛️ <b>الفلاتر:</b> اختار العصر (حاليين/معتزلين/الكل) والمنطقة أو الدوري، وكل الاختيارات والشروط هتبقى من ضمن الفلاتر دي بس. لو التركيبة ضيقة قوي هنقولك تخففها قبل ما تبدأ.<br>
-          👉 على اليمين <b>شرط بيتغير كل مركز</b>: دوري، نادي، جنسية، قارة، معتزل، أشول، طول، عمر، كابتن، هداف...<br>
+          👉 على اليمين <b>شرط بيتغير كل مركز</b>: الأغلب فرق كبيرة ودوريات (لعب في نادي كبير أو دوري كبير)، وكل فين وفين شرط خاص زي كابتن أو هداف.<br>
           👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. وكل تحدي مكتوب عليه مين يكسب: الأطول أو الأقصر، الأتقل أو الأخف، الأكبر سنًا أو الأصغر سنًا، والأسرع أو الأبطأ، والأقوى أو الأضعف بدنيًا، والأقوى أو الأضعف دفاعيًا، والأحسن أو الأقل مراوغة. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — في جولات الموسم مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع فيها، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام: اللي ليه كارت FIFA/EA FC موثق عندنا رقمه من الكارت زي ما هو بالظبط، واللي مالوش كارت موثق بيلعب برقم تقديري قريب جدًا من الواقع محسوب من تقييمه ومركزه وسنه وبنيته — محدش بره التحدي، وكل اللاعيبة بتلعب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
