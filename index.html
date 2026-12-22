@@ -6154,9 +6154,12 @@ function quizScore(correct, remainingMs){
   if(!correct) return 0;
   return 10 + Math.min(15, Math.max(0, Math.ceil(remainingMs / 1000)));
 }
-/* التدرج: كل لاعب يبدأ بسهل ويخلص بصعب.
-   5 أسئلة = 2 سهل + 2 متوسط + 1 صعب، 10 أسئلة = 3 + 4 + 3 */
-const QUIZ_SPLIT = {5: {e: 2, m: 2, h: 1}, 10: {e: 3, m: 4, h: 3}};
+/* التدرج: كل لاعب يبدأ بسهل ويخلص بصعب، والتوزيع بيكبر بنفس النسبة.
+   عمر 2026-12-23: عدد الأسئلة يزيد عن 10 — 5/10/15/20/30 لكل لاعب */
+const QUIZ_QCOUNTS = [5, 10, 15, 20, 30];
+const QUIZ_SPLIT = {5: {e: 2, m: 2, h: 1}, 10: {e: 3, m: 4, h: 3},
+                    15: {e: 5, m: 6, h: 4}, 20: {e: 6, m: 8, h: 6},
+                    30: {e: 9, m: 12, h: 9}};
 const QUIZ_LEVELS = {e: "🟢 سهل", m: "🟡 متوسط", h: "🔴 صعب"};
 function quizBuildMatch(playerCount, perPlayer, rng){
   const split = QUIZ_SPLIT[perPlayer] || {e: 0, m: perPlayer, h: 0};
@@ -6187,7 +6190,7 @@ function quizWinners(players){
 
 if(typeof document !== "undefined" && document.getElementById("gameBtn")){
   const G = {
-    setupCount: 2, setupPer: 5, names: ["","","",""],
+    setupCount: 2, setupPer: 10, names: ["","","",""],
     players: [], hands: [], turn: 0, qIdx: 0, showRules: false,
     answered: false, deadline: 0, timerInt: null, nextTimeout: null
   };
@@ -6216,7 +6219,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
         <div class="gq-names">${nameRows}</div>
         <div class="gq-step"><span class="gq-stepno">3</span><h3>كام سؤال لكل لاعب؟</h3></div>
         <div class="gq-seg" id="gqPerSeg">
-          ${[5,10].map(n => `<button data-per="${n}" class="${G.setupPer === n ? "active" : ""}">${n} أسئلة</button>`).join("")}
+          ${QUIZ_QCOUNTS.map(n => `<button data-per="${n}" class="${G.setupPer === n ? "active" : ""}">${n} أسئلة</button>`).join("")}
         </div>
         <button class="gq-main" id="gqStart">▶️ ابدأ</button>
         <button class="gq-alt" id="gqOnline">🌐 أونلاين ضد صاحبك</button>
@@ -24232,7 +24235,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   const AVATARS=["🍿","🎬","⭐","🎭"];
   let M=null;
-  let setupCount=1, setupNames=[];
+  let setupCount=1, setupNames=[], setupQ=10;
+  const QCOUNTS=[5,10,15,20,30];
   function clearTimers(){if(M&&M.timer){clearInterval(M.timer);M.timer=null;}}
   function pick3(pool,exclude){
     const seen=new Set([exclude]),out=[];
@@ -24286,19 +24290,25 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     return pool;
   }
-  function pickQuestions(){
-    /* 10 أسئلة متدرجة: 4 سهل + 4 متوسط + 2 صعب، من غير تكرار،
-       وبحد أقصى 3 من نفس النوع، ولازم أسئلة مكتوبة (أوسكار/شخصيات) تدخل */
+  function pickQuestions(count){
+    /* أسئلة متدرجة بنفس النسبة مهما العدد كبر (عمر 2026-12-23: 5/10/15/20/30):
+       40% سهل + 40% متوسط + 20% صعب، من غير تكرار نفس العمل،
+       وبحد أقصى ~30% من نفس النوع، ولازم أسئلة مكتوبة (أوسكار/شخصيات) تدخل */
+    const total=QCOUNTS.indexOf(count)>=0?count:10;
     const pool=buildPool();
-    const quota={e:4,m:4,h:2},got={e:0,m:0,h:0},types={},keys=new Set(),picked=[];
+    const quota={5:{e:2,m:2,h:1},10:{e:4,m:4,h:2},15:{e:6,m:6,h:3},
+                 20:{e:8,m:8,h:4},30:{e:12,m:12,h:6}}[total];
+    const typeCap=Math.max(3,Math.ceil(total*0.3));
+    const got={e:0,m:0,h:0},types={},keys=new Set(),picked=[];
     function tryAdd(q,cap){
-      if(picked.length>=10||got[q.diff]>=quota[q.diff]||keys.has(q.key))return false;
-      if(cap&&(types[q.type]||0)>=3)return false;
+      if(picked.length>=total||got[q.diff]>=quota[q.diff]||keys.has(q.key))return false;
+      if(cap&&(types[q.type]||0)>=typeCap)return false;
       picked.push(q);got[q.diff]++;types[q.type]=(types[q.type]||0)+1;keys.add(q.key);return true;
     }
-    /* 2-3 أسئلة إيموجي في كل ماتش، متوزعة على الصعوبات */
-    const emojiTarget=Math.random()<0.5?2:3;
-    const emojiDiffs=emojiTarget===3?["e","m","h"]:(Math.random()<0.5?["e","m"]:["m","h"]);
+    /* أسئلة إيموجي ~ربع الماتش، متوزعة على الصعوبات */
+    const emojiBase=Math.max(1,Math.round(total*0.25));
+    const emojiTarget=emojiBase+(Math.random()<0.5?0:1);
+    const emojiDiffs=Array.from({length:emojiTarget},(_,i)=>["e","m","h"][i%3]);
     for(const d of emojiDiffs){
       for(const q of shuffle(pool.filter(x=>x.type==="إيموجي"&&x.diff===d))){
         if(tryAdd(q,true))break;
@@ -24316,7 +24326,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     let curatedTaken=0;
     for(const q of shuffle(pool.filter(x=>x.curated))){
-      if(curatedTaken>=4)break;
+      if(curatedTaken>=Math.max(2,Math.round(total*0.4)))break;
       if(tryAdd(q,true))curatedTaken++;
     }
     for(const q of shuffle(pool.filter(x=>x.type!=="إيموجي")))tryAdd(q,true);
@@ -24332,10 +24342,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function setup(){
     clearTimers();M=null;
     $("movieBody").innerHTML=
-    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🎥 أسئلة أفلام وممثلين</h3><p>أسئلة اختيار من متعدد عن الأفلام الأجنبي والعربي والمصري والمسلسلات الأجنبي والمصري والممثلين: فيلم كذا بطولة مين؟ مين أخد أوسكار سنة كذا؟ مين لعب الشخصية دي؟ وفي النص 2-3 أسئلة «خمّن الفيلم من الإيموجي» 🎭 10 أسئلة، 20 ثانية للسؤال، والصعوبة بتزيد على آخر الماتش، والإجابة السريعة بتزود نقطك.</p></div>'+
+    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🎥 أسئلة أفلام وممثلين</h3><p>أسئلة اختيار من متعدد عن الأفلام الأجنبي والعربي والمصري والمسلسلات الأجنبي والمصري والممثلين: فيلم كذا بطولة مين؟ مين أخد أوسكار سنة كذا؟ مين لعب الشخصية دي؟ وفي النص أسئلة «خمّن الفيلم من الإيموجي» 🎭 اختار عدد الأسئلة لحد 30، 20 ثانية للسؤال، والصعوبة بتزيد على آخر الماتش، والإجابة السريعة بتزود نقطك.</p></div>'+
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="mvCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===setupCount?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="mvNames"></div>'+
+    '<div class="gq-step"><span class="gq-stepno">3</span><h3>كام سؤال في الماتش؟</h3></div>'+
+    '<div class="gq-seg" id="mvQSeg">'+QCOUNTS.map(n=>'<button data-q="'+n+'"'+(n===setupQ?' class="active"':"")+">"+n+" أسئلة</button>").join("")+"</div>"+
     '<button class="gq-main" id="mvStart">🎥 ابدأ الأسئلة</button><button class="gq-alt" id="mvOnline">🌐 أونلاين ضد صاحبك</button></div>';
     let count=setupCount;
     const namesEl=$("mvNames");
@@ -24350,6 +24362,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       $("mvCount").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
       renderNames();
     });
+    $("mvQSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      setupQ=+b.dataset.q;
+      $("mvQSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    });
     $("mvStart").onclick=()=>{
       setupCount=count;
       setupNames=Array.from({length:count},(_,i)=>$("mvName"+i).value);
@@ -24359,17 +24375,18 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("mvOnline").onclick=()=>{if(window.GrintaMcqOnline)window.GrintaMcqOnline.open("movies");};
   }
   function startMatch(players){
-    M={players:players||M.players,round:0,turn:0,questions:pickQuestions(),timer:null,left:20,answered:false,opts:[]};
+    const qs=pickQuestions(setupQ);
+    M={players:players||M.players,round:0,turn:0,questions:qs,total:qs.length,timer:null,left:20,answered:false,opts:[]};
     M.players.forEach(p=>{p.score=0;p.correct=0;});
     nextTurn();
   }
   function nextTurn(){
     clearTimers();
-    if(M.round>=10)return final();
+    if(M.round>=M.total)return final();
     M.turn=M.round%M.players.length;
     if(M.players.length>1){
       const p=M.players[M.turn];
-      $("movieBody").innerHTML='<div class="gq-card gq-pass"><div class="gq-big">'+AVATARS[M.turn]+'</div><h3>دورك يا '+esc(p.name)+'</h3><p class="gq-sub">السؤال '+(M.round+1)+' من 10 — ادي الموبايل لـ'+esc(p.name)+'</p><button class="gq-main" id="mvReady">أنا '+esc(p.name)+'، جاهز 🎬</button></div>'+board();
+      $("movieBody").innerHTML='<div class="gq-card gq-pass"><div class="gq-big">'+AVATARS[M.turn]+'</div><h3>دورك يا '+esc(p.name)+'</h3><p class="gq-sub">السؤال '+(M.round+1)+' من '+M.total+' — ادي الموبايل لـ'+esc(p.name)+'</p><button class="gq-main" id="mvReady">أنا '+esc(p.name)+'، جاهز 🎬</button></div>'+board();
       $("mvReady").onclick=showRound;
     }else showRound();
   }
@@ -24380,7 +24397,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     M.left=20;M.answered=false;M.deadline=Date.now()+20000;
     const diff=q.diff==="e"?["gq-diff-e","سهل 🟢"]:q.diff==="m"?["gq-diff-m","متوسط 🟡"]:["gq-diff-h","صعب 🔴"];
     $("movieBody").innerHTML=
-    '<div class="gq-card"><div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من 10</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="mvTime">20</span></span></div>'+
+    '<div class="gq-card"><div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من '+M.total+'</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="mvTime">20</span></span></div>'+
     '<div class="gq-timerwrap"><div class="gq-timerbar" id="mvBar"></div></div>'+
     '<span class="gq-diff '+diff[0]+'">'+diff[1]+'</span><span class="mv-type">'+(q.type==="إيموجي"?"🎭 إيموجي":"🎬 "+esc(q.type))+'</span>'+
     '<div class="gq-question">'+esc(q.q)+'</div>'+
@@ -24413,7 +24430,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       '<div class="gq-feedback '+(correct?"good":"bad")+'">'+(correct?"✅ صح يا "+esc(p.name)+"! +"+pts+" نقطة":i<0?"⏰ الوقت خلص!":"❌ غلط!")+"</div>"+
       '<div class="mv-answer">الإجابة الصح: '+esc(q.correct)+"</div>"+
       '<div class="mv-explain">'+esc(q.expl)+"</div>"+
-      '<button class="gq-main" id="mvNext" style="margin-top:16px">'+(M.round>=9?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده")+"</button>";
+      '<button class="gq-main" id="mvNext" style="margin-top:16px">'+(M.round>=M.total-1?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده")+"</button>";
     $("mvNext").onclick=()=>{M.round++;nextTurn();};
   }
   function final(){
@@ -24422,8 +24439,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const tie=ranked.length>1&&ranked[0].score===ranked[1].score;
     const medals=["🥇","🥈","🥉","4️⃣"];
     $("movieBody").innerHTML=
-    '<div class="gq-card gq-winner"><div class="gq-big">🏆</div><h3>'+(tie?"🤝 تعادل!":esc(ranked[0].name)+" كسب! 🎬")+'</h3><p class="gq-sub">خلصت 10 أسئلة من أسئلة أفلام وممثلين</p>'+
-    '<div class="gq-rank">'+ranked.map((p,i)=>'<div class="gq-row'+(i===0?" first":"")+'"><span class="gq-medal">'+medals[i]+'</span><span class="gq-rname">'+esc(p.name)+'</span><span class="gq-rmeta">✅ '+p.correct+' من 10</span><span class="gq-rscore">'+p.score+"</span></div>").join("")+"</div>"+
+    '<div class="gq-card gq-winner"><div class="gq-big">🏆</div><h3>'+(tie?"🤝 تعادل!":esc(ranked[0].name)+" كسب! 🎬")+'</h3><p class="gq-sub">خلصت '+M.total+' أسئلة من أسئلة أفلام وممثلين</p>'+
+    '<div class="gq-rank">'+ranked.map((p,i)=>'<div class="gq-row'+(i===0?" first":"")+'"><span class="gq-medal">'+medals[i]+'</span><span class="gq-rname">'+esc(p.name)+'</span><span class="gq-rmeta">✅ '+p.correct+' من '+M.total+'</span><span class="gq-rscore">'+p.score+"</span></div>").join("")+"</div>"+
     '<button class="gq-main" id="mvAgain">🔁 العب تاني</button><button class="gq-alt" id="mvNew">🎬 ماتش جديد</button><button class="gq-alt" id="mvDone">✕ اقفل</button></div>';
     $("mvAgain").onclick=()=>startMatch();
     $("mvNew").onclick=setup;
@@ -26076,22 +26093,28 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function saveRecent(ids){
     try{localStorage.setItem(RECENT_KEY,JSON.stringify(ids.slice(-RECENT_MAX)));}catch(e){}
   }
-  function pickQuestions(){
+  function pickQuestions(count){
+    /* عمر 2026-12-23: العدد يزيد عن 10 (5/10/15/20/30) بنفس نسبة التدرج */
+    const total=QCOUNTS.indexOf(count)>=0?count:10;
     const recent=new Set(loadRecent());
     let available=POOL.filter(q=>!recent.has(q.id));
-    if(available.length<10)available=POOL.slice();
-    const quota={e:4,m:3,h:3},got={e:0,m:0,h:0},cats={},picked=[],pickedIds=new Set();
+    if(available.length<total)available=POOL.slice();
+    const quota={5:{e:2,m:2,h:1},10:{e:4,m:3,h:3},15:{e:6,m:5,h:4},
+                 20:{e:8,m:6,h:6},30:{e:12,m:9,h:9}}[total];
+    const histCap=Math.max(1,Math.round(total/10));
+    const got={e:0,m:0,h:0},cats={},picked=[],pickedIds=new Set();
     function tryAdd(q,catCap,useQuota){
-      if(picked.length>=10||pickedIds.has(q.id))return false;
+      if(picked.length>=total||pickedIds.has(q.id))return false;
       if(useQuota&&got[q.diff]>=quota[q.diff])return false;
       if(catCap&&(cats[q.cat]||0)>=catCap)return false;
-      if(q.cat==="تاريخ"&&(cats[q.cat]||0)>=1)return false;
+      if(q.cat==="تاريخ"&&(cats[q.cat]||0)>=histCap)return false;
       picked.push(q);pickedIds.add(q.id);got[q.diff]++;cats[q.cat]=(cats[q.cat]||0)+1;return true;
     }
     const shuffled=shuffle(available);
-    for(const cap of [2,3,0])
+    const capA=Math.max(2,Math.ceil(total*0.2)),capB=Math.max(3,Math.ceil(total*0.3));
+    for(const cap of [capA,capB,0])
       for(const q of shuffled)tryAdd(q,cap,true);
-    for(const cap of [3,0])
+    for(const cap of [capB,0])
       for(const q of shuffled)tryAdd(q,cap,false);
     const order={e:0,m:1,h:2};
     picked.sort((a,b)=>order[a.diff]-order[b.diff]);
@@ -26102,7 +26125,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
 
   const AVATARS=["🧠","🌍","📚","🔬"];
   let M=null;
-  let setupCount=1, setupNames=[];
+  let setupCount=1, setupNames=[], setupQ=10;
+  const QCOUNTS=[5,10,15,20,30];
   function clearTimers(){if(M&&M.timer){clearInterval(M.timer);M.timer=null;}}
   function board(){
     if(!M||M.players.length<2)return"";
@@ -26112,11 +26136,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function setup(){
     clearTimers();M=null;
     $("generalBody").innerHTML=
-    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🧠 أسئلة عامة</h3><p>أسئلة اختيار من متعدد في الجغرافيا والعواصم والتاريخ والعلوم والفضاء والأدب والفن والحيوانات وغيرها. 10 أسئلة متدرجة سهل ومتوسط وصعب، 20 ثانية للسؤال، والإجابة السريعة بتزود نقطك.</p>'+
+    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🧠 أسئلة عامة</h3><p>أسئلة اختيار من متعدد في الجغرافيا والعواصم والتاريخ والعلوم والفضاء والأدب والفن والحيوانات وغيرها. اختار عدد الأسئلة لحد 30، متدرجة سهل ومتوسط وصعب، 20 ثانية للسؤال، والإجابة السريعة بتزود نقطك.</p>'+
     '</div>'+
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="gkCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===setupCount?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="gkNames"></div>'+
+    '<div class="gq-step"><span class="gq-stepno">3</span><h3>كام سؤال في الماتش؟</h3></div>'+
+    '<div class="gq-seg" id="gkQSeg">'+QCOUNTS.map(n=>'<button data-q="'+n+'"'+(n===setupQ?' class="active"':"")+">"+n+" أسئلة</button>").join("")+"</div>"+
     '<button class="gq-main" id="gkStart">🧠 ابدأ الأسئلة</button><button class="gq-alt" id="gkOnline">🌐 أونلاين ضد صاحبك</button>'+
     "</div>";
     let count=setupCount;
@@ -26132,6 +26158,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       $("gkCount").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
       renderNames();
     });
+    $("gkQSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      setupQ=+b.dataset.q;
+      $("gkQSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    });
     $("gkStart").onclick=()=>{
       setupCount=count;
       setupNames=Array.from({length:count},(_,i)=>$("gkName"+i).value);
@@ -26141,18 +26171,18 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("gkOnline").onclick=()=>{if(window.GrintaMcqOnline)window.GrintaMcqOnline.open("general");};
   }
   function startMatch(players){
-    const picked=pickQuestions();
-    M={players:players||M.players,round:0,turn:0,questions:picked.questions,timer:null,left:20,answered:false,opts:[]};
+    const picked=pickQuestions(setupQ);
+    M={players:players||M.players,round:0,turn:0,questions:picked.questions,total:picked.questions.length,timer:null,left:20,answered:false,opts:[]};
     M.players.forEach(p=>{p.score=0;p.correct=0;});
     nextTurn();
   }
   function nextTurn(){
     clearTimers();
-    if(M.round>=10)return final();
+    if(M.round>=M.total)return final();
     M.turn=M.round%M.players.length;
     if(M.players.length>1){
       const p=M.players[M.turn];
-      $("generalBody").innerHTML='<div class="gq-card gq-pass"><div class="gq-big">'+AVATARS[M.turn]+'</div><h3>دورك يا '+esc(p.name)+'</h3><p class="gq-sub">السؤال '+(M.round+1)+' من 10 — ادي الموبايل لـ'+esc(p.name)+'</p><button class="gq-main" id="gkReady">أنا '+esc(p.name)+'، جاهز 🧠</button></div>'+board();
+      $("generalBody").innerHTML='<div class="gq-card gq-pass"><div class="gq-big">'+AVATARS[M.turn]+'</div><h3>دورك يا '+esc(p.name)+'</h3><p class="gq-sub">السؤال '+(M.round+1)+' من '+M.total+' — ادي الموبايل لـ'+esc(p.name)+'</p><button class="gq-main" id="gkReady">أنا '+esc(p.name)+'، جاهز 🧠</button></div>'+board();
       $("gkReady").onclick=showRound;
     }else showRound();
   }
@@ -26165,7 +26195,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("generalBody").innerHTML=
     '<div class="gq-card">'+
 
-    '<div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من 10</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="gkTime">20</span></span></div>'+
+    '<div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من '+M.total+'</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="gkTime">20</span></span></div>'+
     '<div class="gq-timerwrap"><div class="gq-timerbar" id="gkBar"></div></div>'+
     '<span class="gq-diff '+diff[0]+'">'+diff[1]+'</span><span class="gk-type">🧠 '+esc(q.cat)+'</span>'+
     '<div class="gq-question">'+esc(q.q)+'</div>'+
@@ -26197,7 +26227,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       '<div class="gq-feedback '+(correct?"good":"bad")+'">'+(correct?"✅ صح يا "+esc(p.name)+"! +"+pts+" نقطة":i<0?"⏰ الوقت خلص!":"❌ غلط!")+"</div>"+
       '<div class="mv-answer">الإجابة الصح: '+esc(q.correct)+"</div>"+
       '<div class="mv-explain">'+esc(q.expl)+"</div>"+
-      '<button class="gq-main" id="gkNext" style="margin-top:16px">'+(M.round>=9?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده")+"</button>";
+      '<button class="gq-main" id="gkNext" style="margin-top:16px">'+(M.round>=M.total-1?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده")+"</button>";
     $("gkNext").onclick=()=>{M.round++;nextTurn();};
   }
   function final(){
@@ -26206,8 +26236,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const tie=ranked.length>1&&ranked[0].score===ranked[1].score;
     const medals=["🥇","🥈","🥉","4️⃣"];
     $("generalBody").innerHTML=
-    '<div class="gq-card gq-winner"><div class="gq-big">🏆</div><h3>'+(tie?"🤝 تعادل!":esc(ranked[0].name)+" كسب! 🧠")+'</h3><p class="gq-sub">خلصت 10 أسئلة عامة</p>'+
-    '<div class="gq-rank">'+ranked.map((p,i)=>'<div class="gq-row'+(i===0?" first":"")+'"><span class="gq-medal">'+medals[i]+'</span><span class="gq-rname">'+esc(p.name)+'</span><span class="gq-rmeta">✅ '+p.correct+' من 10</span><span class="gq-rscore">'+p.score+"</span></div>").join("")+"</div>"+
+    '<div class="gq-card gq-winner"><div class="gq-big">🏆</div><h3>'+(tie?"🤝 تعادل!":esc(ranked[0].name)+" كسب! 🧠")+'</h3><p class="gq-sub">خلصت '+M.total+' أسئلة عامة</p>'+
+    '<div class="gq-rank">'+ranked.map((p,i)=>'<div class="gq-row'+(i===0?" first":"")+'"><span class="gq-medal">'+medals[i]+'</span><span class="gq-rname">'+esc(p.name)+'</span><span class="gq-rmeta">✅ '+p.correct+' من '+M.total+'</span><span class="gq-rscore">'+p.score+"</span></div>").join("")+"</div>"+
 
     '<button class="gq-main" id="gkAgain">🔁 العب تاني</button><button class="gq-alt" id="gkNew">🧠 ماتش جديد</button><button class="gq-alt" id="gkDone">✕ اقفل</button></div>';
     $("gkAgain").onclick=()=>startMatch();
@@ -29171,8 +29201,8 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       chatList:"qoChatList", chatInput:"qoChatInput", chatSend:"qoChatSend",
       chatClose:"qoChatClose", chatBadge:"qoChatBadge",
       secs:15, scoreMode:"quiz", avatars:["🦁","🐯"],
-      pick:function(){
-        return quizBuildMatch(1,10)[0].map(function(it){
+      pick:function(count){
+        return quizBuildMatch(1,count)[0].map(function(it){
           return {q:it.q, opts:it.opts.slice(), correct:it.correct,
                   expl:"", emoji:"", label:QUIZ_LEVELS[it.level]||levelLabel(it.level)};
         });
@@ -29185,8 +29215,8 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       chatList:"moChatList", chatInput:"moChatInput", chatSend:"moChatSend",
       chatClose:"moChatClose", chatBadge:"moChatBadge",
       secs:20, scoreMode:"points", avatars:["🍿","🎬"],
-      pick:function(){
-        return window.GrintaMovies.pickQuestions().map(function(q){
+      pick:function(count){
+        return window.GrintaMovies.pickQuestions(count).map(function(q){
           const opts=shuffle([q.correct].concat(q.wrong));
           return {q:q.q, opts:opts, correct:opts.indexOf(q.correct),
                   expl:q.expl||"", emoji:q.emoji||"",
@@ -29201,8 +29231,8 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       chatList:"goChatList", chatInput:"goChatInput", chatSend:"goChatSend",
       chatClose:"goChatClose", chatBadge:"goChatBadge",
       secs:20, scoreMode:"points", avatars:["🧠","🌍"],
-      pick:function(){
-        return window.GrintaGK.pickQuestions().questions.map(function(q){
+      pick:function(count){
+        return window.GrintaGK.pickQuestions(count).questions.map(function(q){
           const opts=shuffle([q.correct].concat(q.wrong));
           return {q:q.q, opts:opts, correct:opts.indexOf(q.correct),
                   expl:q.expl||"", emoji:"",
@@ -29304,7 +29334,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     clientId:"", guestId:"", seq:0, seen:{}, gen:0, busy:false,
     active:false, established:false, joined:false, guestConnected:false,
     leaving:false, brokerIdx:-1, joinBroker:null, joinCode:"",
-    tab:"create", myName:"", oppName:"", engine:null, view:null,
+    tab:"create", myName:"", oppName:"", engine:null, view:null, qCount:10,
     chat:[], unread:0, chatOpen:false, myAnswered:false, myPicked:-1, seenQid:-1,
     deadline:0, timerInt:null, hostTimeout:null, heartbeatInt:null,
     watchdogInt:null, helloInt:null, presenceSeen:false,
@@ -29476,7 +29506,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
   }
   function resetState(){
     clearTimers();
-    const keep={cfg:A.cfg, myName:A.myName, tab:A.tab,
+    const keep={cfg:A.cfg, myName:A.myName, tab:A.tab, qCount:A.qCount,
                 joinCode:A.joinCode, joinBroker:A.joinBroker,
                 mqttLibOverride:A.mqttLibOverride, gen:A.gen};
     Object.assign(A, {
@@ -29684,7 +29714,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     A.established=false; A.joined=false; A.brokerIdx=-1;
     A.foreignPresence=false; A.clientId=randomId("alkora-h-");
     A.engine=createMatch(A.cfg.key, [A.myName, "مستني صاحبك…"],
-      A.cfg.pick(), A.cfg.secs, A.cfg.scoreMode);
+      A.cfg.pick(A.qCount), A.cfg.secs, A.cfg.scoreMode);
     const fail=function(msg){
       if(gen!==A.gen) return;
       disconnectClient(false);
@@ -29953,6 +29983,11 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
         <button class="gq-main" id="mqGo" ${A.busy?"disabled":""}>${A.busy
           ?"⏳ بنوصّل…"
           :isCreate?"🏠 اعمل الأوضة وخد الكود":"🌐 ادخل الأوضة"}</button>
+        ${isCreate?`
+        <div class="gq-step"><span class="gq-stepno">❓</span><h3>كام سؤال في الماتش؟</h3></div>
+        <div class="gq-seg" id="mqQSeg">
+          ${[5,10,15,20,30].map(n=>`<button data-q="${n}" ${A.busy?"disabled":""} class="${A.qCount===n?"active":""}">${n} أسئلة</button>`).join("")}
+        </div>`:""}
         <div class="gq-mini" style="margin-top:12px">اتنين بس، كل واحد على موبايله، نفس الأسئلة للاتنين وكل واحد بيجاوب في السر، وفيه شات بينكم أثناء اللعب 💬</div>
         <button class="gq-alt" id="mqBack" ${A.busy?"disabled":""}>← رجوع</button>
       </div>`;
@@ -29963,6 +29998,9 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     };
     bodyEl().querySelectorAll("#mqTabSeg button").forEach(function(b){
       b.onclick=function(){ save(); A.tab=b.dataset.tab; setStatus(""); renderSetup(); };
+    });
+    bodyEl().querySelectorAll("#mqQSeg button").forEach(function(b){
+      b.onclick=function(){ save(); A.qCount=Number(b.dataset.q); renderSetup(); };
     });
     $("mqGo").onclick=function(){
       save();
@@ -30008,7 +30046,8 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
         <button class="gq-alt" id="mqCopyCode">📋 انسخ الكود</button>
         <button class="gq-alt" id="mqCopyLink">🔗 انسخ لينك الدعوة</button>
         <button class="gq-alt" id="mqShare">📤 شارك اللينك</button>`:""}
-        <div class="gq-mini" style="margin-top:12px">${ready
+        <div class="gq-mini" style="margin-top:12px">❓ الماتش ${view.total} سؤال</div>
+        <div class="gq-mini" style="margin-top:8px">${ready
           ?"✅ "+esc(view.players[1].name)+" دخل الأوضة"
           :isHost?"⏳ مستني صاحبك يدخل بالكود أو اللينك…"
                   :"⏳ مستني صاحبك يبدأ الماتش…"}</div>
@@ -30195,7 +30234,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     $("mqRematch").onclick=function(){
       if(A.role==="host"){
         if(!A.guestConnected){ setStatus("صاحبك مش في الأوضة دلوقتي — استناه يدخل بنفس الكود وبعدين العبوا تاني.", true); return; }
-        startMatch(A.engine, A.cfg.pick());
+        startMatch(A.engine, A.cfg.pick(A.qCount));
         setStatus("");
         broadcast();
       }else{
