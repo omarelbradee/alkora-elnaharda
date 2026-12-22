@@ -8104,7 +8104,7 @@ function draftOnlineStartRound(S){
   const pos = S.formation[S.round];
   S.ladder = draftLadder(pos.key, 2, new Set(S.taken));
   S.star = S.ladder[0];
-  S.allocated = false; S.tieAsked = 0; S.segments = []; S.mainGuesses = [];
+  S.allocated = false; S.tieAsked = 0; S.segments = []; S.mainGuesses = []; S.lastTie = null;
   const q = draftPickQuestion(S.star, new Set(S.usedQ), S.lastCat);
   draftOnlineSetQuestion(S, q, "main");
   return S;
@@ -8153,6 +8153,7 @@ function draftOnlineAllocate(S){
   const winner = ranked[0];
   S.reveal = {
     kind: "round", correct: draftOnlineCorrectText(q), fact: q.f || "",
+    tie: S.lastTie || null,
     winner: winner, rows: rows,
     exact: q.t === "n" && S.mainGuesses.some(g => g.player === winner && g.value === q.a),
     last: S.round >= S.formation.length - 1
@@ -8191,20 +8192,25 @@ function draftOnlineEvaluate(S){
   const stillTied = S.segments.some(s => s.length > 1);
   if(stillTied){
     S.reveal = {kind: "tie", correct: draftOnlineCorrectText(S.question),
-      fact: S.question.f || "", msg: "⚖️ لسه تعادل!",
+      fact: S.question.f || "", msg: "⚖️ لسه تعادل!", question: S.question.q,
       rows: draftOnlineRows(S, S.guesses, S.question, seg)};
     S.phase = "tieIntro";
   } else if(capped){
     /* بنعرض نتيجة سؤال فيصل وبعدين التوزيع في الخطوة الجاية */
     S.reveal = {kind: "tieDone", correct: draftOnlineCorrectText(S.question),
-      fact: S.question.f || "", msg: "⏱️ الأسرع اتقدم",
-      rows: draftOnlineRows(S, S.guesses, S.question, seg)};
+      fact: S.question.f || "", msg: "⏱️ الأسرع اتقدم", question: S.question.q,
+      winner: S.segments.reduce((a, x) => a.concat(x), [])[0],
+      rows: draftOnlineRows(S, S.guesses, S.question,
+        S.segments.reduce((a, x) => a.concat(x), []))};
+    S.lastTie = S.reveal;
     S.phase = "tieDone";
   } else {
     S.reveal = {kind: "tieDone", correct: draftOnlineCorrectText(S.question),
-      fact: S.question.f || "", msg: "✅ اتحسمت",
+      fact: S.question.f || "", msg: "✅ اتحسمت", question: S.question.q,
+      winner: S.segments.reduce((a, x) => a.concat(x), [])[0],
       rows: draftOnlineRows(S, S.guesses, S.question,
-        S.segments.reduce((a, s) => a.concat(s), []))};
+        S.segments.reduce((a, x) => a.concat(x), []))};
+    S.lastTie = S.reveal;
     S.phase = "tieDone";
   }
 }
@@ -8424,6 +8430,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     D.usedQ.add(D.question.q); D.lastCat = D.question.c;
     D.guesses = [];
     D.segments = [];
+    D.lastTie = null;
     if(D.question.t === "m"){
       D.options = quizShuffle(D.question.o.map((text, i) =>
         ({text: text, correct: i === D.question.a})));
@@ -8662,16 +8669,22 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         ? "⚖️ لسه تعادل!"
         : "✅ اتحسمت";
     const moreTies = D.segments.some(s => s.players.length > 1);
+    const tieWinnerIdx = stillTied ? -1 : rankedHere[0];
+    const tieHeadline = stillTied ? msg
+      : "🏆 " + D.players[tieWinnerIdx].name + " كسب السؤال الفيصل" +
+        (D.segments[0].players[0] === tieWinnerIdx ? " وخد " + D.star[0] : "");
     D.reveal = {tieRows: rows, tieMsg: msg, tieAnswer: answerLine, tieFact: q.f,
-                moreTies: moreTies};
+                moreTies: moreTies, tieQuestion: q.q, tieHeadline: tieHeadline};
+    if(!stillTied) D.lastTie = D.reveal;
     drTieRevealRender();
   }
   function drTieRevealRender(){
     const R = D.reveal;
     drBody().innerHTML = `
       <div class="gq-card" style="text-align:center">
+        <div class="gq-feedback good">${esc(R.tieHeadline || R.tieMsg)}</div>
+        ${R.tieQuestion ? `<div class="gq-question">${esc(R.tieQuestion)}</div>` : ""}
         <div class="gq-answerbig">الإجابة الصح: ${R.tieAnswer}</div>
-        <div class="gq-feedback good">${R.tieMsg}</div>
         <div class="gq-rank">${R.tieRows}</div>
         <button class="gq-main" id="drTieNext">${R.moreTies ? "⚖️ السؤال الفيصل لكسر التعادل كمان" : "▶️ توزيع الكروت"}</button>
         <div class="gq-mini" style="margin-top:12px">${esc(R.tieFact)}</div>
@@ -8710,7 +8723,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       : `🏆 ${esc(D.players[winnerIdx].name)} خد ${esc(D.star[0])}`;
     const answerLine = drCorrectAnswer(q);
     D.reveal = {headline: headline, answerLine: answerLine, rows: rows,
-                winnerIdx: winnerIdx, fact: q.f};
+                winnerIdx: winnerIdx, fact: q.f, tie: D.lastTie || null};
     drRevealRender();
   }
   function drRevealRender(){
@@ -8720,6 +8733,11 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       <div class="gq-card" style="text-align:center">
         <div class="gq-mini">الجولة ${D.round + 1}/${D.teamSize} • ${pos.icon} ${pos.label}</div>
         <div class="gq-feedback good">${R.headline}</div>
+        ${R.tie ? `<div class="gq-mini" style="margin-top:10px">⚖️ نتيجة السؤال الفيصل لكسر التعادل</div>
+        ${R.tie.tieQuestion ? `<div class="gq-question">${esc(R.tie.tieQuestion)}</div>` : ""}
+        <div class="gq-answerbig">الإجابة الصح: ${R.tie.tieAnswer}</div>
+        <div class="gq-rank">${R.tie.tieRows}</div>
+        <div class="gq-mini" style="margin-top:12px">نتيجة السؤال الأساسي</div>` : ""}
         <div class="gq-answerbig">الإجابة الصح: ${R.answerLine}</div>
         <div class="gq-rank">${R.rows}</div>
         <button class="gq-main" id="drNext">${last
@@ -9671,10 +9689,14 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   }
   function onRenderTie(view){
     const R = view.reveal;
+    const tieHeadline = (view.phase === "tieDone" && R.winner !== undefined)
+      ? "🏆 " + esc(view.players[R.winner].name) + " كسب السؤال الفيصل وخد " + esc(view.star[0])
+      : esc(R.msg);
     drBody().innerHTML = `
       <div class="gq-card" style="text-align:center">
         <div class="gq-big" style="font-size:2.6rem">⚖️</div>
-        <h3>${esc(R.msg)}</h3>
+        <h3>${tieHeadline}</h3>
+        ${R.question ? `<div class="gq-question">${esc(R.question)}</div>` : ""}
         <div class="gq-answerbig">الإجابة الصح: ${esc(R.correct)}</div>
         ${onRows(view, R.rows)}
         <button class="gq-main" id="onNext">${view.phase === "tieIntro"
@@ -9692,6 +9714,11 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <div class="gq-feedback good">${R.exact
           ? "🎯 " + esc(winnerName) + " جابها بالظبط!"
           : "🏆 " + esc(winnerName) + " خد " + esc(view.star[0])}</div>
+        ${R.tie ? `<div class="gq-mini" style="margin-top:10px">⚖️ نتيجة السؤال الفيصل لكسر التعادل</div>
+        ${R.tie.question ? `<div class="gq-question">${esc(R.tie.question)}</div>` : ""}
+        <div class="gq-answerbig">الإجابة الصح: ${esc(R.tie.correct)}</div>
+        ${onRows(view, R.tie.rows)}
+        <div class="gq-mini" style="margin-top:12px">نتيجة السؤال الأساسي</div>` : ""}
         <div class="gq-answerbig">الإجابة الصح: ${esc(R.correct)}</div>
         ${onRows(view, R.rows)}
         <button class="gq-main" id="onNext">${R.last ? "🏆 النتيجة النهائية" : "▶️ الجولة الجاية"}</button>
