@@ -23957,12 +23957,25 @@ async function vaultDecrypt(master,vault){
   return JSON.parse(new TextDecoder().decode(plain));
 }
 function displayUser(raw){
-  var u=String(raw||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().replace(/\s+/g," ");
+  var u=String(raw||"").normalize("NFC").replace(/[\u0000-\u001f\u007f]/g," ").trim().replace(/\s+/g," ");
   if(!u||u.length>40||!/[\p{L}\p{N}]/u.test(u))return "";
   if(!/^[\p{L}\p{N} _.'-]+$/u.test(u))return "";
   return u;
 }
 function normUser(raw){var u=displayUser(raw);return u?u.toLowerCase():"";}
+/* صيغ اليوزرنيم اللي ممكن الحساب يكون محفوظ بيها: الصيغة الدقيقة،
+   والصيغة المطوية (همزات/ة/ى/تشكيل/علامات ترقيم = مسافة، زي بحث
+   الصحاب)، وصيغة قديمة من غير NFC لحسابات قبل الإصلاح. الحسابات
+   الجديدة بتتحفظ بالمطوية، فالدخول بأي صيغة يوصل لنفس الحساب. */
+function userVariants(raw){
+  var out=[],seen={};
+  function add(u){u=String(u||"").trim();if(u&&!seen[u]){seen[u]=1;out.push(u);}}
+  add(normUser(raw));
+  add(foldUser(displayUser(raw)));
+  add(String(raw||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().replace(/\s+/g," ").toLowerCase());
+  return out;
+}
+function canonicalUser(raw){return foldUser(displayUser(raw))||normUser(raw);}
 async function userTopic(username){return "grinta/acct/v2/user/"+await sha256hex("grinta-user:"+username);}
 function vaultObj(){
   var saved=savedDms(),slim={},total=0;
@@ -23990,20 +24003,53 @@ async function buildRecord(){
   return {v:2,device:deviceId,username:cloud.username,usernameDisplay:me.username||cloud.username,name:me.name,id:me.id,salt:cloud.salt,
     verifier:cloud.verifier,vault:await vaultEncrypt(master,vaultObj()),updated:Date.now()};
 }
+var syncDirty=false,syncInFlight=false,syncRetryTimer=null,syncRetryDelay=6000;
 function scheduleSync(){
+  syncDirty=true;
   if(syncTimer)clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){syncTimer=null;syncNow();},1500);
 }
+/* لو سجل الحساب موصلش لكل البروكرات (بروكر واقع أو النت قطع)،
+   نعيد المحاولة بمهلة بتكبر لحد دقيقة — عشان الحساب يبقى موجود
+   على كل بروكر ممكن، والدخول من جهاز تاني على شبكة مختلفة يلاقيه */
+function scheduleSyncRetry(){
+  if(syncRetryTimer)return;
+  var wait=syncRetryDelay;
+  syncRetryDelay=Math.min(60000,syncRetryDelay*2);
+  syncRetryTimer=setTimeout(function(){syncRetryTimer=null;syncNow();},wait);
+}
 var lastSyncAt=0,lastPulledAt=0,pullBusy=false,lastPullTry=0;
 async function syncNow(){
-  if(!cloud||!me||!connected)return;
+  if(!cloud||!me)return;
+  if(syncInFlight)return;
+  if(!connected){scheduleSyncRetry();return;}
+  syncInFlight=true;syncDirty=false;
   try{var rec=await buildRecord();lastSyncAt=rec.updated;
-    publishAll(await userTopic(cloud.username),JSON.stringify(rec),true);
+    var topic=await userTopic(cloud.username),payload=JSON.stringify(rec);
+    var dirT=me.username?await dirTopic(cloud.username):null;
+    var dirPayload=dirT?JSON.stringify(
+      {v:1,username:me.username,name:me.name,id:me.id,updated:Date.now()}):null;
     /* بطاقة دليل خفيفة (اسم + يوزرنيم + ID بس) عشان البحث بحروف من
        اليوزرنيم يلاقيك — من غير أي بيانات تانية */
-    if(me.username)publishAll(await dirTopic(cloud.username),JSON.stringify(
-      {v:1,username:me.username,name:me.name,id:me.id,updated:Date.now()}),true);
-  }catch(e){}
+    var targets=clients.filter(function(c){return c&&c.connected;});
+    var acked=await new Promise(function(resolve){
+      if(!targets.length){resolve(0);return;}
+      var ok=0,settled=0,done=false;
+      var cap=setTimeout(function(){if(!done){done=true;resolve(ok);}},6000);
+      targets.forEach(function(c){
+        var counted=false;
+        function one(good){if(counted)return;counted=true;if(good)ok++;
+          if(++settled>=targets.length&&!done){done=true;clearTimeout(cap);resolve(ok);}}
+        try{
+          c.publish(topic,payload,{qos:1,retain:true},function(err){one(!err);});
+          if(dirT)c.publish(dirT,dirPayload,{qos:1,retain:true});
+        }catch(e){one(false);}
+      });
+    });
+    if(acked>=BROKERS.length)syncRetryDelay=6000;
+    else scheduleSyncRetry();
+  }catch(e){scheduleSyncRetry();}
+  finally{syncInFlight=false;if(syncDirty)scheduleSync();}
 }
 /* ---------- مزامنة بين أكتر من جهاز: دمج مش استبدال ----------
    لو فتحت حسابك على جهازين، آخر جهاز بيزامن ميمسحش رسايل/صحاب
@@ -24119,70 +24165,130 @@ async function pullSync(force){
     }
   }catch(e){}finally{pullBusy=false;}
 }
-/* نقرأ سجل اليوزر من البروكرات التلاتة: retained بيوصل أول ما نشترك */
+/* نقرأ سجل اليوزر من البروكرات التلاتة: retained بيوصل بعد ما
+   الاشتراك يتأكد (suback)، فمنحكمش «مفيش حساب» قبل ما كل بروكر
+   يرد فعلًا: يا إما اشترك واستنينا مهلة وصول retained، يا إما
+   الاتصال فشل بجد. قبل الإصلاح كنا بنحكم بعد 800ms من الاتصال
+   (قبل suback أصلًا) وبسقف 4.5 ثانية أقل من مهلة الاتصال، فحساب
+   موجود كان بيبان «مش موجود» على جهاز/شبكة أبطأ. */
 function fetchRegistry(username){
   return new Promise(function(resolve){
     userTopic(username).then(function(topic){
       loadMqtt().then(function(lib){
-        var records=[],opened=0,settled=0,finished=false,timers=[];
-        var temps=[];
+        var records=[],opened=0,subscribed=0,failed=0,finished=false,timers=[];
+        var temps=[],brokerDone=BROKERS.map(function(){return false;});
         function finish(){if(finished)return;finished=true;
           timers.forEach(clearTimeout);
           temps.forEach(function(c){try{c.end(true);}catch(e){}});
-          resolve({records:records,opened:opened});}
-        function maybeFinish(){
-          if(finished||settled<BROKERS.length)return;
-          /* كل البروكرات ردت: مهلة قصيرة لرسالة retained بدل انتظار ثابت طويل */
-          timers.push(setTimeout(finish,records.length?350:800));
+          resolve({records:records,opened:opened,subscribed:subscribed,
+            failed:failed,complete:subscribed>=BROKERS.length});}
+        function checkDone(){
+          if(finished)return;
+          if(brokerDone.every(function(x){return x;}))
+            timers.push(setTimeout(finish,records.length?250:150));
         }
         BROKERS.forEach(function(url,idx){
-          var c,initialDone=false;
-          function settle(){if(initialDone)return;initialDone=true;settled++;maybeFinish();}
+          var c,state="connecting";
+          function markDone(){if(brokerDone[idx])return;brokerDone[idx]=true;checkDone();}
+          function fail(){if(state==="done")return;state="done";failed++;markDone();}
           try{c=lib.connect(url,{clientId:"grinta-auth-"+idx+"-"+Math.random().toString(36).slice(2,10),
             clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
-          catch(e){settle();return;}
+          catch(e){fail();return;}
           temps.push(c);
-          c.on("connect",function(){opened++;try{c.subscribe(topic,{qos:1});}catch(e){}settle();});
+          /* حارس: بروكر علّق من غير ما يتصل ولا يفشل */
+          timers.push(setTimeout(function(){if(state==="connecting")fail();},8000));
+          c.on("connect",function(){
+            if(state!=="connecting")return;
+            opened++;state="subscribing";
+            timers.push(setTimeout(function(){if(state==="subscribing")fail();},5000));
+            try{c.subscribe(topic,{qos:1},function(err){
+              if(state!=="subscribing")return;
+              if(err){fail();return;}
+              subscribed++;state="subscribed";
+              /* مهلة وصول retained بعد suback قبل الحكم على البروكر ده */
+              timers.push(setTimeout(markDone,records.length?900:2200));
+            });}catch(e){fail();}
+          });
           c.on("message",function(t,payload){
             if(t!==topic)return;
             try{var r=JSON.parse(payload.toString());
               if(r&&r.v===2&&normUser(r.username)===username&&r.salt&&r.verifier&&r.vault){
                 records.push(r);
-                timers.push(setTimeout(finish,700)); /* نستنى نسخ باقي البروكرات */
+                /* لقينا نسخة: مهلة قصيرة لنسخ أحدث من باقي البروكرات */
+                timers.push(setTimeout(finish,900));
               }}catch(e){}
           });
-          c.on("error",settle);
-          c.on("close",settle);
+          c.on("error",function(){if(state==="connecting"||state==="subscribing")fail();});
+          c.on("close",function(){
+            if(state==="connecting"||state==="subscribing")fail();
+            else if(state==="subscribed")markDone();
+          });
         });
-        timers.push(setTimeout(finish,4500));
-      }).catch(function(){resolve({records:[],opened:0});});
+        timers.push(setTimeout(finish,12000));
+      }).catch(function(){resolve({records:[],opened:0,subscribed:0,
+        failed:BROKERS.length,complete:false});});
     });
   });
+}
+/* فاضي ومش كل البروكرات ردت؟ محاولة تانية باتصالات جديدة قبل أي
+   حكم — بروكر واحد واقع لحظيًا ميخفيش حساب موجود على غيره */
+async function fetchRegistryRetry(username){
+  var found=await fetchRegistry(username);
+  if(found.records.length||found.complete)return found;
+  var again=await fetchRegistry(username);
+  if(again.records.length)return again;
+  again.opened=Math.max(found.opened,again.opened);
+  again.subscribed=Math.max(found.subscribed,again.subscribed);
+  return again;
 }
 /* إضافة صاحب باليوزرنيم: سجل الحساب فيه الاسم والـID باينين،
    فبندوّر باليوزر (من غير حساسية لحروف كبيرة/صغيرة أو مسافات زيادة)
    ونبعت طلب الصداقة للـID بتاعه. الضيف ملوش يوزر، فده بالـID بس. */
-function lookupUsername(raw){
-  var username=normUser(raw);
-  if(!username)return Promise.resolve({opened:0,id:""});
-  return fetchRegistry(username).then(function(found){
-    if(!found.records.length)return {opened:found.opened,id:""};
-    var rec=found.records.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0);})[0];
-    return {opened:found.opened,id:normId(rec.id),
-      name:String(rec.name||rec.usernameDisplay||"").slice(0,20),
-      username:String(rec.usernameDisplay||displayUser(raw)).slice(0,40)};
-  });
+async function lookupUsername(raw){
+  var variants=userVariants(raw);
+  if(!variants.length)return {opened:0,id:""};
+  var best={opened:0,subscribed:0,records:[]};
+  for(var i=0;i<variants.length;i++){
+    var found=await fetchRegistryRetry(variants[i]);
+    if(found.records.length){
+      var rec=found.records.slice().sort(function(a,b){return (b.updated||0)-(a.updated||0);})[0];
+      return {opened:found.opened,id:normId(rec.id),
+        name:String(rec.name||rec.usernameDisplay||"").slice(0,20),
+        username:String(rec.usernameDisplay||displayUser(raw)).slice(0,40)};
+    }
+    if(found.subscribed>best.subscribed)best=found;
+    if(found.opened>best.opened)best.opened=found.opened;
+  }
+  return {opened:best.opened,id:""};
 }
 async function dirTopic(username){return "grinta/acct/v2/dir/"+await sha256hex("grinta-user:"+username);}
 /* بحث مرن باليوزرنيم: حروف منه بس تكفي، من غير ما تكتبه كامل.
    بنطوي الحروف (كبيرة/صغيرة، همزات، ة/ه، ى/ي) وبنشيل المسافات،
    والترتيب: مطابق، بيبدأ بيه، كلمة بتبدأ بيه، جواه، أو حروفه بالترتيب. */
 function foldUser(raw){
-  return String(raw||"").toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f\u0640\u064b-\u0652]/g,"")
+  /* NFC وطي الهمزات قبل NFD: التفكيك الأول كان بيحوّل «أحمد» لـ«ا حمد» */
+  return String(raw||"").normalize("NFC").toLowerCase()
     .replace(/[إأآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
     .replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u0640\u064b-\u065f\u0670]/g,"")
     .replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+}
+/* حساب قديم اتحفظ بصيغة يوزر مختلفة (همزة مثلًا) ومش هنعرف نولّد
+   صيغته من اللي اتكتب: بطاقة الدليل فيها اليوزر زي ما اتعمل،
+   فندوّر فيها بالمطوي ونرجع بصيغته الأصلية */
+async function dirVariantOf(raw,known){
+  try{
+    var target=foldUser(displayUser(raw));
+    if(!target)return "";
+    var dir=await fetchDirectory(true);
+    var cards=(dir&&dir.cards)||[];
+    for(var i=0;i<cards.length;i++){
+      var un=normUser(cards[i]&&cards[i].username);
+      if(un&&known.indexOf(un)<0&&foldUser(cards[i].username)===target)return un;
+    }
+  }catch(e){}
+  return "";
 }
 function compactUser(raw){return foldUser(raw).replace(/ /g,"");}
 function userMatchScore(query,username,name){
@@ -24277,54 +24383,106 @@ function afterAuth(name){
   resetClients();connect();badge();render();scheduleSync();
 }
 async function doRegister(usernameRaw,password,name){
-  var usernameDisplay=displayUser(usernameRaw),username=normUser(usernameRaw);
-  if(!username)throw new Error("اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي.");
-  var found=await fetchRegistry(username);
-  if(!found.opened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
-  if(found.records.length)throw new Error("اليوزر ده متاخد 😕 جرّب اسم تاني، أو ادخل بيه لو ده حسابك.");
+  var usernameDisplay=displayUser(usernameRaw);
+  var variants=userVariants(usernameRaw),username=canonicalUser(usernameRaw);
+  if(!usernameDisplay||!username)throw new Error("اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي.");
+  /* اليوزر فاضي بجد؟ ندوّر بكل صيغه، ومنعملش حساب لو مش قادرين
+     نتأكد من أغلب البروكرات — عشان مندوسش على حساب موجود أصلًا */
+  var bestOpened=0,bestSubscribed=0;
+  for(var vi=0;vi<variants.length;vi++){
+    var found=await fetchRegistryRetry(variants[vi]);
+    if(found.records.length)
+      throw new Error("اليوزر ده متاخد 😕 جرّب اسم تاني، أو ادخل بيه لو ده حسابك.");
+    bestOpened=Math.max(bestOpened,found.opened);
+    bestSubscribed=Math.max(bestSubscribed,found.subscribed);
+  }
+  if(await dirVariantOf(usernameRaw,variants))
+    throw new Error("اليوزر ده متاخد 😕 جرّب اسم تاني، أو ادخل بيه لو ده حسابك.");
+  if(!bestOpened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
+  /* بروكر واحد رد فاضي بعد إعادة المحاولة يكفي نكمل: شبكات كتير
+     بتوصل لبروكر واحد بس، ومنع التسجيل عليها أسوأ من خطر التكرار
+     النادر، خصوصًا إن النشر والمزامنة بيوصّلوا السجل لكل بروكر */
+  if(bestSubscribed<1)throw new Error("مش قادرين نتأكد إن اليوزر ده فاضي دلوقتي — اتأكد من النت وحاول تاني بعد شوية.");
   var salt=b64(crypto.getRandomValues(new Uint8Array(16)));
   var master=await deriveMaster(username,password,salt);
   var verifier=await verifierOf(master,username);
+  var prevMe=me,prevCloud=cloud;
   var keepId=me?me.id:makeId(); /* الحساب القديم بيحتفظ بنفس الـID والصحاب */
   me={id:keepId,name:name||usernameDisplay,username:usernameDisplay,created:(me&&me.created)||Date.now()};
   setSession(username,salt,verifier,master);
   markSavedHistory();
-  persist();
   var rec=await buildRecord();
-  /* ننشر السجل حتى قبل ما اتصال الحساب يكمل */
-  var topic=await userTopic(username);
-  await new Promise(function(resolve){
+  /* ننشر السجل على كل البروكرات ونستنى تأكيد كل واحد، مش أول
+     تأكيد وبس — قبل كده الحساب كان ممكن يفضل على بروكر واحد،
+     وجهاز تاني على شبكة مش واصلة للبروكر ده يقول «مفيش حساب» */
+  var topic=await userTopic(username),dirT=await dirTopic(username);
+  var acked=await new Promise(function(resolve){
     loadMqtt().then(function(lib){
-      var done=0,finished=false;
-      function finish(){if(finished)return;finished=true;resolve();}
-      function oneDone(){if(++done>=BROKERS.length)finish();}
+      var ok=0,settled=0,finished=false;
+      function finish(){if(finished)return;finished=true;resolve(ok);}
+      function oneDone(good){if(good)ok++;if(++settled>=BROKERS.length)finish();}
       BROKERS.forEach(function(url,idx){
         var c,clientDone=false;
-        function clientFinish(){if(clientDone)return;clientDone=true;try{c.end(true);}catch(e){}oneDone();}
+        function clientFinish(good){
+          if(clientDone)return;clientDone=true;
+          try{c.end(true);}catch(e){}oneDone(!!good);}
         try{c=lib.connect(url,{clientId:"grinta-reg-"+idx+"-"+Math.random().toString(36).slice(2,10),
           clean:true,keepalive:30,connectTimeout:7000,reconnectPeriod:0,protocolVersion:4});}
-        catch(e){oneDone();return;}
+        catch(e){oneDone(false);return;}
+        setTimeout(function(){clientFinish(false);},8000);
         c.on("connect",function(){
-          try{c.publish(topic,JSON.stringify(rec),{qos:1,retain:true},function(err){
-            clientFinish();
-            if(!err)setTimeout(finish,250); /* أول تأكيد كفاية، والمزامنة بعد الدخول بتنشر للباقي */
-          });}
-          catch(e){clientFinish();}
+          try{
+            c.publish(dirT,JSON.stringify({v:1,username:me.username,name:me.name,
+              id:me.id,updated:Date.now()}),{qos:1,retain:true});
+            c.publish(topic,JSON.stringify(rec),{qos:1,retain:true},function(err){
+              clientFinish(!err);});
+          }catch(e){clientFinish(false);}
         });
-        c.on("error",clientFinish);
-        c.on("close",clientFinish);
+        c.on("error",function(){clientFinish(false);});
+        c.on("close",function(){clientFinish(false);});
       });
-      setTimeout(finish,4000);
-    }).catch(resolve);
+      setTimeout(finish,9000);
+    }).catch(function(){resolve(0);});
   });
+  if(!acked){
+    /* موصلش لأي بروكر: منسيبش حساب «محلي بس» يبان إنه اتعمل */
+    me=prevMe;cloud=prevCloud;
+    if(prevCloud)save("grintaCloud",prevCloud);
+    else try{localStorage.removeItem("grintaCloud");}catch(e){}
+    throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
+  }
+  persist();
   afterAuth(me.name);
+  /* أي بروكر لسه موصلوش السجل، المزامنة هتوصّله بإعادة المحاولة */
+  if(acked<BROKERS.length)scheduleSyncRetry();
 }
 async function doLogin(usernameRaw,password){
-  var usernameDisplay=displayUser(usernameRaw),username=normUser(usernameRaw);
-  if(!username)throw new Error("اكتب اليوزرنيم بتاعك زي ما عملته.");
-  var found=await fetchRegistry(username);
-  if(!found.opened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
-  if(!found.records.length)throw new Error("مفيش حساب باليوزر ده — اتأكد من الاسم أو اعمل حساب جديد.");
+  var usernameDisplay=displayUser(usernameRaw),variants=userVariants(usernameRaw);
+  if(!usernameDisplay||!variants.length)throw new Error("اكتب اليوزرنيم بتاعك زي ما عملته.");
+  /* ندوّر بكل صيغ اليوزر (دقيقة/مطوية/قديمة)، و«مفيش حساب» تتقال
+     بس لما أغلب البروكرات ردت فعلًا إن مفيش سجل — غير كده دي
+     مشكلة وصول، مش حساب مش موجود */
+  var found=null,username="",bestOpened=0,bestSubscribed=0;
+  for(var vi=0;vi<variants.length;vi++){
+    var f=await fetchRegistryRetry(variants[vi]);
+    bestOpened=Math.max(bestOpened,f.opened);
+    bestSubscribed=Math.max(bestSubscribed,f.subscribed);
+    if(f.records.length){found=f;username=variants[vi];break;}
+  }
+  if(!found){
+    var dirVar=await dirVariantOf(usernameRaw,variants);
+    if(dirVar){
+      var df=await fetchRegistryRetry(dirVar);
+      bestOpened=Math.max(bestOpened,df.opened);
+      bestSubscribed=Math.max(bestSubscribed,df.subscribed);
+      if(df.records.length){found=df;username=dirVar;}
+    }
+  }
+  if(!found){
+    if(!bestOpened)throw new Error("مش عارفين نوصل لخدمة الحسابات دلوقتي — اتأكد من النت وحاول تاني.");
+    if(bestSubscribed>=2)throw new Error("مفيش حساب باليوزر ده — اتأكد من الاسم أو اعمل حساب جديد.");
+    throw new Error("مش قادرين نوصل لسيرفرات الحسابات كلها دلوقتي عشان نتأكد — اتأكد من النت وحاول تاني بعد شوية.");
+  }
   found.records.sort(function(a,b){return (b.updated||0)-(a.updated||0);});
   for(var i=0;i<found.records.length;i++){
     var rec=found.records[i];
@@ -24336,7 +24494,7 @@ async function doLogin(usernameRaw,password){
     var prevState={friends:friends,reqs:reqs,dms:dms,unread:unread,readAt:readAt,removed:removedFriends};
     restoring=true;
     var savedDisplay=(vault.me&&displayUser(vault.me.username))||displayUser(rec.usernameDisplay)||usernameDisplay;
-    if(normUser(savedDisplay)!==username)savedDisplay=usernameDisplay;
+    if(userVariants(savedDisplay).indexOf(username)<0)savedDisplay=usernameDisplay;
     me={id:(vault.me&&vault.me.id)||rec.id,name:(vault.me&&vault.me.name)||rec.name||savedDisplay,
       username:savedDisplay,created:Date.now()};
     friends=Array.isArray(vault.friends)?vault.friends:[];
@@ -25619,7 +25777,7 @@ window.grintaAccountShowHome=function(){
 };
 window.GrintaAccount={me:function(){return me;},friends:function(){return friends;},
   _test:{normId:normId,makeId:makeId,dispId:dispId,normUser:normUser,displayUser:displayUser,
-    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,lookupUsername:lookupUsername,fetchDirectory:fetchDirectory,rankUserCards:rankUserCards,userMatchScore:userMatchScore,
+    register:doRegister,login:doLogin,logout:doLogout,fetchRegistry:fetchRegistry,userVariants:userVariants,canonicalUser:canonicalUser,syncNow:syncNow,lookupUsername:lookupUsername,fetchDirectory:fetchDirectory,rankUserCards:rankUserCards,userMatchScore:userMatchScore,
     setMqttLib:function(lib){window.mqtt=lib;},
     canSaveDm:canSaveDm,savedDms:savedDms,addDm:addDm,onMessage:onMessage,
     hideOnline:hideOnline,publishPresence:publishPresence,isOnline:isOnline,
