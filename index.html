@@ -184,7 +184,7 @@ th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)}
 th{background:var(--navy2);color:var(--muted);font-size:.8rem}
 td.team-cell{text-align:start;font-weight:700;white-space:nowrap}
 td.team-cell img{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-inline-end:8px}
-tr:nth-child(-n+4) td:first-child{color:var(--green2);font-weight:900}
+td:first-child .num{font-weight:900}
 td.pts{font-weight:900;color:var(--gold)}
 .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 @media(max-width:400px){.news-grid{grid-template-columns:1fr}}
@@ -221,6 +221,9 @@ td.pts{font-weight:900;color:var(--gold)}
 .match{cursor:pointer;transition:.2s}
 .match:hover{border-color:var(--green);transform:translateY(-2px)}
 .match-hint{text-align:center;color:var(--muted);font-size:.78rem;margin-top:10px}
+.matches-hint{text-align:center;color:var(--muted);font-size:.82rem;font-weight:700;margin:-4px 0 12px}
+.team .name.winner{color:var(--green2)}
+.badge.warn{background:rgba(255,193,7,.16);color:var(--gold)}
 .modal-back{position:fixed;inset:0;background:rgba(2,10,20,.78);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:flex-end;justify-content:center}
 .modal-back[hidden]{display:none}
 .modal{background:linear-gradient(180deg,var(--navy2),var(--navy));border:1px solid var(--border);border-radius:22px 22px 0 0;width:100%;max-width:860px;max-height:92vh;overflow-y:auto;padding:18px 18px 30px;animation:up .25s ease}
@@ -787,6 +790,13 @@ tr[data-team-open]{cursor:pointer} tr[data-team-open]:hover{background:rgba(0,20
 .suggest .sg-row>button:first-child{flex:1;border-bottom:0}
 .suggest .sg-star{flex:0 0 auto;border-bottom:0;font-size:1.15rem;padding:12px 16px}
 .stand-wrap{overflow-x:auto}.stand-wrap table{min-width:620px}
+@media(max-width:560px){
+  .stand-wrap table{min-width:0;font-size:.8rem}
+  .stand-wrap th,.stand-wrap td{padding:7px 3px}
+  .stand-wrap td.team-cell{white-space:normal;line-height:1.35}
+  .stand-wrap td.team-cell img{width:18px;height:18px;margin-inline-end:4px}
+  .stand-wrap .form-dots i{width:15px;height:15px;font-size:.55rem}
+}
 @media(max-width:560px){.mc-vs{font-size:1.15rem}.tp-name{font-size:1.2rem}.tp-stage{display:none}}
 
 /* ===== الإعدادات + الشات (أدراج جانبية) ===== */
@@ -1297,7 +1307,7 @@ input,button,select,textarea{max-width:100%}
 
   <div class="controls" data-view="home">
     <div class="chips" id="chips"></div>
-    <div class="search-wrap"><input class="search" id="search" type="search" autocomplete="off" placeholder="🔍 دوّر على فريق أو ماتش أو خبر أو لعبة… مثال: اهلي / arsnal / درافت"><div class="suggest" id="suggest" hidden></div></div>
+    <div class="search-wrap"><input class="search" id="search" type="search" autocomplete="off" placeholder="🔍 دوّر على فريق أو ماتش أو خبر أو لعبة… مثال: الأهلي / أرسنال / درافت"><div class="suggest" id="suggest" hidden></div></div>
     <div class="fav-bar" id="favBar"></div>
   </div>
 
@@ -1317,6 +1327,7 @@ input,button,select,textarea{max-width:100%}
       <button type="button" id="nextDateBtn">اليوم اللي بعده ▶</button>
       <button type="button" class="today-btn" id="todayBtn" hidden>ارجع لانهاردة</button>
     </div>
+    <div class="matches-hint">👆 دوس على أي ماتش لمركز الماتش (أحداث وتشكيلات وإحصائيات)، وعلى اسم الفريق لصفحته</div>
     <div id="matches"><div class="skel-grid" aria-label="بنحمّل الماتشات"><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div><div class="skel"><i></i><i></i><i></i></div></div></div>
   </section>
 
@@ -1360,7 +1371,7 @@ input,button,select,textarea{max-width:100%}
   </section>
 
   <div class="hero" data-view="home">
-    <h1>كل الكورة الأوروبية <em>في مكان واحد</em> 🔥</h1>
+    <h1>كل الكورة اللي بتحبها <em>في مكان واحد</em> 🔥</h1>
     <p>الدوري المصري والسعودي والدوريات الكبرى ودوري أبطال أوروبا والدوري الأوروبي وأمم أفريقيا وتصفيات كأس العالم — مركز ماتش وصفحة لكل فريق ونتائج لايف وترتيب وهدافين بتوقيت القاهرة.</p>
     <div class="updated"><span class="dot"></span><span id="updatedAt">جاري تحميل البيانات…</span></div>
     <button class="install-btn" id="installBtn" hidden>📱 ثبّت «Grinta» كتطبيق على موبايلك</button>
@@ -1831,7 +1842,47 @@ const TEAM_AR = {
   "Blackburn Rovers":"بلاكبيرن","Stoke City":"ستوك سيتي","Swansea City":"سوانزي سيتي",
   "Cardiff City":"كارديف سيتي","Queens Park Rangers":"كوينز بارك رينجرز","Millwall":"ميلوول",
   "Preston North End":"بريستون","Bristol City":"بريستول سيتي","Derby County":"ديربي كاونتي",
-  "Portsmouth":"بورتسموث","Wrexham":"ريكسهام","Ipswich Town":"إيبسويتش تاون"
+  "Portsmouth":"بورتسموث","Wrexham":"ريكسهام","Ipswich Town":"إيبسويتش تاون",
+  /* البرتغال وهولندا وتركيا وتشامبيونشيب وأوروبا: أسماء عربي لفرق الترتيب والكؤوس */
+  "Trabzonspor":"طرابزون سبور","Kocaelispor":"كوجالي سبور","Alanyaspor":"ألانيا سبور",
+  "Samsunspor":"سامسون سبور","Konyaspor":"قونيا سبور","Kasimpasa":"قاسم باشا",
+  "Gaziantep FK":"غازي عنتاب","Goztepe":"جوزتبه","Eyupspor":"أيوب سبور",
+  "Istanbul Basaksehir":"إسطنبول باشاك شهير","Caykur Rizespor":"ريزه سبور",
+  "Genclerbirligi":"جينتشلربيرليجي","Amed SFK":"آمد سبور","Erzurum BB":"أرضروم سبور",
+  "Çorum FK":"تشوروم","Antalyaspor":"أنطاليا سبور","Kayserispor":"قيصري سبور",
+  "Académico de Viseu":"أكاديميكو فيسيو","Estoril":"إستوريل","Rio Ave":"ريو آفي",
+  "FC Famalicao":"فاماليكاو","Gil Vicente":"جيل فيسنتي","Moreirense":"موريرينسي",
+  "Santa Clara":"سانتا كلارا","Vitória de Guimaraes":"فيتوريا جيمارايش","Arouca":"أروكا",
+  "Casa Pia":"كازا بيا","Alverca":"ألفركا","Estrela":"إستريلا أمادورا","Maritimo":"ماريتيمو",
+  "C.D. Nacional":"ناسيونال ماديرا","Torreense":"تورينسي","AVS":"أفس","Boavista":"بوافيستا",
+  "ADO Den Haag":"أدو دن هاج","Excelsior":"إكسلسيور","FC Groningen":"جرونينجن",
+  "Fortuna Sittard":"فورتونا سيتارد","Go Ahead Eagles":"جو أهيد إيجلز","Heerenveen":"هيرينفين",
+  "NEC Nijmegen":"نايميخن","PEC Zwolle":"بي إي سي زفوله","SC Cambuur":"كامبور",
+  "Sparta Rotterdam":"سبارتا روتردام","Telstar":"تلستار","Willem II":"فيليم الثاني",
+  "Heracles Almelo":"هيراكليس ألميلو","FC Volendam":"فولندام",
+  "Southampton":"ساوثهامبتون","Charlton Athletic":"تشارلتون","Bolton Wanderers":"بولتون",
+  "Lincoln City":"لينكولن سيتي","Bradford City":"برادفورد سيتي","Fleetwood Town":"فليتوود تاون",
+  "Montpellier":"مونبلييه","Saint-Étienne":"سانت إيتيان","Stade de Reims":"ريمس",
+  "Clermont Foot":"كليرمون","Sochaux":"سوشو","Valenciennes":"فالنسيان","Annecy":"أنسي",
+  "Palermo":"باليرمو","Granada":"غرناطة","Real Zaragoza":"ريال سرقسطة",
+  "Sporting Gijón":"سبورتنج خيخون","Cádiz":"قادش","Tenerife":"تينيريفي","Albacete":"ألباسيتي",
+  "Castellón":"كاستيون","Deportivo":"ديبورتيفو لاكورونيا","FC Andorra":"أندورا",
+  "FC Cartagena":"قرطاجنة","Mirandés":"ميرانديس","Racing Santander":"راسينج سانتاندير",
+  "AGF":"آرهوس","Borac Banja Luka":"بوراتس بانيا لوكا","CSKA Sofia":"سسكا صوفيا",
+  "Egnatia":"إجناتيا","F.C. København":"كوبنهاجن","FC Lugano":"لوجانو",
+  "FC Midtjylland":"ميدتيلاند","FC Nordsjælland":"نوردشيلاند","FC Thun":"ثون",
+  "Hajduk Split":"هايدوك سبليت","Hapoel Be'er":"هبوعيل بئر السبع",
+  "Heart of Midlothian":"هارتس","Iberia 1999":"إيبيريا","Inter D'Escaldes":"إنتر إسكالديس",
+  "Jablonec":"يابلونيتس","Jagiellonia Bialystok":"ياجيلونيا","Kairat Almaty":"كايرات ألماتي",
+  "Kauno Zalgiris":"زالجيريس كاوناس","KuPS Kuopio":"كوبس","Levski Sofia":"ليفسكي صوفيا",
+  "Lillestrom":"ليليستروم","Lincoln Red Imps":"لينكولن ريد إمبس","Mjällby AIF":"ميالبي",
+  "NK Celje":"تسيليه","OFI Crete":"أوفي كريت","Omonia Nicosia":"أومونيا نيقوسيا",
+  "Pafos":"بافوس","RB Salzburg":"سالزبورج","Riga FC":"ريجا","SK Brann":"بران",
+  "SK Sturm Graz":"شتورم جراتس","Sint-Truidense":"سينت ترويدن","Union St.-Gilloise":"يونيون سانت جيلواز",
+  "Universitatea Craiova":"أونيفرسيتاتيا كرايوفا","Ararat-Armenia":"أرارات أرمينيا",
+  "Azam FC":"عزام","Shakhtar":"شاختار دونيتسك","Maccabi Tel Aviv":"مكابي تل أبيب",
+  "Hapoel Tel Aviv":"هبوعيل تل أبيب","Dinamo Kyiv":"دينامو كييف","FCSB":"ستيوا بوخارست",
+  "Slovan Bratislava":"سلوفان براتيسلافا","Qarabag":"قره باغ","Malmö FF":"مالمو"
 };
 const API = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const API2 = "https://site.api.espn.com/apis/v2/sports/soccer/";
@@ -1890,7 +1941,7 @@ function selectedDateLabelText(){
   const today = cairoISODate();
   const rel = selectedDate === today ? "انهاردة"
     : selectedDate === addDaysISO(today,-1) ? "امبارح"
-    : selectedDate === addDaysISO(today,1) ? "بكره" : "";
+    : selectedDate === addDaysISO(today,1) ? "بكرة" : "";
   const [y,m,d] = selectedDate.split("-").map(Number);
   const pretty = cairo(new Date(Date.UTC(y,m-1,d,12)), {weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return (rel ? rel + " • " : "") + pretty;
@@ -1953,9 +2004,12 @@ function stageAr(alt){
   if(s.includes(",")) s = s.split(",").slice(1).join(",").trim();
   const low = s.toLowerCase();
   if(STAGE_AR[low]) return STAGE_AR[low];
-  let m = low.match(/^round of (\d+)$/); if(m) return "دور الـ" + m[1];
-  m = low.match(/^group ([a-z])$/); if(m) return "المجموعة " + m[1].toUpperCase();
-  m = low.match(/^matchday (\d+)$/); if(m) return "الجولة " + m[1];
+  /* صيغ فيها اسم البطولة والموسم قبل المرحلة، زي مجموعات أفريقيا:
+     "2026-27 CAF Champions League - Group C" — بنلقط المرحلة من أي مكان */
+  let m = low.match(/\bgroup ([a-z])\b/); if(m) return "المجموعة " + m[1].toUpperCase();
+  m = low.match(/\bround of (\d+)\b/); if(m) return "دور الـ" + m[1];
+  m = low.match(/\bmatchday (\d+)\b/); if(m) return "الجولة " + m[1];
+  for(const k of Object.keys(STAGE_AR)) if(low.includes(k)) return STAGE_AR[k];
   return ""; // مرحلة مش معروفة: ما نخترعش ترجمة
 }
 function formDotsHTML(form){
@@ -1974,15 +2028,26 @@ function venueText(comp, event, summary){
   }
   return (event && event._venue) || "";
 }
+/* جمع عربي سليم للأعداد: دقيقة/دقيقتين/3 دقائق/11 دقيقة */
+function arCount(n, one, two, few, many){
+  n = Math.round(Math.abs(Number(n) || 0));
+  if(n === 1) return one;
+  if(n === 2) return two;
+  if(n >= 3 && n <= 10) return n + " " + few;
+  return n + " " + many;
+}
+const arMins = n => arCount(n, "دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة");
+const arHours = n => arCount(n, "ساعة واحدة", "ساعتين", "ساعات", "ساعة");
+const arDays = n => arCount(n, "يوم واحد", "يومين", "أيام", "يوم");
 function countdownText(date){
   const ms = new Date(date).getTime() - Date.now();
   if(!isFinite(ms)) return "";
   if(ms <= 0) return "الماتش على وشك يبدأ";
   const mins = Math.floor(ms / 60000), days = Math.floor(mins / 1440),
         hrs = Math.floor((mins % 1440) / 60), mm = mins % 60;
-  if(days > 0) return `فاضل ${days} يوم و${hrs} ساعة`;
-  if(hrs > 0) return `فاضل ${hrs} ساعة و${mm} دقيقة`;
-  return `فاضل ${Math.max(1, mm)} دقيقة`;
+  if(days > 0) return "فاضل " + arDays(days) + (hrs ? " و" + arHours(hrs) : "");
+  if(hrs > 0) return "فاضل " + arHours(hrs) + (mm ? " و" + arMins(mm) : "");
+  return "فاضل " + arMins(Math.max(1, mm));
 }
 /* سجل الفرق اللي شفناها (من الماتشات والترتيب) عشان البحث يفتح صفحة الفريق */
 const teamRegistry = new Map(); // displayName -> {slug,id,name,logo}
@@ -2093,9 +2158,14 @@ function teamEventRow(league, e, teamId){
   const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
   const state = teamEventState(e);
   const hs = scoreVal(home.score), as = scoreVal(away.score);
-  const center = state === "pre"
+  const stName = String((e.status && e.status.type && e.status.type.name) || "").toUpperCase();
+  const center = /POSTPONED|PST/.test(stName)
+    ? `<span class="tp-when">⏸️ تأجلت</span>`
+    : /CANCELED|CANCELLED|CANC/.test(stName)
+    ? `<span class="tp-when">اتلغت</span>`
+    : state === "pre"
     ? `<span class="tp-when">${esc(cairo(new Date(e.date), {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}))}</span>`
-    : `<span class="tp-score score-line">${esc(hs ?? 0)} - ${esc(as ?? 0)}</span>${state === "in" ? " 🔴" : ""}`;
+    : `<span class="tp-score score-line">${esc(hs ?? 0)} - ${esc(as ?? 0)}</span>${state === "in" ? ` 🔴 <span class="clock">${esc((e.status && e.status.displayClock) || "")}</span>` : ""}`;
   const stage = stageAr(comp.altGameNote);
   return `<button type="button" class="tp-match" data-open-match="${esc(league.slug)}|${esc(e.id)}">
     <span class="tp-side">${home.team && (home.team.logo || (home.team.logos||[])[0]) ? `<img src="${esc(home.team.logo || home.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(home.team || {}))}</span>
@@ -2226,17 +2296,20 @@ async function openTeamPage(slug, id, name, logo){
     const past = ((sched.status === "fulfilled" && sched.value.events) || [])
       .filter(e => teamEventState(e) === "post")
       .sort((a,b) => new Date(b.date) - new Date(a.date));
-    const next = ((fixtures.status === "fulfilled" && fixtures.value.events) || [])
+    const fixturePool = ((fixtures.status === "fulfilled" && fixtures.value.events) || [])
       .filter(e => new Date(e.date).getTime() > Date.now() - 3*3600e3)
       .sort((a,b) => new Date(a.date) - new Date(b.date));
+    const liveEv = fixturePool.find(e => teamEventState(e) === "in");
+    const next = fixturePool.filter(e => teamEventState(e) === "pre");
     [...past, ...next].forEach(e => registerEventTeams(league, e));
     const form = past.slice(0, 5).reverse().map(e => {
       const cs = (((e.competitions||[])[0]||{}).competitors||[]);
       const me = cs.find(c => String(c.team && c.team.id) === String(id));
       const opp = cs.find(c => c !== me);
-      const ms = Number(scoreVal(me && me.score)), os = Number(scoreVal(opp && opp.score));
+      if(!me || !opp || scoreVal(me.score) == null || scoreVal(opp.score) == null) return "";
+      const ms = Number(scoreVal(me.score)), os = Number(scoreVal(opp.score));
       return ms > os ? "W" : ms === os ? "D" : "L";
-    });
+    }).filter(Boolean);
     const normRow = (standingsNorm[slug] || []).find(r => String(r.id) === String(id));
     const rankTxt = normRow ? "المركز " + normRow.rank + " • " + normRow.pts + " نقطة" : "";
     const nextEv = next[0];
@@ -2247,6 +2320,7 @@ async function openTeamPage(slug, id, name, logo){
       (form.length ? `<div class="tp-form">آخر 5 في البطولة: ${formDotsHTML(form)}</div>` : "") +
       `<div class="mc-actions"><button type="button" class="mc-btn" data-team-share>🔗 شارك صفحة الفريق</button>` +
       (nextEv ? `<button type="button" class="mc-btn" id="tpIcs">📅 ضيف الماتش الجاي للتقويم</button>` : "") + `</div>` +
+      (liveEv ? `<h4>🔴 بيلعب دلوقتي</h4>` + teamEventRow(league, liveEv, id) : "") +
       (nextEv ? `<h4>⏭️ الماتش الجاي — <span data-countdown="${esc(nextEv.date)}">${esc(countdownText(nextEv.date))}</span></h4>` +
         teamEventRow(league, nextEv, id) +
         (venueText(nextComp, nextEv) ? `<div class="tp-venue">🏟️ ${esc(venueText(nextComp, nextEv))}</div>` : "") : "") +
@@ -2381,12 +2455,14 @@ function tsdbDetails(e){
 }
 function tsdbEvent(e){
   const status = String(e.strStatus || "NS").toUpperCase();
-  const state = status === "FT" || status === "AET" || status === "PEN" ? "post"
-    : (status === "NS" || status === "TBD" || status === "") ? "pre" : "in";
+  const postponed = /^yes$/i.test(String(e.strPostponed || "")) || status === "PST";
+  const state = ["FT","AET","PEN","ABD","AWD","WO"].includes(status) ? "post"
+    : (postponed || ["NS","TBD","PST","CANC",""].includes(status)) ? "pre" : "in";
   const when = e.strTimestamp ? e.strTimestamp + "Z" : ((e.dateEvent || "") + "T" + (e.strTime || "12:00:00") + "Z");
   return {
     id: "tsdb-" + e.idEvent, date: when, _venue: e.strVenue || "", _round: e.intRound || "", _raw: e,
-    status: {type: {state, name: status}, displayClock: state === "in" ? status : ""},
+    status: {type: {state, name: postponed ? "STATUS_POSTPONED" : status === "CANC" ? "STATUS_CANCELED" : status},
+      displayClock: state === "in" ? status : ""},
     competitions: [{competitors: [
       {homeAway:"home", score: e.intHomeScore ?? 0, team:{id:"h"+e.idHomeTeam, displayName:e.strHomeTeam||"", logo:e.strHomeTeamBadge||""}},
       {homeAway:"away", score: e.intAwayScore ?? 0, team:{id:"a"+e.idAwayTeam, displayName:e.strAwayTeam||"", logo:e.strAwayTeamBadge||""}}
@@ -2523,7 +2599,12 @@ function renderChips(){
   });
   const ex = $("extraLeaguesBtn");
   if(ex) ex.onclick = () => { showExtraLeagues = !showExtraLeagues; renderChips(); };
-  if(chipsEl) chipsEl.scrollLeft = keepScroll;
+  if(chipsEl){
+    chipsEl.scrollLeft = keepScroll;
+    const act = chipsEl.querySelector(".chip.active");
+    if(act && (act.offsetLeft < chipsEl.scrollLeft || act.offsetLeft + act.offsetWidth > chipsEl.scrollLeft + chipsEl.clientWidth))
+      act.scrollIntoView({block:"nearest", inline:"center"});
+  }
 }
 
 /* ---------- matches ---------- */
@@ -2746,30 +2827,46 @@ function matchCard(league, e){
   let badge, center, kickoff = "";
   // النتيجة Flex باتجاه الصفحة: رقم صاحب الأرض يمين جنب فريقه، ورقم الضيف شمال جنب فريقه
   const scoreHTML = `<div class="score"><span>${esc(home.score ?? 0)}</span><span class="dash">-</span><span>${esc(away.score ?? 0)}</span></div>`;
-  if(/POSTPONED/.test(st.name||"")){
-    badge = `<span class="badge">تأجلت</span>`;
+  const stName = String(st.name || "").toUpperCase();
+  const stDetail = String(st.detail || st.shortDetail || "");
+  const whenLine = `<div class="kickoff">🕐 ${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))} — الساعة ${esc(cairo(date,{hour:"numeric",minute:"2-digit"}))} بتوقيت القاهرة</div>`;
+  if(/POSTPONED|PST/.test(stName)){
+    badge = `<span class="badge warn">⏸️ تأجلت</span>`;
     center = `<div class="vs">VS</div>`;
-    kickoff = `<div class="kickoff">🕐 ${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))} — الساعة ${esc(cairo(date,{hour:"numeric",minute:"2-digit"}))} بتوقيت القاهرة</div>`;
-  } else if(/CANCELED|CANCELLED/.test(st.name||"")){
-    badge = `<span class="badge">اتلغت</span>`;
+    kickoff = `<div class="kickoff">الموعد الجديد لسه ما اتعلنش</div>`;
+  } else if(/CANCELED|CANCELLED|CANC/.test(stName)){
+    badge = `<span class="badge warn">اتلغت</span>`;
     center = `<div class="vs">—</div>`;
   } else if(state === "in"){
-    badge = `<span class="badge live"><span class="dot"></span>لايف <span class="clock live-clock" data-clock="${esc(e.status.displayClock || "")}" data-at="${Date.now()}">${esc(e.status.displayClock || "")}</span></span>`;
+    /* بين الشوطين/وقت إضافي/ترجيح/موقوفة تتكتب باسمها، مش «لايف» وخلاص */
+    const phase = /HALFTIME|STATUS_HALF/.test(stName) || /^HT$/i.test(stDetail) ? "بين الشوطين"
+      : /SHOOTOUT|PENALT/.test(stName) ? "ضربات ترجيح"
+      : /EXTRA|OVERTIME/.test(stName) ? "وقت إضافي"
+      : /SUSPENDED|INTERRUPTED|DELAY/.test(stName) ? "موقوفة مؤقتًا" : "";
+    badge = `<span class="badge live"><span class="dot"></span>لايف${phase ? " • " + phase : ""} <span class="clock live-clock" data-clock="${esc(e.status.displayClock || "")}" data-at="${Date.now()}">${esc(e.status.displayClock || "")}</span></span>`;
     center = scoreHTML;
   } else if(state === "post"){
-    badge = `<span class="badge done">انتهت</span>`;
+    const how = /FINAL_PEN|_PEN$/.test(stName) ? "انتهت بضربات الترجيح"
+      : /FINAL_AET|_AET$/.test(stName) ? "انتهت بعد وقت إضافي"
+      : /ABANDONED|ABD/.test(stName) ? "اتوقفت وما كملتش" : "انتهت";
+    badge = `<span class="badge done">${how}</span>`;
     center = scoreHTML;
     kickoff = `<div class="kickoff">${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))}</div>`;
   } else {
     badge = `<span class="badge">لسه ما بدأتش</span>`;
     center = `<div class="vs">VS</div>`;
-    kickoff = `<div class="kickoff">🕐 ${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))} — الساعة ${esc(cairo(date,{hour:"numeric",minute:"2-digit"}))} بتوقيت القاهرة</div>`;
+    const soonMs = date.getTime() - Date.now();
+    kickoff = whenLine + (soonMs > 0 && soonMs < 6*3600e3
+      ? `<div class="kickoff">⏳ <span data-countdown="${esc(e.date)}">${esc(countdownText(e.date))}</span> على البداية</div>` : "");
   }
+  const hsN = Number(home.score), asN = Number(away.score);
+  const winnerSide = state === "post" && isFinite(hsN) && isFinite(asN) && hsN !== asN
+    ? (hsN > asN ? "home" : "away") : "";
   const teamHTML = c => `
     <div class="team">
       <button type="button" class="team-open" data-team-open="${esc(league.slug)}|${esc(c.team && c.team.id)}|${esc(c.team && c.team.displayName)}|${esc(c.team && (c.team.logo || ((c.team.logos||[])[0]||{}).href || ""))}" title="افتح صفحة الفريق">
       ${c.team && (c.team.logo || (c.team.logos||[])[0]) ? `<img src="${esc(c.team.logo || c.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
-      <div class="name">${esc(teamName(c.team||{}))}${c.advance && state === "post" ? " ✅" : ""}</div>
+      <div class="name${winnerSide === c.homeAway ? " winner" : ""}">${esc(teamName(c.team||{}))}${c.advance && state === "post" ? " ✅" : ""}</div>
       </button>
       ${c.form ? formDotsHTML(c.form) : ""}
     </div>`;
@@ -2779,9 +2876,8 @@ function matchCard(league, e){
     <div class="teams">${teamHTML(home)}${center}${teamHTML(away)}</div>
     ${kickoff}
     ${venueText(comp, e) ? `<div class="tv-line">🏟️ <bdi>${esc(venueText(comp, e))}</bdi></div>` : ""}
-    ${league.tv ? `<div class="tv-line">📺 القناة الناقلة: ${esc(league.tv)}</div>` : ""}
+    ${league.tv && state !== "post" ? `<div class="tv-line">📺 القناة الناقلة: ${esc(league.tv)}</div>` : ""}
     ${state !== "pre" ? scorersHTML(comp, home, away) : ""}
-    <div class="match-hint">👆 اضغط على الماتش لمركز الماتش، أو على الفريق لصفحته</div>
   </article>`;
 }
 
@@ -2888,7 +2984,8 @@ function renderMatches(){
   const mainItems = live.length ? items.filter(x => x.event.status?.type?.state !== "in") : items;
   const staleHTML = matchesStaleNote ? `<div class="stale-note">${esc(matchesStaleNote)}</div>` : "";
   if(!mainItems.length){
-    setStableHTML(box, live.length ? staleHTML :
+    setStableHTML(box, live.length ? staleHTML +
+      `<div class="state">🔴 كل ماتشات ${esc(selectedDateLabelText())} شغالة لايف فوق دلوقتي.</div>` :
       `<div class="state">😴 مفيش ماتشات ${query ? "بالاسم ده " : favOnly ? "لفرقك المفضلة " : ""}في ${esc(selectedDateLabelText())}.
         <div class="empty-actions">
           <button type="button" data-empty-day="-1">◀ نتايج اليوم اللي قبله</button>
@@ -2952,7 +3049,7 @@ function isDisallowedGoal(k){
   if(/disallow|cancel/.test(t) && /goal|var|offside/.test(t)) return true;
   if(/\bno goal\b/.test(t)) return true;
   if(/goal/.test(t) && /(offside|handball|foul)/.test(t) && /var|disallow|cancel|no goal|ruled out/.test(t)) return true;
-  if(/\bvar\b/.test(t) && /goal/.test(t) && !/penalty|red card/.test(t)) return true;
+  if(/\bvar\b/.test(t) && /goal/.test(t) && /(offside|handball|foul|ruled out|disallow|cancel|no goal)/.test(t)) return true;
   return false;
 }
 /* هدف اتأكد بالفار: يظهر مرة واحدة كهدف عادي وبجنبه ملحوظة
@@ -2986,11 +3083,13 @@ function eventLabel(k){
   if(k.scoringPlay && (k.penaltyKick || t.includes("penalty"))) return ["⚽","هدف من بلنتي"];
   if(k.scoringPlay && t.includes("header")) return ["⚽","هدف بالرأس"];
   if(k.scoringPlay && t.includes("free-kick")) return ["⚽","هدف من ضربة حرة"];
+  if(k.scoringPlay && t.includes("volley")) return ["⚽","هدف على الطاير"];
   if(k.scoringPlay || t === "goal") return ["⚽","هدف"];
   if(t.includes("penalty") && /miss|saved|woodwork|off target/.test(t + " " + txt)) return ["❌","بلنتي ضاعت"];
   /* الإنذار التاني بييجي نوعه red-card ونصه "Second yellow card…"،
      فلازم يتلقط قبل الكارت الأحمر العادي وإلا يتكتب طرد مباشر. */
-  if((t.includes("red") || t.includes("yellow")) && txt.includes("second yellow"))
+  if((t.includes("red") || t.includes("yellow")) &&
+     (txt.includes("second yellow") || txt.includes("second booking") || t.includes("yellow-red")))
     return ["🟥","إنذار تاني وطرد"];
   if(t.includes("red") || k.redCard) return ["🟥","كارت أحمر"];
   if(t.includes("yellow")) return ["🟨","كارت أصفر"];
@@ -3253,11 +3352,17 @@ function matchStatsHTML(summary, homeId){
     ["saves","تصديات"],["yellowCards","كروت صفرا"],["redCards","كروت حمرا"],
     ["totalPasses","التمريرات"],["passPct","دقة التمرير %"],["accuratePasses","تمريرات صح"],
     ["accurateCrosses","عرضيات صح"],["interceptions","اعتراضات"],["effectiveTackles","تدخلات ناجحة"]];
+  const fmt = (n, v) => {
+    let x = v;
+    if(n === "passPct" && x <= 1) x = x * 100; // بتيجي كسر (0.9) مش نسبة (90)
+    return Number.isInteger(x) ? String(x) : x.toFixed(1).replace(/\.0$/, "");
+  };
   const rows = defs.map(([n,lab]) => {
-    const h=get(home,n), a=get(away,n);
+    let h=get(home,n), a=get(away,n);
     if(!isFinite(h)||!isFinite(a)) return "";
+    if(n === "passPct"){ if(h <= 1) h *= 100; if(a <= 1) a *= 100; }
     const tot=(h+a)||1;
-    return `<div class="stat-row"><b class="num">${h}</b><div class="stat-track"><i class="h" style="width:${h/tot*100}%"></i><i class="a" style="width:${a/tot*100}%"></i></div><b class="num">${a}</b><span class="lab">${lab}</span></div>`;
+    return `<div class="stat-row"><b class="num">${fmt(n,h)}</b><div class="stat-track"><i class="h" style="width:${h/tot*100}%"></i><i class="a" style="width:${a/tot*100}%"></i></div><b class="num">${fmt(n,a)}</b><span class="lab">${lab}</span></div>`;
   }).filter(Boolean);
   if(!rows.length) return "";
   return `<div class="stat-bars">${rows.join("")}</div>`;
@@ -3283,9 +3388,9 @@ function lastFiveHTML(summary){
     }).join("");
     return rows ? `<div><div class="league-title" style="margin-top:6px">${esc(TEAM_AR[team.displayName] || team.displayName || "")}</div>${rows}</div>` : "";
   }).join("");
-  return cols ? `<h4>📈 آخر 5 ماتشات لكل فريق</h4><div class="mc-grid">${cols}</div>` : "";
+  return cols ? `<h4>📈 آخر 5 ماتشات لكل فريق</h4><div class="mc-grid">${cols}</div><div class="mc-note">النتيجة مكتوبة من ناحية الفريق: أهدافه الأول.</div>` : "";
 }
-function headToHeadHTML(summary){
+function headToHeadHTML(summary, homeName, awayName){
   const series = (summary.seasonseries || [])[0];
   const events = (series && series.events) || [];
   if(!events.length) return "";
@@ -3295,14 +3400,21 @@ function headToHeadHTML(summary){
     const home = cs.find(c => c.homeAway === "home") || cs[0] || {};
     const away = cs.find(c => c.homeAway === "away") || cs[1] || {};
     const hs = Number(scoreVal(home.score)), as = Number(scoreVal(away.score));
-    if(isFinite(hs) && isFinite(as)){ if(hs > as) hw++; else if(as > hs) aw++; else dr++; }
+    if(isFinite(hs) && isFinite(as)){
+      if(hs === as) dr++;
+      else {
+        const winner = hs > as ? (home.team || {}).displayName : (away.team || {}).displayName;
+        if(winner && winner === homeName) hw++; else if(winner && winner === awayName) aw++;
+      }
+    }
     return `<div class="mc-row"><span class="mc-opp">${esc(teamName(home.team || {}))}</span>
       <b class="score-line">${esc(scoreVal(home.score) ?? "")} - ${esc(scoreVal(away.score) ?? "")}</b>
       <span class="mc-opp end">${esc(teamName(away.team || {}))}</span>
       <span class="mc-date">${esc(cairo(new Date(ev.date), {day:"numeric", month:"short", year:"numeric"}))}</span></div>`;
   }).join("");
-  return `<h4>⚔️ آخر المواجهات المباشرة</h4>${rows}
-    <div class="mc-note">في آخر ${Math.min(5, events.length)} مواجهات: صاحب الأرض كسب ${hw}، الضيف كسب ${aw}، واتعادلوا ${dr}.</div>`;
+  const tally = (homeName && awayName)
+    ? `<div class="mc-note">في آخر ${Math.min(5, events.length)} مواجهات بينهم: ${esc(TEAM_AR[homeName] || homeName)} كسب ${hw}، ${esc(TEAM_AR[awayName] || awayName)} كسب ${aw}، واتعادلوا ${dr}.</div>` : "";
+  return `<h4>⚔️ آخر المواجهات المباشرة</h4>${rows}${tally}`;
 }
 function matchLeadersHTML(summary){
   const groups = summary.leaders || [];
@@ -3344,7 +3456,7 @@ function matchOverviewHTML(league, event, summary){
       ${rec ? `<span class="mc-note">سجل الموسم: <span class="num">${esc(rec)}</span> (فوز-تعادل-خسارة)</span>` : ""}
     </div>`;
   };
-  return `<div class="mc-versus">${teamCol(home)}<span class="mc-vs">${state === "pre" ? "VS" : esc(home.score ?? 0) + " - " + esc(away.score ?? 0)}</span>${teamCol(away)}</div>
+  return `<div class="mc-versus">${teamCol(home)}<span class="mc-vs${state === "pre" ? "" : " score-line"}">${state === "pre" ? "VS" : esc(home.score ?? 0) + " - " + esc(away.score ?? 0)}</span>${teamCol(away)}</div>
     ${state === "pre" ? `<div class="mc-count">⏳ <span data-countdown="${esc(event.date)}">${esc(countdownText(event.date))}</span> على بداية الماتش</div>` : ""}
     <div class="mc-facts">
       ${stage ? `<span>🏆 ${esc(stage)}</span>` : ""}
@@ -3359,7 +3471,7 @@ function matchOverviewHTML(league, event, summary){
       <button type="button" class="mc-btn" data-match-share>🔗 شارك الماتش</button>
       ${state === "pre" ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}
     </div>
-    ${summary ? lastFiveHTML(summary) + headToHeadHTML(summary) + matchLeadersHTML(summary) : ""}`;
+    ${summary ? lastFiveHTML(summary) + headToHeadHTML(summary, (home.team||{}).displayName, (away.team||{}).displayName) + matchLeadersHTML(summary) : ""}`;
 }
 function bindMatchCentre(league, event){
   const body = $("modalBody");
@@ -3635,7 +3747,18 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
     $("modalTitle").textContent = `${teamName(home.team||{})} × ${teamName(away.team||{})}`;
     const scoreLine = st.state !== "pre"
       ? `<div class="modal-score"><span class="score-line">${esc(scoreVal(home.score) ?? 0)} - ${esc(scoreVal(away.score) ?? 0)}</span></div>` : "";
-    const sub = `<div class="modal-sub">${league.flag} ${league.name}${league.tv ? " • 📺 " + esc(league.tv) : ""} • ${st.state === "in" ? "لايف " + esc((event.status||{}).displayClock || "") : st.state === "post" ? "انتهت" : "لسه ما بدأتش"}</div>`;
+    const stName = String(st.name || "").toUpperCase();
+    const phaseTxt = /POSTPONED|PST/.test(stName) ? "تأجلت — الموعد الجديد لسه ما اتعلنش"
+      : /CANCELED|CANCELLED|CANC/.test(stName) ? "اتلغت"
+      : st.state === "in" ? "لايف" + (/HALFTIME|STATUS_HALF/.test(stName) ? " • بين الشوطين"
+          : /SHOOTOUT|PENALT/.test(stName) ? " • ضربات ترجيح"
+          : /EXTRA|OVERTIME/.test(stName) ? " • وقت إضافي"
+          : /SUSPENDED|INTERRUPTED|DELAY/.test(stName) ? " • موقوفة مؤقتًا" : "")
+          + " " + esc((event.status||{}).displayClock || "")
+      : st.state === "post" ? (/FINAL_PEN|_PEN$/.test(stName) ? "انتهت بضربات الترجيح"
+          : /FINAL_AET|_AET$/.test(stName) ? "انتهت بعد وقت إضافي" : "انتهت")
+      : "لسه ما بدأتش";
+    const sub = `<div class="modal-sub">${league.flag} ${league.name}${league.tv && st.state !== "post" ? " • 📺 " + esc(league.tv) : ""} • ${phaseTxt}</div>`;
     return scoreLine + sub;
   };
   if(found) $("modalTitle").textContent = "تفاصيل الماتش";
@@ -3808,6 +3931,9 @@ function renderHubLeagues(){
   ).join("");
   el.querySelectorAll("[data-hub-league]").forEach(c => c.onclick = () => setHubLeague(c.dataset.hubLeague, true));
   el.scrollLeft = keepScroll;
+  const act = el.querySelector(".chip.active");
+  if(act && (act.offsetLeft < el.scrollLeft || act.offsetLeft + act.offsetWidth > el.scrollLeft + el.clientWidth))
+    act.scrollIntoView({block:"nearest", inline:"center"});
 }
 function setHubLeague(slug, reload){
   const league = LEAGUES.find(l => l.slug === slug);
@@ -3858,7 +3984,7 @@ function sectionCacheLoad(kind, slug){
 }
 function sectionStaleNote(at){
   const mins = Math.max(1, Math.round((Date.now() - (at||Date.now())) / 60000));
-  return `<div class="stale-note">⚠️ ده آخر تحديث وصلنا له من ${mins < 60 ? mins + " دقيقة" : Math.round(mins/60) + " ساعة"} — وبنحاول نحدّثه دلوقتي.</div>`;
+  return `<div class="stale-note">⚠️ ده آخر تحديث وصلنا له من ${mins < 60 ? arMins(mins) : arHours(Math.round(mins/60))} — وبنحاول نحدّثه دلوقتي.</div>`;
 }
 let standingsReqSeq = 0;
 let standingsInFlight = null; // {key, promise}
@@ -3900,19 +4026,34 @@ function bindStandingsRows(){
   });
 }
 const ZONE_AR = {
-  "champions league":"دوري أبطال أوروبا","europa league":"الدوري الأوروبي",
-  "conference league":"دوري المؤتمر","relegation":"الهبوط","promotion":"الصعود",
+  "qualifies for round of 16":"التأهل لدور الـ16",
+  "knockout phase playoffs - seeded":"ملحق دور الـ16 (مصنّف)",
+  "knockout phase playoffs - unseeded":"ملحق دور الـ16 (غير مصنّف)",
+  "knockout round playoffs":"ملحق دور الـ16",
+  "four best third-placed teams advance":"أفضل 4 فرق تالتة تتأهل",
   "champions league qualifying":"تصفيات دوري الأبطال","europa league qualifying":"تصفيات الدوري الأوروبي",
-  "conference league qualifying":"تصفيات دوري المؤتمر","relegation playoff":"ملحق الهبوط",
-  "promotion playoff":"ملحق الصعود","playoff":"الملحق","knockout round":"دور خروج المغلوب",
-  "round of 16":"دور الـ16","advance":"التأهل","eliminated":"الخروج"
+  "conference league qualifying":"تصفيات دوري المؤتمر",
+  "promotion playoffs":"ملحق الصعود","promotion playoff":"ملحق الصعود",
+  "relegation playoffs":"ملحق الهبوط","relegation playoff":"ملحق الهبوط",
+  "champions league":"دوري أبطال أوروبا","europa league":"الدوري الأوروبي",
+  "conference league":"دوري المؤتمر","relegation":"الهبوط","relegated":"هبط",
+  "promotion":"الصعود","playoffs":"الملحق","playoff":"الملحق",
+  "knockout round":"دور خروج المغلوب","round of 16":"دور الـ16",
+  "advance":"التأهل","eliminated":"الخروج"
 };
 function zoneAr(desc){
   const d = String(desc || "").toLowerCase().trim();
   if(ZONE_AR[d]) return ZONE_AR[d];
-  for(const k of Object.keys(ZONE_AR)) if(d.includes(k)) return ZONE_AR[k];
-  return "";
+  /* أطول تطابق يكسب: "promotion playoffs" ملحق صعود مش صعود مباشر */
+  let best = "";
+  for(const k of Object.keys(ZONE_AR))
+    if(d.includes(k) && k.length > best.length) best = k;
+  return best ? ZONE_AR[best] : "";
 }
+const zoneColor = c => {
+  const v = String(c || "").trim().replace(/^#+/, "#");
+  return /^#[0-9a-f]{3,8}$/i.test(v) ? v : "";
+};
 async function loadStandings(seq, force){
   const slug = hubLeague;
   const league = LEAGUES.find(l => l.slug === slug);
@@ -3950,6 +4091,7 @@ async function loadStandings(seq, force){
             egyCurrentRound = parseInt(((nx.events||[])[0]||{}).intRound, 10) || 12;
           }
           const tab = {};
+          const played = []; // للمواجهات المباشرة عند تساوي النقاط
           let okRounds = 0, failedRounds = 0;
           // الجولة الحالية كمان (الماتشات اللي خلصت منها بس)، وفشل جولة ما يرميش الجدول كله
           for(let r=1; r<=egyCurrentRound; r++){
@@ -3960,6 +4102,7 @@ async function loadStandings(seq, force){
               const st = String(e.strStatus || "").toUpperCase();
               if(e.intHomeScore == null || e.intHomeScore === "" || e.intAwayScore == null || e.intAwayScore === "") return;
               if(!["FT","AET","PEN"].includes(st)) return;
+              played.push([e.strHomeTeam, e.strAwayTeam, +e.intHomeScore, +e.intAwayScore]);
               [[e.strHomeTeam,+e.intHomeScore,+e.intAwayScore,e.strHomeTeamBadge],
                [e.strAwayTeam,+e.intAwayScore,+e.intHomeScore,e.strAwayTeamBadge]].forEach(([n,gf,ga,badge]) => {
                 if(!n || !isFinite(gf) || !isFinite(ga)) return;
@@ -3971,7 +4114,32 @@ async function loadStandings(seq, force){
               });
             });
           }
+          /* تساوي النقاط في الدوري المصري بيتحسم بالمواجهات المباشرة الأول
+             (نقاطها، ثم فارق أهدافها، ثم أهدافها) وبعدين فارق الأهداف العام */
+          const h2h = names => {
+            const m = {}; names.forEach(n => m[n] = {pts:0, gf:0, ga:0});
+            played.forEach(([h,a,hs,as]) => {
+              if(!m[h] || !m[a]) return;
+              m[h].gf += hs; m[h].ga += as; m[a].gf += as; m[a].ga += hs;
+              if(hs > as) m[h].pts += 3; else if(as > hs) m[a].pts += 3;
+              else { m[h].pts++; m[a].pts++; }
+            });
+            return m;
+          };
           const list = Object.values(tab).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+          for(let i = 0; i < list.length;){
+            let j = i;
+            while(j + 1 < list.length && list[j+1].pts === list[i].pts) j++;
+            if(j > i){
+              const grp = list.slice(i, j + 1), m = h2h(grp.map(t => t.n));
+              grp.sort((a,b) => m[b.n].pts - m[a.n].pts ||
+                (m[b.n].gf - m[b.n].ga) - (m[a.n].gf - m[a.n].ga) ||
+                m[b.n].gf - m[a.n].gf ||
+                (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+              list.splice(i, grp.length, ...grp);
+            }
+            i = j + 1;
+          }
           if(list.length >= 10 && okRounds){
             rows = egyStandingsRowsHTML(list);
             if(failedRounds) note = "الترتيب محسوب من الجولات المتاحة دلوقتي، ولسه بنكمّل باقي الجولات.";
@@ -4013,13 +4181,14 @@ async function loadStandings(seq, force){
         standingsNorm[slug].push({id:e.team.id, name:e.team.displayName, rank, pts:stat(e,"points")});
         const note = e.note || {};
         const zone = zoneAr(note.description);
-        if(note.color && zone && !legend.has(zone)) legend.set(zone, note.color);
+        const zc = zoneColor(note.color);
+        if(zc && zone && !legend.has(zone + "|" + zc)) legend.set(zone + "|" + zc, [zone, zc]);
         const rc = Number(stat(e,"rankChange"));
         const rcHTML = isFinite(rc) && rc !== 0
           ? ` <span class="${rc > 0 ? "rank-up" : "rank-down"}" title="تغيّر المركز">${rc > 0 ? "▲" : "▼"}${Math.abs(rc)}</span>` : "";
         const ded = Number(stat(e,"deductions"));
         return `<tr data-team-open="${esc(slug)}|${esc(e.team.id)}|${esc(e.team.displayName)}|${esc(e.team.logos?.[0]?.href || "")}" title="افتح صفحة الفريق">
-        <td>${note.color ? `<span class="zone-bar" style="background:${esc(note.color)}"></span>` : ""}<span class="num">${esc(rank)}</span>${rcHTML}</td>
+        <td>${zc ? `<span class="zone-bar" style="background:${esc(zc)}"></span>` : ""}<span class="num">${esc(rank)}</span>${rcHTML}</td>
         <td class="team-cell">${e.team.logos?.[0]?.href ? `<img src="${esc(e.team.logos[0].href)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(e.team.displayName)}" title="تابع الفريق">${isFav(e.team.displayName)?"⭐":"☆"}</button>${isFinite(ded) && ded > 0 ? ` <span class="rank-down" title="خصم نقاط">(-${ded})</span>` : ""}</td>
         <td><span class="num">${esc(stat(e,"gamesPlayed"))}</span></td>
         <td><span class="num">${esc(stat(e,"wins"))}</span></td>
@@ -4030,14 +4199,14 @@ async function loadStandings(seq, force){
         <td><span class="num">${esc(stat(e,"pointDifferential"))}</span></td>
         <td class="pts"><span class="num">${esc(stat(e,"points"))}</span></td>
       </tr>`;}).join("");
-      return `${groups.length > 1 && g.name ? `<div class="league-title">${esc(String(g.name).replace(/^Group\s+/i,"المجموعة "))}</div>` : ""}
+      return `${groups.length > 1 && g.name ? `<div class="league-title">${esc(stageAr(g.name) || String(g.name).replace(/^Group\s+/i,"المجموعة "))}</div>` : ""}
         <div class="stand-wrap"><table>
           <thead><tr><th>#</th><th style="text-align:start">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>+/-</th><th>نقاط</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>`;
     }).join("") || `<div class="state">الترتيب مش متاح دلوقتي.</div>`;
     if(legend.size)
-      $("standings").innerHTML += `<div class="zone-legend">${[...legend.entries()].map(([z,c]) =>
+      $("standings").innerHTML += `<div class="zone-legend">${[...legend.values()].map(([z,c]) =>
         `<span><i style="background:${esc(c)}"></i>${esc(z)}</span>`).join("")}</div>
         <div class="mc-note" style="text-align:start">دوس على أي فريق في الترتيب عشان تفتح صفحته.</div>`;
     $("standings").querySelectorAll("[data-favteam]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFav(b.dataset.favteam); loadStandings(0); });
@@ -4068,16 +4237,19 @@ function renderScorers(){
     const leaders = (cat?.leaders || []).slice(0, limit);
     if(!leaders.length) return "";
     const rows = leaders.map((l,i) => {
+      const rank = i && Number(leaders[i-1].value) === Number(l.value)
+        ? leaders.findIndex(x => Number(x.value) === Number(l.value)) + 1 : i + 1;
       const apps = (String(l.displayValue || "").match(/Matches:\s*(\d+)/) || [])[1];
       const aid = l.athlete && l.athlete.id;
       const scorerTeam = (l.athlete && l.athlete.team && l.athlete.team.displayName) ||
         (l.team && l.team.displayName) || "";
-      return `<tr><td><span class="num">${i+1}</span></td>
+      return `<tr><td><span class="num">${rank}</span></td>
       <td class="team-cell">${aid ? `<img class="scorer-face" src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<bdi>${esc(l.athlete?.displayName||"")}</bdi>${scorerTeam ? ` <span class="mc-date">${esc(TEAM_AR[scorerTeam] || scorerTeam)}</span>` : ""}${apps ? ` <span class="mc-date">${esc(apps)} ماتش</span>` : ""}</td>
       <td class="pts"><span class="num">${esc(l.value)}</span> ${unit}</td></tr>`;}).join("");
     return `<div><div class="league-title">${title}</div><table><tbody>${rows}</tbody></table></div>`;
   }).join("") + `</div>` +
-  `<div class="mc-actions"><button type="button" class="mc-btn" id="scorersMore">${scorersExpanded ? "شوف أقل" : "شوف أكتر — أول 20"}</button></div>`;
+  (cats.some(([name]) => ((data.stats||[]).find(x => x.name === name)?.leaders || []).length > 10)
+    ? `<div class="mc-actions"><button type="button" class="mc-btn" id="scorersMore">${scorersExpanded ? "شوف أقل" : "شوف أكتر — أول 20"}</button></div>` : "");
   const btn = $("scorersMore");
   if(btn) btn.onclick = () => { scorersExpanded = !scorersExpanded; renderScorers(); };
   if(scorersCache) sectionCacheSave("scorers", scorersCache.slug, $("scorers").innerHTML);
@@ -4128,7 +4300,7 @@ function renderEgyScorers(data){
     return;
   }
   const limit = egyScorersExpanded ? 20 : 10;
-  const rows = data.list.slice(0, limit).map((r, i) => `<tr><td><span class="num">${i+1}</span></td>
+  const rows = data.list.slice(0, limit).map((r, i, arr) => `<tr><td><span class="num">${i && arr[i-1].goals === r.goals ? arr.findIndex(x => x.goals === r.goals) + 1 : i + 1}</span></td>
     <td class="team-cell"><bdi>${esc(r.name)}</bdi>${r.team ? ` <span class="mc-date">${esc(TEAM_AR[r.team] || r.team)}</span>` : ""}</td>
     <td class="pts"><span class="num">${r.goals}</span> جول</td></tr>`).join("");
   const coverage = data.parsedGoals >= data.totalGoals && !data.failedRounds
@@ -29589,7 +29761,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     "في الجغرافيا والتاريخ والعلوم والأدب بأسئلة متدرجة من السهل للصعب. العب لوحدك أو ضد صحابك على نفس الموبايل أو أونلاين كل واحد من موبايله.":"in geography, history, science and literature, graded easy to hard. Play solo, pass-and-play, or online.",
     "الكل":"All","➕ بطولات أكتر":"➕ More leagues","➖ بطولات أقل":"➖ Fewer leagues",
     "◀ اليوم اللي قبله":"◀ Previous day","اليوم اللي بعده ▶":"Next day ▶",
-    "ارجع لانهاردة":"Back to today","انهاردة":"Today","امبارح":"Yesterday","بكره":"Tomorrow",
+    "ارجع لانهاردة":"Back to today","انهاردة":"Today","امبارح":"Yesterday","بكرة":"Tomorrow",
     "بنحمّل الماتشات…":"Loading matches…","بنحمّل الترتيب…":"Loading standings…",
     "بنحمّل الهدافين…":"Loading top scorers…","بنحمّل الأخبار…":"Loading news…",
     "بنحمّل التفاصيل…":"Loading details…","بنحمّل صفحة الفريق…":"Loading team page…",
