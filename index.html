@@ -1084,6 +1084,29 @@ body.light .tg-reply-btn{background:rgba(11,39,69,.08)}
 #chatRoom .tg-stickers{margin-inline:0}
 body.light .chat-send .sticker-btn{background:linear-gradient(150deg,#ffd54f,#ffb300);color:#231a00}
 .chat-send .sticker-btn[aria-expanded="true"]{outline:3px solid rgba(255,213,79,.55);outline-offset:2px;transform:scale(.94)}
+/* فويس ريكورد: زرار مايك + شريط تسجيل + فقاعة تشغيل بموجة */
+.chat-send .mic-btn{width:48px;height:48px;min-width:48px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text);box-shadow:none;font-size:1.3rem;line-height:1}
+body.light .chat-send .mic-btn{background:rgba(11,39,69,.08)}
+.rec-bar{display:flex;align-items:center;gap:10px;margin:6px 14px 0;background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.5);border-radius:16px;padding:8px 12px}
+#chatRoom .rec-bar{margin-inline:0}
+.rec-bar .rec-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:#e63946;animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.rec-bar .rec-time{flex:0 0 auto;font-weight:900;font-variant-numeric:tabular-nums;min-width:52px}
+.rec-bar .rec-wave{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:30px;overflow:hidden}
+.rec-bar .rec-wave i{flex:1;background:#ff8a8f;border-radius:2px;min-height:3px}
+.rec-bar button{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;font-family:inherit;font-size:1.05rem;font-weight:900}
+.rec-bar .rec-cancel{background:rgba(255,255,255,.12);color:var(--text)}
+.rec-bar .rec-send{background:var(--green);color:#04150a;box-shadow:0 8px 20px rgba(0,200,83,.35)}
+.voice-bubble{display:flex;align-items:center;gap:9px;min-width:min(230px,62vw);padding:2px 0}
+.voice-play{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;background:var(--green);color:#04150a;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.chat-msg.me .voice-play{background:#04150a;color:var(--green2)}
+.voice-wave{flex:1;min-width:0;display:flex;align-items:center;gap:2px;height:32px}
+.voice-wave i{flex:1;background:rgba(255,255,255,.35);border-radius:2px;min-height:3px}
+.chat-msg.me .voice-wave i{background:rgba(4,21,10,.3)}
+.voice-wave i.played{background:var(--green2)}
+.chat-msg.me .voice-wave i.played{background:#04150a}
+.voice-dur{flex:0 0 auto;font-weight:900;font-size:.85rem;font-variant-numeric:tabular-nums}
+.voice-gone{opacity:.75;font-weight:700}
 body.light .tg-stickers{background:#fff;border-color:rgba(11,39,69,.1)}
 .tg-remove{display:block;margin:2px 0 0;background:none;border:0;color:var(--muted);font-family:inherit;font-weight:700;font-size:.88rem;cursor:pointer;padding:6px 2px;text-align:start}
 .tg-remove:active{color:#ff8a8f}
@@ -1625,9 +1648,11 @@ input,button,select,textarea{max-width:100%}
       <div class="chat-msgs" id="chatMsgs"></div>
       <div class="tg-stickers" id="chatStickers" hidden>
       <div class="tg-sticker-grid"><button data-room-sticker="😂" aria-label="ستيكر ضحك"><span class="st-emoji">😂</span></button><button data-room-sticker="🤣" aria-label="ستيكر موت ضحك"><span class="st-emoji">🤣</span></button><button data-room-sticker="❤️" aria-label="ستيكر حب"><span class="st-emoji">❤️</span></button><button data-room-sticker="🔥" aria-label="ستيكر نار"><span class="st-emoji">🔥</span></button><button data-room-sticker="👏" aria-label="ستيكر برافو"><span class="st-emoji">👏</span></button><button data-room-sticker="😍" aria-label="ستيكر عشق"><span class="st-emoji">😍</span></button><button data-room-sticker="😎" aria-label="ستيكر جامد"><span class="st-emoji">😎</span></button><button data-room-sticker="🥳" aria-label="ستيكر احتفال"><span class="st-emoji">🥳</span></button><button data-room-sticker="👑" aria-label="ستيكر ملك"><span class="st-emoji">👑</span></button><button data-room-sticker="🐐" aria-label="ستيكر الأعظم"><span class="st-emoji">🐐</span></button><button data-room-sticker="🏆" aria-label="ستيكر كاس"><span class="st-emoji">🏆</span></button><button data-room-sticker="⚽" aria-label="ستيكر كورة"><span class="st-emoji">⚽</span></button><button data-room-sticker="💪" aria-label="ستيكر قوة"><span class="st-emoji">💪</span></button><button data-room-sticker="🙏" aria-label="ستيكر يا رب"><span class="st-emoji">🙏</span></button><button data-room-sticker="😱" aria-label="ستيكر صدمة"><span class="st-emoji">😱</span></button><button data-room-sticker="🤔" aria-label="ستيكر تفكير"><span class="st-emoji">🤔</span></button><button data-room-sticker="😴" aria-label="ستيكر نوم"><span class="st-emoji">😴</span></button><button data-room-sticker="🥺" aria-label="ستيكر زعل"><span class="st-emoji">🥺</span></button><button data-room-sticker="😡" aria-label="ستيكر غضب"><span class="st-emoji">😡</span></button><button data-room-sticker="👍" aria-label="ستيكر تمام"><span class="st-emoji">👍</span></button><button data-room-sticker="👎" aria-label="ستيكر لأ"><span class="st-emoji">👎</span></button><button data-room-sticker="🎉" aria-label="ستيكر مبروك"><span class="st-emoji">🎉</span></button><button data-room-sticker="💯" aria-label="ستيكر مية مية"><span class="st-emoji">💯</span></button><button data-room-sticker="🫡" aria-label="ستيكر تحية"><span class="st-emoji">🫡</span></button></div></div>
+      <div id="chatRecHost"></div>
       <div class="chat-send">
         <button class="sticker-btn" id="chatStickerBtn" aria-label="الستيكرات" aria-expanded="false">😂</button>
         <input id="chatInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">
+        <button class="mic-btn" id="chatMicBtn" aria-label="سجل فويس">🎤</button>
         <button id="chatSend" aria-label="ابعت">➤</button>
       </div>
       <button class="set-btn danger" id="chatLeave">اخرج من الأوضة</button>
@@ -26256,6 +26281,247 @@ document.addEventListener("keydown",function(e){
   else if(!$id("settingsDrawer").hidden) closeDrawer("settingsDrawer");
 });
 
+
+/* ---------- فويس ريكورد الشات (رسايل صوتية) ----------
+   تسجيل MediaRecorder مضغوط (opus 16kbps لو متاح) لحد دقيقة، وبيتبعت
+   base64 في نفس حدث الرسالة على بروكرات MQTT العامة — فالحجم مسقوف
+   (~190 ألف حرف) عشان البروكر ما يرفضش. الصوت نفسه بيتحفظ على الجهاز
+   بس (IndexedDB، آخر 40 فويس) ومش بيروح في نسخة الحساب المشفرة ولا
+   localStorage، ففويس قديم على جهاز تاني ممكن يبان «مش متاح» — حد
+   صريح من غير سيرفر. الميتاداتا (المدة/الموجة) بتفضل في الرسالة. */
+window.GrintaVoice=(function(){
+  var MAX_B64=190000, mem={}, urls={}, audio=null, playingId="";
+  function fmt(sec){ sec=Math.max(0,Math.round(sec||0));
+    return Math.floor(sec/60)+":"+(sec%60<10?"0":"")+(sec%60); }
+  function supported(){ return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder); }
+  function pickMime(){
+    var cands=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"];
+    for(var i=0;i<cands.length;i++){
+      try{ if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }catch(e){}
+    }
+    return "";
+  }
+  function cleanVoice(v){
+    if(!v||typeof v!=="object") return null;
+    var mime=String(v.mime||"").slice(0,40);
+    if(!/^audio\/(webm|ogg|mp4|mpeg)/.test(mime)) return null;
+    var dur=Math.min(65,Math.max(0,Number(v.dur)||0));
+    var peaks=Array.isArray(v.peaks)?v.peaks.slice(0,28).map(function(x){
+      return Math.min(100,Math.max(4,Math.round(Number(x)||4))); }):[];
+    var data=typeof v.data==="string"&&v.data.length<=MAX_B64&&/^[A-Za-z0-9+/=]+$/.test(v.data)?v.data:"";
+    return {mime:mime,dur:dur,peaks:peaks,data:data};
+  }
+  /* تخزين الصوت على الجهاز بس */
+  var dbP=null;
+  function db(){
+    if(dbP) return dbP;
+    dbP=new Promise(function(resolve){
+      try{
+        var req=indexedDB.open("grinta-voice",1);
+        req.onupgradeneeded=function(){ req.result.createObjectStore("v",{keyPath:"id"}); };
+        req.onsuccess=function(){ resolve(req.result); };
+        req.onerror=function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+    return dbP;
+  }
+  function store(id,voice){
+    if(!id||!voice||!voice.data) return;
+    mem[id]={mime:voice.mime,data:voice.data};
+    db().then(function(d){
+      if(!d) return;
+      try{
+        var tx=d.transaction("v","readwrite"), st=tx.objectStore("v");
+        st.put({id:id,mime:voice.mime,data:voice.data,at:Date.now()});
+        var all=st.getAll();
+        all.onsuccess=function(){
+          var rows=(all.result||[]).sort(function(a,b){return (a.at||0)-(b.at||0);});
+          while(rows.length>40){ var old=rows.shift(); st.delete(old.id); delete mem[old.id]; }
+        };
+      }catch(e){}
+    });
+  }
+  function load(id){
+    if(mem[id]) return Promise.resolve(mem[id]);
+    return db().then(function(d){
+      if(!d) return null;
+      return new Promise(function(resolve){
+        try{
+          var req=d.transaction("v","readonly").objectStore("v").get(id);
+          req.onsuccess=function(){
+            var r=req.result;
+            if(r&&r.data){ mem[id]={mime:r.mime,data:r.data}; resolve(mem[id]); }
+            else resolve(null);
+          };
+          req.onerror=function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    });
+  }
+  function has(id){ return !!mem[id]; }
+  function urlFor(id,rec){
+    if(urls[id]) return urls[id];
+    try{
+      var bin=atob(rec.data), bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      urls[id]=URL.createObjectURL(new Blob([bytes],{type:rec.mime}));
+      return urls[id];
+    }catch(e){ return ""; }
+  }
+  function barsHtml(peaks){
+    var p=(peaks&&peaks.length)?peaks:[35,55,80,45,65,90,50,70,40,60,85,45,55,75,35,65,50,80,45,60,40,70,55,45];
+    return p.map(function(h){ return '<i style="height:'+Math.max(12,Math.min(100,h))+'%"></i>'; }).join("");
+  }
+  function bubbleHtml(id,voice){
+    return '<div class="voice-bubble"><button type="button" class="voice-play" data-voice-id="'+esc2(id)+
+      '" aria-label="شغل الفويس">▶</button><span class="voice-wave">'+barsHtml(voice.peaks)+
+      '</span><span class="voice-dur">'+fmt(voice.dur)+'</span></div>';
+  }
+  function setBtn(btn,playing){
+    if(btn) btn.textContent=playing?"⏸":"▶";
+  }
+  function paintProgress(btn,frac){
+    var wrap=btn&&btn.closest?btn.closest(".voice-bubble"):null;
+    if(!wrap) return;
+    var bars=wrap.querySelectorAll(".voice-wave i");
+    var n=Math.round(frac*bars.length);
+    bars.forEach(function(b,i){ b.classList.toggle("played",i<n); });
+  }
+  function stopAudio(){
+    if(audio){ try{audio.pause();}catch(e){} }
+    document.querySelectorAll(".voice-play").forEach(function(b){ setBtn(b,false); });
+    playingId="";
+  }
+  function toggle(id,btn){
+    if(playingId===id&&audio&&!audio.paused){ stopAudio(); return; }
+    if(playingId===id&&audio&&audio.paused){
+      audio.play().catch(function(){}); setBtn(btn,true); return;
+    }
+    stopAudio();
+    load(id).then(function(rec){
+      if(!rec){
+        toast("🎙️ الفويس ده مش متاح على الجهاز ده","الصوت بيتحفظ على الجهاز اللي استلمه بس");
+        var wrap=btn&&btn.closest?btn.closest(".voice-bubble"):null;
+        if(wrap) wrap.classList.add("voice-gone");
+        return;
+      }
+      var url=urlFor(id,rec);
+      if(!url){ toast("🎙️ مش عارفين نشغل الفويس ده"); return; }
+      audio=new Audio(url); playingId=id;
+      audio.ontimeupdate=function(){
+        if(audio.duration&&isFinite(audio.duration))
+          paintProgress(btn,audio.currentTime/audio.duration);
+      };
+      audio.onended=function(){ paintProgress(btn,0); stopAudio(); };
+      audio.onerror=function(){ stopAudio(); toast("🎙️ مش عارفين نشغل الفويس ده"); };
+      setBtn(btn,true);
+      audio.play().catch(function(){ stopAudio(); });
+    });
+  }
+  /* زرار مايك + شريط تسجيل: opts {button, host, onSend(voice), canSend()} */
+  function attachRecorder(opts){
+    var btn=opts.button, host=opts.host;
+    if(!btn||!host) return;
+    var rec=null, stream=null, chunks=[], startedAt=0, timer=null, raf=0, peaks=[], analyser=null, actx=null, maxSec=60, sending=false;
+    function cleanup(){
+      if(timer) clearInterval(timer); timer=null;
+      if(raf) cancelAnimationFrame(raf); raf=0;
+      if(stream) stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
+      stream=null; rec=null;
+      if(actx){ try{actx.close();}catch(e){} actx=null; }
+      host.innerHTML="";
+    }
+    function fail(msg){ cleanup(); toast("🎙️ "+msg); }
+    btn.onclick=function(){
+      if(rec) return;
+      if(opts.canSend&&!opts.canSend()){ toast("🎙️ ادخل الأوضة أو المحادثة الأول"); return; }
+      if(!supported()){ toast("🎙️ التسجيل مش مدعوم في المتصفح ده","جرّب من Chrome أو حدّث التطبيق"); return; }
+      navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
+      .then(function(st){
+        stream=st; chunks=[]; peaks=[]; sending=false;
+        var mime=pickMime();
+        maxSec=(mime.indexOf("mp4")>=0)?25:60; /* mp4 أتقل: سقف أقصر عشان الحجم */
+        try{
+          rec=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
+        }catch(e){ try{ rec=new MediaRecorder(st); }catch(e2){ fail("مش عارفين نبدأ التسجيل"); return; } }
+        var realMime=(rec.mimeType||mime||"audio/webm").split(";")[0];
+        try{
+          actx=new (window.AudioContext||window.webkitAudioContext)();
+          analyser=actx.createAnalyser(); analyser.fftSize=256;
+          actx.createMediaStreamSource(st).connect(analyser);
+        }catch(e){ analyser=null; }
+        host.innerHTML='<div class="rec-bar" role="status" aria-label="بيسجل دلوقتي">'+
+          '<span class="rec-dot"></span><span class="rec-time" id="">0:00</span>'+
+          '<span class="rec-wave"></span>'+
+          '<button type="button" class="rec-cancel" aria-label="إلغاء التسجيل">✕</button>'+
+          '<button type="button" class="rec-send" aria-label="ابعت الفويس">➤</button></div>';
+        var timeEl=host.querySelector(".rec-time"), waveEl=host.querySelector(".rec-wave");
+        for(var i=0;i<24;i++){ var bar=document.createElement("i"); bar.style.height="12%"; waveEl.appendChild(bar); }
+        var bars=waveEl.querySelectorAll("i"), bi=0, lastPeak=0;
+        startedAt=Date.now();
+        rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+        rec.onstop=function(){
+          var dur=(Date.now()-startedAt)/1000;
+          var blob=new Blob(chunks,{type:realMime});
+          var send=sending;
+          cleanup();
+          if(!send) return;
+          if(dur<0.5||!blob.size){ toast("🎙️ الفويس قصير أوي — سجل تاني"); return; }
+          if(blob.size>142000){ toast("🎙️ الفويس طويل أوي على الشات","سجل فويس أقصر شوية"); return; }
+          var rd=new FileReader();
+          rd.onload=function(){
+            var data=String(rd.result||"").split(",")[1]||"";
+            if(!data||data.length>MAX_B64){ toast("🎙️ الفويس طويل أوي على الشات","سجل فويس أقصر شوية"); return; }
+            opts.onSend({mime:realMime,dur:Math.round(dur*10)/10,peaks:peaks.slice(0,28),data:data});
+          };
+          rd.onerror=function(){ toast("🎙️ حصلت مشكلة في التسجيل — جرّب تاني"); };
+          rd.readAsDataURL(blob);
+        };
+        host.querySelector(".rec-cancel").onclick=function(){
+          sending=false; try{rec.stop();}catch(e){cleanup();}
+        };
+        host.querySelector(".rec-send").onclick=function(){
+          sending=true; try{rec.stop();}catch(e){cleanup();}
+        };
+        timer=setInterval(function(){
+          var sec=(Date.now()-startedAt)/1000;
+          timeEl.textContent=fmt(sec)+" / "+fmt(maxSec);
+          if(sec>=maxSec){ sending=true; try{rec.stop();}catch(e){cleanup();}
+            toast("🎙️ وصلت لآخر مدة — الفويس اتبعت"); }
+        },200);
+        (function draw(){
+          if(!rec) return;
+          raf=requestAnimationFrame(draw);
+          var now=Date.now();
+          if(now-lastPeak<110) return;
+          lastPeak=now;
+          var level=30;
+          if(analyser){
+            var arr=new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteTimeDomainData(arr);
+            var sum=0; for(var j=0;j<arr.length;j++){ var d=(arr[j]-128)/128; sum+=d*d; }
+            level=Math.min(100,Math.max(8,Math.round(Math.sqrt(sum/arr.length)*320)));
+          }
+          peaks.push(level);
+          if(peaks.length>28) peaks=peaks.filter(function(_,ix){return ix%2===0;});
+          bars[bi%bars.length].style.height=Math.max(12,level)+"%"; bi++;
+        })();
+        try{ rec.start(250); }catch(e){ fail("مش عارفين نبدأ التسجيل"); return; }
+        if(navigator.vibrate) navigator.vibrate(40);
+      })
+      .catch(function(e){
+        if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))
+          toast("🎙️ محتاجين إذن المايك","اسمح بالمايك من إعدادات المتصفح وجرّب تاني");
+        else if(e&&e.name==="NotFoundError") toast("🎙️ مفيش مايك على الجهاز ده");
+        else toast("🎙️ مش عارفين نوصل للمايك — جرّب تاني");
+      });
+    };
+  }
+  return {fmt:fmt,supported:supported,cleanVoice:cleanVoice,store:store,load:load,has:has,
+    _data:function(id){ return mem[id]?mem[id].data:""; },
+    bubbleHtml:bubbleHtml,toggle:toggle,stopAudio:stopAudio,attachRecorder:attachRecorder,MAX_B64:MAX_B64};
+})();
+
 /* ---------- الشات: أوض بكود دعوة (نفس نقل MQTT/WSS) ---------- */
 var CH={client:null,code:"",name:"",clientId:"c"+Math.random().toString(36).slice(2,12),
   seq:0,seen:{},people:{},brokerIdx:0,inviteBroker:-1,gen:0,heartbeat:null,unread:0,joined:false};
@@ -26284,7 +26550,7 @@ function chRenderPeople(){
   names.unshift(CH.name+" (انت)");
   $id("chatPeople").innerHTML=names.map(function(n){ return "<span>🟢 "+esc2(n)+"</span>"; }).join("");
 }
-function chAddMsg(name,text,at,me,sys,sticker){
+function chAddMsg(name,text,at,me,sys,sticker,voice,voiceId){
   var box=$id("chatMsgs"); if(!box) return;
   var div=document.createElement("div");
   div.className="chat-msg"+(me?" me":"")+(sys?" sys":"")+(sticker?" sticker":"");
@@ -26293,7 +26559,9 @@ function chAddMsg(name,text,at,me,sys,sticker){
     var who=document.createElement("span"); who.className="who"; who.textContent=me?"انت":(name||"ضيف");
     var when=document.createElement("span"); when.className="when";
     try{ when.textContent=new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(new Date(at||Date.now())); }catch(e){}
-    var body=document.createElement("div"); if(sticker)body.className="sticker-big"; body.textContent=sticker||text;
+    var body=document.createElement("div");
+    if(voice&&voiceId){ body.innerHTML=window.GrintaVoice.bubbleHtml(voiceId,voice); }
+    else{ if(sticker)body.className="sticker-big"; body.textContent=sticker||text; }
     div.appendChild(who); div.appendChild(when); div.appendChild(body);
   }
   box.appendChild(div);
@@ -26331,7 +26599,11 @@ function chOnMessage(topic,payload){
   if(data.type==="msg"){
     CH.people[data.id]={name:String(data.name||"ضيف").slice(0,20),at:Date.now()};
     chRenderPeople();
-    chAddMsg(data.name,String(data.text||"").slice(0,500),data.at,false,false,String(data.sticker||"").slice(0,16));
+    var cv=window.GrintaVoice.cleanVoice(data.voice);
+    var cvId="room-"+data.id+"-"+data.seq;
+    if(cv&&cv.data) window.GrintaVoice.store(cvId,cv);
+    chAddMsg(data.name,cv?("🎙️ رسالة صوتية "+window.GrintaVoice.fmt(cv.dur)):String(data.text||"").slice(0,500),
+      data.at,false,false,String(data.sticker||"").slice(0,16),cv&&cv.data?cv:null,cvId);
   }
 }
 function chConnect(brokerIdx,gen){
@@ -26395,6 +26667,7 @@ async function chJoin(code,preferredBroker){
 }
 function chLeave(silent){
   CH.gen++;
+  try{ window.GrintaVoice.stopAudio(); }catch(e){}
   var wasJoined=CH.joined;
   if(CH.heartbeat) clearInterval(CH.heartbeat);
   if(CH.client){
@@ -26458,6 +26731,19 @@ document.querySelectorAll("[data-room-sticker]").forEach(function(b){
     chHideStickers(); chPublish("msg",{text:emoji,sticker:emoji});
     chAddMsg(CH.name,emoji,Date.now(),true,false,emoji); }; });
 $id("chatSend").onclick=chSend;
+window.GrintaVoice.attachRecorder({button:$id("chatMicBtn"),host:$id("chatRecHost"),
+  canSend:function(){ return CH.joined; },
+  onSend:function(voice){
+    if(!CH.joined) return;
+    var vid="room-"+CH.clientId+"-"+(CH.seq+1);
+    window.GrintaVoice.store(vid,voice);
+    chPublish("msg",{text:"🎙️ رسالة صوتية "+window.GrintaVoice.fmt(voice.dur),voice:voice});
+    chAddMsg(CH.name,"🎙️ رسالة صوتية "+window.GrintaVoice.fmt(voice.dur),Date.now(),true,false,"",voice,vid);
+  }});
+$id("chatMsgs").addEventListener("click",function(e){
+  var vb=e.target.closest?e.target.closest("[data-voice-id]"):null;
+  if(vb) window.GrintaVoice.toggle(vb.getAttribute("data-voice-id"),vb);
+});
 $id("chatInput").addEventListener("keydown",function(e){ if(e.key==="Enter") chSend(); });
 $id("chatCopy").onclick=async function(){
   try{ await navigator.clipboard.writeText(chLink()); toast("🔗 لينك الدعوة اتنسخ","ابعته لصاحبك ويدخل على طول"); }
@@ -26660,7 +26946,9 @@ function savedDms(){
   var out={};
   Object.keys(dms).forEach(function(fid){
     if(!canSaveDm(fid))return;
-    var keep=(dms[fid]||[]).filter(function(m){return m.keep!==false;});
+    var keep=(dms[fid]||[]).filter(function(m){return m.keep!==false;})
+      .map(function(m){ if(!m._voiceLoading)return m;
+        var c={};Object.keys(m).forEach(function(k){if(k!=="_voiceLoading")c[k]=m[k];});return c; });
     if(keep.length)out[fid]=keep;
   });
   return out;
@@ -27512,6 +27800,13 @@ function ticksHtml(m){
    البروكرات بموضوع لوحدها، ولو تأكيد الوصول مجاش بنبعتها تاني بنفس
    الـmid (عنده بتتكررش) لحد ما يوصل ✓✓ — فحتى لو نسخة بروكر ضاعت
    أو صاحبك قافل أيام، الرسالة بتوصل أول ما يفتح */
+function voiceWithData(m){
+  /* الصوت من تخزين الجهاز بس؛ الرسالة المحفوظة فيها الميتاداتا فقط */
+  var rec=null;
+  /* load() بيحط في الكاش، وhas() بتأكد إنه جاهز قبل الإرسال */
+  return {mime:m.voice.mime,dur:m.voice.dur,peaks:m.voice.peaks||[],
+    data:(window.GrintaVoice._data?window.GrintaVoice._data(m.mid):"")};
+}
 function resendQueued(force){
   if(!me||!connected)return;
   var now=Date.now(),dirty=false;
@@ -27523,9 +27818,20 @@ function resendQueued(force){
       if(m.invite&&age>2*3600*1000)return; /* دعوة لعب قديمة متتبعتش تاني */
       if(age>14*24*3600*1000)return;
       if(m.status==="sent"&&!force&&now-(m.lastTry||m.at||0)<45000)return;
+      var voicePayload=null;
+      if(m.voice){
+        if(window.GrintaVoice.has(m.mid)){
+          voicePayload=null; /* بيتبنى تحت من الكاش */
+        }else{
+          if(!m._voiceLoading){ m._voiceLoading=true;
+            window.GrintaVoice.load(m.mid).then(function(){ m._voiceLoading=false; resendQueued(true); }); }
+          return;
+        }
+      }
       var sent=sendEvent(f.id,m.invite?"game-invite":"dm",
         {mid:m.mid,text:m.text,game:m.game||"",code:m.code||"",
-         sticker:m.sticker||"",reply:m.reply||null});
+         sticker:m.sticker||"",reply:m.reply||null,
+         voice:m.voice?voiceWithData(m):null});
       if(sent){m.status="sent";m.lastTry=now;dirty=true;}
     });
   });
@@ -27756,9 +28062,12 @@ function onMessage(topic,payload){
       }else{clearRetained(from,topic);persist();return;} /* رسايل من الصحاب بس */
     }else learnFriend(from,fromName,fromUser,fromReg);
     if(data.type==="game-invite"&&Date.now()-(data.at||0)>2*3600*1000){clearRetained(from,topic);persist();return;}
+    var dv=window.GrintaVoice.cleanVoice(data.voice);
+    if(dv&&dv.data)window.GrintaVoice.store(data.mid,dv);
     var added=addDm(from,{mine:false,mid:data.mid,text:String(data.text||"").slice(0,500),at:data.at||Date.now(),
       game:data.game||"",code:data.code||"",invite:data.type==="game-invite",
       sticker:String(data.sticker||"").slice(0,16),
+      voice:dv?{mime:dv.mime,dur:dv.dur,peaks:dv.peaks}:null,
       reply:(data.reply&&data.reply.mid)?{mid:String(data.reply.mid).slice(0,80),
         name:String(data.reply.name||"").slice(0,20),
         text:String(data.reply.text||"").slice(0,160)}:null});
@@ -27772,7 +28081,7 @@ function onMessage(topic,payload){
     }
     if(added&&!(view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden)){
       unread[from]=(unread[from]||0)+1;
-      msgAlert(from,fromName,data.sticker?("🏷️ ستيكر "+data.sticker):data.text,data.type==="game-invite");
+      msgAlert(from,fromName,dv?("🎙️ رسالة صوتية "+window.GrintaVoice.fmt(dv.dur)):data.sticker?("🏷️ ستيكر "+data.sticker):data.text,data.type==="game-invite");
       badge(true);
     }
     clearRetained(from,topic);
@@ -28061,7 +28370,7 @@ function render(){
     (status?'<div class="tg-note" style="color:#ff8a8f">'+esc(status)+'</div>':"")+
     '</div></details>';
   html+='<details class="tg-fold"><summary>🔒 الحفظ والخصوصية</summary><div class="fold-body">'+
-    '<div class="tg-note" style="margin-top:0">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. علامات الرسايل زي واتساب: ✓ اتبعتت، ✓✓ وصلت، و✓✓ الزرقا اتشافت، وتحت اسم صاحبك بيبان لو هو جوه المحادثة أو خرج منها. تقدر تخفي إنك متصل من «حسابي وإعداداتي» أو من إعدادات التطبيق، وساعتها صحابك هيشوفوك مش متصل ومش هيبان إنك جوه المحادثة ولا إنك شفت الرسايل، والرسايل هتوصلك عادي. اسمك واليوزرنيم بتاعك بيظهروا في بحث الأصحاب لما حد يكتب حروف من اليوزرنيم، عشان صحابك يلاقوك من غير الـID. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>'+
+    '<div class="tg-note" style="margin-top:0">شات الصحاب بيتحفظ لو انتوا الاتنين عاملين يوزر وباسورد، وبيوصلك كله لما تفتح التطبيق حتى لو صاحبك بعت كذا رسالة وانت قافل. لو حد فيكم ضيف، أو الشات في أوضة لعبة/أوضة كود، الرسايل مش بتتحفظ وبتختفي مع قفل الأوضة. علامات الرسايل زي واتساب: ✓ اتبعتت، ✓✓ وصلت، و✓✓ الزرقا اتشافت، وتحت اسم صاحبك بيبان لو هو جوه المحادثة أو خرج منها. تقدر تبعت فويس لحد دقيقة من زرار المايك 🎤، والصوت بيتحفظ على جهاز اللي استلمه بس (مش في نسخة حسابك)، ففويس قديم على جهاز تاني ممكن يبان مش متاح. تقدر تخفي إنك متصل من «حسابي وإعداداتي» أو من إعدادات التطبيق، وساعتها صحابك هيشوفوك مش متصل ومش هيبان إنك جوه المحادثة ولا إنك شفت الرسايل، والرسايل هتوصلك عادي. اسمك واليوزرنيم بتاعك بيظهروا في بحث الأصحاب لما حد يكتب حروف من اليوزرنيم، عشان صحابك يلاقوك من غير الـID. الشات كاجوال ومش مشفر طرف-لطرف، وأي حد يعرف الـID يقدر يبعتلك طلب — متبعتش بيانات حساسة، ومتستخدمش باسورد حسابك في أي حتة تانية.</div>'+
     '</div></details>';
   box.innerHTML=html;
   $("acctHideOnline").onclick=function(){
@@ -28319,6 +28628,7 @@ function render(){
    وبتتزود في مكانها لما رسالة توصل وانت بتكتب، من غير إعادة رسم */
 function dmMsgPreview(m){
   if(!m)return "";
+  if(m.voice)return "🎙️ رسالة صوتية "+window.GrintaVoice.fmt(m.voice.dur);
   if(m.sticker)return "🏷️ ستيكر "+m.sticker;
   return String(m.text||"");
 }
@@ -28334,7 +28644,9 @@ function dmBubbleHtml(m){
       '<span class="q-who">↩️ '+esc(m.reply.name||"")+'</span>'+
       '<span class="q-txt">'+esc(m.reply.text||"")+'</span></button>';
   }
-  var body=m.sticker
+  var body=m.voice
+    ?window.GrintaVoice.bubbleHtml(m.mid,m.voice)
+    :m.sticker
     ?'<div class="sticker-big" role="img" aria-label="ستيكر">'+esc(m.sticker)+'</div>'
     :'<div>'+esc(m.text)+'</div>';
   var replyBtn=m.mid
@@ -28395,6 +28707,8 @@ function startReply(fid,m){
 function bindDmGestures(box,f){
   var list=$("acctDmMsgs");if(!list)return;
   list.addEventListener("click",function(e){
+    var vb=e.target.closest("[data-voice-id]");
+    if(vb){ window.GrintaVoice.toggle(vb.getAttribute("data-voice-id"),vb); return; }
     var rb=e.target.closest("[data-reply-mid]");
     if(rb){
       var rm=(dms[f.id]||[]).filter(function(x){return x.mid===rb.getAttribute("data-reply-mid");})[0];
@@ -28447,8 +28761,10 @@ function renderDm(box){
     '<div class="tg-sticker-grid">'+STICKERS.map(function(st){
       return '<button data-sticker="'+st[0]+'" aria-label="ستيكر '+st[1]+'"><span class="st-emoji">'+st[0]+'</span></button>';
     }).join("")+'</div></div>'+
+    '<div id="acctRecHost"></div>'+
     '<div class="chat-send"><button class="sticker-btn" id="acctStickerBtn" aria-label="الستيكرات" aria-expanded="'+(showStickers?"true":"false")+'">😂</button>'+
     '<input id="acctDmInput" maxlength="500" autocomplete="off" placeholder="اكتب رسالة…">'+
+    '<button class="mic-btn" id="acctMicBtn" aria-label="سجل فويس">🎤</button>'+
     '<button id="acctDmSend" aria-label="ابعت">➤</button></div></div>';
   var dmMsgs=$("acctDmMsgs");if(dmMsgs)dmMsgs.scrollTop=dmMsgs.scrollHeight;
   $("acctDmGear").onclick=function(e){
@@ -28504,6 +28820,24 @@ function renderDm(box){
   };
   box.querySelectorAll("[data-sticker]").forEach(function(b){
     b.onclick=function(){sendSticker(b.getAttribute("data-sticker"));};});
+  function sendVoice(voice){
+    var mid=makeMid();
+    var reply=(replyDraft&&replyDraft.fid===f.id)
+      ?{mid:replyDraft.mid,name:replyDraft.name,text:replyDraft.text}:null;
+    replyDraft=null;refreshReplyBar(f.id);
+    window.GrintaVoice.store(mid,voice);
+    var text="🎙️ رسالة صوتية "+window.GrintaVoice.fmt(voice.dur);
+    var sent=sendEvent(f.id,"dm",{mid:mid,text:text,voice:voice,reply:reply});
+    var msg={mine:true,mid:mid,text:text,at:Date.now(),reply:reply,
+      voice:{mime:voice.mime,dur:voice.dur,peaks:voice.peaks},
+      status:sent?"sent":"queued",lastTry:Date.now()};
+    addDm(f.id,msg);persist();
+    if(!appendDmBubble(f.id,msg))render();
+    if(!sent)toast2("⏳ الفويس هيوصل","لما الاتصال يرجع وصاحبك يفتح التطبيق");
+  }
+  window.GrintaVoice.attachRecorder({button:$("acctMicBtn"),host:$("acctRecHost"),
+    canSend:function(){ return view.kind==="dm"&&view.friendId===f.id; },
+    onSend:sendVoice});
   $("acctDmSend").onclick=sendDm;
   $("acctDmInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendDm();});
   box.querySelectorAll("[data-invite-game]").forEach(function(b){b.onclick=function(){
@@ -28589,7 +28923,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     mergeState:mergeState,pullSync:pullSync,resendQueued:resendQueued,statusRank:statusRank,
     killReqMids:killReqMids,isDeadReq:isDeadReq,dropOutbox:dropOutbox,
     outbox:function(){return outbox;},
-    dmBubbleHtml:dmBubbleHtml,dmMsgPreview:dmMsgPreview,STICKERS:STICKERS,
+    dmBubbleHtml:dmBubbleHtml,dmMsgPreview:dmMsgPreview,STICKERS:STICKERS,voiceWithData:voiceWithData,
     startReply:startReply,chatWake:chatWake,
     replyDraft:function(){return replyDraft;},
     view:function(){return view;},
