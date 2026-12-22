@@ -9820,8 +9820,8 @@ const TEAM_ATTRS = [
   {key: "cleanSheets", label: "كلين شيت الدوري 2025-2026", icon: "🛡️", group: "season", unit: " كلين شيت", gkOnly: true},
   {key: "height", label: "الأطول يكسب (الطول)", icon: "📏", group: "body", unit: " سم"},
   {key: "heightLow", label: "الأقصر يكسب (الطول)", icon: "🤏", group: "body", unit: " سم", lower: true},
-  {key: "ageOld", label: "الأكبر سنًا يكسب (سنة الميلاد)", icon: "👴", group: "body", lower: true},
-  {key: "ageYoung", label: "الأصغر سنًا يكسب (سنة الميلاد)", icon: "🧒", group: "body"},
+  {key: "ageOld", label: "الأكبر سنًا يكسب (السن)", icon: "👴", group: "body", unit: " سنة"},
+  {key: "ageYoung", label: "الأصغر سنًا يكسب (السن)", icon: "🧒", group: "body", unit: " سنة", lower: true},
   {key: "weight", label: "الأتقل يكسب (الوزن)", icon: "⚖️", group: "body", unit: " كجم"},
   {key: "weightLow", label: "الأخف يكسب (الوزن)", icon: "🪶", group: "body", unit: " كجم", lower: true}
 ];
@@ -12965,6 +12965,30 @@ const TEAM_PLAYERS_RAW = [
 ["سمير نصري", "Samir Nasri", "cam", "فرنسا", "eng", "أندرلخت|وست هام يونايتد|أنطاليا سبور|إشبيلية|مانشستر سيتي|أرسنال|مارسيليا", 1, "R", 0, 0, 84],
 ["صامويل أومتيتي", "Samuel Umtiti", "def", "فرنسا", "esp", "ليل|ليتشي|برشلونة|ليون", 1, "L", 0, 1, 85],
 ["أندرياس مولر", "Andreas Möller", "cam", "ألمانيا", "ger", "آينتراخت فرانكفورت|شالكه 04|بوروسيا دورتموند|يوفنتوس", 1, "R", 1, 1, 86],
+["نيكو غونزاليس", "Nico González", "mid", "esp", "eng", ["Newcastle United", "Manchester City", "Porto", "Barcelona", "Valencia"], 0, "R", 0, 0, 79],
+["والتر بينيتيز", "Walter Benítez", "gk", "arg", "eng", ["Crystal Palace", "PSV", "Nice", "Quilmes"], 0, "R", 0, 0, 79],
+["جون أرياس", "Jhon Arias", "fwd", "col", "other", ["Palmeiras", "Fluminense", "Wolverhampton Wanderers"], 0, "R", 0, 0, 78],
+["براجان غرودا", "Brajan Gruda", "cam", "ger", "ger", ["RB Leipzig", "Brighton & Hove Albion", "Mainz 05"], 0, "L", 0, 0, 74],
+["ياسين عياري", "Yasin Ayari", "mid", "swe", "eng", ["Brighton & Hove Albion", "AIK", "Blackburn Rovers", "Coventry City"], 0, "R", 0, 0, 75],
+["جويل فيلتمان", "Joël Veltman", "def", "ned", "eng", ["West Ham United", "Brighton & Hove Albion", "Ajax"], 0, "R", 0, 0, 78],
+["إيلان ميسلييه", "Illan Meslier", "gk", "fra", "eng", ["Arsenal", "Leeds United", "Lorient"], 0, "L", 0, 0, 72],
+["جويل بيروي", "Joël Piroe", "fwd", "sur", "eng", ["West Ham United", "Leeds United", "Swansea City", "PSV", "Sparta Rotterdam"], 0, "L", 0, 0, 75],
+["أوليفييه بوسكاغلي", "Olivier Boscagli", "def", "fra", "eng", ["Brighton & Hove Albion", "PSV", "Nice"], 0, "L", 0, 0, 79],
+["ستيفانوس تزيماس", "Stefanos Tzimas", "fwd", "gre", "eng", ["Brighton & Hove Albion", "1. FC Nürnberg", "PAOK"], 0, "R", 0, 0, 72],
+["جان ريكنر بيلغارد", "Jean-Ricner Bellegarde", "cam", "hai", "eng", ["Wolverhampton Wanderers", "Strasbourg"], 0, "R", 0, 0, 75],
+["جاكسون تشاتشوا", "Jackson Tchatchoua", "def", "cmr", "eng", ["Wolverhampton Wanderers", "Hellas Verona", "Charleroi"], 0, "R", 0, 0, 74],
+["توتي غوميز", "Toti Gomes", "def", "por", "eng", ["Wolverhampton Wanderers", "Grasshoppers", "Estoril"], 0, "L", 0, 0, 75],
+["بابلو توري", "Pablo Torre", "cam", "esp", "esp", ["RCD Mallorca", "Barcelona", "Girona", "Racing Santander"], 0, "R", 0, 0, 74],
+["فير لوبيز", "Fer López", "cam", "esp", "eng", ["Wolverhampton Wanderers", "Celta Vigo"], 0, "L", 0, 0, 73],
+["رودريغو غوميز", "Rodrigo Gomes", "fwd", "por", "eng", ["Wolverhampton Wanderers", "Braga", "Estoril"], 0, "R", 0, 0, 72],
+["خارالامبوس كوستولاس", "Charalampos Kostoulas", "fwd", "gre", "eng", ["Brighton & Hove Albion", "Olympiacos"], 0, "R", 0, 0, 72],
+["بنجامين لوكونت", "Benjamin Lecomte", "gk", "fra", "eng", ["Fulham", "Montpellier", "Monaco", "Lorient", "Espanyol"], 0, "L", 0, 0, 74],
+["راؤول ميريليس", "Raul Meireles", "mid", "por", "other", ["Porto", "Liverpool", "Chelsea", "Fenerbahçe", "Boavista"], 1, "R", 1, 0, 83],
+["برونو ألفيس", "Bruno Alves", "def", "por", "other", ["Porto", "Zenit Saint Petersburg", "Fenerbahçe", "Parma", "Rangers", "Cagliari"], 1, "R", 0, 0, 84],
+["سيمون كيير", "Simon Kjær", "def", "den", "other", ["AC Milan", "Sevilla", "Fenerbahçe", "Lille", "Roma", "Wolfsburg", "Palermo", "Atalanta"], 1, "R", 0, 0, 84],
+["دانييل أغر", "Daniel Agger", "def", "den", "other", ["Liverpool", "Brøndby"], 1, "L", 0, 0, 85],
+["يون دال توماسون", "Jon Dahl Tomasson", "fwd", "den", "other", ["AC Milan", "Feyenoord", "Newcastle United", "Villarreal", "VfB Stuttgart", "Heerenveen"], 1, "R", 1, 0, 86],
+["كيم كالستروم", "Kim Källström", "mid", "swe", "other", ["Lyon", "Arsenal", "Spartak Moscow", "Rennes", "Djurgården"], 1, "L", 0, 0, 83],
 ];
 /* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
@@ -15563,6 +15587,56 @@ Object.assign(TEAM_SEASON_OVERRIDES, {
   "Olivier Giroud": {"assistsLast": 1, "goalsLast": 7, "minutes": 1609}, "Paul Pogba": {"assistsLast": 0, "goalsLast": 0, "minutes": 119}, "Anderson Talisca": {"assistsLast": 4, "goalsLast": 19, "minutes": 1944}, "Ayase Ueda": {"assistsLast": 1, "goalsLast": 25, "minutes": 2536},
   "Gabri Veiga": {"assistsLast": 8, "goalsLast": 3, "minutes": 1615}, "Inigo Martinez": {"assistsLast": 0, "goalsLast": 3, "minutes": 2761}, "Ismael Saibari": {"assistsLast": 8, "goalsLast": 15, "minutes": 2136}, "Ivan Perisic": {"assistsLast": 12, "goalsLast": 7, "minutes": 2203},
   "Marco Asensio": {"assistsLast": 12, "goalsLast": 11, "minutes": 1871}, "Mauro Icardi": {"assistsLast": 1, "goalsLast": 14, "minutes": 1327}, "Nicolas Otamendi": {"assistsLast": 0, "goalsLast": 2, "minutes": 2605}, "Rodrigo Mora": {"assistsLast": 1, "goalsLast": 1, "minutes": 1190}});
+/* تحديث انتش واجري 2026-12-22 13:04 معلومات أولًا: ميلاد/طول/وزن/موسم موثقين */
+Object.assign(TEAM_BIRTH_OVERRIDES, {
+  "Nico González": 2002, "Walter Benítez": 1993, "Jhon Arias": 1997, "Brajan Gruda": 2004,
+  "Yasin Ayari": 2003, "Joël Veltman": 1992, "Illan Meslier": 2000, "Joël Piroe": 1999,
+  "Olivier Boscagli": 1997, "Stefanos Tzimas": 2006, "Jean-Ricner Bellegarde": 1998, "Jackson Tchatchoua": 2001,
+  "Toti Gomes": 1999, "Pablo Torre": 2003, "Fer López": 2004, "Rodrigo Gomes": 2003,
+  "Charalampos Kostoulas": 2007, "Benjamin Lecomte": 1991, "Raul Meireles": 1983, "Bruno Alves": 1981,
+  "Simon Kjær": 1989, "Daniel Agger": 1984, "Jon Dahl Tomasson": 1976, "Kim Källström": 1982});
+Object.assign(TEAM_HEIGHT_OVERRIDES, {
+  "Nico González": 188, "Walter Benítez": 191, "Jhon Arias": 170, "Brajan Gruda": 178,
+  "Yasin Ayari": 172, "Joël Veltman": 184, "Illan Meslier": 196, "Joël Piroe": 185,
+  "Olivier Boscagli": 181, "Stefanos Tzimas": 186, "Jean-Ricner Bellegarde": 170, "Jackson Tchatchoua": 186,
+  "Toti Gomes": 187, "Pablo Torre": 173, "Fer López": 188, "Rodrigo Gomes": 175,
+  "Charalampos Kostoulas": 185, "Benjamin Lecomte": 186, "Raul Meireles": 179, "Bruno Alves": 187,
+  "Simon Kjær": 190, "Daniel Agger": 191, "Jon Dahl Tomasson": 182, "Kim Källström": 185,
+  "Ahmed Sherif": 187});
+Object.assign(TEAM_WEIGHT_OVERRIDES, {
+  "Nico González": 88, "Walter Benítez": 91, "Jhon Arias": 77, "Brajan Gruda": 70,
+  "Yasin Ayari": 69, "Joël Veltman": 75, "Illan Meslier": 74, "Joël Piroe": 74,
+  "Olivier Boscagli": 68, "Stefanos Tzimas": 77, "Jean-Ricner Bellegarde": 70, "Jackson Tchatchoua": 76,
+  "Toti Gomes": 72, "Pablo Torre": 63, "Fer López": 76, "Rodrigo Gomes": 67,
+  "Charalampos Kostoulas": 75, "Benjamin Lecomte": 78, "Raul Meireles": 65, "Bruno Alves": 83,
+  "Simon Kjær": 86, "Daniel Agger": 84, "Jon Dahl Tomasson": 74, "Kim Källström": 83,
+  "Meshaal Barsham": 72, "Luciano Rodriguez": 71, "Santiago Pierotti": 83, "Ian Maatsen": 68,
+  "Petar Ratkov": 76, "Khalis Merah": 65, "Lincoln Henrique": 73, "Oh Hyeon-gyu": 87,
+  "Vasco Sousa": 63, "Joao Veloso": 78, "Facundo Caseres": 70, "Tarik Cetin": 86,
+  "Yusuf Akcicek": 83, "Josh King": 66, "Álex Jiménez": 73, "Sadibou Sané": 77,
+  "Prosper Peter": 75, "Sorriso": 62, "Yousuf Al-Thunayan": 67, "Helmut Rahn": 76,
+  "Hjalmar Ekdal": 76, "Carlos Vicente": 72, "Gabriele Zappa": 78, "Lukas Ullrich": 73,
+  "Elias Saad": 72, "Cristian Casseres": 68, "Yassine Kechta": 68, "Diogo Calila": 76,
+  "Charles Silva": 80, "Irfan Can Egribayat": 79, "Anthony Dennis": 70, "Festy Ebosele": 64,
+  "Yusuf Sari": 55, "Jorne Spileers": 79, "Killian Sardella": 70, "Viljami Sinisalo": 78,
+  "Dominik Kotarski": 80, "Ali Al-Hassan": 67});
+Object.assign(TEAM_SEASON_OVERRIDES, {
+  "Carlos Baleba": {"minutes": 1652, "goals": 0, "assists": 0}, "Chris Wood": {"minutes": 906, "goals": 3, "assists": 0}, "James Maddison": {"minutes": 34, "goals": 0, "assists": 0}, "Joao Palhinha": {"minutes": 2197, "goals": 5, "assists": 2},
+  "Mateo Kovacic": {"minutes": 126, "goals": 0, "assists": 1}, "Nathan Ake": {"minutes": 695, "goals": 0, "assists": 0}, "Noussair Mazraoui": {"minutes": 984, "goals": 0, "assists": 0}, "Pau Torres": {"minutes": 1676, "goals": 0, "assists": 0},
+  "Rayan Ait-Nouri": {"minutes": 974, "goals": 0, "assists": 2}, "Sven Botman": {"minutes": 1835, "goals": 1, "assists": 1}, "Youri Tielemans": {"minutes": 1862, "goals": 0, "assists": 4}, "Ferland Mendy": {"minutes": 207, "goals": 0, "assists": 0},
+  "Aymeric Laporte": {"minutes": 2058, "goals": 0, "assists": 1}, "Jose Maria Gimenez": {"minutes": 1178, "goals": 0, "assists": 1}, "Oihan Sancet": {"minutes": 1788, "goals": 4, "assists": 0}, "Nahuel Molina": {"minutes": 1331, "goals": 2, "assists": 2},
+  "Thomas Partey": {"minutes": 934, "goals": 0, "assists": 0}, "Ayoze Perez": {"minutes": 1125, "goals": 5, "assists": 4}, "Dani Parejo": {"minutes": 1392, "goals": 1, "assists": 0}, "Daniel Vivian": {"minutes": 2564, "goals": 1, "assists": 0},
+  "José Luis Gayà": {"minutes": 2448, "goals": 1, "assists": 2}, "Davide Frattesi": {"minutes": 569, "goals": 0, "assists": 0}, "Federico Gatti": {"minutes": 1092, "goals": 2, "assists": 0}, "Gianluca Scamacca": {"minutes": 1315, "goals": 10, "assists": 1},
+  "Henrikh Mkhitaryan": {"minutes": 1560, "goals": 4, "assists": 1}, "Mattia Zaccagni": {"minutes": 2104, "goals": 3, "assists": 0}, "Pedro Rodriguez": {"minutes": 982, "goals": 5, "assists": 2}, "Ruben Loftus-Cheek": {"minutes": 1134, "goals": 3, "assists": 1},
+  "Stefan de Vrij": {"minutes": 670, "goals": 0, "assists": 0}, "Youssouf Fofana": {"minutes": 2203, "goals": 2, "assists": 3}, "Aleksandar Pavlovic": {"minutes": 1462, "goals": 3, "assists": 1}, "Emre Can": {"minutes": 621, "goals": 3, "assists": 0},
+  "Ibrahim Maza": {"minutes": 1849, "goals": 3, "assists": 4}, "Lucas Vazquez": {"minutes": 482, "goals": 1, "assists": 2}, "Nadiem Amiri": {"minutes": 2083, "goals": 12, "assists": 2}, "Niklas Sule": {"minutes": 486, "goals": 0, "assists": 1},
+  "Ramy Bensebaini": {"minutes": 1530, "goals": 5, "assists": 2}, "Raphael Guerreiro": {"minutes": 782, "goals": 5, "assists": 2}, "Tim Kleindienst": {"minutes": 7, "goals": 0, "assists": 0}, "Victor Boniface": {"minutes": 333, "goals": 0, "assists": 2},
+  "Leonardo Balerdi": {"minutes": 1998, "goals": 0, "assists": 1}, "Dante": {"minutes": 850, "goals": 0, "assists": 1}, "Lucas Hernandez": {"minutes": 1752, "goals": 0, "assists": 3}, "Illia Zabarnyi": {"minutes": 2387, "goals": 1, "assists": 0},
+  "Nicolas Tagliafico": {"minutes": 1310, "goals": 0, "assists": 3}, "Facundo Medina": {"minutes": 1365, "goals": 0, "assists": 1}, "Vanderson": {"minutes": 616, "goals": 0, "assists": 2}, "Lamine Camara": {"minutes": 1852, "goals": 3, "assists": 4},
+  "Moses Simon": {"minutes": 2024, "goals": 3, "assists": 3}, "Aleksandr Golovin": {"minutes": 1662, "goals": 5, "assists": 5}, "Eric Dier": {"minutes": 687, "goals": 1, "assists": 0}, "Ben Chilwell": {"minutes": 1603, "goals": 0, "assists": 2},
+  "Baris Alper Yilmaz": {"minutes": 2306, "goals": 8, "assists": 11}, "Davinson Sanchez": {"minutes": 2426, "goals": 1, "assists": 0}, "Francisco Trincao": {"minutes": 2847, "goals": 7, "assists": 11}, "Gabriel Sara": {"minutes": 1840, "goals": 5, "assists": 4},
+  "Goncalo Inacio": {"minutes": 2506, "goals": 2, "assists": 3}, "Jerdy Schouten": {"minutes": 2381, "goals": 1, "assists": 2}, "Marcin Bulka": {"minutes": 540, "goals": 0, "assists": 0}, "Orkun Kokcu": {"minutes": 2485, "goals": 8, "assists": 8},
+  "Pedro Goncalves": {"minutes": 1976, "goals": 13, "assists": 8}, "Sem Steijn": {"minutes": 1107, "goals": 7, "assists": 2}, "Sergino Dest": {"minutes": 2205, "goals": 1, "assists": 5}});
 const TEAM_CONTINENT = {};
 [["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|التشيك|جورجيا|كوسوفو|ويلز|الاتحاد السوفيتي|أيرلندا|أيرلندا الشمالية|اليونان|رومانيا|بلغاريا|فنلندا|أيسلندا|البوسنة والهرسك|الجبل الأسود|ألبانيا|مقدونيا الشمالية|ليتوانيا|لاتفيا|إستونيا|بيلاروسيا|روسيا|قبرص|مالطا|لوكسمبورج|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
  ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|مالي|بوركينا فاسو|غينيا|الجابون|ليبيريا|أنغولا|زامبيا|جنوب أفريقيا|الكونغو|الكونغو الديمقراطية|الرأس الأخضر|موريتانيا|ليبيا|السودان|إثيوبيا|كينيا|أوغندا|تنزانيا|موزمبيق|مدغشقر|جزر القمر|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
@@ -15945,6 +16019,18 @@ TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Aissa Mandi", "Alessandr
 TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, ["Abdallah El Said", "Alen Boksic", "Alexander Sorloth", "Anastasios Douvikas", "Christian Benteke", "Fritz Walter", "George Best", "Ivan Perisic", "Johan Cruyff", "John Antwi", "Just Fontaine", "Kevin Keegan", "Landon Donovan", "Malcom", "Oliver Bierhoff", "Pedro Goncalves", "Phillip Cocu", "Salif Keita", "Sandro Mazzola", "Shikabala"], ["Vangelis Pavlidis"]);
 TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Abbosbek Fayzullaev", "Andreas Möller", "Anthony Gordon", "Antonio Sanabria", "Armando Obispo", "Ashley Cole", "Ben Davies", "Bruno Fernandes", "Christ Inao Oulai", "Cristiano Ronaldo", "Dan Burn", "Danny Welbeck", "Dean Henderson", "Djed Spence", "Eberechi Eze", "Elliot Anderson", "Emam Ashour", "Erling Haaland", "Ezri Konsa", "Filip Kostić", "Frank Lampard", "Gabriel Magalhaes", "Hossam Abdelmaguid", "Ibrahim Adel", "Jamie Vardy", "Jarell Quansah", "Jermain Defoe", "Jesús Navas", "Joao Neves", "John Terry", "Jovane Cabral", "Julio Enciso", "Junya Ito", "Karim Hafez", "Kendry Paez", "Lamine Yamal", "Mahmoud Saber", "Marc Cucurella", "Marc Guehi", "Martin Odegaard", "Marwan Attia", "Michael Carrick", "Miguel Almiron", "Mikel Oyarzabal", "Mohamed Abdelmonem", "Mohamed Hany", "Mohanad Lasheen", "Morgan Rogers", "Mostafa Shobeir", "Neymar", "Nico O'Reilly", "Noni Madueke", "Ollie Watkins", "Omar Marmoush", "Pau Cubarsi", "Peter Crouch", "Phil Foden", "Promise David", "Ramy Rabia", "Reece James", "Rio Ferdinand", "Ross Barkley", "Ruben Loftus-Cheek", "Samuel Umtiti", "Santiago Gimenez", "Steven Gerrard", "Thelo Aasgaard", "Trevoh Chalobah", "Wayne Rooney", "Yahia Fofana", "Yasser Ibrahim", "Ángel Correa"], []));
 TEAM_PLAYED_WC_NO_MINUTES.splice(0, TEAM_PLAYED_WC_NO_MINUTES.length, ...TEAM_PLAYED_WC_NO_MINUTES.filter(n => ["Abbosbek Fayzullaev", "Andreas Möller", "Anthony Gordon", "Antonio Sanabria", "Armando Obispo", "Ashley Cole", "Ben Davies", "Bruno Fernandes", "Christ Inao Oulai", "Cristiano Ronaldo", "Dan Burn", "Danny Welbeck", "Dean Henderson", "Djed Spence", "Eberechi Eze", "Elliot Anderson", "Emam Ashour", "Erling Haaland", "Ezri Konsa", "Filip Kostić", "Frank Lampard", "Gabriel Magalhaes", "Hossam Abdelmaguid", "Ibrahim Adel", "Jamie Vardy", "Jarell Quansah", "Jermain Defoe", "Jesús Navas", "Joao Neves", "John Terry", "Jovane Cabral", "Julio Enciso", "Junya Ito", "Karim Hafez", "Kendry Paez", "Lamine Yamal", "Mahmoud Saber", "Marc Cucurella", "Marc Guehi", "Martin Odegaard", "Marwan Attia", "Michael Carrick", "Miguel Almiron", "Mikel Oyarzabal", "Mohamed Abdelmonem", "Mohamed Hany", "Mohanad Lasheen", "Morgan Rogers", "Mostafa Shobeir", "Neymar", "Nico O'Reilly", "Noni Madueke", "Ollie Watkins", "Omar Marmoush", "Pau Cubarsi", "Peter Crouch", "Phil Foden", "Promise David", "Ramy Rabia", "Reece James", "Rio Ferdinand", "Ross Barkley", "Ruben Loftus-Cheek", "Samuel Umtiti", "Santiago Gimenez", "Steven Gerrard", "Thelo Aasgaard", "Trevoh Chalobah", "Wayne Rooney", "Yahia Fofana", "Yasser Ibrahim", "Ángel Correa"].indexOf(n) < 0));
+
+/* مراجعة أعلام انتش واجري 2026-12-22 13:04 في الاتجاهين */
+TEAM_FLAGS.leagueChamp = _teamFlagFix(TEAM_FLAGS.leagueChamp, ["Abedi Pele", "Adriano", "Alessandro Nesta", "Alfredo Di Stefano", "Alvaro Recoba", "Andriy Shevchenko", "Arjen Robben", "Bastian Schweinsteiger", "Bebeto", "Bixente Lizarazu", "Bobby Charlton", "Brian Laudrup", "Bruno Alves", "Cafu", "Careca", "Carlos Alberto Torres", "Charalampos Kostoulas", "Christian Vieri", "Claude Makelele", "Claudio Caniggia", "Daniel Agger", "Daniel Passarella", "David Ginola", "David Trezeguet", "Davor Suker", "Deco", "Dida", "Diego Forlan", "Diego Godin", "Diego Maradona", "Diego Milito", "Diego Simeone", "Dino Zoff", "Dragan Stojkovic", "Dunga", "Emilio Butragueno", "Emmanuel Adebayor", "Emmanuel Petit", "Enzo Francescoli", "Esteban Cambiasso", "Eusebio", "Fabien Barthez", "Fabio Cannavaro", "Ferenc Puskas", "Fernando Hierro", "Fernando Morientes", "Fernando Redondo", "Franck Ribery", "Franco Baresi", "Frank Rijkaard", "Franz Beckenbauer", "Fredrik Ljungberg", "Gabriel Batistuta", "Gennaro Gattuso", "George Weah", "Gerd Muller", "Gheorghe Hagi", "Gianfranco Zola", "Gianluca Vialli", "Gianluca Zambrotta", "Gianni Rivera", "Gigi Riva", "Hakan Sukur", "Hassan Shehata", "Henrik Larsson", "Hernan Crespo", "Hidetoshi Nakata", "Hristo Stoichkov", "Hugo Sanchez", "Ian Rush", "Ivan Zamorano", "Jairzinho", "Jari Litmanen", "Javier Zanetti", "Jean-Pierre Papin", "Jens Lehmann", "Jerome Boateng", "John Barnes", "Jon Dahl Tomasson", "Joël Veltman", "Juan Roman Riquelme", "Juan Sebastian Veron", "Julio Cesar", "Jurgen Klinsmann", "Jurgen Kohler", "Karl-Heinz Rummenigge", "Kim Källström", "Laurent Blanc", "Lilian Thuram", "Lothar Matthaus", "Lucio", "Luis Figo", "Luis Hernandez", "Mahmoud El Khatib", "Maicon", "Majed Abdullah", "Marcel Desailly", "Marco van Basten", "Marek Hamsik", "Mario Kempes", "Michael Ballack", "Michael Essien", "Michael Laudrup", "Michael Owen", "Michel Platini", "Miroslav Klose", "Mohamed Al Deayea", "Nwankwo Kanu", "Olivier Boscagli", "Pablo Aimar", "Pablo Torre", "Paolo Rossi", "Patrick Kluivert", "Paulo Futre", "Pavel Nedved", "Pele", "Pepe", "Rafael Marquez", "Rafael van der Vaart", "Raphael Varane", "Raul Meireles", "Raymond Kopa", "Ricardo Carvalho", "Roberto Ayala", "Roberto Baggio", "Roberto Carlos", "Robinho", "Romario", "Ronald Koeman", "Ronaldo Nazario", "Roy Makaay", "Rudi Voller", "Rui Costa", "Rustu Recber", "Ruud Gullit", "Ruud van Nistelrooy", "Sami Al Jaber", "Samir Handanovic", "Santiago Canizares", "Sepp Maier", "Silvio Piola", "Simon Kjær", "Stefanos Tzimas", "Steve McManaman", "Tomas Brolin", "Tomas Rosicky", "Tostao", "Vitor Baia", "Walter Benítez", "Wesley Sneijder", "Zico", "Zvonimir Boban"], []);
+TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Alfredo Di Stefano", "Allan Simonsen", "Andriy Shevchenko", "Antonio Di Natale", "Arjen Robben", "Bobby Charlton", "Bobby Moore", "Bruno Alves", "Cafu", "Carlos Alberto Torres", "Carlos Tevez", "Cesc Fabregas", "Dani Alves", "Daniel Agger", "Daniel Passarella", "Davor Suker", "Dejan Savićević", "Didier Drogba", "Diego Forlan", "Diego Simeone", "Dimitar Berbatov", "Dino Zoff", "Djalma Santos", "Dragan Stojkovic", "Dunga", "Edwin van der Sar", "Enzo Francescoli", "Eric Cantona", "Eusebio", "Ferenc Puskas", "Fernando Hierro", "Fernando Torres", "Frank Lampard", "Frank Rijkaard", "Fritz Walter", "Gabriel Batistuta", "Gary Lineker", "Geoff Hurst", "George Best", "George Weah", "Gheorghe Hagi", "Gianni Rivera", "Gigi Riva", "Grzegorz Lato", "Hassan Shehata", "Henrik Larsson", "Hristo Stoichkov", "Hugo Sanchez", "Ian Rush", "Ivan Zamorano", "Jaap Stam", "Jari Litmanen", "Javier Mascherano", "Jean-Pierre Papin", "Jens Lehmann", "John Barnes", "Jon Dahl Tomasson", "Juan Roman Riquelme", "Juan Sebastian Veron", "Jude Bellingham", "Karim Benzema", "Khvicha Kvaratskhelia", "Laurent Blanc", "Lev Yashin", "Lilian Thuram", "Lucio", "Luis Figo", "Majed Abdullah", "Marcel Desailly", "Marcelo", "Marco van Basten", "Marek Hamsik", "Michael Laudrup", "Nemanja Vidic", "Neville Southall", "Neymar", "Park Ji-sung", "Pat Jennings", "Pavel Nedved", "Pep Guardiola", "Pepe", "Peter Schmeichel", "Petr Cech", "Rafael Marquez", "Raphael Varane", "Raymond Kopa", "Ricardo Bochini", "Rio Ferdinand", "Roberto Baggio", "Ronald Koeman", "Rudi Voller", "Rui Costa", "Ruud Gullit", "Salif Keita", "Samuel Eto'o", "Simon Kjær", "Socrates", "Stanley Matthews", "Tarek Dhiab", "Tom Finney", "Toti Gomes", "Wesley Sneijder", "Youri Djorkaeff", "Zico"], []);
+TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, ["Ali Daei", "Careca", "Denis Law", "Hassan Shehata", "Hristo Stoichkov", "Joël Piroe", "Julian Alvarez", "Pele", "Zico"], []);
+TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Adriano", "Alvaro Recoba", "Antonio Di Natale", "Brian Laudrup", "Bruno Alves", "Careca", "Carlos Tevez", "Clarence Seedorf", "Claude Makelele", "Claudio Caniggia", "Daniel Agger", "Davor Suker", "Deco", "Diego Forlan", "Diego Milito", "Diego Simeone", "Dragan Stojkovic", "Edgar Davids", "Enzo Francescoli", "Fernando Hierro", "Fernando Redondo", "Frank Rijkaard", "Gary Lineker", "Gianfranco Zola", "Gianluca Vialli", "Gigi Riva", "Giorgio Chiellini", "Harry Kewell", "Henrik Larsson", "Hernan Crespo", "Hidetoshi Nakata", "Ivan Zamorano", "Jaap Stam", "Javier Mascherano", "Javier Zanetti", "Jean-Pierre Papin", "Jean-Ricner Bellegarde", "Jens Lehmann", "Jhon Arias", "Jon Dahl Tomasson", "Joël Veltman", "Juan Roman Riquelme", "Juan Sebastian Veron", "Julio Cesar", "Karim Benzema", "Kim Källström", "Leonardo Bonucci", "Maicon", "Majed Abdullah", "Marcelo", "Marek Hamsik", "Michael Ballack", "Nemanja Vidic", "Pablo Aimar", "Patrick Kluivert", "Paul Scholes", "Paulo Futre", "Raul Meireles", "Ricardo Carvalho", "Robinho", "Roy Keane", "Rui Costa", "Ruud van Nistelrooy", "Sandro Mazzola", "Simon Kjær", "Socrates", "Steve McManaman", "Tomas Brolin", "Vincent Kompany", "Yasin Ayari", "Yaya Toure", "Zvonimir Boban"], ["Jose Antonio Reyes", "Michel Salgado", "Pep Guardiola", "Robbie Fowler", "Theo Walcott"]));
+TEAM_PLAYED_WC_NO_MINUTES.splice(0, TEAM_PLAYED_WC_NO_MINUTES.length, ...TEAM_PLAYED_WC_NO_MINUTES.filter(n => ["Adriano", "Alvaro Recoba", "Antonio Di Natale", "Brian Laudrup", "Bruno Alves", "Careca", "Carlos Tevez", "Clarence Seedorf", "Claude Makelele", "Claudio Caniggia", "Daniel Agger", "Davor Suker", "Deco", "Diego Forlan", "Diego Milito", "Diego Simeone", "Dragan Stojkovic", "Edgar Davids", "Enzo Francescoli", "Fernando Hierro", "Fernando Redondo", "Frank Rijkaard", "Gary Lineker", "Gianfranco Zola", "Gianluca Vialli", "Gigi Riva", "Giorgio Chiellini", "Harry Kewell", "Henrik Larsson", "Hernan Crespo", "Hidetoshi Nakata", "Ivan Zamorano", "Jaap Stam", "Javier Mascherano", "Javier Zanetti", "Jean-Pierre Papin", "Jean-Ricner Bellegarde", "Jens Lehmann", "Jhon Arias", "Jon Dahl Tomasson", "Joël Veltman", "Juan Roman Riquelme", "Juan Sebastian Veron", "Julio Cesar", "Karim Benzema", "Kim Källström", "Leonardo Bonucci", "Maicon", "Majed Abdullah", "Marcelo", "Marek Hamsik", "Michael Ballack", "Nemanja Vidic", "Pablo Aimar", "Patrick Kluivert", "Paul Scholes", "Paulo Futre", "Raul Meireles", "Ricardo Carvalho", "Robinho", "Roy Keane", "Rui Costa", "Ruud van Nistelrooy", "Sandro Mazzola", "Simon Kjær", "Socrates", "Steve McManaman", "Tomas Brolin", "Vincent Kompany", "Yasin Ayari", "Yaya Toure", "Zvonimir Boban"].indexOf(n) < 0));
+if(TEAM_PLAYED_WC_NO_MINUTES.indexOf("Jose Antonio Reyes") < 0) TEAM_PLAYED_WC_NO_MINUTES.push("Jose Antonio Reyes");
+if(TEAM_PLAYED_WC_NO_MINUTES.indexOf("Michel Salgado") < 0) TEAM_PLAYED_WC_NO_MINUTES.push("Michel Salgado");
+if(TEAM_PLAYED_WC_NO_MINUTES.indexOf("Pep Guardiola") < 0) TEAM_PLAYED_WC_NO_MINUTES.push("Pep Guardiola");
+if(TEAM_PLAYED_WC_NO_MINUTES.indexOf("Robbie Fowler") < 0) TEAM_PLAYED_WC_NO_MINUTES.push("Robbie Fowler");
+if(TEAM_PLAYED_WC_NO_MINUTES.indexOf("Theo Walcott") < 0) TEAM_PLAYED_WC_NO_MINUTES.push("Theo Walcott");
 
 const TEAM_CLUB_LEAGUE = {
   eng: ["ليفربول","أرسنال","مانشستر سيتي","مانشستر يونايتد","تشيلسي","توتنهام","توتنهام هوتسبير","نيوكاسل يونايتد","أستون فيلا","برايتون","وست هام","وست هام يونايتد","إيفرتون","فولهام","برينتفورد","كريستال بالاس","بورنموث","وولفرهامبتون","نوتينغهام فورست","ليستر سيتي","ليدز يونايتد","سندرلاند","بيرنلي","شيفيلد يونايتد","إيبسويتش تاون","ساوثهامبتون","واتفورد","نوريتش سيتي","هال سيتي","ستوك سيتي","بلاكبيرن روفرز","برمنجهام سيتي","ميدلزبره","ويجان","ويجان أتلتيك","بريستول سيتي","بريستون نورث إند"],
@@ -17820,7 +17906,22 @@ const TEAM_FIFA_CARDS = {
 "Vasilije Adzic":[62, 67, 55, 54, 66, 35, 51],"Juan Cabal":[74, 72, 38, 69, 65, 74, 69],
 "Andrew Omobamidele":[73, 69, 27, 52, 56, 73, 75],"Andre Gomes":[75, 41, 66, 75, 73, 70, 74],
 "Salih Ozcan":[75, 70, 59, 68, 73, 75, 79],"Enes Unal":[77, 66, 79, 68, 75, 40, 73],
-"Liel Abada":[74, 87, 72, 67, 74, 41, 59],"Rivelino":[90, 87, 88, 90, 93, 46, 72]
+"Liel Abada":[74, 87, 72, 67, 74, 41, 59],"Rivelino":[90, 87, 88, 90, 93, 46, 72],
+"Nico González":[79, 67, 70, 77, 77, 74, 80],"Jhon Arias":[78, 85, 75, 74, 79, 42, 68],
+"Brajan Gruda":[74, 74, 71, 69, 79, 30, 63],"Yasin Ayari":[75, 69, 70, 73, 77, 69, 62],
+"Joël Veltman":[78, 63, 49, 68, 70, 80, 77],"Joël Piroe":[75, 64, 78, 65, 72, 29, 71],
+"Olivier Boscagli":[79, 65, 50, 77, 77, 79, 76],"Stefanos Tzimas":[72, 76, 70, 52, 69, 31, 72],
+"Jean-Ricner Bellegarde":[75, 78, 63, 72, 78, 70, 72],"Jackson Tchatchoua":[74, 89, 59, 63, 74, 66, 78],
+"Toti Gomes":[75, 77, 47, 65, 66, 75, 76],"Pablo Torre":[74, 72, 64, 76, 76, 45, 53],
+"Fer López":[73, 66, 68, 73, 74, 39, 52],"Rodrigo Gomes":[72, 79, 67, 64, 75, 52, 50],
+"Charalampos Kostoulas":[72, 86, 68, 61, 71, 41, 77],"Lutsharel Geertruida":[78, 72, 59, 70, 75, 78, 78],
+"Rodrigo Riquelme":[77, 84, 73, 74, 78, 50, 59],"Abel Ruiz":[73, 74, 72, 69, 74, 39, 71],
+"Junya Ito":[77, 86, 69, 72, 78, 58, 70],"William Osula":[68, 73, 66, 53, 68, 24, 63],
+"Radu Drăgușin":[75, 67, 37, 53, 65, 75, 74],"Sorriso":[73, 80, 72, 67, 75, 30, 48],
+"Anthony Musaba":[69, 88, 66, 59, 73, 24, 63],"Ismael Gharbi":[73, 78, 67, 69, 79, 41, 56],
+"Christos Mouzakitis":[71, 69, 61, 72, 73, 61, 61],"Rodrigo Becão":[76, 54, 35, 54, 56, 77, 79],
+"Angelo Preciado":[74, 87, 62, 70, 76, 66, 71],"Omar Richards":[72, 75, 47, 63, 73, 69, 60],
+"Mahamadou Doumbia":[68, 76, 68, 68, 75, 61, 69]
 };
 /* تقدير مهارة قريب جدًا من الواقع للي مالوش كارت موثق (طلب عمر:
    محدش بره التحدي). البروفايلات دي معايرة على الـ93 كارت الموثق
@@ -17955,9 +18056,11 @@ function teamBuildPlayers(raw){
       weight: TEAM_WEIGHT_OVERRIDES[r[1]] || null,
       birthYear: TEAM_BIRTH_OVERRIDES[r[1]] || null});
     const birthKnown = TEAM_BIRTH_OVERRIDES[r[1]] || null;
-    /* الأكبر سنًا: سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي */
-    attrs.ageOld = birthKnown;
-    attrs.ageYoung = birthKnown;
+    /* السن من سنة ميلاد موثقة بس؛ اللي مالوش سنة موثقة null وبره التحدي.
+       القيمة هي السن بالسنين عشان مجموع الفريق يبقى مجموع سن:
+       الأكبر سنًا مجموعه الأعلى يكسب، والأصغر سنًا مجموعه الأقل يكسب. */
+    attrs.ageOld = birthKnown ? 2026 - birthKnown : null;
+    attrs.ageYoung = attrs.ageOld;
     /* الأتقل يكسب: وزن موثق من كارت EA FC بس؛ اللي مالوش وزن موثق null وبره التحدي */
     attrs.weight = TEAM_WEIGHT_OVERRIDES[r[1]] || null;
     attrs.weightLow = attrs.weight;
@@ -18382,7 +18485,7 @@ function teamLiveAdd(d, fromCache){
     }
     if(d.birthYear && !existing.birthKnown){
       existing.birthYear = d.birthYear; existing.birthKnown = true;
-      existing.attrs.ageOld = d.birthYear; existing.attrs.ageYoung = d.birthYear;
+      existing.attrs.ageOld = 2026 - d.birthYear; existing.attrs.ageYoung = existing.attrs.ageOld;
       existing.age = 2026 - d.birthYear;
     }
     if(d.ar && existing.ar === existing.latin) existing.ar = d.ar;
@@ -18409,7 +18512,7 @@ function teamLiveAdd(d, fromCache){
     retired: !!d.retired, birthYear: d.birthYear || null});
   attrs.height = d.height || null; attrs.heightLow = d.height || null;
   attrs.weight = d.weight || null; attrs.weightLow = d.weight || null;
-  attrs.ageOld = d.birthYear ? Number(d.birthYear) : null;
+  attrs.ageOld = d.birthYear ? 2026 - Number(d.birthYear) : null;
   attrs.ageYoung = attrs.ageOld;
   const p = {id: 100000 + TEAM_PLAYERS.length, ar: d.ar || d.latin, latin: d.latin,
     aliases: [d.latin.split(" ").slice(-1)[0]].concat(d.ar ? [d.ar] : []),
@@ -19027,6 +19130,17 @@ function teamScoreRound(picks, attrKey){
   return {values: values.map(v => v === null ? 0 : v), best: best, winners: winners,
     lower: !!attrDef.lower, tieNote: tieNote};
 }
+/* اسم الصفة المختصر لعرض المجموع: «الأصغر سنًا يكسب (السن)» -> «السن» */
+function teamAttrSumLabel(attr){
+  const m = /\(([^)]+)\)\s*$/.exec((attr && attr.label) || "");
+  return m ? m[1] : ((attr && attr.label) || "");
+}
+/* قاعدة عمر 2026-12-22: كسر تعادل النقط بمجموع الصفة في اتجاه التحدي —
+   تحديات الأقل (الأصغر سنًا، الأخف، الأقصر، الأبطأ، الأضعف، الأقل مراوغة)
+   المجموع الأقل يكسب، وتحديات الأعلى المجموع الأعلى يكسب. */
+function teamTotalWinsText(lower){
+  return lower ? "المجموع الأقل يكسب" : "المجموع الأعلى يكسب";
+}
 function teamFinalRank(players, lower){
   return players.map((p, i) => ({idx: i, name: p.name, points: p.points,
       attrSum: p.attrSum, ai: !!p.ai}))
@@ -19353,7 +19467,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           👈 على الشمال <b>صفة مقارنة ثابتة طول الماتش</b>: سرعة وتسديد وباصات، أو إحصائيات دوري 2025-2026 الموثقة: دقائق وأهداف وأسيست ومساهمات، وللحراس تصديات وكلين شيت، وتحديات الطول والوزن والسن (الأطول/الأقصر، الأتقل/الأخف، الأكبر/الأصغر سنًا) بأرقام موثقة بس من كروت EA FC — اللي مالوش رقم موثق بره التحدي ده. وكل تحدي مكتوب عليه مين يكسب: الأطول أو الأقصر، الأتقل أو الأخف، الأكبر سنًا أو الأصغر سنًا، والأسرع أو الأبطأ، والأقوى أو الأضعف بدنيًا، والأقوى أو الأضعف دفاعيًا، والأحسن أو الأقل مراوغة. إحصائيات الموسم للدوري فقط وأرقامها موثقة حقيقية بس — في جولات الموسم مفيش أي رقم تقديري: اللاعب اللي مالوش رقم موثق ممنوع فيها، والمعتزلين ممنوعين أصلًا لأن مالهمش موسم حالي. ولو كتبت اسم لاعب مش في قاعدة اللعبة بالإنجليزي، هنحاول نجيبه لحظيًا في الخلفية من غير ما نعطّل اللعب، ولو ما وصلش بسرعة اختار لاعب من القاعدة. وصفات السرعة والتسديد والباصات والمراوغة والدفاع والقوة والتقييم العام: اللي ليه كارت FIFA/EA FC موثق عندنا رقمه من الكارت زي ما هو بالظبط، واللي مالوش كارت موثق بيلعب برقم تقديري قريب جدًا من الواقع محسوب من تقييمه ومركزه وسنه وبنيته — محدش بره التحدي، وكل اللاعيبة بتلعب. صانع الألعاب لاعب وسط مش مركز لوحده، والمهاجم اللي بيقدر يلعب صانع ألعاب أحيانًا بيتحسب وسط كمان.<br>
           ⚡ <b>سباق:</b> الكل يشوف الشرط في نفس الوقت، والأسرع يدوس اسمه ويكتب الأول وياخد اللاعب (اللاعب اللي اتاخد ما يتكررش)، وبعدين الباقي يختار من اللي فاضل. التايمر بيبدأ من لحظة ظهور الشرط وبيكمّل أثناء الكتابة. وأحسن قيمة في الصفة تكسب نقطة المركز. التعادل في الأحسن = كل المتعادلين ياخدوا نقطة. اللاعب اللي اتاخد ما يتكررش، ولو الوقت خلص من غير اختيار بتخسر المركز. الكتابة مرنة: غلطة حرف أو اسم شهرة بيتفهم، ولو الاسم ملتبس هنسألك «قصدك مين؟».<br>
           🌐 <b>أونلاين:</b> المضيف يعمل أوضة ويبعت الكود أو اللينك، والاتنين بيجاوبوا نفس المركز والشرط في نفس الوقت وفي السر، وفيه شات بينكم. الأسرع في التأكيد بياخد اللاعب، ولو التاني اختار نفس اللاعب هيتقاله يختار غيره. الأونلاين شغال عبر خدمة اتصال عامة، فلو النت قطع عند حد الماتش ممكن يقف — خليكم فاتحين اللعبة.<br>
-          🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها.
+          🏆 الفائز بأكتر نقط، ولو اتعادلتوا مجموع قيم الصفة يحسمها في اتجاه التحدي: في تحديات الأقل (الأصغر سنًا، الأخف وزنًا، الأقصر، الأبطأ، الأضعف، الأقل مراوغة) المجموع الأقل يكسب، وفي تحديات الأعلى المجموع الأعلى يكسب.
         </div>` : ""}
       </div>`;
     const save = () => {
@@ -19692,7 +19806,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     tmBody().innerHTML = `
       <div class="gq-card">
         <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(T.cond.label)}</div>
-        <div class="gq-answerbig">${T.attr.icon} ${T.attr.lower ? "أقل" : "أعلى"} ${esc(T.attr.label)}: ${scored.best === null ? "—" : scored.best + (T.attr.unit || "")}</div>
+        <div class="gq-answerbig">${T.attr.icon} ${T.attr.label.indexOf("يكسب") >= 0 ? "" : (T.attr.lower ? "أقل " : "أعلى ")}${esc(T.attr.label)}: ${scored.best === null ? "—" : scored.best + (T.attr.unit || "")}</div>
         ${scored.tieNote ? `<div class="gq-mini">🤝 ${esc(scored.tieNote)}</div>` : ""}
         <div class="gq-rank">${rows}</div>
         ${tmBoard(-1)}
@@ -19717,12 +19831,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied.length > 1
           ? "تعادل بين " + tied.map(r => esc(r.name)).join(" و")
           : esc(top.name) + " كسب!"}</h3>
-        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${T.attr.lower && T.attr.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-mini">${T.attr.icon} صفة الماتش: ${esc(T.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم (${teamTotalWinsText(T.attr.lower)})</div>
         <div class="gq-rank">${rank.map((r, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈","🥉","4️⃣"][i]}</span>
             <span class="gq-rname">${esc(r.name)}</span>
-            <span class="gq-rmeta">مجموع ${esc(T.attr.label)}: ${r.attrSum}</span>
+            <span class="gq-rmeta">مجموع ${esc(teamAttrSumLabel(T.attr))}: ${r.attrSum}${T.attr.unit || ""}</span>
             <span class="gq-rscore">${r.points} <span style="font-size:.8rem">نقطة</span></span>
           </div>`).join("")}</div>
         <div class="dr-squads">${squads}</div>
@@ -20695,7 +20809,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     tmBody().innerHTML = `
       <div class="gq-card">
         <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(view.cond.label)}</div>
-        <div class="gq-answerbig">${view.attr.icon} ${r.lower ? "أقل" : "أعلى"} ${esc(view.attr.label)}: ${r.best === null ? "—" : r.best + (view.attr.unit || "")}</div>
+        <div class="gq-answerbig">${view.attr.icon} ${view.attr.label.indexOf("يكسب") >= 0 ? "" : (r.lower ? "أقل " : "أعلى ")}${esc(view.attr.label)}: ${r.best === null ? "—" : r.best + (view.attr.unit || "")}</div>
         ${r.tieNote ? `<div class="gq-mini">🤝 ${esc(r.tieNote)}</div>` : ""}
         <div class="gq-rank">${rows}</div>
         ${tmOnBoard(view)}
@@ -20715,12 +20829,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <h3>${tied
           ? "تعادل بين " + r.winners.map(i => esc(view.players[i].name)).join(" و")
           : esc(view.players[r.winners[0]].name) + " كسب!"}</h3>
-        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم${view.attr.lower && view.attr.label.indexOf("يكسب") < 0 ? " (الأقل يكسب)" : ""}</div>
+        <div class="gq-mini">${view.attr.icon} صفة الماتش: ${esc(view.attr.label)} • كل مركز تكسبه بنقطة، ولو اتعادلتوا في النقط مجموع الصفة بيحسم (${teamTotalWinsText(view.attr.lower)})</div>
         <div class="gq-rank">${r.rank.map((row, i) => `
           <div class="gq-row ${i === 0 ? "first" : ""}">
             <span class="gq-medal">${["🥇","🥈"][i]}</span>
             <span class="gq-rname">${esc(row.name)}</span>
-            <span class="gq-rmeta">مجموع ${esc(view.attr.label)}: ${row.attrSum}</span>
+            <span class="gq-rmeta">مجموع ${esc(teamAttrSumLabel(view.attr))}: ${row.attrSum}${view.attr.unit || ""}</span>
             <span class="gq-rscore">${row.points} <span style="font-size:.8rem">نقطة</span></span>
           </div>`).join("")}</div>
         <div class="dr-squads">${squads}</div>
