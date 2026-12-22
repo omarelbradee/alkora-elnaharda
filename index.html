@@ -26418,98 +26418,147 @@ window.GrintaVoice=(function(){
       audio.play().catch(function(){ stopAudio(); });
     });
   }
-  /* زرار مايك + شريط تسجيل: opts {button, host, onSend(voice), canSend()} */
+  /* زرار مايك + شريط تسجيل: opts {button, host, key, onSend(voice), canSend()}
+     جلسة تسجيل واحدة بس على مستوى التطبيق كله (مش لكل زرار): دوسات سريعة
+     على المايك قبل ما إذن المتصفح يرجع، أو إعادة رسم المحادثة أثناء
+     التسجيل (زرار/host جداد)، أو دوسة شبح بعد فتح الشات — ولا واحدة فيهم
+     تعمل مسجل تاني ولا تبعت الفويس كذا مرة. التسجيل بيبدأ بدوسة مايك
+     صريحة بس، والإرسال/الإلغاء/الحد الأقصى بيقفلوا الجلسة مرة واحدة. */
+  var recSession=null, recUI=null;
+  function recRenderBar(s){
+    if(!recUI||!recUI.host||s.state!=="recording") return;
+    var host=recUI.host;
+    host.innerHTML='<div class="rec-bar" role="status" aria-label="بيسجل دلوقتي">'+
+      '<span class="rec-dot"></span><span class="rec-time">0:00</span>'+
+      '<span class="rec-wave"></span>'+
+      '<button type="button" class="rec-cancel" aria-label="إلغاء التسجيل">✕</button>'+
+      '<button type="button" class="rec-send" aria-label="ابعت الفويس">➤</button></div>';
+    var waveEl=host.querySelector(".rec-wave");
+    for(var i=0;i<24;i++){ var bar=document.createElement("i"); bar.style.height="12%"; waveEl.appendChild(bar); }
+    s.timeEl=host.querySelector(".rec-time");
+    s.bars=waveEl.querySelectorAll("i");
+    host.querySelector(".rec-cancel").onclick=function(){ recFinish(s,false); };
+    host.querySelector(".rec-send").onclick=function(){ recFinish(s,true); };
+  }
+  function recCleanup(s){
+    if(s.timer) clearInterval(s.timer); s.timer=null;
+    if(s.raf) cancelAnimationFrame(s.raf); s.raf=0;
+    if(s.stream) s.stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
+    s.stream=null;
+    if(s.actx){ try{s.actx.close();}catch(e){} s.actx=null; }
+    if(recUI&&recUI.host) recUI.host.innerHTML="";
+    if(recUI&&recUI.button) recUI.button.disabled=false;
+    if(recSession===s) recSession=null;
+  }
+  function recFinish(s,send){
+    if(!s||s.state!=="recording") return; /* إرسال/إلغاء/حد أقصى: مرة واحدة بس */
+    s.state="stopping"; s.sending=!!send;
+    if(s.timer) clearInterval(s.timer); s.timer=null;
+    if(recUI&&recUI.host) recUI.host.querySelectorAll("button").forEach(function(b){ b.disabled=true; });
+    try{ s.rec.stop(); }
+    catch(e){ recStopped(s); }
+  }
+  function recStopped(s){
+    if(s.stopped) return; s.stopped=true;
+    var dur=(Date.now()-s.startedAt)/1000;
+    var blob=new Blob(s.chunks,{type:s.realMime});
+    var send=s.sending, opts=s.opts, peaks=s.peaks.slice(0,28), realMime=s.realMime;
+    recCleanup(s);
+    if(!send) return;
+    if(opts.canSend&&!opts.canSend()) return; /* خرج من المحادثة/الأوضة: ما يتبعتش لحد تاني */
+    if(dur<0.5||!blob.size){ toast("🎙️ الفويس قصير أوي — سجل تاني"); return; }
+    if(blob.size>142000){ toast("🎙️ الفويس طويل أوي على الشات","سجل فويس أقصر شوية"); return; }
+    var rd=new FileReader(), delivered=false;
+    rd.onload=function(){
+      if(delivered) return; delivered=true;
+      var data=String(rd.result||"").split(",")[1]||"";
+      if(!data||data.length>MAX_B64){ toast("🎙️ الفويس طويل أوي على الشات","سجل فويس أقصر شوية"); return; }
+      opts.onSend({mime:realMime,dur:Math.round(dur*10)/10,peaks:peaks,data:data});
+    };
+    rd.onerror=function(){ toast("🎙️ حصلت مشكلة في التسجيل — جرّب تاني"); };
+    rd.readAsDataURL(blob);
+  }
   function attachRecorder(opts){
     var btn=opts.button, host=opts.host;
     if(!btn||!host) return;
-    var rec=null, stream=null, chunks=[], startedAt=0, timer=null, raf=0, peaks=[], analyser=null, actx=null, maxSec=60, sending=false;
-    function cleanup(){
-      if(timer) clearInterval(timer); timer=null;
-      if(raf) cancelAnimationFrame(raf); raf=0;
-      if(stream) stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
-      stream=null; rec=null;
-      if(actx){ try{actx.close();}catch(e){} actx=null; }
-      host.innerHTML="";
+    var attachedAt=Date.now();
+    /* إعادة رسم أثناء التسجيل: نفس الجلسة بتتربط بالزرار/host الجداد
+       وشريط التسجيل بيرجع يظهر، بدل مسجل يتيم بيبعت لوحده عند الحد.
+       لو المحادثة اتغيرت، الجلسة القديمة بتتلغي عشان ما تروحش لحد تاني. */
+    if(recSession&&recSession.key!==(opts.keyFn?opts.keyFn():(opts.key||""))){
+      var old=recSession;
+      if(old.state==="recording") recFinish(old,false);
+      else { old.cancelled=true; recCleanup(old); }
     }
-    function fail(msg){ cleanup(); toast("🎙️ "+msg); }
+    recUI={button:btn,host:host,opts:opts};
+    if(recSession){
+      recSession.opts=opts;
+      btn.disabled=true;
+      recRenderBar(recSession);
+    }
     btn.onclick=function(){
-      if(rec) return;
+      if(recSession) return; /* بيبدأ/بيسجل/بيقفل: دوسات زيادة تتجاهل */
+      if(Date.now()-attachedAt<450) return; /* دوسة شبح من فتح الشات/إعادة الرسم */
       if(opts.canSend&&!opts.canSend()){ toast("🎙️ ادخل الأوضة أو المحادثة الأول"); return; }
       if(!supported()){ toast("🎙️ التسجيل مش مدعوم في المتصفح ده","جرّب من Chrome أو حدّث التطبيق"); return; }
+      var s={state:"starting",key:opts.keyFn?opts.keyFn():(opts.key||""),opts:opts,chunks:[],peaks:[],
+        startedAt:0,timer:null,raf:0,stream:null,rec:null,analyser:null,actx:null,
+        maxSec:60,sending:false,stopped:false,cancelled:false,realMime:"audio/webm",
+        timeEl:null,bars:null,bi:0,lastPeak:0};
+      recSession=s; btn.disabled=true;
       navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})
       .then(function(st){
-        stream=st; chunks=[]; peaks=[]; sending=false;
+        if(s.cancelled||recSession!==s){
+          st.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); return;
+        }
+        s.stream=st;
         var mime=pickMime();
-        maxSec=(mime.indexOf("mp4")>=0)?25:60; /* mp4 أتقل: سقف أقصر عشان الحجم */
+        s.maxSec=(mime.indexOf("mp4")>=0)?25:60; /* mp4 أتقل: سقف أقصر عشان الحجم */
         try{
-          rec=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
-        }catch(e){ try{ rec=new MediaRecorder(st); }catch(e2){ fail("مش عارفين نبدأ التسجيل"); return; } }
-        var realMime=(rec.mimeType||mime||"audio/webm").split(";")[0];
+          s.rec=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000});
+        }catch(e){ try{ s.rec=new MediaRecorder(st); }
+          catch(e2){ recCleanup(s); toast("🎙️ مش عارفين نبدأ التسجيل"); return; } }
+        s.realMime=(s.rec.mimeType||mime||"audio/webm").split(";")[0];
         try{
-          actx=new (window.AudioContext||window.webkitAudioContext)();
-          analyser=actx.createAnalyser(); analyser.fftSize=256;
-          actx.createMediaStreamSource(st).connect(analyser);
-        }catch(e){ analyser=null; }
-        host.innerHTML='<div class="rec-bar" role="status" aria-label="بيسجل دلوقتي">'+
-          '<span class="rec-dot"></span><span class="rec-time" id="">0:00</span>'+
-          '<span class="rec-wave"></span>'+
-          '<button type="button" class="rec-cancel" aria-label="إلغاء التسجيل">✕</button>'+
-          '<button type="button" class="rec-send" aria-label="ابعت الفويس">➤</button></div>';
-        var timeEl=host.querySelector(".rec-time"), waveEl=host.querySelector(".rec-wave");
-        for(var i=0;i<24;i++){ var bar=document.createElement("i"); bar.style.height="12%"; waveEl.appendChild(bar); }
-        var bars=waveEl.querySelectorAll("i"), bi=0, lastPeak=0;
-        startedAt=Date.now();
-        rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
-        rec.onstop=function(){
-          var dur=(Date.now()-startedAt)/1000;
-          var blob=new Blob(chunks,{type:realMime});
-          var send=sending;
-          cleanup();
-          if(!send) return;
-          if(dur<0.5||!blob.size){ toast("🎙️ الفويس قصير أوي — سجل تاني"); return; }
-          if(blob.size>142000){ toast("🎙️ الفويس طويل أوي على الشات","سجل فويس أقصر شوية"); return; }
-          var rd=new FileReader();
-          rd.onload=function(){
-            var data=String(rd.result||"").split(",")[1]||"";
-            if(!data||data.length>MAX_B64){ toast("🎙️ الفويس طويل أوي على الشات","سجل فويس أقصر شوية"); return; }
-            opts.onSend({mime:realMime,dur:Math.round(dur*10)/10,peaks:peaks.slice(0,28),data:data});
-          };
-          rd.onerror=function(){ toast("🎙️ حصلت مشكلة في التسجيل — جرّب تاني"); };
-          rd.readAsDataURL(blob);
-        };
-        host.querySelector(".rec-cancel").onclick=function(){
-          sending=false; try{rec.stop();}catch(e){cleanup();}
-        };
-        host.querySelector(".rec-send").onclick=function(){
-          sending=true; try{rec.stop();}catch(e){cleanup();}
-        };
-        timer=setInterval(function(){
-          var sec=(Date.now()-startedAt)/1000;
-          timeEl.textContent=fmt(sec)+" / "+fmt(maxSec);
-          if(sec>=maxSec){ sending=true; try{rec.stop();}catch(e){cleanup();}
+          s.actx=new (window.AudioContext||window.webkitAudioContext)();
+          s.analyser=s.actx.createAnalyser(); s.analyser.fftSize=256;
+          s.actx.createMediaStreamSource(st).connect(s.analyser);
+        }catch(e){ s.analyser=null; }
+        s.state="recording"; s.startedAt=Date.now();
+        recRenderBar(s);
+        s.rec.ondataavailable=function(e){ if(e.data&&e.data.size) s.chunks.push(e.data); };
+        s.rec.onstop=function(){ recStopped(s); };
+        s.timer=setInterval(function(){
+          if(s.state!=="recording") return;
+          var sec=(Date.now()-s.startedAt)/1000;
+          if(s.timeEl&&s.timeEl.isConnected) s.timeEl.textContent=fmt(sec)+" / "+fmt(s.maxSec);
+          if(sec>=s.maxSec){ recFinish(s,true);
             toast("🎙️ وصلت لآخر مدة — الفويس اتبعت"); }
         },200);
         (function draw(){
-          if(!rec) return;
-          raf=requestAnimationFrame(draw);
+          if(s.state!=="recording") return;
+          s.raf=requestAnimationFrame(draw);
           var now=Date.now();
-          if(now-lastPeak<110) return;
-          lastPeak=now;
+          if(now-s.lastPeak<110) return;
+          s.lastPeak=now;
           var level=30;
-          if(analyser){
-            var arr=new Uint8Array(analyser.frequencyBinCount);
-            analyser.getByteTimeDomainData(arr);
+          if(s.analyser){
+            var arr=new Uint8Array(s.analyser.frequencyBinCount);
+            s.analyser.getByteTimeDomainData(arr);
             var sum=0; for(var j=0;j<arr.length;j++){ var d=(arr[j]-128)/128; sum+=d*d; }
             level=Math.min(100,Math.max(8,Math.round(Math.sqrt(sum/arr.length)*320)));
           }
-          peaks.push(level);
-          if(peaks.length>28) peaks=peaks.filter(function(_,ix){return ix%2===0;});
-          bars[bi%bars.length].style.height=Math.max(12,level)+"%"; bi++;
+          s.peaks.push(level);
+          if(s.peaks.length>28) s.peaks=s.peaks.filter(function(_,ix){return ix%2===0;});
+          if(s.bars&&s.bars.length&&s.bars[0].isConnected){
+            s.bars[s.bi%s.bars.length].style.height=Math.max(12,level)+"%"; s.bi++; }
         })();
-        try{ rec.start(250); }catch(e){ fail("مش عارفين نبدأ التسجيل"); return; }
+        try{ s.rec.start(250); }
+        catch(e){ recCleanup(s); toast("🎙️ مش عارفين نبدأ التسجيل"); return; }
         if(navigator.vibrate) navigator.vibrate(40);
       })
       .catch(function(e){
+        if(recSession===s) recCleanup(s);
         if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))
           toast("🎙️ محتاجين إذن المايك","اسمح بالمايك من إعدادات المتصفح وجرّب تاني");
         else if(e&&e.name==="NotFoundError") toast("🎙️ مفيش مايك على الجهاز ده");
@@ -26732,9 +26781,9 @@ document.querySelectorAll("[data-room-sticker]").forEach(function(b){
     chAddMsg(CH.name,emoji,Date.now(),true,false,emoji); }; });
 $id("chatSend").onclick=chSend;
 window.GrintaVoice.attachRecorder({button:$id("chatMicBtn"),host:$id("chatRecHost"),
-  canSend:function(){ return CH.joined; },
+  keyFn:function(){ return "room:"+CH.code; },canSend:function(){ return CH.joined; },
   onSend:function(voice){
-    if(!CH.joined) return;
+    if(!CH.joined||voice._grintaSent) return; voice._grintaSent=true;
     var vid="room-"+CH.clientId+"-"+(CH.seq+1);
     window.GrintaVoice.store(vid,voice);
     chPublish("msg",{text:"🎙️ رسالة صوتية "+window.GrintaVoice.fmt(voice.dur),voice:voice});
@@ -28821,6 +28870,7 @@ function renderDm(box){
   box.querySelectorAll("[data-sticker]").forEach(function(b){
     b.onclick=function(){sendSticker(b.getAttribute("data-sticker"));};});
   function sendVoice(voice){
+    if(voice._grintaSent) return; voice._grintaSent=true;
     var mid=makeMid();
     var reply=(replyDraft&&replyDraft.fid===f.id)
       ?{mid:replyDraft.mid,name:replyDraft.name,text:replyDraft.text}:null;
@@ -28836,7 +28886,7 @@ function renderDm(box){
     if(!sent)toast2("⏳ الفويس هيوصل","لما الاتصال يرجع وصاحبك يفتح التطبيق");
   }
   window.GrintaVoice.attachRecorder({button:$("acctMicBtn"),host:$("acctRecHost"),
-    canSend:function(){ return view.kind==="dm"&&view.friendId===f.id; },
+    key:"dm:"+f.id,canSend:function(){ return view.kind==="dm"&&view.friendId===f.id; },
     onSend:sendVoice});
   $("acctDmSend").onclick=sendDm;
   $("acctDmInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendDm();});
