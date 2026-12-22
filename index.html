@@ -18417,47 +18417,84 @@ function teamSkillHash(str){
 /* مهارات فرعية طلبها عمر 2026-12-22: ضربات الجزاء (PEN) والفاولات
    (FK Accuracy) والقفز (Jumping) من كروت FIFA/EA FC.
    قاعدة الدقة: الرقم «الموثق» هنا بس اللي اتأكد من مصدرين أو قائمة
-   متخصصة منشورة بأرقام الكارت (FC 26)؛ أي تعارض بين المصادر
-   (زي Ward-Prowse وGrimaldo في الفاولات) الرقم ما اتكتبش موثق واتساب
-   تقدير متخصص. الباقي تقدير قريب جدًا من الواقع محسوب من صفات
+   متخصصة منشورة بأرقام الكارت (FC 26) بمعيار الكارت الأساسي الموحد
+   تحت؛ تعارضات Ward-Prowse/Grimaldo اتحسمت (94/89 أساسي). الباقي تقدير قريب جدًا من الواقع محسوب من صفات
    الكارت/التقدير الموجودة (تسديد/تمرير/مراوغة/قوة/طول) ومركز اللاعب،
    بسقوف أقل من قمم الموثق عشان التقديري ما يكسبش الموثق ظلمًا،
    ومحدش بره التحدي. تحديثات الساعة تبدل التقديرات بموثق تدريجيًا. */
 const TEAM_SUBSKILL_DOCUMENTED = {
-  /* PEN موثق FC26: قائمة أعلى منفذي ضربات الجزاء + صفحات كروت */
-  penalties: {"Andrej Kramaric":93,"Ivan Toney":93,"Harry Kane":93,
-    "Hakan Calhanoglu":92,"Bruno Fernandes":91,"Ante Budimir":91,
-    "Cristiano Ronaldo":91,"Cole Palmer":90,"Erling Haaland":90,
-    "Mikel Oyarzabal":89,"Borja Iglesias":89,
-    "Mohamed Salah":88,"Omar Marmoush":79,"Kylian Mbappe":82,
-    "Robert Lewandowski":90,"Alexander Isak":86},
-  /* FK Accuracy موثق FC26: قائمتا متخصصين؛ ميسي 93 في الاتنين */
-  freekicks: {"Lionel Messi":93,"Dani Parejo":90,"Dusan Vlahovic":89,
-    "Julian Alvarez":88,"Vincenzo Grifo":88,"Angel Di Maria":88,
-    "Xherdan Shaqiri":88,"James Maddison":87,"Paulo Dybala":87},
-  /* Jumping موثق FC26 من صفحات كروت اللاعيبة */
-  jumping: {"Mohamed Salah":79,"Omar Marmoush":80,"Mohamed Abdelmonem":83}
+  /* معيار واحد ثابت: كارت FC 26 الأساسي (base/launch)، من غير كروت
+     خاصة/برومو ومن غير قيم تحديثات الكارير المتغيرة — اتدقق 2026-12-22
+     بمصدرين لكل قيمة (FIFPlay/fut.gg/EA/CMTracker). استثناءات موثقة:
+     Jorginho من FC 25 (الدوري البرازيلي غير مرخص في FC 26)، وRamos
+     وكروتش وتوني كروس من قواعد FC 26 (كارير/هيرو/أيقونة) لعدم وجود
+     كارت أساسي. */
+  penalties: {
+    "Andrej Kramaric":92,"Ivan Toney":93,"Harry Kane":95,"Hakan Calhanoglu":92,
+    "Bruno Fernandes":91,"Ante Budimir":86,"Cristiano Ronaldo":91,"Cole Palmer":90,
+    "Erling Haaland":90,"Mikel Oyarzabal":86,"Borja Iglesias":90,"Mohamed Salah":88,
+    "Omar Marmoush":79,"Kylian Mbappe":82,"Robert Lewandowski":90,"Alexander Isak":86,
+    "Lionel Messi":75,"Neymar":85,"Jorginho":89,"Sergio Ramos":90,
+    "Raul Jimenez":89,"Ilkay Gundogan":79,"Kevin De Bruyne":83,"Bukayo Saka":87,
+    "Son Heung-min":75,"Lautaro Martinez":74,"Victor Osimhen":85,"Karim Benzema":68,
+    "Antoine Griezmann":79,"Paulo Dybala":88,"Ciro Immobile":88,"Dusan Vlahovic":84,
+    "Julian Alvarez":78,"Ollie Watkins":74,"Dominic Solanke":82,"Viktor Gyokeres":88,
+    "Vinicius Junior":74,"Jude Bellingham":74,"Lamine Yamal":69,"Raphinha":78,
+    "Ousmane Dembele":80,"Khvicha Kvaratskhelia":70,"Jamal Musiala":61,"Florian Wirtz":66,
+    "Martin Odegaard":68,"Marcus Rashford":85,"Kai Havertz":83,"Cody Gakpo":68,
+    "Vincenzo Grifo":74,"Fabinho":85,"Aleksandar Mitrovic":71,"Sadio Mane":75,
+    "Riyad Mahrez":73,"Iago Aspas":85,"Gerard Moreno":85,"Domenico Berardi":86,
+    "Lorenzo Pellegrini":80,"Alvaro Morata":75,"Romelu Lukaku":88,"Christian Pulisic":80,
+    "Serhou Guirassy":83,"Patrik Schick":61,"Rafael Leao":63,"Jonathan David":86,
+    "Jamie Vardy":83,"Bryan Mbeumo":85,"Matheus Cunha":76,"Jarrod Bowen":75,
+    "Pierre-Emerick Aubameyang":81},
+  freekicks: {
+    "Lionel Messi":93,"Dani Parejo":90,"Dusan Vlahovic":89,"Julian Alvarez":80,
+    "Vincenzo Grifo":88,"Angel Di Maria":88,"Xherdan Shaqiri":88,"James Maddison":87,
+    "Paulo Dybala":87,"Hakan Calhanoglu":85,"Trent Alexander-Arnold":85,"Kevin De Bruyne":83,
+    "Bruno Fernandes":85,"Martin Odegaard":82,"Declan Rice":75,"Cole Palmer":81,
+    "Bukayo Saka":74,"Mohamed Salah":69,"Cristiano Ronaldo":81,"Neymar":87,
+    "Antoine Griezmann":85,"Toni Kroos":84,"Luka Modric":78,"Federico Valverde":69,
+    "Raphinha":79,"Lamine Yamal":65,"Jamal Musiala":59,"Florian Wirtz":74,
+    "Joshua Kimmich":79,"James Ward-Prowse":94,"Alejandro Grimaldo":89,"Dominik Szoboszlai":83,
+    "Reece James":81,"Omar Marmoush":84,"Pedri":62,"Harry Kane":69,
+    "Kylian Mbappe":69,"Erling Haaland":62,"Vinicius Junior":62,"Jude Bellingham":68,
+    "Bernardo Silva":67,"Phil Foden":74,"Son Heung-min":74,"Eberechi Eze":77,
+    "Federico Dimarco":83,"Theo Hernandez":74,"Achraf Hakimi":80,"Kieran Trippier":87,
+    "Joao Cancelo":69,"Raphael Guerreiro":78,"Lucas Digne":83,"Nicolo Barella":67,
+    "Sandro Tonali":81,"Alexis Mac Allister":82,"Enzo Fernandez":76,"Vitinha":69,
+    "Fabian Ruiz":61,"Dani Olmo":75,"Isco":76,"Lautaro Martinez":65,
+    "Rafael Leao":60,"Christian Pulisic":75,"Riyad Mahrez":80},
+  jumping: {
+    "Mohamed Salah":79,"Omar Marmoush":80,"Mohamed Abdelmonem":83,"Cristiano Ronaldo":95,
+    "Erling Haaland":92,"Virgil van Dijk":89,"Victor Osimhen":95,"Antonio Rudiger":89,
+    "Kalidou Koulibaly":87,"Ruben Dias":85,"Harry Maguire":80,"Wout Weghorst":86,
+    "Peter Crouch":80,"Youssef En-Nesyri":90,"Dominic Calvert-Lewin":86,"Gabriel Magalhaes":88,
+    "William Saliba":89,"Ibrahima Konate":83,"Eder Militao":91,"Ronald Araujo":91,
+    "Aurelien Tchouameni":84,"Jude Bellingham":85,"Declan Rice":80,"Robert Lewandowski":91,
+    "Harry Kane":87,"Romelu Lukaku":92,"Dusan Vlahovic":92,"Benjamin Sesko":93,
+    "Alexander Isak":90,"Viktor Gyokeres":95,"Kylian Mbappe":90,"Thibaut Courtois":68,
+    "Gianluigi Donnarumma":73,"Alisson Becker":82,"Ederson":78,"Marc-Andre ter Stegen":72,
+    "Jan Oblak":72,"Manuel Neuer":71,"Emiliano Martinez":79,"Mike Maignan":82,
+    "David Raya":64,"Unai Simon":74,"Sergio Ramos":84,"Marquinhos":89,
+    "John Stones":85,"Matthijs de Ligt":86,"Dayot Upamecano":85,"Reece James":87,
+    "Casemiro":75,"Rodri":83,"Federico Valverde":82,"Tomas Soucek":79,
+    "Scott McTominay":86,"Lautaro Martinez":91,"Julian Alvarez":86,"Ollie Watkins":89,
+    "Darwin Nunez":93,"Jean-Philippe Mateta":86,"Bukayo Saka":72,"Vinicius Junior":74,
+    "Lamine Yamal":58,"Rafael Leao":89,"Khvicha Kvaratskhelia":87,"Lionel Messi":70}
 };
 /* حد أدنى تقديري للمتخصصين المشهورين تاريخيًا (مش موثق — تقدير
    واقعي بس، عشان متخصص زي بيكهام/جونينيو ما يطلعش برقم عادي) */
 const TEAM_SUBSKILL_SPECIALIST_FLOOR = {
-  penalties: {"Jorginho":88,"Raul Jimenez":88,
-    "Sergio Ramos":87,"Fabinho":87,"Ilkay Gundogan":86,"Kevin De Bruyne":86,
-    "Lionel Messi":85,"Neymar":86,"Zlatan Ibrahimovic":87,"Alan Shearer":88,
+  penalties: {"Zlatan Ibrahimovic":87,"Alan Shearer":88,
     "Ronaldo Nazario":86,"Mohamed Aboutrika":85,
     "Ahmed Hassan":85,"Hossam Hassan":84},
   freekicks: {"Juninho Pernambucano":91,"David Beckham":91,"Andrea Pirlo":90,
     "Zico":90,"Diego Maradona":90,"Ronaldinho":89,"Roberto Carlos":88,
     "Sinisa Mihajlovic":89,"Shunsuke Nakamura":89,"Alessandro Del Piero":88,
-    "Francesco Totti":88,"Juan Roman Riquelme":88,"Hakan Calhanoglu":88,
-    "Trent Alexander-Arnold":88,"Kevin De Bruyne":87,"Bruno Fernandes":87,
-    "Cristiano Ronaldo":85,"Neymar":86,"Mohamed Aboutrika":86,
-    "Shikabala":84,"James Ward-Prowse":90,"Alejandro Grimaldo":89},
-  jumping: {"Cristiano Ronaldo":90,"Erling Haaland":88,"Virgil van Dijk":88,
-    "Victor Osimhen":90,"Zlatan Ibrahimovic":86,"Didier Drogba":87,
-    "Peter Crouch":84,"Jan Koller":85,"Youssef En-Nesyri":89,
-    "Dominic Calvert-Lewin":89,"Antonio Rudiger":87,"Kalidou Koulibaly":87,
-    "Ruben Dias":84,"Harry Maguire":84,"Wout Weghorst":84}
+    "Francesco Totti":88,"Juan Roman Riquelme":88,
+    "Mohamed Aboutrika":86,"Shikabala":84},
+  jumping: {"Zlatan Ibrahimovic":86,"Didier Drogba":87,"Jan Koller":85}
 };
 function teamApplySubSkills(attrs, latin, est){
   est = est || {};
@@ -18468,23 +18505,25 @@ function teamApplySubSkills(attrs, latin, est){
   const hgt = Number(est.height) || 0;
   const jit = k => (teamSkillHash(latin + "|" + k) % 7) - 3;
   /* ضربات الجزاء: تسديد + تقييم، المهاجم/صانع اللعب أعلى، الحارس والمدافع أقل بكتير */
-  let pen = sho * 0.55 + ovr * 0.45 + jit("penalties");
+  let pen = sho * 0.55 + ovr * 0.45 - 6 + jit("penalties");
   if(primary === "gk") pen -= 38; else if(primary === "def") pen -= 14;
   else if(primary === "mid") pen -= 4; else if(primary === "fwd") pen += 2;
   /* الفاولات: تمرير + مراوغة + تسديد، صانع اللعب أعلى */
-  let fk = pas * 0.45 + dri * 0.3 + sho * 0.25 + jit("freekicks");
+  let fk = pas * 0.45 + dri * 0.3 + sho * 0.25 - 12 + jit("freekicks");
   if(primary === "gk") fk -= 42; else if(primary === "def") fk -= 16;
   else if(primary === "cam") fk += 3; else if(primary === "fwd") fk -= 2;
   /* القفز: قوة بدنية + طول موثق، المدافع/المهاجم الطويل أعلى */
-  let jmp = phy * 0.7 + ovr * 0.3 + jit("jumping");
+  let jmp = phy * 0.7 + ovr * 0.3 - 6 + jit("jumping");
   if(hgt >= 195) jmp += 5; else if(hgt >= 190) jmp += 4;
   else if(hgt >= 185) jmp += 2; else if(hgt && hgt <= 168) jmp -= 5;
   else if(hgt && hgt <= 173) jmp -= 2;
-  if(primary === "gk") jmp += 2; else if(primary === "def") jmp += 2;
+  if(primary === "gk") jmp = ovr - 14 + jit("jumping"); /* قفز الحارس الموثق 64-82 */
+  else if(primary === "def") jmp += 2;
+  if(primary === "gk"){ pen = Math.max(pen, 32); fk = Math.max(fk, 26); }
   const estVals = {
-    penalties: Math.max(20, Math.min(88, Math.round(pen))),
-    freekicks: Math.max(18, Math.min(89, Math.round(fk))),
-    jumping: Math.max(35, Math.min(89, Math.round(jmp)))
+    penalties: Math.max(20, Math.min(86, Math.round(pen))),
+    freekicks: Math.max(18, Math.min(84, Math.round(fk))),
+    jumping: Math.max(35, Math.min(88, Math.round(jmp)))
   };
   attrs.subskillDocumented = {};
   ["penalties","freekicks","jumping"].forEach(k => {
