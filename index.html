@@ -26726,7 +26726,7 @@ window.GrintaVoice=(function(){
       .catch(function(e){
         if(recSession===s) recCleanup(s);
         if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))
-          toast("🎙️ محتاجين إذن المايك","اسمح بالمايك من إعدادات المتصفح وجرّب تاني");
+          toast("🎙️ محتاجين إذن المايك","في التطبيق: الإعدادات ← التطبيقات ← Grinta ← الأذونات ← الميكروفون ← سماح، وبعدين جرّب تاني. في المتصفح اسمح بالمايك من إعداداته.");
         else if(e&&e.name==="NotFoundError") toast("🎙️ مفيش مايك على الجهاز ده");
         else toast("🎙️ مش عارفين نوصل للمايك — جرّب تاني");
       });
@@ -26856,7 +26856,7 @@ async function chJoin(code,preferredBroker){
   if(!CH.name){ chHomeStatus("اكتب اسمك الأول عشان صاحبك يعرفك 👋"); $id("chatName").focus(); return; }
   try{ localStorage.setItem("grintaChatName",CH.name); }catch(e){}
   CH.code=String(code||"").trim().toUpperCase();
-  if(CH.code.length!==6){ chHomeStatus("الكود 6 حروف وأرقام — اتأكد منه وجرّب تاني."); return; }
+  if(!/^[A-Z0-9]{6}$/.test(CH.code)){ chHomeStatus("الكود 6 حروف وأرقام — اتأكد منه وجرّب تاني."); return; }
   var gen=++CH.gen;
   CH.people={}; CH.seen={};
   chHomeStatus("بنوصلك بالأوضة…");
@@ -27048,7 +27048,7 @@ var deadReqs=load("grintaDeadReqs",{});
 if(!deadReqs||typeof deadReqs!=="object"||Array.isArray(deadReqs))deadReqs={};
 function seenKey(mid){return (me?me.id:"")+"|"+mid;}
 function seenHas(mid){return !!(seenSet[seenKey(mid)]||seenSet[mid]);}
-function seenAdd(mid){var k=seenKey(mid);if(!seenSet[k]){seenSet[k]=1;seen.push(k);}}
+function seenAdd(mid){var k=seenKey(mid);if(!seenSet[k]){seenSet[k]=1;seen.push(k);if(seen.length>2000){seen.slice(0,seen.length-2000).forEach(function(x){delete seenSet[x];});seen=seen.slice(-2000);}}}
 function saveOutbox(){save("grintaEventOutbox",outbox.slice(-200));}
 function deadList(){if(!me)return[];if(!Array.isArray(deadReqs[me.id]))deadReqs[me.id]=[];return deadReqs[me.id];}
 function isDeadReq(mid){return deadList().indexOf(mid)>=0;}
@@ -27110,7 +27110,7 @@ function typingInBox(box){var a=document.activeElement;
 function renderBackground(){if(typingInBox($("acctHome"))){renderPending=true;return;}render();}
 function captureForm(box){
   if(!box)return;
-  DRAFT_IDS.forEach(function(id){var el=$(id);if(el&&box.contains(el))formDraft[id]=el.value;});
+  DRAFT_IDS.forEach(function(id){var el=$(id);if(el&&box.contains(el))formDraft[id==="acctDmInput"?"dm:"+(view.friendId||""):id]=el.value;});
   var a=document.activeElement;
   if(a&&a.id&&DRAFT_IDS.indexOf(a.id)>=0&&box.contains(a)){
     formFocus={id:a.id,start:null,end:null};
@@ -27119,8 +27119,8 @@ function captureForm(box){
 }
 function restoreForm(box){
   if(!box)return;
-  DRAFT_IDS.forEach(function(id){var el=$(id);
-    if(el&&box.contains(el)&&Object.prototype.hasOwnProperty.call(formDraft,id))el.value=formDraft[id];});
+  DRAFT_IDS.forEach(function(id){var el=$(id),k=id==="acctDmInput"?"dm:"+(view.friendId||""):id;
+    if(el&&box.contains(el)&&Object.prototype.hasOwnProperty.call(formDraft,k))el.value=formDraft[k];});
   if(formFocus){
     var el=$(formFocus.id);
     if(el&&box.contains(el)&&!el.disabled){
@@ -27135,7 +27135,7 @@ var restoring=false, syncTimer=null;
 function normId(raw){var c=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.indexOf("GR")===0)c=c.slice(2);
   return /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$/.test(c)?c:"";}
 function dispId(id){return "GR-"+id;}
-function makeId(){var c="";for(var i=0;i<6;i++)c+=CHARS[Math.floor(Math.random()*CHARS.length)];return c;}
+function makeId(){var c="",a=new Uint8Array(6);try{crypto.getRandomValues(a);}catch(e){for(var j=0;j<6;j++)a[j]=Math.floor(Math.random()*256);}for(var i=0;i<6;i++)c+=CHARS[a[i]%CHARS.length];return c;}
 function friendById(id){for(var i=0;i<friends.length;i++)if(friends[i].id===id)return friends[i];return null;}
 function isOnline(id){var p=presence[id];return !!(p&&Date.now()-p.at<75000);}
 /* تاريخ محفوظ من قبل قاعدة «الاتنين بيوزر» مبيتمسحش فجأة مع التحديث:
@@ -27179,8 +27179,8 @@ function learnFriend(id,name,username,registered){
   if(registered===true||username){
     f.registered=true;
     if(username)f.username=String(username).slice(0,40);
-  }else if(registered===false){
-    f.registered=false;delete f.username;delete f.historySaved;
+  }else if(registered===false&&!f.registered&&!f.username){
+    f.registered=false;
   }
 }
 function persist(){save("grintaAccount",me);save("grintaFriends",friends);save("grintaFriendReqs",reqs);
@@ -27916,7 +27916,8 @@ function sendReliable(to,type,refMid){
       to:to,type:type,at:Date.now(),lastTry:0,tries:0};
     if(refMid)e.refMid=refMid;
     outbox.push(e);saveOutbox();
-  }else if(refMid&&!e.refMid){e.refMid=refMid;saveOutbox();}
+  }else if(refMid&&e.refMid&&e.refMid!==refMid){e.mid=me.id+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);e.refMid=refMid;e.at=Date.now();e.lastTry=0;e.tries=0;saveOutbox();}
+  else if(refMid&&!e.refMid){e.refMid=refMid;saveOutbox();}
   return publishOutboxEntry(e);
 }
 /* طلبات قديمة اتبعتت قبل الإصلاح ولسه «مستني يقبل» من غير تأكيد وصول:
@@ -28035,11 +28036,12 @@ function resendQueued(force){
       if(m.status==="sent"&&!force&&now-(m.lastTry||m.at||0)<45000)return;
       var voicePayload=null;
       if(m.voice){
+        if(m._voiceUnavailable)return;
         if(window.GrintaVoice.has(m.mid)){
           voicePayload=null; /* بيتبنى تحت من الكاش */
         }else{
           if(!m._voiceLoading){ m._voiceLoading=true;
-            window.GrintaVoice.load(m.mid).then(function(){ m._voiceLoading=false; resendQueued(true); }); }
+            window.GrintaVoice.load(m.mid).then(function(found){ m._voiceLoading=false; if(found)resendQueued(true); else m._voiceUnavailable=true; }); }
           return;
         }
       }
@@ -28122,6 +28124,7 @@ function addDm(fid,msg){
   return true;
 }
 function onMessage(topic,payload){
+  if(payload&&payload.length>260000)return; /* سقف حجم: فويس كامل ~190k + ميتاداتا */
   var text=payload.toString();
   if(!text){
     /* حضور اتمسح (صاحبك خفى حالته أو سجل خروج أو قفل): يبقى مش متصل على طول */
@@ -28154,16 +28157,15 @@ function onMessage(topic,payload){
     return;
   }
   if(topic.indexOf("/presence")>0&&data.id){
+    if(normId(data.id)!==data.id||!friendById(data.id))return; /* حضور الصحاب بس */
     if(data.hidden){delete presence[data.id];renderPresenceDots();return;}
-    presence[data.id]={name:String(data.name||"").slice(0,20),at:data.at||Date.now()};
-    if(friendById(data.id)){
-      learnFriend(data.id,data.name,data.username,
-        typeof data.registered==="boolean"?data.registered:undefined);
-      persist();
-    }
+    presence[data.id]={name:String(data.name||"").slice(0,20),at:Math.min(data.at||Date.now(),Date.now())};
+    /* الحضور غير موثّق: مينزّلش صاحب مسجل لضيف ولا يمسح تاريخه */
+    if(data.registered===true)learnFriend(data.id,null,data.username,true);
     renderPresenceDots();return;
   }
-  if(!data.mid||!data.from||data.from===me.id)return;
+  if(!data.mid||!/^[A-Za-z0-9-]{1,80}$/.test(String(data.mid))||!data.from||normId(data.from)!==data.from||data.from===me.id)return;
+  if(data.at&&data.at>Date.now()+5*60000)data.at=Date.now(); /* ساعة مرسل غلط متثبتش رسالة في المستقبل */
   /* الحدث لازم يكون جاي لصندوق حسابي أنا، ومن نفس اللي في الـtopic —
      فطلبات حساب مبتتلخبطش مع حساب تاني دخل على نفس الجهاز */
   var inboxM=topic.match(/\/acct\/v1\/([^/]+)\/inbox\/([^/]+)(?:\/|$)/);
@@ -28177,7 +28179,7 @@ function onMessage(topic,payload){
   if(isDup&&data.type!=="friend-request"){
     /* رسالة مكررة (إعادة إرسال لحد ما يوصل تأكيد): نأكد وصولها
        تاني عشان اللي بيبعت يوقف وعلامات ✓✓ تكمل عنده */
-    if((data.type==="dm"||data.type==="game-invite")&&friendById(data.from)){
+    if((data.type==="dm"||data.type==="game-invite")&&friendById(data.from)&&(dms[data.from]||[]).some(function(m){return m.mid===data.mid;})){
       var lookingDup=view.kind==="dm"&&view.friendId===data.from&&!$("chatDrawer").hidden&&!document.hidden;
       ackDm(data.from,lookingDup?"dm-seen":"dm-delivered",[data.mid]);
     }
@@ -28198,7 +28200,9 @@ function onMessage(topic,payload){
     }
     clearRetained(from,topic);
   }else if(data.type==="friend-request"){
-    if(isDeadReq(data.mid)){
+    if(removedFriends[from]&&!friendById(from)){
+      /* شيلته من صحابك = حظر: الطلب ميظهرش تاني لحد ما تبعتله انت */
+    }else if(isDeadReq(data.mid)){
       /* نفس الطلب اللي اترفض/اتلغى قبل كده: تأكيد بس، وميرجعش يظهر */
     }else if(friendById(from)){
       learnFriend(from,fromName,fromUser,fromReg);
@@ -28235,6 +28239,7 @@ function onMessage(topic,payload){
     clearRetained(from,topic);
   }else if(data.type==="friend-accept"){
     var wasPending=reqs.out.some(function(r){return r.id===from;});
+    if(!wasPending&&!friendById(from)){clearRetained(from,topic);persist();return;} /* قبول من غير طلب منك = تجاهل */
     delete removedFriends[from];
     var isNewFriend=!friendById(from);
     if(isNewFriend)friends.push({id:from,name:fromName,username:fromUser,
@@ -28274,14 +28279,14 @@ function onMessage(topic,payload){
         friends.push({id:from,name:fromName,username:fromUser,registered:fromReg,added:Date.now()});
         reqs.out=reqs.out.filter(function(r){return r.id!==from;});
         clients.forEach(subscribeFriends);
-      }else{clearRetained(from,topic);persist();return;} /* رسايل من الصحاب بس */
+      }else{seen=seen.filter(function(x){return x!==seenKey(data.mid)&&x!==data.mid;});delete seenSet[seenKey(data.mid)];delete seenSet[data.mid];clearRetained(from,topic);persist();return;} /* رسايل من الصحاب بس، ومن غير تعليم seen عشان توصل بعد القبول */
     }else learnFriend(from,fromName,fromUser,fromReg);
     if(data.type==="game-invite"&&Date.now()-(data.at||0)>2*3600*1000){clearRetained(from,topic);persist();return;}
     var dv=window.GrintaVoice.cleanVoice(data.voice);
     if(dv&&dv.data)window.GrintaVoice.store(data.mid,dv);
     var added=addDm(from,{mine:false,mid:data.mid,text:String(data.text||"").slice(0,500),at:data.at||Date.now(),
-      game:data.game||"",code:data.code||"",invite:data.type==="game-invite",
-      sticker:String(data.sticker||"").slice(0,16),
+      game:GAMES[data.game]?data.game:"",code:/^[A-Z0-9]{6}$/.test(String(data.code||""))?data.code:"",invite:data.type==="game-invite",
+      sticker:STICKERS.some(function(st){return st[0]===data.sticker;})?data.sticker:"",
       voice:dv?{mime:dv.mime,dur:dv.dur,peaks:dv.peaks}:null,
       reply:(data.reply&&data.reply.mid)?{mid:String(data.reply.mid).slice(0,80),
         name:String(data.reply.name||"").slice(0,20),
@@ -28289,7 +28294,7 @@ function onMessage(topic,payload){
     if(added){
       var looking=view.kind==="dm"&&view.friendId===from&&!$("chatDrawer").hidden&&!document.hidden;
       var stored=(dms[from]||[]).filter(function(m){return m.mid===data.mid;})[0];
-      if(looking){
+      if(looking&&!hideOnline()){
         if(stored)stored.seenAck=true;
         ackDm(from,"dm-seen",[data.mid]);
       }else ackDm(from,"dm-delivered",[data.mid]);
@@ -28386,7 +28391,7 @@ function render(){
       authErr="";authOk="";
       if(!cryptoOk()){authErr="المتصفح ده مش بيدعم تشفير الحسابات — جرّب من Chrome أو حدّث التطبيق.";render();return;}
       if(!username){authErr="اكتب يوزرنيم — اسمك بالإنجليزي عادي، وبمسافات عادي. مثال: Your Name";formFocus={id:"authUser"};render();return;}
-      if(password.length<6){authErr="الباسورد قصير — خليه 6 حروف على الأقل، والأحسن أطول من كده.";formFocus={id:"authPass"};render();return;}
+      if(password.length<(reg?10:1)){authErr="الباسورد قصير — خليه 10 حروف على الأقل، والأحسن أطول من كده.";formFocus={id:"authPass"};render();return;}
       var name="";
       if(reg){
         if(password!==($("authPass2").value||"")){authErr="الباسوردين مش زي بعض — اكتبهم زي بعض بالظبط.";formFocus={id:"authPass2"};render();return;}
@@ -28457,7 +28462,7 @@ function render(){
     var preview=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
       :last?((last.mine?"انت: ":"")+dmMsgPreview(last))
       :(isOnline(f.id)?"متصل دلوقتي":"ابدأ الكلام معاه 👋");
-    return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+
+    return '<button class="tg-row" data-open-dm="'+esc(f.id)+'" data-name="'+
       esc((String(f.name)+" "+(f.username||"")+" "+f.id+" "+dispId(f.id)+" "+preview).toLowerCase())+'">'+
       avaHtml(f.name,f.id)+
       '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
@@ -28474,7 +28479,7 @@ function render(){
   if(onlineFriends.length){
     html+='<div class="tg-online-label">🟢 متصلين دلوقتي — دوس وكلمهم</div><div class="tg-online-strip" aria-label="المتصلين دلوقتي">'+onlineFriends.map(function(f){
       var un=unread[f.id]||0;
-      return '<button class="tg-online-item" data-open-dm="'+f.id+'" aria-label="كلم '+esc(f.name)+'">'+
+      return '<button class="tg-online-item" data-open-dm="'+esc(f.id)+'" aria-label="كلم '+esc(f.name)+'">'+
         '<span class="ring"><span style="position:relative;display:block">'+avaHtml(f.name,f.id)+
         (un?'<span class="un-dot">'+un+'</span>':"")+'</span></span>'+
         '<span class="nm">'+esc(f.name)+'</span></button>';
@@ -28493,8 +28498,8 @@ function render(){
       return '<div class="tg-row">'+avaHtml(r.name,"",true)+
       '<div class="grow"><div class="tg-row-name">'+esc(r.name)+'</div>'+
       '<div class="tg-preview">عايز يبقى صاحبك'+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+' • <span class="tg-id">'+dispId(r.id)+'</span></div></div>'+
-      '<button class="tg-pill-btn" data-accept="'+r.id+'">اقبل</button>'+
-      '<button class="tg-pill-btn alt" data-reject="'+r.id+'">رفض</button></div>';
+      '<button class="tg-pill-btn" data-accept="'+esc(r.id)+'">اقبل</button>'+
+      '<button class="tg-pill-btn alt" data-reject="'+esc(r.id)+'">رفض</button></div>';
     }).join("")+'</div>';
   }else{
     html+='<div class="tg-reqs-empty">مفيش طلبات صداقة دلوقتي ✅</div>';
@@ -28504,7 +28509,7 @@ function render(){
       return '<div class="tg-row">'+avaHtml(r.name||dispId(r.id),"",true)+
       '<div class="grow"><div class="tg-row-name">'+esc(r.name||dispId(r.id))+'</div>'+
       '<div class="tg-preview">'+(r.delivered?"وصل الطلب ✅ مستني يقبل…":"بيتبعت… هيوصل أول ما النت يرجع")+(r.username?' • <span dir="ltr">@'+esc(r.username)+'</span>':"")+'</div></div>'+
-      '<button class="tg-pill-btn alt" data-cancel-req="'+r.id+'">إلغاء</button></div>';
+      '<button class="tg-pill-btn alt" data-cancel-req="'+esc(r.id)+'">إلغاء</button></div>';
     }).join("")+'</div>';
   }
   html+='</section>';
@@ -28535,7 +28540,7 @@ function render(){
       var st=isInChat(f.id)?"👀 جوه المحادثة دلوقتي"
         :isOnline(f.id)?"🟢 متصل دلوقتي":"مش متصل دلوقتي";
       var lastF=(dms[f.id]||[]).slice(-1)[0];
-      return '<button class="tg-row" data-open-dm="'+f.id+'" data-name="'+
+      return '<button class="tg-row" data-open-dm="'+esc(f.id)+'" data-name="'+
         esc((String(f.name)+" "+(f.username||"")+" "+f.id+" "+dispId(f.id)+" "+(lastF?dmMsgPreview(lastF):"")).toLowerCase())+'">'+
         avaHtml(f.name,f.id)+
         '<span class="grow"><span class="tg-row-name">'+esc(f.name)+'</span>'+
@@ -28850,7 +28855,7 @@ function dmMsgPreview(m){
 function dmBubbleHtml(m){
   var btn="";
   if(m.invite&&m.game&&m.code&&GAMES[m.game]){
-    btn='<button class="acct-invite" data-join-game="'+m.game+'" data-join-code="'+m.code+'" data-host="'+(m.mine?"1":"")+'">'+
+    btn='<button class="acct-invite" data-join-game="'+esc(m.game)+'" data-join-code="'+esc(m.code)+'" data-host="'+(m.mine?"1":"")+'">'+
       (m.mine?"🏠 ادخل الأوضة واستنى صاحبك":"🎮 العب دلوقتي")+'</button>';
   }
   var quote="";
@@ -28999,7 +29004,7 @@ function renderDm(box){
   refreshReplyBar(f.id);
   function sendDm(){
     var inp=$("acctDmInput"),text=inp.value.trim();if(!text)return;
-    inp.value="";delete formDraft.acctDmInput;
+    inp.value="";delete formDraft["dm:"+f.id];
     var mid=makeMid();
     var reply=(replyDraft&&replyDraft.fid===f.id)
       ?{mid:replyDraft.mid,name:replyDraft.name,text:replyDraft.text}:null;
