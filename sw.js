@@ -1,7 +1,19 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v212";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./grinta-logo.png"];
+const CACHE = "alkora-v213";
+const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png"];
 const VERSION = CACHE.replace("alkora-", "");
+/* نخزن وقت تخزين الصفحة عشان ما نعيدش تنزيلها (حوالي 1MB مضغوطة)
+   في الخلفية مع كل فتح وينافس جلب الماتشات على النت والمعالج:
+   إعادة التحقق مرة كل ربع ساعة بس، والتحديثات بتوصل أصلًا عن
+   طريق تحديث الـSW نفسه. */
+async function putIndex(c, res) {
+  const buf = await res.clone().arrayBuffer();
+  const headers = new Headers(res.headers);
+  headers.set("x-grinta-cached-at", String(Date.now()));
+  const stamped = new Response(buf, { status: res.status, statusText: res.statusText, headers });
+  await c.put("./index.html", stamped.clone());
+  await c.put("./", stamped);
+}
 
 self.addEventListener("install", e => {
   /* النسخة الجديدة تفعّل فورًا: بنخزّن الصفحة نفسها الأول (بكسر كاش
@@ -13,8 +25,7 @@ self.addEventListener("install", e => {
     try {
       const res = await fetch("./index.html?sw=" + VERSION, { cache: "reload" });
       if (res && res.ok) {
-        await c.put("./index.html", res.clone());
-        await c.put("./", res);
+        await putIndex(c, res);
       }
     } catch (_) { /* أوفلاين وقت التثبيت: الكاش القديم لسه موجود */ }
     self.skipWaiting();
@@ -103,12 +114,11 @@ self.addEventListener("fetch", e => {
        بتعمل reload مرة واحدة زي ما هي. */
     e.respondWith((async () => {
       const cached = await caches.match("./index.html", { ignoreSearch: true });
+      const age = cached ? Date.now() - (+cached.headers.get("x-grinta-cached-at") || 0) : Infinity;
+      if (cached && age < 15 * 60 * 1000) return cached; /* فتح فوري من غير أي تنزيل خلفي */
       const network = fetch(e.request, { cache: "no-cache" })
         .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then(c => { c.put("./index.html", copy.clone()); c.put("./", copy); });
-          }
+          if (res && res.ok) caches.open(CACHE).then(c => putIndex(c, res));
           return res;
         })
         .catch(() => null);

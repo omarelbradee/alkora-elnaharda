@@ -1293,7 +1293,7 @@ input,button,select,textarea{max-width:100%}
 <header>
   <div class="header-in">
     <div>
-      <div class="logo"><img class="logo-img" src="grinta-logo.png" alt="Grinta" width="480" height="222" fetchpriority="high" decoding="async"></div>
+      <div class="logo"><img class="logo-img" src="grinta-logo.png" alt="Grinta" width="480" height="222" decoding="async"></div>
       <div class="tagline">نتائج وأهداف وأخبار الدوريات الكبرى لحظة بلحظة</div>
     </div>
   </div>
@@ -5427,32 +5427,9 @@ try {
    من غير قفل وفتح مرتين — بنفحص تحديث الـSW عند الفتح وكل رجوع
    للواجهة، ولو نسخة جديدة مسكت الصفحة بنعمل reload مرة واحدة بس. */
 if ("serviceWorker" in navigator) {
-  const hadController = !!navigator.serviceWorker.controller;
-  let swReloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || swReloaded) return; /* أول تثبيت مش تحديث */
-    swReloaded = true;
-    /* متعملش reload في نص لعبة/شات/ماتش مفتوح: استنى لما يقفل.
-       وحماية اللوب ما تلغيش التحديث: لو لسه عاملين reload من قريب
-       (تحديثين ورا بعض) بنأجّل لحد ما تعدي المهلة مش بنرميه. */
-    const tryReload = () => {
-      let wait = 0;
-      try {
-        const last = +sessionStorage.getItem("grinta-sw-reload") || 0;
-        wait = 15000 - (Date.now() - last);
-      } catch (e) {}
-      if (wait > 0) { setTimeout(tryReload, wait + 500); return; }
-      if (document.querySelector(".gq-overlay:not([hidden]),.drawer:not([hidden]),.modal-back:not([hidden])")) {
-        setTimeout(tryReload, 5000); return;
-      }
-      try { sessionStorage.setItem("grinta-sw-reload", String(Date.now())); } catch (e) {}
-      location.reload();
-    };
-    tryReload();
-  });
-  /* التسجيل والفحص فورًا مش بعد window load (التحميل الكامل بياخد وقت
-     فالتحديث كان بيتأخر)، وفحص عند كل رجوع للواجهة/فوكس/نت يرجع
-     وكل 5 دقايق وانت فاتح — مش كل 30 دقيقة. */
+  /* مفيش reload تلقائي لما نسخة جديدة تمسك الصفحة: كان بيحمّل
+     الصفحة مرتين (تنزيل + reload + إعادة رسم وجلب بيانات) فالبرنامج
+     يبان أتقل. النسخة الجديدة بتتخزن وتظهر الفتح الجاي على طول. */
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
     .then(reg => {
       const kick = w => { try { w && w.postMessage({ type: "SKIP_WAITING" }); } catch (e) {} };
