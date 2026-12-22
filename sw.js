@@ -1,6 +1,6 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v211";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./grinta-logo.png", "./grinta-wordmark.png"];
+const CACHE = "alkora-v212";
+const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./grinta-logo.png"];
 const VERSION = CACHE.replace("alkora-", "");
 
 self.addEventListener("install", e => {
@@ -97,6 +97,10 @@ self.addEventListener("fetch", e => {
   const isNav = e.request.mode === "navigate" ||
     url.pathname.endsWith("/") || /\/index\.html$/.test(url.pathname);
   if (isNav) {
+    /* الفتح فوري من الكاش (كان بيستنى الشبكة لحد 3 ثواني حتى والكاش
+       موجود فالبرنامج يبان بيحمّل)، والتحديث في الخلفية: النسخة
+       الجديدة تتخزن وتظهر الفتح الجاي، ولو الـSW نفسه اتحدث الصفحة
+       بتعمل reload مرة واحدة زي ما هي. */
     e.respondWith((async () => {
       const cached = await caches.match("./index.html", { ignoreSearch: true });
       const network = fetch(e.request, { cache: "no-cache" })
@@ -106,11 +110,11 @@ self.addEventListener("fetch", e => {
             caches.open(CACHE).then(c => { c.put("./index.html", copy.clone()); c.put("./", copy); });
           }
           return res;
-        });
-      if (!cached) return network.catch(() => cached);
-      const timeout = new Promise(r => setTimeout(() => r(null), 3000));
-      const winner = await Promise.race([network.catch(() => null), timeout]);
-      return winner && winner.ok ? winner : cached;
+        })
+        .catch(() => null);
+      if (cached) { e.waitUntil(network); return cached; }
+      const res = await network;
+      return res || cached;
     })());
     return;
   }

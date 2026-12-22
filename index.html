@@ -1293,7 +1293,7 @@ input,button,select,textarea{max-width:100%}
 <header>
   <div class="header-in">
     <div>
-      <div class="logo"><img class="logo-img" src="grinta-logo.png" alt="Grinta" width="1440" height="665"></div>
+      <div class="logo"><img class="logo-img" src="grinta-logo.png" alt="Grinta" width="480" height="222" fetchpriority="high" decoding="async"></div>
       <div class="tagline">نتائج وأهداف وأخبار الدوريات الكبرى لحظة بلحظة</div>
     </div>
   </div>
@@ -5416,6 +5416,7 @@ try {
   if (!sessionStorage.getItem("alkoraVisitCounted")) {
     sessionStorage.setItem("alkoraVisitCounted", "1");
     const px = new Image();
+    px.loading = "lazy";
     px.alt = "";
     px.style.cssText = "position:absolute;width:1px;height:1px;opacity:0;pointer-events:none";
     px.src = "https://hits.sh/omarelbradee.github.io/alkora-elnaharda.svg?t=" + Date.now();
