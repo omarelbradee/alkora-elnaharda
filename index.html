@@ -14,7 +14,7 @@ html[data-tab="home"] [data-view]:not([data-view~="home"]),html[data-tab="games"
 html[data-tab="games"] .bottom-nav button[data-tab="home"].active,html[data-tab="feed"] .bottom-nav button[data-tab="home"].active{background:none;color:var(--muted,#8fb3d9)}
 html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"] .bottom-nav button[data-tab="games"],html[data-nav="feed"] .bottom-nav button[data-tab="feed"]{background:var(--green,#00c853);color:#04150a}
 </style>
-<script>try{if(localStorage.getItem("grinta-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}}catch(e){}</script>
+<script>try{if(localStorage.getItem("grinta-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}var __th=localStorage.getItem("grintaTheme");if(__th==="light"||__th==="calm")document.documentElement.dataset.theme=__th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Grinta جرينتا | نتائج مباريات اليوم وألعاب كورة أونلاين — درافت الأساطير وانتش واجري</title>
 <meta name="description" content="Grinta — نتائج مباريات اليوم لحظة بلحظة، الأهداف والتشكيلات والمواعيد بتوقيت القاهرة، ترتيب الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا وكأس الكونفدرالية الأفريقية وماتشات الأهلي، وآخر أخبار الكورة، والعب ألعاب كورة أونلاين مجانًا: لعبة درافت الأساطير ولعبة انتش واجري ولعبة تحدي الأصدقاء ضد صحابك.">
@@ -1286,6 +1286,121 @@ input,button,select,textarea{max-width:100%}
   .match:hover,.news-card:hover,.game-card:hover,.dr-pcard:hover,.game-btn:hover,
   .draft-btn:hover,.fb-btn:hover,.install-btn:hover,.gq-opt:hover:not(:disabled){transform:none}
 }
+
+/* ===== v223: انتش واجري أهدى + قوائم ألطف + مظهر ثالث «هادئ» =====
+   التشكيلة (الملعب/الخانات/ترتيبها) ثابتة كما هي — التغيير حوالينها بس. */
+html[data-theme="calm"] body{background:#26232e}
+html[data-theme="light"] body{background:#eef4fa}
+/* --- المظهر الثالث: هادئ (موف رمادي دافئ، من غير أخضر ولا أسود) --- */
+body.calm{--navy:#26232e;--navy2:#2f2b3a;--card:#332f42;--card2:#3c3752;--text:#f2eee9;--muted:#beb4cc;--green:#b7a6e3;--green2:#d8ccf7;--gold:#e6c98c;--red:#e88a92;--border:rgba(242,238,233,.14);background:linear-gradient(180deg,#2a2735,#211e29)}
+body.calm header{background:rgba(38,35,46,.94)}
+body.calm .drawer-panel,body.calm #chatDrawer .drawer-panel{background:linear-gradient(180deg,#2f2b3a,#26232e)}
+body.calm .bottom-nav-in{background:rgba(47,43,58,.96);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+body.calm .hero{background:radial-gradient(600px 220px at 85% -40px,rgba(183,166,227,.28),transparent),linear-gradient(135deg,#332f42,#2a2735)}
+body.calm .gq-overlay{background:radial-gradient(700px 300px at 85% -60px,rgba(183,166,227,.22),transparent),linear-gradient(180deg,#2f2b3a,#211e29)}
+body.calm .dr-chat-panel{background:#2f2b3a}
+body.calm .league-hub{background:linear-gradient(180deg,rgba(183,166,227,.08),transparent 55%)}
+body.calm .news-noimg{background:radial-gradient(420px 200px at 80% -40px,rgba(183,166,227,.3),transparent),linear-gradient(150deg,#3c3752,#26232e 60%,#211e29)}
+body.calm .feed-open-btn{background:var(--green);color:#241d33}
+body.calm .chat-msg.me,body.calm .tg-quick button.on{background:linear-gradient(150deg,#c9b8ef,#a98fd8);color:#241d33}
+body.calm .switch.on::after{background:#241d33}
+body.calm .date-current input{color-scheme:dark}
+/* --- اختيار المظهر: 3 اختيارات واضحة --- */
+.theme-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.theme-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;background:var(--card);border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-weight:900;font-size:.98rem;border-radius:16px;cursor:pointer;transition:border-color .18s,background .18s}
+.theme-seg button:hover{border-color:var(--muted)}
+.theme-seg button.active{border-color:var(--green);background:var(--card2);box-shadow:inset 0 0 0 1px var(--green)}
+.theme-seg .th-dot{width:18px;height:18px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(127,127,127,.45)}
+.theme-seg .th-dot.dark{background:linear-gradient(135deg,#0b2745,#00c853)}
+.theme-seg .th-dot.light{background:linear-gradient(135deg,#ffffff,#cfe3f5)}
+.theme-seg .th-dot.calm{background:linear-gradient(135deg,#3c3752,#b7a6e3)}
+.theme-seg button:focus-visible,.gq-seg button:focus-visible,.chip:focus-visible,.set-btn:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+/* --- القوائم عمومًا: ألطف وأهدى وأسهل في الاستخدام --- */
+.set-sec{border-radius:20px;padding:16px}
+.set-row{padding:12px 0;gap:12px}
+.set-btn{border-radius:16px;padding:13px 15px;min-height:50px}
+.lang-seg{gap:8px}
+.lang-seg button{min-height:46px;padding:9px 18px;border-radius:14px}
+.chip,.feed-filter{padding:10px 18px;min-height:44px}
+.gq-seg{gap:9px}
+.gq-seg button{border-radius:16px;min-height:54px;transition:border-color .18s,background .18s}
+.hub-tab,.mc-tabs button{border-radius:14px;min-height:48px}
+.games-short button{border-radius:16px;padding:14px 8px;min-height:52px}
+.suggest{border-radius:18px}
+.suggest button{padding:14px 16px;min-height:50px}
+.bottom-nav-in{border-radius:24px;padding:7px}
+.bottom-nav button{border-radius:18px;padding:9px 2px}
+.game-card{border-radius:24px;padding:22px 18px}
+/* --- انتش واجري: هوية هادية جديدة (من غير نيون ولا توهج) --- */
+#teamOverlay{--tm-bg:#232b36;--tm-card:#2b3442;--tm-soft:#333e4f;--tm-line:rgba(238,242,247,.14);--tm-text:#eef2f7;--tm-muted:#aebccb;--tm-accent:#e8c98a;--tm-accent2:#9fc3e8;--tm-on:#2b2113;background:linear-gradient(180deg,#26303d,#1d242f);color:var(--tm-text)}
+body.light #teamOverlay{--tm-bg:#f4f1ea;--tm-card:#fffdf8;--tm-soft:#f1ebdf;--tm-line:rgba(46,52,64,.14);--tm-text:#2e3440;--tm-muted:#59636f;--tm-accent:#c98f2e;--tm-accent2:#4a7fb5;--tm-on:#fffaf0;background:linear-gradient(180deg,#f7f3ec,#efe9dd)}
+body.calm #teamOverlay{--tm-bg:#26232e;--tm-card:#332f42;--tm-soft:#3c3752;--tm-line:rgba(242,238,233,.15);--tm-text:#f2eee9;--tm-muted:#beb4cc;--tm-accent:#e6c98c;--tm-accent2:#c9b8ef;--tm-on:#2b2113;background:linear-gradient(180deg,#2c2838,#211e29)}
+#teamOverlay .gq-head{background:transparent}
+#teamOverlay .gq-title{font-size:1.45rem;color:var(--tm-text);text-align:center;text-shadow:none}
+#teamOverlay .gq-title span{color:var(--tm-accent)}
+#teamOverlay .gq-close{background:var(--tm-soft);color:var(--tm-text);border:1px solid var(--tm-line);border-radius:14px}
+#teamOverlay .gq-card{background:var(--tm-card);border:1px solid var(--tm-line);border-radius:24px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+#teamOverlay .gq-step h3,#teamOverlay .gq-screenhead h3{color:var(--tm-text)}
+#teamOverlay .gq-screenhead p,#teamOverlay .gq-mini{color:var(--tm-muted)}
+#teamOverlay .gq-step .gq-stepno{background:var(--tm-soft);color:var(--tm-accent);box-shadow:none;border:1px solid var(--tm-line)}
+#teamOverlay .gq-seg button{background:var(--tm-soft);border:1.5px solid var(--tm-line);color:var(--tm-text);border-radius:16px;box-shadow:none}
+#teamOverlay .gq-seg button.active{background:var(--tm-accent);color:var(--tm-on);border-color:var(--tm-accent);box-shadow:none}
+#teamOverlay .gq-main{background:var(--tm-accent);color:var(--tm-on);box-shadow:0 8px 20px rgba(0,0,0,.20);border-radius:18px;font-size:1.22rem}
+#teamOverlay .gq-alt{color:var(--tm-muted)}
+#teamOverlay .gq-name input{background:var(--tm-soft);border:1.5px solid var(--tm-line);color:var(--tm-text);border-radius:16px}
+#teamOverlay .gq-name input:focus{border-color:var(--tm-accent);box-shadow:0 0 0 3px rgba(232,201,138,.20);outline:none}
+.tm-stepper button{border:1.5px solid var(--tm-line);background:var(--tm-soft);color:var(--tm-text);border-radius:16px}
+.tm-stepper b{color:var(--tm-text)}
+#teamOverlay .tm-challenge,#teamOverlay .tm-filters{border:1px solid var(--tm-line);border-radius:20px;background:var(--tm-soft)}
+#teamOverlay .tm-filter-title{color:var(--tm-text)}
+#teamOverlay .tm-attr-head{color:var(--tm-accent2)}
+#teamOverlay .tm-box{border:1.5px solid var(--tm-line);border-radius:18px;background:var(--tm-soft);box-shadow:none}
+#teamOverlay .tm-box.attr{border-color:var(--tm-line);background:var(--tm-soft);box-shadow:none}
+#teamOverlay .tm-box .tm-k{color:var(--tm-muted);letter-spacing:.02em}
+#teamOverlay .tm-box .tm-v{color:var(--tm-text)}
+#teamOverlay .tm-box:not(.attr) .tm-v{color:var(--tm-accent)}
+#teamOverlay .tm-box.attr .tm-v{color:var(--tm-accent2)}
+body.light #teamOverlay .tm-box:not(.attr) .tm-v{color:#9a6a14}
+body.light #teamOverlay .tm-box.attr .tm-v{color:#35618f}
+#teamOverlay .tm-input{background:var(--tm-soft);border:1.5px solid var(--tm-line);color:var(--tm-text);border-radius:16px}
+#teamOverlay .tm-input:focus{border-color:var(--tm-accent);box-shadow:0 0 0 3px rgba(232,201,138,.20);outline:none}
+#teamOverlay .tm-input::placeholder{color:var(--tm-muted)}
+#teamOverlay .tm-sug{background:var(--tm-soft);border:1.5px solid var(--tm-line);color:var(--tm-text);border-radius:14px;min-height:50px}
+#teamOverlay .tm-sug small{color:var(--tm-muted)}
+#teamOverlay .tm-sug:hover,#teamOverlay .tm-sug.sel{border-color:var(--tm-accent);background:var(--tm-card)}
+#teamOverlay .tm-err{color:#e88a92}
+body.light #teamOverlay .tm-err{color:#b4232f}
+#teamOverlay .mini-board{border-top:1px solid var(--tm-line)}
+#teamOverlay .mini-board span{background:var(--tm-soft);border:1px solid var(--tm-line);color:var(--tm-muted);box-shadow:none}
+#teamOverlay .mini-board span.cur{border-color:var(--tm-accent);color:var(--tm-text);box-shadow:none}
+#teamOverlay .mini-board b{color:var(--tm-accent)}
+#teamOverlay .gq-turnline{color:var(--tm-text);text-shadow:none}
+#teamOverlay .gq-question{color:var(--tm-text)}
+#teamOverlay .gq-progress{color:var(--tm-muted)}
+#teamOverlay .gq-progress .num{color:var(--tm-accent)}
+#teamOverlay .gq-timerwrap{background:var(--tm-soft)}
+#teamOverlay .gq-feedback{color:var(--tm-text)}
+#teamOverlay .gq-answerbig,#teamOverlay .gq-correct-answer{color:var(--tm-accent2)}
+body.light #teamOverlay .gq-answerbig,body.light #teamOverlay .gq-correct-answer{color:#35618f}
+#teamOverlay .gq-row{background:var(--tm-soft);border:1px solid var(--tm-line);border-radius:16px}
+#teamOverlay .gq-row.first{border:1.5px solid var(--tm-accent);background:var(--tm-soft);box-shadow:none}
+#teamOverlay .gq-rmeta{color:var(--tm-muted)}
+#teamOverlay .gq-rscore{color:var(--tm-accent)}
+#teamOverlay .tm-toggle{border:1px solid var(--tm-line);background:var(--tm-soft);border-radius:16px;color:var(--tm-text)}
+#teamOverlay .tm-toggle small{color:var(--tm-muted)}
+#teamOverlay .tm-switch{background:var(--tm-card);border:1px solid var(--tm-line)}
+#teamOverlay .tm-switch.on{background:var(--tm-accent)}
+#teamOverlay .tm-race-note{color:var(--tm-accent)}
+#teamOverlay .tm-filter-note{color:var(--tm-accent2)}
+#teamOverlay .tm-filter-note.bad{color:#e88a92}
+#teamOverlay .tm-buzz button{border-radius:18px}
+#teamOverlay #tmChatBtn{background:var(--tm-accent);color:var(--tm-on);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.game-card.team{background:linear-gradient(160deg,#2b3442,#232b36);border-color:rgba(232,201,138,.35);color:#eef2f7}
+.game-card.team p{color:#aebccb}
+.game-card.team .gc-play{background:#e8c98a;color:#2b2113}
+body.light .game-card.team{background:linear-gradient(160deg,#fffdf8,#f1ebdf);border-color:rgba(201,143,46,.4);color:#2e3440}
+body.light .game-card.team p{color:#59636f}
+body.calm .game-card.team{background:linear-gradient(160deg,#3c3752,#2c2838);border-color:rgba(201,184,239,.4)}
 </style>
 </head>
 <body>
@@ -1588,8 +1703,12 @@ input,button,select,textarea{max-width:100%}
 
     <div class="set-sec">
       <h4>🌐 العرض</h4>
-      <div class="set-row"><div class="grow">المظهر الفاتح<span class="sub">الافتراضي داكن</span></div>
-      <button class="switch" id="setTheme" aria-label="المظهر الفاتح"></button></div>
+      <div class="set-row"><div class="grow">المظهر<span class="sub">داكن أو فاتح أو هادئ مريح للعين</span></div></div>
+      <div class="theme-seg" role="group" aria-label="المظهر">
+        <button type="button" data-theme-choice="dark"><i class="th-dot dark"></i>داكن</button>
+        <button type="button" data-theme-choice="light"><i class="th-dot light"></i>فاتح</button>
+        <button type="button" data-theme-choice="calm"><i class="th-dot calm"></i>هادئ</button>
+      </div>
       <div class="set-row"><div class="grow">اللغة<span class="sub">العربية (مصري) / English</span></div>
       <div class="lang-seg"><button type="button" id="setLangAr" class="active">العربية</button><button type="button" id="setLangEn">English</button></div></div>
       <div class="set-row"><div class="grow">التوقيت<span class="sub" id="setTz"></span></div></div>
@@ -27630,8 +27749,25 @@ window.grintaUpdateChatBadge=function(part,n,pulse){
   if(pulse&&total){ b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
 };
 
-/* ---------- المظهر ---------- */
-try{ if(localStorage.getItem("grintaTheme")==="light") document.body.classList.add("light"); }catch(e){}
+/* ---------- المظهر: داكن / فاتح / هادئ ---------- */
+function applyGrintaTheme(name,save){
+  if(name!=="light"&&name!=="calm") name="dark";
+  document.body.classList.toggle("light",name==="light");
+  document.body.classList.toggle("calm",name==="calm");
+  if(name==="dark") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=name;
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content",name==="light"?"#eef4fa":name==="calm"?"#26232e":"#071a2e");
+  document.querySelectorAll("[data-theme-choice]").forEach(function(b){
+    var on=b.dataset.themeChoice===name;
+    b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(save){ try{ localStorage.setItem("grintaTheme",name); }catch(e){}
+    try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){} }
+  return name;
+}
+window.applyGrintaTheme=applyGrintaTheme;
+try{ applyGrintaTheme(localStorage.getItem("grintaTheme")||"dark",false); }catch(e){ applyGrintaTheme("dark",false); }
 
 /* ---------- درج الإعدادات ---------- */
 var POPULAR = ["Al Ahly","Zamalek","Pyramids","Real Madrid","Barcelona","Liverpool","Manchester City","Arsenal","Manchester United","Chelsea","Bayern Munich","Paris Saint-Germain","Inter","AC Milan","Juventus","Al Hilal","Al Nassr","Al Ittihad","Tottenham Hotspur","Atlético Madrid"];
@@ -27683,7 +27819,7 @@ function renderSettings(){
       ? "إشعارات المتصفح مقفولة من إعدادات المتصفح، بس تنبيهات جوه التطبيق شغالة وهو مفتوح."
       : "التنبيهات شغالة والتطبيق مفتوح أو في الخلفية القريبة.";
   }
-  var th=$id("setTheme"); if(th) th.classList.toggle("on", document.body.classList.contains("light"));
+  try{ applyGrintaTheme(localStorage.getItem("grintaTheme")||"dark",false); }catch(e){}
   var ho=$id("setHideOnline"); if(ho){ var hide=false; try{ hide=localStorage.getItem("grintaHideOnline")==="1"; }catch(e){}
     ho.classList.toggle("on",hide); ho.setAttribute("aria-pressed",hide?"true":"false"); }
   var tz=$id("setTz");
@@ -27705,13 +27841,9 @@ $id("setClearFollow").onclick=function(){
   }catch(e){}
   renderSettings(); toast("🔕 اتمسحت متابعة الماتشات");
 };
-$id("setTheme").onclick=function(){
-  var light=!document.body.classList.contains("light");
-  document.body.classList.toggle("light",light);
-  try{ localStorage.setItem("grintaTheme",light?"light":"dark"); }catch(e){}
-  try{ window.dispatchEvent(new Event("grinta-prefs-changed")); }catch(e){}
-  renderSettings();
-};
+document.querySelectorAll("[data-theme-choice]").forEach(function(b){
+  b.onclick=function(){ applyGrintaTheme(b.dataset.themeChoice,true); };
+});
 $id("setHideOnline").onclick=function(){
   var hide=false; try{ hide=localStorage.getItem("grintaHideOnline")!=="1";
     localStorage.setItem("grintaHideOnline",hide?"1":"0"); }catch(e){}
@@ -29131,7 +29263,8 @@ async function doLogin(usernameRaw,password){
           try{ favTeams=vault.prefs.favs.slice(0,60); renderFavBar(); renderMatches(); }catch(e){}
         }
         if(vault.prefs.theme){ localStorage.setItem("grintaTheme",vault.prefs.theme);
-          document.body.classList.toggle("light",vault.prefs.theme==="light"); }
+          if(window.applyGrintaTheme) window.applyGrintaTheme(vault.prefs.theme,false);
+          else document.body.classList.toggle("light",vault.prefs.theme==="light"); }
         if(vault.prefs.lang&&window.GrintaI18n) window.GrintaI18n.setLang(vault.prefs.lang);
         if(typeof vault.prefs.goalAlerts==="boolean"){
           localStorage.setItem("grintaGoalAlerts",vault.prefs.goalAlerts?"1":"0");
@@ -31664,7 +31797,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     "⭐ فرقي المفضلة":"⭐ My favourite teams","🔔 التنبيهات":"🔔 Notifications",
     "🎮 الألعاب":"🎮 Games","🌐 العرض":"🌐 Display","📱 التطبيق":"📱 App",
     "🧹 البيانات":"🧹 Data","ℹ️ عن Grinta":"ℹ️ About Grinta",
-    "المظهر الفاتح":"Light theme","الافتراضي داكن":"Dark by default",
+    "المظهر الفاتح":"Light theme","الافتراضي داكن":"Dark by default","المظهر":"Theme","داكن":"Dark","فاتح":"Light","هادئ":"Calm","داكن أو فاتح أو هادئ مريح للعين":"Dark, light, or a calm eye-friendly theme",
     "اللغة":"Language","العربية (مصري)":"Arabic (Egyptian)","التوقيت":"Timezone",
     "📱 ثبّت Grinta على موبايلك":"📱 Install Grinta",
     "📤 شارك Grinta مع صحابك":"📤 Share Grinta with friends",
