@@ -1925,7 +1925,27 @@ const TEAM_AR = {
   "Paraguay":"باراجواي","Venezuela":"فنزويلا","Bolivia":"بوليفيا","Canada":"كندا",
   "Costa Rica":"كوستاريكا","Panama":"بنما","Honduras":"هندوراس","Jamaica":"جامايكا",
   "New Zealand":"نيوزيلندا","UAE":"الإمارات","Uzbekistan":"أوزبكستان","China":"الصين",
-  "Lebanon":"لبنان","Syria":"سوريا","Yemen":"اليمن"
+  "Lebanon":"لبنان","Syria":"سوريا","Yemen":"اليمن",
+  "Brighton and Hove Albion":"برايتون",
+  "Wolverhampton":"وولفرهامبتون",
+  "Leeds":"ليدز يونايتد",
+  "Man City":"مانشستر سيتي",
+  "Man United":"مانشستر يونايتد",
+  "Spurs":"توتنهام",
+  "Al Ahly Cairo":"الأهلي",
+  "Zamalek Cairo":"الزمالك",
+  "Al-Ahli Saudi":"الأهلي السعودي",
+  "Korea DPR":"كوريا الشمالية",
+  "IR Iran":"إيران",
+  "Czech Republic":"التشيك",
+  "Republic of Ireland":"أيرلندا",
+  "Northern Ireland":"أيرلندا الشمالية",
+  "Cape Verde Islands":"الرأس الأخضر",
+  "Bosnia-Herzegovina":"البوسنة والهرسك",
+  "AS FAR Rabat":"الجيش الملكي",
+  "Mamelodi Sundowns FC":"ماميلودي صنداونز",
+  "Newcastle United FC":"نيوكاسل",
+  "Nottingham":"نوتنجهام فورست"
 };
 const API = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const API2 = "https://site.api.espn.com/apis/v2/sports/soccer/";
@@ -2042,7 +2062,11 @@ const STAGE_AR = {
   "third place":"ماتش المركز التالت","second leg":"ماتش العودة","first leg":"ماتش الذهاب",
   "second round":"الدور التاني","third round":"الدور التالت","fourth round":"الدور الرابع",
   "fifth round":"الدور الخامس","first round":"الدور الأول",
-  "playoffs":"الملحق","playoff":"الملحق","final":"النهائي"
+  "playoffs":"الملحق","playoff":"الملحق","final":"النهائي",
+  "third qualifying round":"الدور التأهيلي التالت","second qualifying round":"الدور التأهيلي التاني",
+  "first qualifying round":"الدور التأهيلي الأول","qualifying round":"الدور التأهيلي",
+  "qualifying":"التصفيات","eastern conference":"المؤتمر الشرقي","western conference":"المؤتمر الغربي",
+  "championship":"مجموعة البطولة","relegation group":"مجموعة الهبوط"
 };
 function stageAr(alt){
   let s = String(alt || "").trim();
@@ -2096,7 +2120,7 @@ function countdownText(date){
         hrs = Math.floor((mins % 1440) / 60), mm = mins % 60;
   if(days > 0) return "فاضل " + arDays(days) + (hrs ? " و" + arHours(hrs) : "");
   if(hrs > 0) return "فاضل " + arHours(hrs) + (mm ? " و" + arMins(mm) : "");
-  return "فاضل " + arMins(Math.max(1, mm));
+  return mm > 0 ? "فاضل " + arMins(mm) : "فاضل أقل من دقيقة";
 }
 /* سجل الفرق اللي شفناها (من الماتشات والترتيب) عشان البحث يفتح صفحة الفريق */
 const teamRegistry = new Map(); // displayName -> {slug,id,name,logo}
@@ -2209,7 +2233,11 @@ function teamEventRow(league, e, teamId){
   const hs = scoreVal(home.score), as = scoreVal(away.score);
   const stName = String((e.status && e.status.type && e.status.type.name) || "").toUpperCase();
   const origDay = esc(cairo(new Date(e.date), {weekday:"short", day:"numeric", month:"short"}));
-  const center = /POSTPONED|PST/.test(stName)
+  const center = /ABANDONED|ABD/.test(stName)
+    ? `<span class="tp-when">اتوقفت وما كملتش<br><small>${esc(hs ?? 0)} - ${esc(as ?? 0)}</small></span>`
+    : /SUSPENDED|INTERRUPTED|DELAY/.test(stName)
+    ? `<span class="tp-when">⏸️ موقوفة مؤقتًا<br><small>${esc(hs ?? 0)} - ${esc(as ?? 0)}</small></span>`
+    : /POSTPONED|PST/.test(stName)
     ? `<span class="tp-when">⏸️ تأجلت<br><small>الموعد الأصلي: ${origDay}</small></span>`
     : /CANCELED|CANCELLED|CANC/.test(stName)
     ? `<span class="tp-when">اتلغت<br><small>الموعد الأصلي: ${origDay}</small></span>`
@@ -2256,7 +2284,10 @@ function rosterHTML(athletes){
       <span class="bench-pos">${esc(nums)}</span></div>`;
   };
   let html = groups.map(([title, test]) => {
-    const list = athletes.filter(test).sort((a,b) => rosterStat(b,"totalGoals") - rosterStat(a,"totalGoals"));
+    const list = athletes.filter(test).sort((a,b) => title.includes("حراس")
+      ? rosterStat(b,"saves") - rosterStat(a,"saves")
+      : rosterStat(b,"totalGoals") - rosterStat(a,"totalGoals") ||
+        rosterStat(b,"goalAssists") - rosterStat(a,"goalAssists"));
     return list.length ? `<div class="lu-grp">${title}</div><div class="bench">${list.map(row).join("")}</div>` : "";
   }).join("");
   const scorers = athletes.filter(p => rosterStat(p,"totalGoals") > 0)
@@ -2528,7 +2559,7 @@ function tsdbEvent(e){
   };
 }
 const sleepMs = ms => new Promise(r => setTimeout(r, ms));
-function seasonStr(){ const now=new Date(), y=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1; return y+"-"+(y+1); }
+function seasonStr(){ const [yy,mm]=cairoISODate().split("-").map(Number), y=mm>=7?yy:yy-1; return y+"-"+(y+1); }
 async function tsdbRound(league, round, season, maxAttempts){
   const key = "grintaRound|" + league.tsdbId + "|" + season + "|" + round;
   try{
@@ -2560,7 +2591,7 @@ async function fetchTsdbEventsUncached(league){
   });
   /* الدوري المصري: نجيب الجولة اللي فاتت والحالية والجاية كاملين (10 ماتشات كل جولة) */
   if(league.slug === "egy.1" && raw.length){
-    const next = raw.filter(e => !e.intHomeScore && e.intRound).sort((a,b)=>new Date(a.strTimestamp)-new Date(b.strTimestamp))[0];
+    const next = raw.filter(e => (e.intHomeScore == null || e.intHomeScore === "") && e.intRound).sort((a,b)=>new Date(a.strTimestamp)-new Date(b.strTimestamp))[0];
     const cur = next ? parseInt(next.intRound,10) : 12;
     egyCurrentRound = cur;
     for(const r of [cur-1, cur, cur+1]){
@@ -2908,7 +2939,8 @@ function matchCard(league, e){
   } else if(state === "post"){
     const how = /FINAL_PEN|_PEN$/.test(stName) ? "انتهت بضربات الترجيح"
       : /FINAL_AET|_AET$/.test(stName) ? "انتهت بعد وقت إضافي"
-      : /ABANDONED|ABD/.test(stName) ? "اتوقفت وما كملتش" : "انتهت";
+      : /ABANDONED|ABD/.test(stName) ? "اتوقفت وما كملتش"
+      : /AWARDED|AWD|WALKOVER|FORFEIT/.test(stName) ? "انتهت باعتماد النتيجة" : "انتهت";
     badge = `<span class="badge done">${how}</span>`;
     center = scoreHTML;
     kickoff = `<div class="kickoff">${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))}</div>`;
@@ -3088,7 +3120,10 @@ const POS_AR = {
   "G":"حارس مرمى","GK":"حارس مرمى","CD":"قلب دفاع","CB":"قلب دفاع","LB":"ظهير أيسر","RB":"ظهير أيمن",
   "LWB":"جناح خلفي أيسر","RWB":"جناح خلفي أيمن","DM":"وسط دفاعي","CM":"وسط","LM":"وسط أيسر","RM":"وسط أيمن",
   "AM":"وسط مهاجم","LW":"جناح أيسر","RW":"جناح أيمن","LF":"مهاجم أيسر","RF":"مهاجم أيمن",
-  "F":"مهاجم","ST":"مهاجم صريح","CF":"مهاجم صريح","SUB":"بديل","M":"وسط","D":"دفاع"
+  "F":"مهاجم","ST":"مهاجم صريح","CF":"مهاجم صريح","SUB":"بديل","M":"وسط","D":"دفاع",
+  "CAM":"وسط مهاجم","CDM":"وسط دفاعي","LCB":"قلب دفاع أيسر","RCB":"قلب دفاع أيمن",
+  "SS":"مهاجم تاني","WB":"جناح خلفي","SW":"ليبرو","LDM":"وسط دفاعي أيسر","RDM":"وسط دفاعي أيمن",
+  "LAM":"وسط مهاجم أيسر","RAM":"وسط مهاجم أيمن"
 };
 function posName(p){
   const ab = ((p.position||{}).abbreviation || "").toUpperCase();
@@ -3160,6 +3195,8 @@ function eventLabel(k){
   if((t.includes("red") || t.includes("yellow")) &&
      (txt.includes("second yellow") || txt.includes("second booking") || t.includes("yellow-red")))
     return ["🟥","إنذار تاني وطرد"];
+  if(/(red card|yellow card|card) (overturned|cancelled|canceled|rescinded)|no (red|yellow) card/.test(txt))
+    return ["📺","مراجعة فار: مفيش كارت"];
   if(t.includes("red") || k.redCard) return ["🟥","كارت أحمر"];
   if(t.includes("yellow")) return ["🟨","كارت أصفر"];
   if(t.includes("substitution")) return ["🔁","تبديل"];
@@ -3273,7 +3310,17 @@ function mergeVarCommentary(summary){
     if(!isDisallowedGoal(probe)) return;
     const min = (c.time || {}).displayValue || (play.clock || {}).displayValue || "";
     const mv = parseInt(String(min), 10);
-    if(keyEvents.some(k => isDisallowedGoal(k) && minuteOf(k) === mv)) return;
+    const playTeam = play.team && (play.team.id ?? play.team.displayName);
+    const playName = (((play.participants || play.athletesInvolved || [])[0] || {}).athlete ||
+      ((play.participants || play.athletesInvolved || [])[0] || {})).displayName;
+    if(keyEvents.some(k => {
+      if(!isDisallowedGoal(k) || minuteOf(k) !== mv) return false;
+      const kTeam = k.team && (k.team.id ?? k.team.displayName);
+      const kName = (((k.participants || k.athletesInvolved || [])[0] || {}).athlete ||
+        ((k.participants || k.athletesInvolved || [])[0] || {})).displayName;
+      return (!playTeam || !kTeam || String(playTeam) === String(kTeam)) &&
+             (!playName || !kName || playName === kName);
+    })) return;
     const people = (play.participants || play.athletesInvolved || [])
       .map(p => p.athlete ? p : {athlete:p}).filter(p => (p.athlete||{}).displayName);
     const ev = {type:{type:"var-goal-disallowed", text:(play.type||{}).text || ""},
@@ -3288,13 +3335,13 @@ function mergeVarCommentary(summary){
 function posDepth(p){
   const ab = ((p.position||{}).abbreviation || "").toUpperCase().replace(/-[LR]$/,"");
   if(["G","GK"].includes(ab)) return 0;
-  if(["CD","CB","LB","RB"].includes(ab)) return 1;
-  if(["LWB","RWB"].includes(ab)) return 1.6;
-  if(ab === "DM") return 2;
+  if(["CD","CB","LB","RB","LCB","RCB","SW"].includes(ab)) return 1;
+  if(["LWB","RWB","WB"].includes(ab)) return 1.6;
+  if(["DM","CDM","LDM","RDM"].includes(ab)) return 2;
   if(["LM","RM","CM"].includes(ab)) return 2.6;
-  if(ab === "AM") return 3.2;
+  if(["AM","CAM","LAM","RAM"].includes(ab)) return 3.2;
   if(["LW","RW","LF","RF"].includes(ab)) return 3.6;
-  if(["CF"].includes(ab)) return 3.8;
+  if(["CF","SS"].includes(ab)) return 3.8;
   if(["F","ST"].includes(ab)) return 4.2;
   return 2.6;
 }
@@ -3416,7 +3463,7 @@ function lineupsHTML(rosters, summary, eventId){
     const first = ((k.participants||[])[0]||{}).athlete;
     if(!first || !first.id) return;
     const m = marks[first.id] = marks[first.id] || {};
-    if(k.scoringPlay && !k.shootout && !t.includes("own") && !isDisallowedGoal(k)) m.goals = (m.goals||0) + 1;
+    if(k.scoringPlay && !k.shootout && !k.ownGoal && !t.includes("own") && !isDisallowedGoal(k)) m.goals = (m.goals||0) + 1;
     if(t.includes("yellow")) m.yellow = true;
     if(t.includes("red")) m.red = true;
   });
@@ -3445,13 +3492,13 @@ function matchStatsHTML(summary, homeId){
     ["accurateCrosses","عرضيات صح"],["interceptions","اعتراضات"],["effectiveTackles","تدخلات ناجحة"]];
   const fmt = (n, v) => {
     let x = v;
-    if(n === "passPct" && x <= 1) x = x * 100; // بتيجي كسر (0.9) مش نسبة (90)
+    if((n === "passPct" || n === "possessionPct") && x <= 1) x = x * 100; // بتيجي كسر (0.9) مش نسبة (90)
     return Number.isInteger(x) ? String(x) : x.toFixed(1).replace(/\.0$/, "");
   };
   const rows = defs.map(([n,lab]) => {
     let h=get(home,n), a=get(away,n);
     if(!isFinite(h)||!isFinite(a)) return "";
-    if(n === "passPct"){ if(h <= 1) h *= 100; if(a <= 1) a *= 100; }
+    if(n === "passPct" || n === "possessionPct"){ if(h <= 1) h *= 100; if(a <= 1) a *= 100; }
     const tot=(h+a)||1;
     return `<div class="stat-row"><b class="num">${fmt(n,h)}</b><div class="stat-track"><i class="h" style="width:${h/tot*100}%"></i><i class="a" style="width:${a/tot*100}%"></i></div><b class="num">${fmt(n,a)}</b><span class="lab">${lab}</span></div>`;
   }).filter(Boolean);
@@ -3471,11 +3518,14 @@ function lastFiveHTML(summary){
       const mineHome = String(ev.homeTeamId) === String(team.id);
       const ms = mineHome ? ev.homeTeamScore : ev.awayTeamScore;
       const os = mineHome ? ev.awayTeamScore : ev.homeTeamScore;
-      const res = String(ev.gameResult || "").toUpperCase();
+      let res = String(ev.gameResult || "").toUpperCase();
+      if(!"WDL".includes(res) && ms != null && os != null && isFinite(Number(ms)) && isFinite(Number(os)))
+        res = Number(ms) > Number(os) ? "W" : Number(ms) === Number(os) ? "D" : "L";
+      const gd = new Date(ev.gameDate);
       return `<div class="mc-row">${formDotsHTML(res)}
         <span class="mc-opp">${opp.logo ? `<img src="${esc(opp.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[opp.displayName] || opp.displayName || "")}</span>
         <b class="num">${esc(ms ?? "")} - ${esc(os ?? "")}</b>
-        <span class="mc-date">${esc(cairo(new Date(ev.gameDate), {day:"numeric", month:"short"}))}</span></div>`;
+        <span class="mc-date">${isFinite(gd) ? esc(cairo(gd, {day:"numeric", month:"short"})) : ""}</span></div>`;
     }).join("");
     return rows ? `<div><div class="league-title" style="margin-top:6px">${esc(TEAM_AR[team.displayName] || team.displayName || "")}</div>${rows}</div>` : "";
   }).join("");
@@ -3483,7 +3533,10 @@ function lastFiveHTML(summary){
 }
 function headToHeadHTML(summary, homeName, awayName){
   const series = (summary.seasonseries || [])[0];
-  const events = (series && series.events) || [];
+  const events = ((series && series.events) || []).filter(ev => {
+    const cs = ev.competitors || [];
+    return cs.length >= 2 && cs.every(c => scoreVal(c.score) != null && isFinite(Number(scoreVal(c.score))));
+  });
   if(!events.length) return "";
   let hw = 0, aw = 0, dr = 0;
   const rows = events.slice(0, 5).map(ev => {
@@ -3504,7 +3557,7 @@ function headToHeadHTML(summary, homeName, awayName){
       <span class="mc-date">${esc(cairo(new Date(ev.date), {day:"numeric", month:"short", year:"numeric"}))}</span></div>`;
   }).join("");
   const tally = (homeName && awayName)
-    ? `<div class="mc-note">في آخر ${arCount(Math.min(5, events.length), "مواجهة واحدة", "مواجهتين", "مواجهات", "مواجهة")} بينهم: ${esc(TEAM_AR[homeName] || homeName)} ${hw ? "كسب " + arCount(hw, "مرة واحدة", "مرتين", "مرات", "مرة") : "ما كسبش"}، ${esc(TEAM_AR[awayName] || awayName)} ${aw ? "كسب " + arCount(aw, "مرة واحدة", "مرتين", "مرات", "مرة") : "ما كسبش"}، ${dr ? "واتعادلوا " + arCount(dr, "مرة واحدة", "مرتين", "مرات", "مرة") : "ومفيش تعادل"}.</div>` : "";
+    ? `<div class="mc-note">في آخر ${arCount(hw + aw + dr, "مواجهة واحدة", "مواجهتين", "مواجهات", "مواجهة")} بينهم: ${esc(TEAM_AR[homeName] || homeName)} ${hw ? "كسب " + arCount(hw, "مرة واحدة", "مرتين", "مرات", "مرة") : "ما كسبش"}، ${esc(TEAM_AR[awayName] || awayName)} ${aw ? "كسب " + arCount(aw, "مرة واحدة", "مرتين", "مرات", "مرة") : "ما كسبش"}، ${dr ? "واتعادلوا " + arCount(dr, "مرة واحدة", "مرتين", "مرات", "مرة") : "ومفيش تعادل"}.</div>` : "";
   return `<h4>⚔️ آخر المواجهات المباشرة</h4>${rows}${tally}`;
 }
 function matchLeadersHTML(summary){
@@ -3516,6 +3569,7 @@ function matchLeadersHTML(summary){
       const top = (cat.leaders || [])[0];
       if(!top || !top.athlete) return "";
       const isGoals = cat.name === "goalsLeaders";
+      if(!isGoals && cat.name !== "assistsLeaders") return "";
       const val = isGoals
         ? (String(top.displayValue || "").match(/Goals:\s*(\d+)/) || [])[1]
         : (String(top.displayValue || "").match(/Assists:\s*(\d+)/) || [])[1];
@@ -3549,7 +3603,9 @@ function matchOverviewHTML(league, event, summary){
   };
   return `<div class="mc-versus">${teamCol(home)}<span class="mc-vs${state === "pre" ? "" : " score-line"}">${state === "pre" ? "VS" : esc(home.score ?? 0) + " - " + esc(away.score ?? 0)}</span>${teamCol(away)}</div>
     ${(home.shootoutScore != null || away.shootoutScore != null) ? `<div class="shootout-line">🎯 ضربات الترجيح: ${esc(teamName(home.team||{}))} <span class="score-line">${esc(home.shootoutScore ?? 0)} - ${esc(away.shootoutScore ?? 0)}</span> ${esc(teamName(away.team||{}))}</div>` : ""}
-    ${state === "pre" && !/POSTPONED|CANCEL/.test(String((event.status && event.status.type && event.status.type.name) || "").toUpperCase()) ? `<div class="mc-count">⏳ <span data-countdown="${esc(event.date)}">${esc(countdownText(event.date))}</span> على بداية الماتش</div>` : ""}
+    ${state === "pre" && !/POSTPONED|CANCEL/.test(String((event.status && event.status.type && event.status.type.name) || "").toUpperCase()) ? (new Date(event.date).getTime() < Date.now() - 20*60e3
+      ? `<div class="mc-count">⏳ المفروض بدأت — بنستنى التحديث</div>`
+      : `<div class="mc-count">⏳ <span data-countdown="${esc(event.date)}">${esc(countdownText(event.date))}</span> على بداية الماتش</div>`) : ""}
     <div class="mc-facts">
       ${stage ? `<span>🏆 ${esc(stage)}</span>` : ""}
       ${event._round ? `<span>🏆 الجولة ${esc(event._round)}</span>` : ""}
@@ -3639,10 +3695,12 @@ function tsdbTimelineKeyEvents(rows, raw, event){
     else if(/second yellow/.test(txt) && !/no |overturn|cancel/.test(txt)) type = "red-card";
     else if(/red card/.test(txt) && /(confirmed|given|awarded|shown|following var)/.test(txt) &&
        !/no red|overturn|cancel|rescinded/.test(txt)) type = "red-card";
+    else if(/penalty/.test(txt) && /(miss|saved|fail)/.test(txt) &&
+       !/no penalty|overturn|cancel/.test(txt)) type = "penalty-missed";
+    else if(/penalty/.test(txt) && /(scored|converted)/.test(txt) &&
+       !/no penalty|overturn|cancel|disallow/.test(txt)){ type = "penalty-goal"; scoringPlay = true; }
     else if(/\bvar\b/.test(txt)) type = "var";
     else if(/own goal/.test(txt)){ type = "own-goal"; scoringPlay = true; }
-    else if(/penalty/.test(txt) && /(miss|saved|fail)/.test(txt)) type = "penalty-missed";
-    else if(/penalty/.test(txt) && /(scored|converted)/.test(txt)){ type = "penalty-goal"; scoringPlay = true; }
     else if(/goal/.test(txt)){ type = /penalty/.test(txt) ? "penalty-goal" : "goal"; scoringPlay = true; }
     else if(/red card|second yellow/.test(txt)) type = "red-card";
     else if(/yellow card/.test(txt)) type = "yellow-card";
@@ -3700,7 +3758,9 @@ function tsdbPosAbbr(v){
   const map = {"goalkeeper":"GK","defender":"CB","midfielder":"CM","forward":"ST","striker":"ST",
     "centre-back":"CB","center-back":"CB","left-back":"LB","right-back":"RB",
     "defensive midfield":"DM","central midfield":"CM","attacking midfield":"AM",
-    "left wing":"LW","right wing":"RW","centre-forward":"CF","center-forward":"CF"};
+    "left wing":"LW","right wing":"RW","centre-forward":"CF","center-forward":"CF",
+    "left midfield":"LM","right midfield":"RM","second striker":"SS",
+    "left wing-back":"LWB","right wing-back":"RWB","wing-back":"WB","sweeper":"SW"};
   if(map[t.toLowerCase()]) return map[t.toLowerCase()];
   return t.length <= 4 ? t.toUpperCase() : "";
 }
@@ -3873,7 +3933,8 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
       : st.state === "post" ? (/FINAL_PEN|_PEN$/.test(stName) ? "انتهت بضربات الترجيح"
           : /FINAL_AET|_AET$/.test(stName) ? "انتهت بعد وقت إضافي"
           : /ABANDONED|ABD/.test(stName) ? "اتوقفت وما كملتش" : "انتهت")
-      : "لسه ما بدأتش";
+      : (new Date(event.date).getTime() < Date.now() - 20*60e3
+          ? "المفروض بدأت — بنستنى التحديث" : "لسه ما بدأتش");
     const sub = `<div class="modal-sub">${league.flag} ${league.name}${league.tv && st.state !== "post" && !/POSTPONED|PST|CANCELED|CANCELLED|CANC/.test(stName) ? " • 📺 " + esc(league.tv) : ""} • ${phaseTxt}</div>`;
     return scoreLine + sub;
   };
@@ -4127,7 +4188,7 @@ function tsdbTableRowsHTML(table){
     <td><span class="num">${esc(r.intPlayed)}</span></td><td><span class="num">${esc(r.intWin)}</span></td>
     <td><span class="num">${esc(r.intDraw)}</span></td><td><span class="num">${esc(r.intLoss)}</span></td>
     <td><span class="num">${esc(r.intGoalsFor ?? "-")}</span></td><td><span class="num">${esc(r.intGoalsAgainst ?? "-")}</span></td>
-    <td><span class="num">${esc(r.intGoalDifference)}</span></td><td class="pts"><span class="num">${esc(r.intPoints)}</span></td></tr>`).join("");
+    <td><span class="num">${esc(Number(r.intGoalDifference) > 0 ? "+" + r.intGoalDifference : r.intGoalDifference)}</span></td><td class="pts"><span class="num">${esc(r.intPoints)}</span></td></tr>`).join("");
 }
 function renderTsdbStandings(rows, note){
   $("standings").innerHTML = rows
@@ -4165,7 +4226,10 @@ const ZONE_AR = {
   "conference league":"دوري المؤتمر","relegation":"الهبوط","relegated":"هبط",
   "promotion":"الصعود","playoffs":"الملحق","playoff":"الملحق",
   "knockout round":"دور خروج المغلوب","round of 16":"دور الـ16",
-  "advance":"التأهل","eliminated":"الخروج"
+  "advance":"التأهل","eliminated":"الخروج",
+  "qualifies for quarterfinals":"التأهل لربع النهائي","advance to quarterfinals":"التأهل لربع النهائي",
+  "qualifies for semifinals":"التأهل لنص النهائي","advance to semifinals":"التأهل لنص النهائي",
+  "qualifies for playoffs":"التأهل للملحق","champions":"البطل"
 };
 function zoneAr(desc){
   const d = String(desc || "").toLowerCase().trim();
@@ -4224,7 +4288,7 @@ async function loadStandings(seq, force){
             let evs;
             try{ evs = await tsdbRound(league, r, season, 2); okRounds++; }
             catch(e){ failedRounds++; continue; }
-            evs.forEach(e => {
+            evs.slice().sort((a,b) => new Date(a.strTimestamp || a.dateEvent) - new Date(b.strTimestamp || b.dateEvent)).forEach(e => {
               const st = String(e.strStatus || "").toUpperCase();
               if(e.intHomeScore == null || e.intHomeScore === "" || e.intAwayScore == null || e.intAwayScore === "") return;
               if(!["FT","AET","PEN"].includes(st)) return;
@@ -4430,7 +4494,7 @@ function renderEgyScorers(data){
   const rows = data.list.slice(0, limit).map((r, i, arr) => `<tr><td><span class="num">${i && arr[i-1].goals === r.goals ? arr.findIndex(x => x.goals === r.goals) + 1 : i + 1}</span></td>
     <td class="team-cell"><bdi>${esc(r.name)}</bdi>${r.team ? ` <span class="mc-date">${esc(TEAM_AR[r.team] || r.team)}</span>` : ""}</td>
     <td class="pts"><span class="num">${arCount(r.goals, "جول واحد", "جولين", "أجوال", "جول")}</span></td></tr>`).join("");
-  const coverage = data.parsedGoals >= data.totalGoals && !data.failedRounds
+  const coverage = data.parsedGoals === data.totalGoals && !data.failedRounds
     ? `محسوبة من أهداف كل الماتشات اللي خلصت لحد الجولة ${data.rounds}.`
     : `حسب الأهداف الموثقة عندنا: ${data.parsedGoals} من ${arCount(data.totalGoals, "هدف واحد", "هدفين", "أهداف", "هدف")} في الماتشات اللي خلصت لحد الجولة ${data.rounds}، فممكن الترتيب يتغير لما تكتمل التفاصيل.`;
   $("scorers").innerHTML = `<div class="leaders-grid"><div>
@@ -4448,7 +4512,8 @@ async function loadScorers(seq){
   $("scorersSection").dataset.suppressed = league.noScorers ? "1" : "";
   applyLeagueHub();
   if(league.noScorers) return;
-  $("scorersTitle").textContent = `👟 هدافين ${league.name} وصناع اللعب`;
+  $("scorersTitle").textContent = league.source === "tsdb"
+    ? `👟 هدافين ${league.name}` : `👟 هدافين ${league.name} وصناع اللعب`;
   if($("scorers").dataset.slug !== slug){
     $("scorers").dataset.slug = slug;
     const sc1 = sectionCacheLoad("scorers", slug);
@@ -5044,7 +5109,7 @@ function goalBeepUnlock(){
 }
 function fireGoalAlert(league, event, scoring, home, away, hScore, aScore){
   const teamAr = teamName(scoring.team || {});
-  const goals = (((event.competitions||[])[0]||{}).details || []).filter(d => d.scoringPlay && !d.shootout && !isDisallowedGoal(d) && d.team && d.team.id === scoring.team.id);
+  const goals = (((event.competitions||[])[0]||{}).details || []).filter(d => d.scoringPlay && !d.shootout && !isDisallowedGoal(d) && d.team && String(d.team.id) === String((scoring.team || {}).id));
   const last = goals[goals.length - 1];
   const people = (last && (last.athletesInvolved || last.participants)) || [];
   const scorer = people[0]?.displayName || people[0]?.athlete?.displayName;
@@ -5055,7 +5120,7 @@ function fireGoalAlert(league, event, scoring, home, away, hScore, aScore){
   const title = `⚽ جووول! ${teamAr} سجل${kind}`;
   const scoreLine = `${teamName(home.team||{})} ${hScore} - ${aScore} ${teamName(away.team||{})}`;
   const sub = [scorer ? "⚽ " + scorer + (clock ? " " + clock : "") : (clock ? "⏱️ " + clock : ""),
-    assist ? "🎯 صناعة: " + assist : "", league.flag + " " + league.name].filter(Boolean).join(" • ");
+    assist && !kind ? "🎯 صناعة: " + assist : "", league.flag + " " + league.name].filter(Boolean).join(" • ");
   const tag = "goal-" + league.slug + "-" + event.id + "-" + hScore + "-" + aScore;
   showGoalToast(title, scoreLine, sub, league.slug, event.id,
     {tag, logo:(scoring.team||{}).logo, ms:16000});
@@ -8222,6 +8287,12 @@ const DRAFT_EXTRA16 = {"gk": [{"pool": ["أوناي سيمون", 88, "إسبان
   if(!DRAFT_QUESTIONS[name]) DRAFT_QUESTIONS[name]=p.questions;
   if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
   if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
+const DRAFT_EXTRA17 = {"gk": [{"pool": ["روجيريو سيني", 90, "البرازيل", "ساو باولو"], "facts": [1973, 188], "questions": [{"t": "n", "c": "لحظات", "q": "كم هدفًا سجله الحارس روجيريو سيني في مسيرته مع ساو باولو؟", "a": 131, "u": "هدفًا", "f": "سيني أكثر حارس سجل أهدافًا في التاريخ بـ131 هدفًا من ركلات حرة وجزاء.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز روجيريو سيني بكأس العالم مع البرازيل؟", "a": 2002, "u": "عام", "f": "كان سيني ضمن قائمة البرازيل الفائزة بكأس العالم 2002.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم مرة فاز روجيريو سيني بكوبا ليبرتادوريس مع ساو باولو؟", "a": 3, "u": "مرات", "f": "فاز سيني بليبرتادوريس أعوام 1992 و1993 و2005.", "d": "normal"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص روجيريو سيني الشهير مع ساو باولو؟", "a": 1, "u": "رقم", "f": "ارتدى سيني القميص رقم 01 الشهير مع ساو باولو.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز ساو باولو وسيني بكأس العالم للأندية 2005؟", "o": ["برشلونة", "ليفربول", "ميلان", "ريال مدريد"], "a": 1, "f": "فاز ساو باولو على ليفربول 1-0 في نهائي 2005 وتألق سيني.", "d": "normal"}, {"t": "m", "c": "ملاعب", "q": "ما ملعب ساو باولو الذي لعب عليه روجيريو سيني مسيرته؟", "o": ["ماراكانا", "مورومبي", "كامب نو", "لا بومبونيرا"], "a": 1, "f": "ملعب ساو باولو هو مورومبي.", "d": "easy"}, {"t": "m", "c": "ألقاب", "q": "ما لقب روجيريو سيني الشهير عند جماهير ساو باولو؟", "o": ["الأسطورة", "العنكبوت", "الجدار", "القط"], "a": 0, "f": "يُلقب سيني بـ«الأسطورة» عند جماهير ساو باولو.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب فازت البرازيل وسيني في نهائي كأس العالم 2002؟", "o": ["إيطاليا", "فرنسا", "ألمانيا", "الأرجنتين"], "a": 2, "f": "فازت البرازيل على ألمانيا 2-0 في نهائي 2002.", "d": "easy"}], "tie": [{"t": "n", "c": "بدايات", "q": "في أي عام انضم روجيريو سيني إلى ساو باولو؟", "a": 1990, "u": "عام", "f": "انضم سيني إلى ساو باولو عام 1990 وهو شاب.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "في أي عام اعتزل روجيريو سيني كرة القدم؟", "a": 2015, "u": "عام", "f": "اعتزل سيني عام 2015 بعد أكثر من 1200 مباراة مع ساو باولو.", "d": "tie"}]}, {"pool": ["جوليو سيزار", 90, "البرازيل", "إنتر ميلان"], "facts": [1979, 187], "questions": [{"t": "n", "c": "بطولات", "q": "كم لقب دوري إيطالي فاز به جوليو سيزار مع إنتر ميلان؟", "a": 5, "u": "ألقاب", "f": "فاز سيزار بخمسة ألقاب دوري إيطالي متتالية مع إنتر.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز جوليو سيزار بدوري أبطال أوروبا مع إنتر؟", "a": 2010, "u": "عام", "f": "حقق إنتر الثلاثية عام 2010 وسيزار حارسه الأساسي.", "d": "easy"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص جوليو سيزار مع إنتر ميلان؟", "a": 12, "u": "رقم", "f": "ارتدى سيزار الرقم 12 مع إنتر ميلان.", "d": "normal"}, {"t": "n", "c": "جوائز", "q": "في أي عام فاز جوليو سيزار بالقفاز الذهبي لكأس القارات مع البرازيل؟", "a": 2013, "u": "عام", "f": "نال سيزار القفاز الذهبي في كأس القارات 2013.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز إنتر وسيزار في نهائي دوري الأبطال 2010؟", "o": ["برشلونة", "بايرن ميونيخ", "ريال مدريد", "تشيلسي"], "a": 1, "f": "فاز إنتر على بايرن ميونيخ 2-0 في نهائي مدريد.", "d": "easy"}, {"t": "m", "c": "مدربون", "q": "من مدرب إنتر صاحب الثلاثية مع جوليو سيزار عام 2010؟", "o": ["كارلو أنشيلوتي", "جوزيه مورينيو", "أنتونيو كونتي", "روبرتو مانشيني"], "a": 1, "f": "قاد مورينيو إنتر للثلاثية التاريخية عام 2010.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ برازيلي انتقل جوليو سيزار إلى أوروبا؟", "o": ["ساو باولو", "كورينثيانز", "فلامنجو", "سانتوس"], "a": 2, "f": "بدأ سيزار مسيرته مع فلامنجو قبل الانتقال لأوروبا.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "أمام أي منتخب تصدى سيزار لركلتي ترجيح في كأس العالم 2014؟", "o": ["تشيلي", "كولومبيا", "ألمانيا", "هولندا"], "a": 0, "f": "تصدى سيزار لركلتين أمام تشيلي في دور الـ16.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم جوليو سيزار إلى إنتر ميلان؟", "a": 2005, "u": "عام", "f": "انضم سيزار إلى إنتر عام 2005.", "d": "tie"}, {"t": "n", "c": "منتخب", "q": "كم كان عمر جوليو سيزار عندما فاز بدوري الأبطال 2010؟", "a": 30, "u": "عامًا", "f": "وُلد سيزار في سبتمبر 1979 فكان عمره 30 عامًا في مايو 2010.", "d": "tie"}]}, {"pool": ["جيورجي مامارداشفيلي", 88, "جورجيا", "ليفربول"], "facts": [2000, 197], "questions": [{"t": "n", "c": "لحظات", "q": "كم تصديًا قام به مامارداشفيلي في يورو 2024 كله؟", "a": 29, "u": "تصديًا", "f": "تصدر مامارداشفيلي حراس يورو 2024 بـ29 تصديًا.", "d": "hard"}, {"t": "n", "c": "لحظات", "q": "كم تصديًا قام به مامارداشفيلي أمام التشيك في يورو 2024؟", "a": 11, "u": "تصديًا", "f": "قام مامارداشفيلي بـ11 تصديًا أمام التشيك ونال رجل المباراة.", "d": "normal"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص مامارداشفيلي مع ليفربول؟", "a": 25, "u": "رقم", "f": "يرتدي مامارداشفيلي الرقم 25 مع ليفربول.", "d": "normal"}, {"t": "n", "c": "بدايات", "q": "في أي عام ظهر مامارداشفيلي لأول مرة في الدوري الإسباني مع فالنسيا؟", "a": 2021, "u": "عام", "f": "ظهر مامارداشفيلي في الليجا في أغسطس 2021 أمام خيتافي بشباك نظيفة.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ انتقل مامارداشفيلي إلى ليفربول؟", "o": ["إشبيلية", "فالنسيا", "فياريال", "ريال بيتيس"], "a": 1, "f": "انتقل مامارداشفيلي من فالنسيا إلى ليفربول.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "أي منتخب كبير فازت عليه جورجيا ومامارداشفيلي في يورو 2024؟", "o": ["إسبانيا", "البرتغال", "فرنسا", "إيطاليا"], "a": 1, "f": "فازت جورجيا على البرتغال 2-0 وتأهلت لدور الـ16.", "d": "easy"}, {"t": "m", "c": "مدربون", "q": "من مدرب جورجيا في يورو 2024 مع مامارداشفيلي؟", "o": ["ويلي سانيول", "ديدييه ديشامب", "لويس إنريكي", "روبرتو مارتينيز"], "a": 0, "f": "قاد الفرنسي ويلي سانيول جورجيا في يورو 2024.", "d": "normal"}, {"t": "m", "c": "ملاعب", "q": "ما ملعب فالنسيا الذي حرسه مامارداشفيلي؟", "o": ["سان ماميس", "ميستايا", "كامب نو", "واندا متروبوليتانو"], "a": 1, "f": "يلعب فالنسيا على ملعب ميستايا.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "كم مليون يورو بلغت قيمة انتقال مامارداشفيلي المعلنة إلى ليفربول؟", "a": 30, "u": "مليون يورو", "f": "اتفق ليفربول مع فالنسيا على صفقة بنحو 30 مليون يورو.", "d": "tie"}, {"t": "n", "c": "منتخب", "q": "كم كان عمر مامارداشفيلي في يورو 2024؟", "a": 23, "u": "عامًا", "f": "وُلد مامارداشفيلي في سبتمبر 2000 فكان عمره 23 عامًا في البطولة.", "d": "tie"}]}], "def": [{"pool": ["إريك أبيدال", 89, "فرنسا", "برشلونة"], "facts": [1979, 186], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص إريك أبيدال مع برشلونة؟", "a": 22, "u": "رقم", "f": "ارتدى أبيدال الرقم 22 مع برشلونة.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم مرة فاز إريك أبيدال بدوري أبطال أوروبا مع برشلونة؟", "a": 2, "u": "مرتين", "f": "فاز أبيدال بدوري الأبطال عامي 2009 و2011.", "d": "easy"}, {"t": "n", "c": "لحظات", "q": "في أي عام خضع إريك أبيدال لعملية زرع كبد؟", "a": 2012, "u": "عام", "f": "خضع أبيدال لزرع كبد في أبريل 2012 ثم عاد للملاعب.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إسباني فاز به أبيدال مع برشلونة؟", "a": 4, "u": "ألقاب", "f": "فاز أبيدال بأربعة ألقاب ليجا مع برشلونة.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "من قائد برشلونة الذي سلّم أبيدال شارة رفع كأس الأبطال 2011؟", "o": ["تشافي هيرنانديز", "كارليس بويول", "ليونيل ميسي", "أندريس إنييستا"], "a": 1, "f": "سلّم بويول أبيدال شرف رفع الكأس بعد تعافيه من ورم الكبد.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز برشلونة وأبيدال في نهائي دوري الأبطال 2011؟", "o": ["مانشستر يونايتد", "تشيلسي", "بايرن ميونيخ", "أرسنال"], "a": 0, "f": "فاز برشلونة على مانشستر يونايتد 3-1 في ويمبلي.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ فرنسي انتقل أبيدال إلى برشلونة؟", "o": ["باريس سان جيرمان", "مارسيليا", "ليون", "موناكو"], "a": 2, "f": "انتقل أبيدال من ليون إلى برشلونة عام 2007.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب خسرت فرنسا وأبيدال نهائي كأس العالم 2006؟", "o": ["إيطاليا", "البرازيل", "ألمانيا", "إسبانيا"], "a": 0, "f": "خسرت فرنسا نهائي 2006 أمام إيطاليا بركلات الترجيح.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم إريك أبيدال إلى برشلونة؟", "a": 2007, "u": "عام", "f": "انضم أبيدال إلى برشلونة صيف 2007.", "d": "tie"}, {"t": "n", "c": "لحظات", "q": "كم كان عمر أبيدال عندما خضع لزرع الكبد عام 2012؟", "a": 32, "u": "عامًا", "f": "وُلد أبيدال في سبتمبر 1979 فكان عمره 32 عامًا في أبريل 2012.", "d": "tie"}]}, {"pool": ["مايكون دوجلاس", 90, "البرازيل", "إنتر ميلان"], "facts": [1981, 185], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص مايكون مع إنتر ميلان؟", "a": 13, "u": "رقم", "f": "ارتدى مايكون الرقم 13 مع إنتر ميلان.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إيطالي فاز به مايكون مع إنتر؟", "a": 4, "u": "ألقاب", "f": "فاز مايكون بأربعة ألقاب دوري متتالية مع إنتر.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم مرة فاز مايكون بكوبا أمريكا مع البرازيل؟", "a": 2, "u": "مرتين", "f": "فاز مايكون بكوبا أمريكا عامي 2004 و2007.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام حقق مايكون الثلاثية مع إنتر ميلان؟", "a": 2010, "u": "عام", "f": "حقق إنتر ثلاثية الدوري والكأس ودوري الأبطال عام 2010.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب سجل مايكون هدفه الشهير من زاوية ضيقة في كأس العالم 2010؟", "o": ["كوريا الشمالية", "البرتغال", "تشيلي", "هولندا"], "a": 0, "f": "سجل مايكون من زاوية شبه مستحيلة أمام كوريا الشمالية.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "من مدرب إنتر صاحب الثلاثية مع مايكون؟", "o": ["جوزيه مورينيو", "رافائيل بينيتيز", "ليوناردو", "كلاوديو رانييري"], "a": 0, "f": "قاد مورينيو إنتر للثلاثية عام 2010.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ انتقل مايكون إلى إنتر ميلان؟", "o": ["موناكو", "باريس سان جيرمان", "روما", "مانشستر سيتي"], "a": 0, "f": "انتقل مايكون من موناكو إلى إنتر عام 2006.", "d": "normal"}, {"t": "m", "c": "جوائز", "q": "ما الجائزة الأوروبية التي نالها مايكون عام 2010؟", "o": ["أفضل مدافع في أوروبا", "الكرة الذهبية", "أفضل لاعب في العالم", "الحذاء الذهبي"], "a": 0, "f": "اختير مايكون أفضل مدافع في أوروبا لموسم 2009-2010.", "d": "normal"}], "tie": [{"t": "n", "c": "منتخب", "q": "كم هدفًا دوليًا سجله مايكون مع البرازيل؟", "a": 7, "u": "أهداف", "f": "سجل مايكون 7 أهداف دولية مع البرازيل.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم مايكون إلى إنتر ميلان؟", "a": 2006, "u": "عام", "f": "انضم مايكون إلى إنتر صيف 2006.", "d": "tie"}]}, {"pool": ["نونو مينديز", 90, "البرتغال", "باريس سان جيرمان"], "facts": [2002, 177], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص نونو مينديز مع باريس سان جيرمان؟", "a": 25, "u": "رقم", "f": "يرتدي نونو مينديز الرقم 25 مع باريس سان جيرمان.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز نونو مينديز بأول دوري أبطال مع باريس؟", "a": 2025, "u": "عام", "f": "فاز باريس بأول دوري أبطال في تاريخه عام 2025.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز نونو مينديز بدوري الأمم الأوروبية مع البرتغال؟", "a": 2025, "u": "عام", "f": "فازت البرتغال بدوري الأمم 2025 وسجل مينديز في النهائي.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري فرنسي فاز به نونو مينديز مع باريس حتى 2025؟", "a": 4, "u": "ألقاب", "f": "فاز مينديز بالدوري الفرنسي أعوام 2022 و2023 و2024 و2025.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ برتغالي نشأ نونو مينديز؟", "o": ["بنفيكا", "سبورتينج لشبونة", "بورتو", "براجا"], "a": 1, "f": "نشأ مينديز في أكاديمية سبورتينج لشبونة.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز باريس ومينديز في نهائي دوري الأبطال 2025؟", "o": ["إنتر ميلان", "أرسنال", "برشلونة", "بايرن ميونيخ"], "a": 0, "f": "فاز باريس على إنتر 5-0 في نهائي ميونيخ.", "d": "easy"}, {"t": "m", "c": "مدربون", "q": "من مدرب باريس الفائز بدوري الأبطال 2025 مع مينديز؟", "o": ["لويس إنريكي", "ماوريسيو بوتشيتينو", "توماس توخيل", "كريستوف جالتييه"], "a": 0, "f": "قاد لويس إنريكي باريس للقب دوري الأبطال 2025.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب سجل مينديز أول أهدافه الدولية في نهائي دوري الأمم 2025؟", "o": ["ألمانيا", "إسبانيا", "فرنسا", "هولندا"], "a": 1, "f": "سجل مينديز أول أهدافه الدولية أمام إسبانيا في النهائي.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم نونو مينديز إلى باريس سان جيرمان؟", "a": 2021, "u": "عام", "f": "انضم مينديز إلى باريس عام 2021 من سبورتينج لشبونة.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "كم كان عمر نونو مينديز عندما فاز بدوري الأبطال 2025؟", "a": 22, "u": "عامًا", "f": "وُلد مينديز في يونيو 2002 فكان عمره 22 عامًا في مايو 2025.", "d": "tie"}]}], "mid": [{"pool": ["برايان روبسون", 90, "إنجلترا", "مانشستر يونايتد"], "facts": [1957, 175], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص برايان روبسون الشهير مع مانشستر يونايتد؟", "a": 7, "u": "رقم", "f": "ارتدى روبسون الرقم 7 الشهير مع مانشستر يونايتد.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم مرة فاز برايان روبسون بكأس الاتحاد الإنجليزي مع يونايتد؟", "a": 3, "u": "مرات", "f": "فاز روبسون بكأس الاتحاد أعوام 1983 و1985 و1990.", "d": "normal"}, {"t": "n", "c": "كابتن", "q": "كم مرة حمل برايان روبسون شارة كابتن منتخب إنجلترا؟", "a": 65, "u": "مرة", "f": "حمل روبسون شارة كابتن إنجلترا 65 مرة.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إنجليزي فاز به روبسون مع مانشستر يونايتد؟", "a": 2, "u": "لقبان", "f": "فاز روبسون بالدوري عامي 1993 و1994.", "d": "normal"}, {"t": "m", "c": "ألقاب", "q": "ما لقب برايان روبسون الشهير؟", "o": ["كابتن مارفل", "الملك", "الوحش", "الجنرال"], "a": 0, "f": "لُقب روبسون بـ«كابتن مارفل» لقيادته يونايتد وإنجلترا.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ انتقل روبسون إلى مانشستر يونايتد؟", "o": ["ليدز يونايتد", "وست بروميتش ألبيون", "ليفربول", "أستون فيلا"], "a": 1, "f": "انتقل روبسون من وست بروميتش إلى يونايتد عام 1981 برقم قياسي بريطاني.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز يونايتد وروبسون بكأس الكؤوس الأوروبية 1991؟", "o": ["برشلونة", "يوفنتوس", "أياكس", "بايرن ميونيخ"], "a": 0, "f": "فاز يونايتد على برشلونة 2-1 في نهائي 1991.", "d": "normal"}, {"t": "m", "c": "ملاعب", "q": "ما ملعب مانشستر يونايتد الذي قاد فيه روبسون الفريق؟", "o": ["أنفيلد", "أولد ترافورد", "هايبري", "ويمبلي"], "a": 1, "f": "ملعب مانشستر يونايتد هو أولد ترافورد.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم برايان روبسون إلى مانشستر يونايتد؟", "a": 1981, "u": "عام", "f": "انضم روبسون إلى يونايتد عام 1981.", "d": "tie"}, {"t": "n", "c": "منتخب", "q": "كم هدفًا دوليًا سجله برايان روبسون مع إنجلترا؟", "a": 26, "u": "هدفًا", "f": "سجل روبسون 26 هدفًا دوليًا مع إنجلترا.", "d": "tie"}]}, {"pool": ["خافي مارتينيز", 89, "إسبانيا", "بايرن ميونيخ"], "facts": [1988, 189], "questions": [{"t": "n", "c": "بطولات", "q": "كم لقب دوري ألماني متتاليًا فاز به خافي مارتينيز مع بايرن؟", "a": 9, "u": "ألقاب", "f": "فاز مارتينيز بتسعة ألقاب بوندسليجا متتالية مع بايرن.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم مرة فاز خافي مارتينيز بدوري أبطال أوروبا مع بايرن؟", "a": 2, "u": "مرتين", "f": "فاز مارتينيز بدوري الأبطال عامي 2013 و2020.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفعها بايرن لضم خافي مارتينيز؟", "a": 40, "u": "مليون يورو", "f": "دفع بايرن الشرط الجزائي 40 مليون يورو لضم مارتينيز.", "d": "normal"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص خافي مارتينيز مع بايرن ميونيخ؟", "a": 8, "u": "رقم", "f": "ارتدى مارتينيز الرقم 8 مع بايرن ميونيخ.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ إسباني انتقل خافي مارتينيز إلى بايرن؟", "o": ["ريال سوسيداد", "أتلتيك بيلباو", "فالنسيا", "إشبيلية"], "a": 1, "f": "انتقل مارتينيز من أتلتيك بيلباو إلى بايرن عام 2012.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب فازت إسبانيا ومارتينيز في نهائي كأس العالم 2010؟", "o": ["ألمانيا", "هولندا", "البرازيل", "إيطاليا"], "a": 1, "f": "فازت إسبانيا على هولندا 1-0 في نهائي 2010.", "d": "easy"}, {"t": "m", "c": "مدربون", "q": "من مدرب بايرن صاحب ثلاثية 2013 مع خافي مارتينيز؟", "o": ["بيب جوارديولا", "يوب هاينكس", "كارلو أنشيلوتي", "هانز فليك"], "a": 1, "f": "قاد هاينكس بايرن للثلاثية عام 2013.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل مارتينيز هدف التعادل في كأس السوبر الأوروبي 2013؟", "o": ["تشيلسي", "ريال مدريد", "برشلونة", "دورتموند"], "a": 0, "f": "سجل مارتينيز التعادل 2-2 أمام تشيلسي في آخر لحظة.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم خافي مارتينيز إلى بايرن ميونيخ؟", "a": 2012, "u": "عام", "f": "انضم مارتينيز إلى بايرن صيف 2012.", "d": "tie"}, {"t": "n", "c": "منتخب", "q": "كم مباراة دولية لعبها خافي مارتينيز مع إسبانيا؟", "a": 18, "u": "مباراة", "f": "لعب مارتينيز 18 مباراة دولية مع إسبانيا.", "d": "tie"}]}, {"pool": ["ماتيو كوفاتشيتش", 89, "كرواتيا", "مانشستر سيتي"], "facts": [1994, 177], "questions": [{"t": "n", "c": "بطولات", "q": "كم مرة فاز ماتيو كوفاتشيتش بدوري أبطال أوروبا؟", "a": 4, "u": "مرات", "f": "فاز كوفاتشيتش بدوري الأبطال 3 مرات مع ريال مدريد ومرة مع تشيلسي.", "d": "normal"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص كوفاتشيتش مع مانشستر سيتي؟", "a": 8, "u": "رقم", "f": "يرتدي كوفاتشيتش الرقم 8 مع مانشستر سيتي.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم دوري أبطال متتاليًا فاز به كوفاتشيتش مع ريال مدريد؟", "a": 3, "u": "مرات", "f": "فاز كوفاتشيتش بدوري الأبطال أعوام 2016 و2017 و2018 مع ريال.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم كوفاتشيتش إلى مانشستر سيتي؟", "a": 2023, "u": "عام", "f": "انضم كوفاتشيتش إلى مانشستر سيتي صيف 2023.", "d": "easy"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة وُلد ماتيو كوفاتشيتش؟", "o": ["زغرب", "لينز", "فيينا", "سبليت"], "a": 1, "f": "وُلد كوفاتشيتش في لينز بالنمسا لأبوين كرواتيين.", "d": "hard"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب خسرت كرواتيا وكوفاتشيتش نهائي كأس العالم 2018؟", "o": ["فرنسا", "بلجيكا", "إنجلترا", "الأرجنتين"], "a": 0, "f": "خسرت كرواتيا نهائي 2018 أمام فرنسا 4-2.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ انتقل كوفاتشيتش إلى ريال مدريد؟", "o": ["دينامو زغرب", "إنتر ميلان", "تشيلسي", "ميلان"], "a": 1, "f": "انتقل كوفاتشيتش من إنتر ميلان إلى ريال مدريد عام 2015.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "من مدرب مانشستر سيتي الذي ضم كوفاتشيتش؟", "o": ["بيب جوارديولا", "يورجن كلوب", "ميكيل أرتيتا", "إريك تين هاج"], "a": 0, "f": "ضم جوارديولا كوفاتشيتش إلى مانشستر سيتي عام 2023.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم كوفاتشيتش إلى ريال مدريد؟", "a": 2015, "u": "عام", "f": "انضم كوفاتشيتش إلى ريال مدريد عام 2015.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "كم كان عمر كوفاتشيتش عندما فاز بأول دوري أبطال عام 2016؟", "a": 22, "u": "عامًا", "f": "وُلد كوفاتشيتش في مايو 1994 فكان عمره 22 عامًا في نهائي 2016.", "d": "tie"}]}], "cam": [{"pool": ["بابو جوميز", 88, "الأرجنتين", "أتالانتا"], "facts": [1988, 167], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص بابو جوميز مع أتالانتا؟", "a": 10, "u": "رقم", "f": "ارتدى بابو جوميز الرقم 10 وقاد أتالانتا كابتنًا.", "d": "easy"}, {"t": "n", "c": "لحظات", "q": "كم تمريرة حاسمة صنعها بابو جوميز في موسمه القياسي بالدوري الإيطالي 2019-2020؟", "a": 16, "u": "تمريرة", "f": "صنع بابو 16 هدفًا في موسم 2019-2020 وهو رقم قياسي بالدوري الإيطالي.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز بابو جوميز بكأس العالم مع الأرجنتين؟", "a": 2022, "u": "عام", "f": "كان بابو ضمن قائمة الأرجنتين الفائزة بكأس العالم 2022.", "d": "easy"}, {"t": "n", "c": "أندية", "q": "كم هدفًا سجله بابو جوميز في الدوري الإيطالي مع أتالانتا؟", "a": 50, "u": "هدفًا", "f": "سجل بابو 50 هدفًا في الدوري الإيطالي بقميص أتالانتا.", "d": "hard"}, {"t": "m", "c": "ألقاب", "q": "من أين جاء لقب «بابو» لبابو جوميز؟", "o": ["من مدربه", "من والدته في طفولته", "من جماهير أتالانتا", "من شقيقه"], "a": 1, "f": "كانت والدته تناديه «بابوتشيتو» في طفولته فصار بابو.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "من مدرب أتالانتا الذي صنع نجومية بابو جوميز؟", "o": ["جان بييرو جاسبريني", "سيموني إنزاجي", "أنطونيو كونتي", "ماوريسيو ساري"], "a": 0, "f": "تألق بابو تحت قيادة جاسبريني في أتالانتا.", "d": "normal"}, {"t": "m", "c": "بطولات", "q": "مع أي نادٍ فاز بابو جوميز بالدوري الأوروبي؟", "o": ["أتالانتا", "إشبيلية", "كاتانيا", "مونزا"], "a": 1, "f": "فاز بابو بالدوري الأوروبي مع إشبيلية عام 2023.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب فازت الأرجنتين وبابو في نهائي كوبا أمريكا 2021؟", "o": ["البرازيل", "تشيلي", "أوروجواي", "كولومبيا"], "a": 0, "f": "فازت الأرجنتين على البرازيل 1-0 في نهائي كوبا أمريكا 2021.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم بابو جوميز إلى أتالانتا؟", "a": 2014, "u": "عام", "f": "انضم بابو إلى أتالانتا عام 2014.", "d": "tie"}, {"t": "n", "c": "منتخب", "q": "كم مباراة دولية لعبها بابو جوميز مع الأرجنتين؟", "a": 17, "u": "مباراة", "f": "لعب بابو 17 مباراة دولية مع الأرجنتين.", "d": "tie"}]}, {"pool": ["لورينزو إنسيني", 88, "إيطاليا", "نابولي"], "facts": [1991, 163], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص لورينزو إنسيني الشهير مع نابولي؟", "a": 24, "u": "رقم", "f": "ارتدى إنسيني الرقم 24 مع نابولي.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم مرة فاز إنسيني بكأس إيطاليا مع نابولي؟", "a": 2, "u": "مرتين", "f": "فاز إنسيني بكأس إيطاليا عامي 2014 و2020.", "d": "normal"}, {"t": "n", "c": "منتخب", "q": "كم هدفًا دوليًا سجله إنسيني مع إيطاليا؟", "a": 10, "u": "أهداف", "f": "سجل إنسيني 10 أهداف دولية مع إيطاليا.", "d": "normal"}, {"t": "n", "c": "لحظات", "q": "كم هدفًا سجله إنسيني في يورو 2020 مع إيطاليا؟", "a": 2, "u": "هدفان", "f": "سجل إنسيني هدفين في يورو 2020 أمام تركيا وبلجيكا.", "d": "normal"}, {"t": "m", "c": "ملاعب", "q": "ما اسم ملعب نابولي الذي لعب عليه إنسيني؟", "o": ["سان سيرو", "دييجو أرماندو مارادونا", "الأولمبيكو", "أليانز ستاديوم"], "a": 1, "f": "ملعب نابولي يحمل اسم دييجو أرماندو مارادونا.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب فازت إيطاليا وإنسيني في نهائي يورو 2020؟", "o": ["إسبانيا", "إنجلترا", "بلجيكا", "فرنسا"], "a": 1, "f": "فازت إيطاليا على إنجلترا بركلات الترجيح في ويمبلي.", "d": "easy"}, {"t": "m", "c": "مدربون", "q": "من مدرب إيطاليا الفائز بيورو 2020 مع إنسيني؟", "o": ["روبرتو مانشيني", "أنطونيو كونتي", "لويجي دي بياجيو", "تشيزاري برانديلي"], "a": 0, "f": "قاد مانشيني إيطاليا للقب يورو 2020.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "إلى أي نادٍ انتقل إنسيني بعد رحيله عن نابولي؟", "o": ["تورونتو", "لوس أنجلوس جالاكسي", "إنتر ميامي", "نيويورك سيتي"], "a": 0, "f": "انتقل إنسيني إلى تورونتو الكندي عام 2022.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام رحل إنسيني عن نابولي إلى تورونتو؟", "a": 2022, "u": "عام", "f": "رحل إنسيني عن نابولي صيف 2022.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "كم كان عمر إنسيني عندما فاز بيورو 2020 في صيف 2021؟", "a": 30, "u": "عامًا", "f": "وُلد إنسيني في يونيو 1991 فكان عمره 30 عامًا في النهائي.", "d": "tie"}]}, {"pool": ["جاك جريليش", 88, "إنجلترا", "مانشستر سيتي"], "facts": [1995, 180], "questions": [{"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني دفعها مانشستر سيتي لضم جريليش؟", "a": 100, "u": "مليون جنيه", "f": "انتقل جريليش إلى سيتي مقابل 100 مليون جنيه وهو رقم قياسي بريطاني وقتها.", "d": "easy"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص جريليش مع مانشستر سيتي؟", "a": 10, "u": "رقم", "f": "ارتدى جريليش الرقم 10 مع مانشستر سيتي بعد رحيل أجويرو.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إنجليزي فاز به جريليش مع مانشستر سيتي؟", "a": 3, "u": "ألقاب", "f": "فاز جريليش بالدوري الإنجليزي أعوام 2022 و2023 و2024.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام حقق جريليش الثلاثية مع مانشستر سيتي؟", "a": 2023, "u": "عام", "f": "حقق سيتي ثلاثية الدوري والكأس ودوري الأبطال عام 2023.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ انتقل جريليش إلى مانشستر سيتي؟", "o": ["أستون فيلا", "ليستر سيتي", "وست هام", "إيفرتون"], "a": 0, "f": "انتقل جريليش من أستون فيلا إلى مانشستر سيتي عام 2021.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز سيتي وجريليش في نهائي دوري الأبطال 2023؟", "o": ["ريال مدريد", "إنتر ميلان", "بايرن ميونيخ", "باريس سان جيرمان"], "a": 1, "f": "فاز مانشستر سيتي على إنتر 1-0 في نهائي إسطنبول.", "d": "easy"}, {"t": "m", "c": "كابتن", "q": "أي نادٍ قاده جريليش كابتنًا للصعود للدوري الإنجليزي عام 2019؟", "o": ["أستون فيلا", "نوتس كاونتي", "برمنجهام سيتي", "ولفرهامبتون"], "a": 0, "f": "قاد جريليش أستون فيلا للصعود عبر الملحق عام 2019.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب خسرت إنجلترا وجريليش نهائي يورو 2020؟", "o": ["إيطاليا", "إسبانيا", "فرنسا", "الدنمارك"], "a": 0, "f": "خسرت إنجلترا نهائي يورو 2020 أمام إيطاليا بركلات الترجيح.", "d": "easy"}], "tie": [{"t": "n", "c": "كابتن", "q": "في أي عام قاد جريليش أستون فيلا للصعود للدوري الإنجليزي؟", "a": 2019, "u": "عام", "f": "صعد أستون فيلا بقيادة جريليش عام 2019.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "كم كان عمر جريليش عندما انتقل إلى مانشستر سيتي عام 2021؟", "a": 25, "u": "عامًا", "f": "وُلد جريليش في سبتمبر 1995 فكان عمره 25 عامًا في أغسطس 2021.", "d": "tie"}]}], "fwd": [{"pool": ["هيرنان كريسبو", 90, "الأرجنتين", "إنتر ميلان"], "facts": [1975, 184], "questions": [{"t": "n", "c": "نهائيات", "q": "كم هدفًا سجله كريسبو في نهائي دوري الأبطال 2005 مع ميلان؟", "a": 2, "u": "هدفان", "f": "سجل كريسبو هدفين في الشوط الأول أمام ليفربول قبل عودة الريدز الشهيرة.", "d": "easy"}, {"t": "n", "c": "منتخب", "q": "كم هدفًا دوليًا سجله هيرنان كريسبو مع الأرجنتين؟", "a": 35, "u": "هدفًا", "f": "سجل كريسبو 35 هدفًا دوليًا مع الأرجنتين.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إيطالي فاز به كريسبو في مسيرته؟", "a": 4, "u": "ألقاب", "f": "فاز كريسبو بالدوري الإيطالي مع لاتسيو عام 2000 وثلاث مرات مع إنتر أعوام 2007 و2008 و2009.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز كريسبو بالدوري الإنجليزي مع تشيلسي؟", "a": 2006, "u": "عام", "f": "فاز كريسبو بالدوري الإنجليزي مع تشيلسي موسم 2005-2006.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "ما أول نادٍ أوروبي لعب له هيرنان كريسبو؟", "o": ["لاتسيو", "بارما", "إنتر ميلان", "تشيلسي"], "a": 1, "f": "بدأ كريسبو مسيرته الأوروبية مع بارما عام 1996.", "d": "normal"}, {"t": "m", "c": "بطولات", "q": "مع أي نادٍ فاز كريسبو بكوبا ليبرتادوريس؟", "o": ["بوكا جونيورز", "ريفر بليت", "ساو باولو", "أولمبيا"], "a": 1, "f": "فاز كريسبو بليبرتادوريس مع ريفر بليت عام 1996.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "من مدرب تشيلسي الفائز بالدوري الإنجليزي مع كريسبو؟", "o": ["جوزيه مورينيو", "كلاوديو رانييري", "أفرام جرانت", "كارلو أنشيلوتي"], "a": 0, "f": "فاز كريسبو بالدوري الإنجليزي تحت قيادة مورينيو.", "d": "easy"}, {"t": "m", "c": "منتخب", "q": "في أي مدينة فاز كريسبو بفضية أولمبياد 1996 مع الأرجنتين؟", "o": ["أتلانتا", "سيدني", "أثينا", "بكين"], "a": 0, "f": "نال كريسبو فضية أولمبياد أتلانتا 1996 وكان هداف البطولة مشاركة.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم كريسبو إلى تشيلسي؟", "a": 2003, "u": "عام", "f": "انضم كريسبو إلى تشيلسي صيف 2003.", "d": "tie"}, {"t": "n", "c": "نهائيات", "q": "كم كان عمر كريسبو في نهائي دوري الأبطال 2005؟", "a": 29, "u": "عامًا", "f": "وُلد كريسبو في يوليو 1975 فكان عمره 29 عامًا في مايو 2005.", "d": "tie"}]}, {"pool": ["روبن فان بيرسي", 91, "هولندا", "أرسنال"], "facts": [1983, 186], "questions": [{"t": "n", "c": "جوائز", "q": "كم مرة فاز فان بيرسي بالحذاء الذهبي للدوري الإنجليزي؟", "a": 2, "u": "مرتين", "f": "فاز فان بيرسي بالحذاء الذهبي موسمي 2011-2012 و2012-2013.", "d": "normal"}, {"t": "n", "c": "منتخب", "q": "كم هدفًا دوليًا سجله فان بيرسي مع هولندا؟", "a": 50, "u": "هدفًا", "f": "سجل فان بيرسي 50 هدفًا دوليًا مع هولندا.", "d": "normal"}, {"t": "n", "c": "لحظات", "q": "كم هدفًا سجله فان بيرسي في الدوري الإنجليزي طوال مسيرته؟", "a": 144, "u": "هدفًا", "f": "سجل فان بيرسي 144 هدفًا في الدوري الإنجليزي مع أرسنال ويونايتد.", "d": "hard"}, {"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص فان بيرسي مع مانشستر يونايتد؟", "a": 20, "u": "رقم", "f": "ارتدى فان بيرسي الرقم 20 مع مانشستر يونايتد.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ هولندي انتقل فان بيرسي إلى أرسنال؟", "o": ["أياكس", "فينورد", "آيندهوفن", "ألكمار"], "a": 1, "f": "انتقل فان بيرسي من فينورد إلى أرسنال عام 2004.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب سجل فان بيرسي هدفه الطائر الشهير في كأس العالم 2014؟", "o": ["إسبانيا", "تشيلي", "المكسيك", "الأرجنتين"], "a": 0, "f": "سجل فان بيرسي رأسية طائرة شهيرة أمام إسبانيا في 2014.", "d": "easy"}, {"t": "m", "c": "مدربون", "q": "من مدرب مانشستر يونايتد الفائز بالدوري مع فان بيرسي؟", "o": ["أليكس فيرجسون", "ديفيد مويس", "لويس فان جال", "جوزيه مورينيو"], "a": 0, "f": "فاز فان بيرسي بالدوري الإنجليزي تحت قيادة فيرجسون.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب خسرت هولندا وفان بيرسي نهائي كأس العالم 2010؟", "o": ["إسبانيا", "ألمانيا", "البرازيل", "أوروجواي"], "a": 0, "f": "خسرت هولندا نهائي 2010 أمام إسبانيا 1-0.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انتقل فان بيرسي من أرسنال إلى مانشستر يونايتد؟", "a": 2012, "u": "عام", "f": "انتقل فان بيرسي إلى مانشستر يونايتد صيف 2012.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "كم كان عمر فان بيرسي عندما فاز بالدوري الإنجليزي عام 2013؟", "a": 29, "u": "عامًا", "f": "وُلد فان بيرسي في أغسطس 1983 فكان عمره 29 عامًا في أبريل 2013.", "d": "tie"}]}, {"pool": ["عمر مرموش", 88, "مصر", "مانشستر سيتي"], "facts": [1999, 183], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص عمر مرموش مع مانشستر سيتي؟", "a": 7, "u": "رقم", "f": "يرتدي مرموش الرقم 7 مع مانشستر سيتي.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني دفعها مانشستر سيتي لضم مرموش تقريبًا؟", "a": 59, "u": "مليون جنيه", "f": "انتقل مرموش إلى سيتي مقابل نحو 59 مليون جنيه إسترليني.", "d": "normal"}, {"t": "n", "c": "لحظات", "q": "كم هدفًا سجله مرموش في الدوري الألماني في النصف الأول من موسم 2024-2025؟", "a": 15, "u": "هدفًا", "f": "سجل مرموش 15 هدفًا في الدوري الألماني قبل انتقاله لسيتي.", "d": "normal"}, {"t": "n", "c": "منتخب", "q": "في أي عام ظهر عمر مرموش لأول مرة مع منتخب مصر؟", "a": 2021, "u": "عام", "f": "ظهر مرموش مع مصر في أكتوبر 2021 وسجل أمام ليبيا.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أي نادٍ مصري بدأ عمر مرموش مسيرته؟", "o": ["الأهلي", "الزمالك", "وادي دجلة", "بيراميدز"], "a": 2, "f": "بدأ مرموش مسيرته مع وادي دجلة قبل الاحتراف في ألمانيا.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ ألماني انتقل مرموش إلى مانشستر سيتي؟", "o": ["فولفسبورج", "آينتراخت فرانكفورت", "شتوتجارت", "بوروسيا دورتموند"], "a": 1, "f": "انتقل مرموش من آينتراخت فرانكفورت إلى مانشستر سيتي.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب خسرت مصر ومرموش نهائي كأس أمم أفريقيا 2021؟", "o": ["السنغال", "الكاميرون", "المغرب", "الجزائر"], "a": 0, "f": "خسرت مصر نهائي أمم أفريقيا 2021 أمام السنغال بركلات الترجيح.", "d": "easy"}, {"t": "m", "c": "عائلة", "q": "ما الجنسية الأخرى التي يحملها عمر مرموش بجانب المصرية؟", "o": ["الألمانية", "الكندية", "الأمريكية", "البريطانية"], "a": 1, "f": "يحمل مرموش الجنسية الكندية بجانب المصرية.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم مرموش إلى آينتراخت فرانكفورت؟", "a": 2023, "u": "عام", "f": "انضم مرموش إلى فرانكفورت صيف 2023 في صفقة حرة.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "كم كان عمر مرموش عندما انتقل إلى مانشستر سيتي في يناير 2025؟", "a": 25, "u": "عامًا", "f": "وُلد مرموش في فبراير 1999 فكان عمره 25 عامًا في يناير 2025.", "d": "tie"}]}]};
+(function(){ Object.keys(DRAFT_EXTRA17).forEach(function(pos){ DRAFT_EXTRA17[pos].forEach(function(p){ const name=p.pool[0];
+  if(!DRAFT_POOL[pos].some(c=>c[0]===name)) DRAFT_POOL[pos].push(p.pool);
+  if(!DRAFT_QUESTIONS[name]) DRAFT_QUESTIONS[name]=p.questions;
+  if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
+  if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
 /* سلم الجولة: كارت لكل ترتيب، التقييمات نازلة بصرامة، والأول نجم له سؤال */
 /* ترتيب البداية ثابت بالتناوب (طلب عمر 2026-12-23): الجولة الأولى يبدأ
    اللاعب الأول، والتانية التاني، وهكذا بالترتيب من غير أي لخبطة عشوائية */
@@ -11123,7 +11194,7 @@ const TEAM_PLAYERS_RAW = [
 ["سيب ماير", "Sepp Maier", "gk", "ألمانيا", "ger", "بايرن ميونخ", 1, "R", 1, 1, 88],
 ["إيجور أكينفيف", "Igor Akinfeev", "gk", "روسيا", "other", "سيسكا موسكو", 0, "R", 0, 0, 83],
 ["ميكيل أويارزابال", "Mikel Oyarzabal", "fwd", "إسبانيا", "esp", "ريال سوسيداد", 0, "L", 0, 0, 84],
-["إيكر مونياين", "Iker Muniain", "cam/fwd", "إسبانيا", "other", "أتلتيك بيلباو|سان لورينزو", 0, "R", 0, 0, 81],
+["إيكر مونياين", "Iker Muniain", "cam/fwd", "إسبانيا", "other", "أتلتيك بيلباو|سان لورينزو", 1, "R", 0, 0, 81],
 ["خوسيبا إتشيبيريا", "Joseba Etxeberria", "fwd", "إسبانيا", "esp", "أتلتيك بيلباو", 1, "R", 0, 0, 82],
 ["فريتز فالتر", "Fritz Walter", "fwd", "ألمانيا", "ger", "كايزرسلاوترن", 1, "R", 0, 1, 87],
 ["غيوم ريست", "Guillaume Restes", "gk", "فرنسا", "fra", "تولوز", 0, "R", 0, 0, 80],
@@ -13848,6 +13919,26 @@ const TEAM_PLAYERS_RAW = [
 ["جوناثان وودغيت", "Jonathan Woodgate", "def", "إنجلترا", "eng", "ليدز يونايتد|نيوكاسل يونايتد|ريال مدريد|ميدلزبره|توتنهام|ستوك سيتي|ميدلزبره", 1, "R", 0, 0, 83],
 ["ماركوس سينا", "Marcos Senna", "mid", "إسبانيا", "esp", "ريو برانكو|أمريكا ريو|كورينثيانز|ساو كايتانو|فياريال|نيويورك كوزموس", 1, "R", 0, 0, 85],
 ["داميان داف", "Damien Duff", "fwd", "أيرلندا", "eng", "بلاكبيرن روفرز|تشيلسي|نيوكاسل يونايتد|فولهام|ملبورن سيتي|شامروك روفرز", 1, "L", 0, 0, 85],
+["ويل دينيس", "Will Dennis", "gk", "إنجلترا", "eng", "بورنموث|غيرنزي|ويماوث|ويلدستون|سلاو تاون|كيلمارنوك|بورنموث", 0, "R", 0, 0, 67],
+["دانيال جيبيسون", "Daniel Jebbison", "fwd", "كندا", "eng", "شيفيلد يونايتد|تشورلي|بيرتون ألبيون|بورنموث|واتفورد|بريستون نورث إند", 0, "R", 0, 0, 65],
+["رومان إيسي", "Romain Esse", "fwd", "إنجلترا", "eng", "ميلوول|كريستال بالاس|كوفنتري سيتي", 0, "L", 0, 0, 70],
+["تشارلي ألكاراز", "Charly Alcaraz", "cam", "الأرجنتين", "eng", "راسينغ كلوب|ساوثهامبتون|يوفنتوس|فلامنغو|إيفرتون", 0, "R", 0, 0, 75],
+["غايتانو أوريستانيو", "Gaetano Oristanio", "cam", "إيطاليا", "ita", "إنتر ميلان|فولندام|كالياري|فينيسيا|بارما", 0, "L", 0, 0, 74],
+["شتيفان بوش", "Stefan Posch", "def", "النمسا", "ger", "هوفنهايم|بولونيا|أتالانتا|كومو|ماينز 05", 0, "R", 0, 0, 79],
+["تايس دالينغا", "Thijs Dallinga", "fwd", "هولندا", "ita", "إيمن|غرونينغن|إكسلسيور|تولوز|بولونيا", 0, "R", 0, 0, 76],
+["صامويل إيلينغ جونيور", "Samuel Iling-Junior", "fwd", "إنجلترا", "ita", "يوفنتوس|أستون فيلا|بولونيا|ميدلزبره|وست بروميتش ألبيون|بيزا", 0, "L", 0, 0, 74],
+["فيديريكو رافاليا", "Federico Ravaglia", "gk", "إيطاليا", "ita", "بولونيا|سودتيرول|غوبيو|فروزينوني|ريدجينا|بولونيا", 0, "R", 0, 0, 70],
+["نادير زورتيا", "Nadir Zortea", "def", "إيطاليا", "ita", "أتالانتا|كريمونيزي|ساليرنيتانا|ساسولو|فروزينوني|كالياري|بولونيا", 0, "R", 0, 0, 74],
+["خارالامبوس ليكوغيانيس", "Charalampos Lykogiannis", "def", "اليونان", "ita", "أولمبياكوس|ليفادياكوس|إرغوتيليس|شتورم غراتس|كالياري|بولونيا", 0, "L", 0, 0, 73],
+["باتريك", "Patric", "def", "إسبانيا", "ita", "برشلونة ب|برشلونة|لاتسيو", 0, "R", 0, 0, 75],
+["فابيانو باريسي", "Fabiano Parisi", "def", "إيطاليا", "ita", "بينيفينتو|أفيلينو|إمبولي|فيورنتينا", 0, "L", 0, 0, 75],
+["إيمانويل جياسي", "Emmanuel Gyasi", "mid", "غانا", "ita", "تورينو|بيزا|مانتوفا|كاراريزي|بيستويزي|سبيزيا|سودتيرول|إمبولي|باليرمو", 0, "R", 0, 0, 74],
+["كريستيان كوامي", "Christian Kouame", "fwd", "ساحل العاج", "ita", "براتو|تشيتاديلا|جنوى|فيورنتينا|أندرلخت|إمبولي|فيورنتينا", 0, "R", 0, 0, 74],
+["هارالد شوماخر", "Harald Schumacher", "gk", "ألمانيا", "ger", "كولن|شالكه|فنربخشة|بايرن ميونخ|بوروسيا دورتموند", 1, "R", 0, 0, 87],
+["ستيف بروس", "Steve Bruce", "def", "إنجلترا", "eng", "جيلينغهام|نورويتش سيتي|مانشستر يونايتد|برمنغهام سيتي|شيفيلد يونايتد", 1, "R", 0, 0, 85],
+["كريستيان بانوتشي", "Christian Panucci", "def", "إيطاليا", "ita", "جنوى|ميلان|ريال مدريد|إنتر ميلان|تشيلسي|موناكو|روما|بارما", 1, "R", 1, 0, 85],
+["خافيير سافيولا", "Javier Saviola", "fwd", "الأرجنتين", "esp", "ريفر بليت|برشلونة|موناكو|إشبيلية|ريال مدريد|بنفيكا|ملقا|أولمبياكوس|هيلاس فيرونا|ريفر بليت", 1, "R", 0, 0, 86],
+["لويس ساها", "Louis Saha", "fwd", "فرنسا", "eng", "ميتز|نيوكاسل يونايتد|فولهام|مانشستر يونايتد|إيفرتون|توتنهام هوتسبير|سندرلاند|لاتسيو", 1, "L", 1, 0, 85],
 ];
 /* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
@@ -17211,6 +17302,35 @@ Object.assign(TEAM_SEASON_OVERRIDES, {
   "Adam Smith": {"minutes": 1076, "goalsLast": 0, "assistsLast": 2}, "Ilia Gruev": {"minutes": 1323, "goalsLast": 0, "assistsLast": 3}, "Milan van Ewijk": {"minutes": 3784, "goalsLast": 0, "assistsLast": 8}, "Caleb Okoli": {"minutes": 2335, "goalsLast": 1, "assistsLast": 1},
   "Abdul Fatawu": {"minutes": 3723, "goalsLast": 9, "assistsLast": 7}, "Stephy Mavididi": {"minutes": 2678, "goalsLast": 3, "assistsLast": 1}, "Leif Davis": {"minutes": 3167, "goalsLast": 2, "assistsLast": 4}, "Sammie Szmodics": {"minutes": 1794, "goalsLast": 4, "assistsLast": 1},
   "Jaden Philogene": {"minutes": 1997, "goalsLast": 12, "assistsLast": 2}});
+/* تحديث انتش واجري 2026-12-23 11:28 معلومات أولًا: ميلاد/طول/وزن/موسم موثقين */
+Object.assign(TEAM_BIRTH_OVERRIDES, {
+  "Will Dennis": 2000, "Daniel Jebbison": 2003, "Romain Esse": 2005, "Charly Alcaraz": 2002,
+  "Gaetano Oristanio": 2002, "Stefan Posch": 1997, "Thijs Dallinga": 2000, "Samuel Iling-Junior": 2003,
+  "Federico Ravaglia": 1999, "Nadir Zortea": 1999, "Charalampos Lykogiannis": 1993, "Patric": 1993,
+  "Fabiano Parisi": 2000, "Emmanuel Gyasi": 1994, "Christian Kouame": 1997, "Harald Schumacher": 1954,
+  "Steve Bruce": 1960, "Christian Panucci": 1973, "Javier Saviola": 1981, "Louis Saha": 1978});
+Object.assign(TEAM_HEIGHT_OVERRIDES, {
+  "Will Dennis": 188, "Daniel Jebbison": 190, "Romain Esse": 175, "Charly Alcaraz": 176,
+  "Gaetano Oristanio": 174, "Stefan Posch": 190, "Thijs Dallinga": 190, "Samuel Iling-Junior": 182,
+  "Federico Ravaglia": 196, "Nadir Zortea": 187, "Charalampos Lykogiannis": 191, "Patric": 184,
+  "Fabiano Parisi": 178, "Emmanuel Gyasi": 181, "Christian Kouame": 185, "Harald Schumacher": 186,
+  "Steve Bruce": 183, "Christian Panucci": 184, "Javier Saviola": 168, "Louis Saha": 185});
+Object.assign(TEAM_WEIGHT_OVERRIDES, {
+  "Will Dennis": 84, "Daniel Jebbison": 78, "Romain Esse": 67, "Charly Alcaraz": 70,
+  "Gaetano Oristanio": 62, "Stefan Posch": 82, "Thijs Dallinga": 75, "Samuel Iling-Junior": 75,
+  "Federico Ravaglia": 88, "Nadir Zortea": 70, "Charalampos Lykogiannis": 82, "Patric": 72,
+  "Fabiano Parisi": 72, "Emmanuel Gyasi": 70, "Christian Kouame": 70, "Harald Schumacher": 78,
+  "Steve Bruce": 76, "Christian Panucci": 76, "Javier Saviola": 61, "Louis Saha": 78});
+Object.assign(TEAM_SEASON_OVERRIDES, {
+  "Dusan Tadic": {"minutes": 2189, "goalsLast": 1, "assistsLast": 11}, "Yahya Al Ghassani": {"minutes": 473, "goalsLast": 2, "assistsLast": 4}, "Boualem Khoukhi": {"minutes": 1451, "goalsLast": 1, "assistsLast": 0}, "Ferjani Sassi": {"minutes": 1699, "goalsLast": 5, "assistsLast": 1},
+  "Aleksandar Mitrovic": {"minutes": 697, "goalsLast": 5, "assistsLast": 4}, "Cenk Tosun": {"minutes": 424, "goalsLast": 1, "assistsLast": 1}, "Bart Nieuwkoop": {"minutes": 540, "goalsLast": 1, "assistsLast": 0}, "Yahya Attiat Allah": {"minutes": 648, "goalsLast": 0, "assistsLast": 1},
+  "Yunus Musah": {"minutes": 652, "goalsLast": 1, "assistsLast": 0}, "Filip Jörgensen": {"minutes": 378, "goalsLast": 0, "assistsLast": 0, "cleanSheets": 0}, "Yusuf Yazici": {"minutes": 347, "goalsLast": 2, "assistsLast": 2}, "Loum Tchaouna": {"minutes": 1270, "goalsLast": 2, "assistsLast": 1},
+  "Lamare Bogarde": {"minutes": 1048, "goalsLast": 0, "assistsLast": 0}, "Nicolo Savona": {"minutes": 1026, "goalsLast": 2, "assistsLast": 0}, "Ben Gannon Doak": {"minutes": 105, "goalsLast": 0, "assistsLast": 1}, "Yerson Mosquera": {"minutes": 2142, "goalsLast": 0, "assistsLast": 0},
+  "Julio Soler": {"minutes": 34, "goalsLast": 0, "assistsLast": 0}, "Axel Tuanzebe": {"minutes": 1202, "goalsLast": 1, "assistsLast": 0}, "Anthony Patterson": {"minutes": 1440, "goalsLast": 0, "assistsLast": 0, "cleanSheets": 7}, "Josh Laurent": {"minutes": 1758, "goalsLast": 1, "assistsLast": 0},
+  "Dennis Cirkin": {"minutes": 319, "goalsLast": 0, "assistsLast": 0}, "Jack Rudoni": {"minutes": 2111, "goalsLast": 7, "assistsLast": 7}, "Ellis Simms": {"minutes": 1636, "goalsLast": 13, "assistsLast": 3}, "Kevin Santos": {"minutes": 1037, "goalsLast": 1, "assistsLast": 1},
+  "Georgios Giakoumakis": {"minutes": 1328, "goalsLast": 7, "assistsLast": 1}, "Kiril Despodov": {"minutes": 806, "goalsLast": 3, "assistsLast": 1}, "Oscar Dorley": {"minutes": 1324, "goalsLast": 1, "assistsLast": 1}, "Tomas Holes": {"minutes": 2092, "goalsLast": 2, "assistsLast": 3},
+  "Ferran Jutgla": {"minutes": 1663, "goalsLast": 9, "assistsLast": 3}, "Manu Morlanes": {"minutes": 1775, "goalsLast": 3, "assistsLast": 0}, "Milan Đurić": {"minutes": 515, "goalsLast": 0, "assistsLast": 1}, "Lucas Tousart": {"minutes": 828, "goalsLast": 1, "assistsLast": 0},
+  "Steve Mounié": {"minutes": 703, "goalsLast": 2, "assistsLast": 0}, "Umar Sadiq": {"minutes": 1054, "goalsLast": 4, "assistsLast": 2}, "Dinko Horkas": {"minutes": 3818, "goalsLast": 0, "assistsLast": 0, "cleanSheets": 14}, "Asier Villalibre": {"minutes": 1331, "goalsLast": 16, "assistsLast": 2}});
 const TEAM_CONTINENT = {};
 [["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|التشيك|جورجيا|كوسوفو|ويلز|الاتحاد السوفيتي|أيرلندا|أيرلندا الشمالية|اليونان|رومانيا|بلغاريا|فنلندا|أيسلندا|البوسنة والهرسك|الجبل الأسود|ألبانيا|مقدونيا الشمالية|ليتوانيا|لاتفيا|إستونيا|بيلاروسيا|روسيا|قبرص|مالطا|لوكسمبورج|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
  ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|مالي|بوركينا فاسو|غينيا|الجابون|ليبيريا|أنغولا|زامبيا|جنوب أفريقيا|الكونغو|الكونغو الديمقراطية|الرأس الأخضر|موريتانيا|ليبيا|السودان|إثيوبيا|كينيا|أوغندا|تنزانيا|موزمبيق|مدغشقر|جزر القمر|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
@@ -17712,6 +17832,14 @@ TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Dan Neil", "Edinson Cava
 TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, [], ["Ricardo Pereira", "Sammie Szmodics"]);
 TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Andreas Schjelderup", "Antonio Nusa", "Connor Roberts", "Damien Duff", "Dietmar Hamann", "Franco Armani", "Fredrik Aursnes", "Jorgen Strand Larsen", "Kristoffer Ajer", "Mikael Silvestre", "Oscar Bobb"], []));
 TEAM_PLAYED_WC_NO_MINUTES.splice(0, TEAM_PLAYED_WC_NO_MINUTES.length, ...TEAM_PLAYED_WC_NO_MINUTES.filter(n => ["Andreas Schjelderup", "Antonio Nusa", "Connor Roberts", "Damien Duff", "Dietmar Hamann", "Franco Armani", "Fredrik Aursnes", "Jorgen Strand Larsen", "Kristoffer Ajer", "Mikael Silvestre", "Oscar Bobb"].indexOf(n) < 0));
+
+/* مراجعة أعلام انتش واجري 2026-12-23 11:28 في الاتجاهين */
+TEAM_FLAGS.leagueChamp = _teamFlagFix(TEAM_FLAGS.leagueChamp, ["Alassane Pléa", "Alexander Nubel", "Brad Guzan", "Breel Embolo", "Brenden Aaronson", "Brian White", "Bryan Cristante", "Charalampos Lykogiannis", "Chris Richards", "Christian Panucci", "Christos Tzolis", "Clinton Mata", "Cristian Arango", "Cucho Hernandez", "Demarai Gray", "Dominik Greif", "Edon Zhegrova", "El Hadji Malick Diouf", "Emil Forsberg", "Fabian Rieder", "Francesco Pio Esposito", "Gabri Veiga", "Gabriel Avalos", "Georgios Masouras", "Hakon Haraldsson", "Hamza Igamane", "Hany Mukhtar", "Harald Schumacher", "Heorhiy Sudakov", "Jakub Kamiński", "Jan Bednarek", "Javier Saviola", "Jean Butez", "Jens Stage", "Jesper Karlström", "Jhon Arias", "Jonny Otto", "Jordan Morris", "Jordan Teze", "Jordy Clasie", "Josep Martínez", "José Sá", "Kamil Grabara", "Kevin Diks", "Kevin Trapp", "Ladislav Krejčí", "Leo Østigård", "Leon Avdullahu", "Louis Saha", "Lucas Paqueta", "Luciano Rodriguez", "Luís Maximiano", "Mandela Keita", "Marcin Bulka", "Marin Pongračić", "Martin Dúbravka", "Marvin Schwäbe", "Michel Aebischer", "Miguel Almiron", "Morten Frendrup", "Moses Simon", "Mourad Batna", "Máximo Perrone", "Nahuel Molina", "Nicolas Seiwald", "Nicolo Zaniolo", "Nikola Vasilj", "Noah Sadiki", "Omar Al-Somah", "Oumar Solet", "Pau López", "Paul Onuachu", "Pierre-Emerick Aubameyang", "Romano Schmid", "Sander Berge", "Seko Fofana", "Senne Lammens", "Steve Bruce", "Tadeo Allende", "Toni Martínez", "Valentin Rosier", "Victor Nelsson", "Viktor Tsygankov", "Vitaliy Mykolenko", "Vladimír Coufal", "Wesley Franca", "Wesley Gassova", "Wilfried Singo", "Xherdan Shaqiri", "Yassine Benzia", "Yuri Berchiche", "Zeki Çelik"], ["Ardon Jashari", "Ben Mee", "Connor Roberts", "Emmanuel Emegha", "Ezgjan Alioski", "Gianluca Caprari", "Harrison Reed", "Josh Cullen", "Josh Laurent", "Lyle Foster", "Nathan Ngoumou", "Nicolas Raskin", "Sam Morsy", "Simone Verdi", "Tomas Araujo", "Tyler Adams", "Valentin Gendrey", "Yerson Mosquera"]);
+TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Alexander Nubel", "Ellyes Skhiri", "Emmanuel Emegha", "Jacob Rasmussen", "Jesper Karlström", "Josh Laurent", "Ladislav Krejčí", "Steve Bruce", "Vladimír Coufal"], []);
+TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, ["Ahmed Yasser Rayyan", "Javier Saviola", "Louis Saha", "Pedro Guilherme", "Thijs Dallinga"], []);
+TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Aaron Wan-Bissaka", "Abdukodir Khusanov", "Abdulelah Al Amri", "Abdulkerim Bardakci", "Adam Hlozek", "Aleksandar Pavlovic", "Alessandro Circati", "Alexander Prass", "Alexander Schlager", "Ali Lajami", "Amar Dedic", "Anass Salah-Eddine", "Ange-Yoan Bonny", "Anis Hadj Moussa", "Assane Diao", "Auston Trusty", "Ayyoub Bouaddi", "Baris Alper Yilmaz", "Bazoumana Touré", "Benjamin Nygren", "Brian Brobbey", "Can Uzun", "Carl Starfelt", "Carney Chukwuemeka", "Chancel Mbemba", "Che Adams", "Chemsdine Talbi", "Christian Fassnacht", "Christian Panucci", "Crysencio Summerville", "Cucho Hernandez", "Cédric Bakambu", "Dan Ndoye", "Daniel Svensson", "Diego Gomez", "Donyell Malen", "El Hadji Malick Diouf", "Eldor Shomurodov", "Elye Wahi", "Eric Garcia", "Ermedin Demirovic", "Ernest Nuamah", "Evann Guessand", "Facundo Medina", "Fares Chaibi", "Federico Viñas", "Felix Nmecha", "Ferdi Kadioglu", "Florian Grillitsch", "Gabriel Avalos", "Gabriel Gudmundsson", "Giovani Lo Celso", "Giuliano Simeone", "Guela Doue", "Guus Til", "Habib Diarra", "Hamdi Fathi", "Harald Schumacher", "Haris Tabaković", "Hicham Boudaoui", "Ibrahim Maza", "Ibrahim Mbaye", "Ibrahim Sangare", "Igor Matanovic", "Igor Thiago", "Isak Hien", "Jamie Leweling", "Jan Paul van Hecke", "Javier Saviola", "Jesper Karlström", "Jhon Lucumi", "Joe Scally", "Joel Ordóñez", "Johan Manzambi", "Johan Vásquez", "Jorrel Hato", "Kaan Ayhan", "Kaishu Sano", "Kerem Akturkoglu", "Kevin Danso", "Kieran Tierney", "Kristian Thorstvedt", "Ladislav Krejčí", "Lamine Camara", "Leo Østigård", "Lewis Ferguson", "Louis Saha", "Lucas Bergvall", "Luka Sucic", "Luka Vušković", "Lukáš Provod", "Malick Thiaw", "Manu Kone", "Marc Pubill", "Marco Friedl", "Marcos Senesi", "Marin Pongračić", "Mark McKenzie", "Martin Baturina", "Matias Fernandez-Pardo", "Mattias Svanberg", "Maximiliano Araújo", "Michal Sadilek", "Michel Aebischer", "Mohamed Kanno", "Mory Diaw", "Moteb Al Harbi", "Mousa Al-Tamari", "Musab Al Juwayr", "Nadiem Amiri", "Nathaniel Brown", "Neil El Aynaoui", "Nicolas Pepe", "Nicolas Seiwald", "Nikola Vasilj", "Noah Sadiki", "Oguz Aydin", "Oh Hyeon-gyu", "Omar Alderete", "Ousmane Diomande", "Ozan Kabak", "Patrick Wimmer", "Paul Wanner", "Pavel Sulc", "Petar Musa", "Petar Sucic", "Philipp Lienhart", "Quinten Timber", "Ramy Bensebaini", "Rani Khedira", "Richard Rios", "Robin Hranáč", "Romano Schmid", "Ryan Christie", "Salih Ozcan", "Samú Costa", "Scott McKenna", "Seko Fofana", "Simon Adingra", "Soufiane Rahimi", "Stefan Posch", "Tarik Muharemović", "Tomas Araujo", "Tomas Soucek", "Valentin Barco", "Vladimír Coufal", "Wilfried Singo", "Xaver Schlager", "Yan Diomande", "Yeremy Pino", "Yukinari Sugawara", "Zeki Amdouni", "Zion Suzuki"], ["Ederson"]));
+TEAM_PLAYED_WC_NO_MINUTES.splice(0, TEAM_PLAYED_WC_NO_MINUTES.length, ...TEAM_PLAYED_WC_NO_MINUTES.filter(n => ["Aaron Wan-Bissaka", "Abdukodir Khusanov", "Abdulelah Al Amri", "Abdulkerim Bardakci", "Adam Hlozek", "Aleksandar Pavlovic", "Alessandro Circati", "Alexander Prass", "Alexander Schlager", "Ali Lajami", "Amar Dedic", "Anass Salah-Eddine", "Ange-Yoan Bonny", "Anis Hadj Moussa", "Assane Diao", "Auston Trusty", "Ayyoub Bouaddi", "Baris Alper Yilmaz", "Bazoumana Touré", "Benjamin Nygren", "Brian Brobbey", "Can Uzun", "Carl Starfelt", "Carney Chukwuemeka", "Chancel Mbemba", "Che Adams", "Chemsdine Talbi", "Christian Fassnacht", "Christian Panucci", "Crysencio Summerville", "Cucho Hernandez", "Cédric Bakambu", "Dan Ndoye", "Daniel Svensson", "Diego Gomez", "Donyell Malen", "El Hadji Malick Diouf", "Eldor Shomurodov", "Elye Wahi", "Eric Garcia", "Ermedin Demirovic", "Ernest Nuamah", "Evann Guessand", "Facundo Medina", "Fares Chaibi", "Federico Viñas", "Felix Nmecha", "Ferdi Kadioglu", "Florian Grillitsch", "Gabriel Avalos", "Gabriel Gudmundsson", "Giovani Lo Celso", "Giuliano Simeone", "Guela Doue", "Guus Til", "Habib Diarra", "Hamdi Fathi", "Harald Schumacher", "Haris Tabaković", "Hicham Boudaoui", "Ibrahim Maza", "Ibrahim Mbaye", "Ibrahim Sangare", "Igor Matanovic", "Igor Thiago", "Isak Hien", "Jamie Leweling", "Jan Paul van Hecke", "Javier Saviola", "Jesper Karlström", "Jhon Lucumi", "Joe Scally", "Joel Ordóñez", "Johan Manzambi", "Johan Vásquez", "Jorrel Hato", "Kaan Ayhan", "Kaishu Sano", "Kerem Akturkoglu", "Kevin Danso", "Kieran Tierney", "Kristian Thorstvedt", "Ladislav Krejčí", "Lamine Camara", "Leo Østigård", "Lewis Ferguson", "Louis Saha", "Lucas Bergvall", "Luka Sucic", "Luka Vušković", "Lukáš Provod", "Malick Thiaw", "Manu Kone", "Marc Pubill", "Marco Friedl", "Marcos Senesi", "Marin Pongračić", "Mark McKenzie", "Martin Baturina", "Matias Fernandez-Pardo", "Mattias Svanberg", "Maximiliano Araújo", "Michal Sadilek", "Michel Aebischer", "Mohamed Kanno", "Mory Diaw", "Moteb Al Harbi", "Mousa Al-Tamari", "Musab Al Juwayr", "Nadiem Amiri", "Nathaniel Brown", "Neil El Aynaoui", "Nicolas Pepe", "Nicolas Seiwald", "Nikola Vasilj", "Noah Sadiki", "Oguz Aydin", "Oh Hyeon-gyu", "Omar Alderete", "Ousmane Diomande", "Ozan Kabak", "Patrick Wimmer", "Paul Wanner", "Pavel Sulc", "Petar Musa", "Petar Sucic", "Philipp Lienhart", "Quinten Timber", "Ramy Bensebaini", "Rani Khedira", "Richard Rios", "Robin Hranáč", "Romano Schmid", "Ryan Christie", "Salih Ozcan", "Samú Costa", "Scott McKenna", "Seko Fofana", "Simon Adingra", "Soufiane Rahimi", "Stefan Posch", "Tarik Muharemović", "Tomas Araujo", "Tomas Soucek", "Valentin Barco", "Vladimír Coufal", "Wilfried Singo", "Xaver Schlager", "Yan Diomande", "Yeremy Pino", "Yukinari Sugawara", "Zeki Amdouni", "Zion Suzuki"].indexOf(n) < 0));
+if(TEAM_PLAYED_WC_NO_MINUTES.indexOf("Ederson") < 0) TEAM_PLAYED_WC_NO_MINUTES.push("Ederson");
 
 const TEAM_CLUB_LEAGUE = {
   eng: ["ليفربول","أرسنال","مانشستر سيتي","مانشستر يونايتد","تشيلسي","توتنهام","توتنهام","نيوكاسل يونايتد","أستون فيلا","برايتون","وست هام","وست هام","إيفرتون","فولهام","برينتفورد","كريستال بالاس","بورنموث","وولفرهامبتون","نوتنغهام فورست","ليستر سيتي","ليدز يونايتد","سندرلاند","بيرنلي","شيفيلد يونايتد","إيبسويتش تاون","ساوثهامبتون","واتفورد","نورويتش سيتي","هال سيتي","ستوك سيتي","بلاكبيرن روفرز","برمنجهام سيتي","ميدلزبره","ويجان","ويجان","بريستول سيتي","بريستون نورث إند"],
@@ -19800,7 +19928,15 @@ const TEAM_FIFA_CARDS = {
 "Julio Soler":[68, 75, 46, 60, 67, 65, 60],"Axel Tuanzebe":[71, 76, 36, 64, 68, 73, 75],
 "Connor Roberts":[75, 76, 61, 71, 72, 71, 75],"Anthony Patterson":[73, 73, 71, 72, 75, 70, 30],
 "Josh Laurent":[73, 78, 61, 64, 70, 71, 87],"Dan Neil":[73, 73, 64, 66, 72, 68, 77],
-"Dennis Cirkin":[72, 78, 55, 64, 68, 67, 63],"Fraser Forster":[73, 72, 71, 67, 75, 74, 29]
+"Dennis Cirkin":[72, 78, 55, 64, 68, 67, 63],"Fraser Forster":[73, 72, 71, 67, 75, 74, 29],
+"Will Dennis":[67, 35, 16, 21, 19, 12, 44],"Daniel Jebbison":[65, 74, 63, 49, 63, 30, 70],
+"Romain Esse":[70, 77, 65, 66, 73, 43, 58],"Charly Alcaraz":[75, 80, 71, 71, 78, 46, 65],
+"Gaetano Oristanio":[74, 85, 72, 69, 77, 51, 64],"Stefan Posch":[79, 75, 55, 68, 66, 80, 74],
+"Thijs Dallinga":[76, 71, 76, 65, 71, 30, 61],"Samuel Iling-Junior":[74, 81, 64, 71, 77, 56, 62],
+"Federico Ravaglia":[70, 37, 19, 29, 20, 12, 41],"Nadir Zortea":[74, 77, 69, 68, 74, 68, 74],
+"Charalampos Lykogiannis":[73, 77, 68, 72, 66, 69, 73],"Patric":[75, 63, 53, 68, 70, 76, 69],
+"Fabiano Parisi":[75, 75, 67, 70, 76, 72, 67],"Emmanuel Gyasi":[74, 79, 64, 67, 74, 48, 68],
+"Christian Kouame":[74, 77, 71, 67, 76, 40, 66]
 };
 /* تقدير مهارة قريب جدًا من الواقع للي مالوش كارت موثق (طلب عمر:
    محدش بره التحدي). البروفايلات دي معايرة على الـ93 كارت الموثق
@@ -19845,6 +19981,12 @@ function teamSkillHash(str){
    تدريجيًا في تحديثات الساعة — صفر قيم موثقة مخترعة. */
 const TEAM_SUBSKILL_DOCUMENTED = {
   penalties: {
+    "\u00c1ngel Correa":67,"Will Dennis":17,"Daniel Jebbison":58,
+    "Romain Esse":52,"Charly Alcaraz":66,"Gaetano Oristanio":63,
+    "Stefan Posch":38,"Thijs Dallinga":69,"Samuel Iling-Junior":60,
+    "Federico Ravaglia":19,"Nadir Zortea":53,"Charalampos Lykogiannis":58,
+    "Patric":51,"Fabiano Parisi":55,"Emmanuel Gyasi":61,
+    "Christian Kouame":61,
     "Joan Jord\u00e1n":69,"Milan \u0110uri\u0107":72,"Steve Mouni\u00e9":67,
     "Fernando Muslera":67,"Steve Mandanda":11,"Jacob Bruun Larsen":62,
     "Adam Lallana":70,"Pepe Reina":24,"Josip Brekalo":64,
@@ -20433,6 +20575,12 @@ const TEAM_SUBSKILL_DOCUMENTED = {
     "Zlatan Ibrahimovic":89,"Álex Jiménez":46,"Álex Moreno":56,"Álex Valle":55,"Álvaro García":55,
     "Álvaro Valles":14,"Çağlar Söyüncü":52,"Óscar Valentín":40,"Đorđe Petrović":13,"Łukasz Skorupski":22},
   freekicks: {
+    "\u00c1ngel Correa":66,"Will Dennis":11,"Daniel Jebbison":40,
+    "Romain Esse":57,"Charly Alcaraz":72,"Gaetano Oristanio":66,
+    "Stefan Posch":45,"Thijs Dallinga":51,"Samuel Iling-Junior":63,
+    "Federico Ravaglia":13,"Nadir Zortea":58,"Charalampos Lykogiannis":82,
+    "Patric":48,"Fabiano Parisi":70,"Emmanuel Gyasi":39,
+    "Christian Kouame":45,
     "Joan Jord\u00e1n":81,"Milan \u0110uri\u0107":42,"Steve Mouni\u00e9":55,
     "Fernando Muslera":10,"Steve Mandanda":12,"Jacob Bruun Larsen":70,
     "Adam Lallana":66,"Pepe Reina":11,"Josip Brekalo":77,
@@ -21022,6 +21170,12 @@ const TEAM_SUBSKILL_DOCUMENTED = {
     "Álex Moreno":52,"Álex Valle":43,"Álvaro García":50,"Álvaro Valles":8,"Çağlar Söyüncü":39,
     "Óscar Valentín":41,"Đorđe Petrović":12,"Łukasz Skorupski":19},
   jumping: {
+    "\u00c1ngel Correa":82,"Will Dennis":55,"Daniel Jebbison":80,
+    "Romain Esse":63,"Charly Alcaraz":75,"Gaetano Oristanio":79,
+    "Stefan Posch":85,"Thijs Dallinga":81,"Samuel Iling-Junior":68,
+    "Federico Ravaglia":50,"Nadir Zortea":78,"Charalampos Lykogiannis":79,
+    "Patric":75,"Fabiano Parisi":70,"Emmanuel Gyasi":71,
+    "Christian Kouame":78,
     "Joan Jord\u00e1n":60,"Milan \u0110uri\u0107":84,"Steve Mouni\u00e9":86,
     "Fernando Muslera":64,"Steve Mandanda":66,"Jacob Bruun Larsen":76,
     "Adam Lallana":64,"Pepe Reina":65,"Josip Brekalo":60,
@@ -21966,6 +22120,8 @@ function teamCondTest(player, cond){
     case "wcTwoBig": return player.wc && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
     case "champThreeBig": return player.flags.leagueChamp && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 3;
     case "wcTwoLeagues": return player.wc && teamClubLeagues(player).size >= 2;
+    case "champUclTwoBig": return player.flags.leagueChamp && player.ucl && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
+    case "wcChampTwoLeagues": return player.wc && player.flags.leagueChamp && teamClubLeagues(player).size >= 2;
     case "big5AndArab": return teamClubLeagues(player).size >= 1 && player.clubs.some(c => TEAM_EGY_CLUBS.indexOf(c) >= 0 || TEAM_SAU_CLUBS.indexOf(c) >= 0);
     case "realBarca": return player.clubs.indexOf("ريال مدريد") >= 0 || player.clubs.indexOf("برشلونة") >= 0;
     case "ahlyZamalek": return player.clubs.indexOf("الأهلي") >= 0 || player.clubs.indexOf("الزمالك") >= 0;
@@ -22123,6 +22279,13 @@ function teamConditionPool(posKey, taken, attrKey, filters){
     add("clubPair", pr[0] + "|" + pr[1], "لعب لـ" + pr[0] + " أو " + pr[1], "👕"));
   add("champThreeBig", "1", "كسب الدوري ولعب لثلاثة أندية كبيرة", "🥇");
   add("wcTwoLeagues", "1", "كسب كأس العالم ولعب في دوريين كبيرين", "🌍");
+  [["بوروسيا دورتموند","أتلتيكو مدريد"],["نيوكاسل يونايتد","مانشستر يونايتد"],["أرسنال","أتلتيكو مدريد"],
+   ["إنتر","أتلتيكو مدريد"],["ميلان","أتلتيكو مدريد"],["باريس سان جيرمان","أتلتيكو مدريد"],
+   ["بوروسيا دورتموند","إنتر"],["بوروسيا دورتموند","ميلان"],["لايبزيج","بايرن ميونخ"],
+   ["توتنهام","ميلان"],["توتنهام","إنتر"],["أياكس","بورتو"]].forEach(pr =>
+    add("clubPair", pr[0] + "|" + pr[1], "لعب لـ" + pr[0] + " أو " + pr[1], "👕"));
+  add("champUclTwoBig", "1", "كسب الدوري ودوري الأبطال ولعب لناديين كبيرين", "🏆");
+  add("wcChampTwoLeagues", "1", "كسب كأس العالم والدوري ولعب في دوريين كبيرين", "🌍");
   add("bigTwoCountries", "1", "لعب لنادي كبير في بلدين مختلفين", "👑");
   /* المنتخبات الكبيرة ضمن مجموعة الـ70% الرئيسية (طلب عمر 2026-12-22) */
   Object.keys(TEAM_FAMOUS_NATS).forEach(n =>
@@ -22218,7 +22381,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
      و30% بس شرط خاص كل فين وفين (كابتن/هداف/كأس عالم...). */
   const mainKinds = ["league","club","nat","playedBig5","twoBigLeagues",
     "threeBigLeagues","leaguePair","leagueChamp","realBarca",
-    "ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","fourBigLeagues","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues"];
+    "ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","fourBigLeagues","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","champUclTwoBig","wcChampTwoLeagues"];
   const mainPool = pool.filter(c => mainKinds.indexOf(c.kind) >= 0);
   const specialPool = pool.filter(c => mainKinds.indexOf(c.kind) < 0);
   if(mainPool.length && specialPool.length)
@@ -22230,7 +22393,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
   if(notRecent.length >= 8) pool = notRecent;
   /* تنويع داخل الماتش: نفس عيلة الشرط ما تتكررش كتير */
   const famOf = k => ["league","leaguePair","playedBig5","twoBigLeagues","threeBigLeagues","fourBigLeagues"].indexOf(k) >= 0 ? "leagueFam"
-    : ["club","realBarca","ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","egyptSaudi","egyAndSau"].indexOf(k) >= 0 ? "clubFam"
+    : ["club","realBarca","ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","champUclTwoBig","wcChampTwoLeagues","egyptSaudi","egyAndSau"].indexOf(k) >= 0 ? "clubFam"
     : ["nat","continent","arab","africanNT","europeanNT"].indexOf(k) >= 0 ? "natFam"
     : ["ucl","wc","uclOrWc","ballon","ballonOrWc","uclAndWc","uclTwoClubs","wcFinal","continentalNT","leagueChamp","leagueTwoCountries"].indexOf(k) >= 0 ? "trophyFam" : k;
   const famCount = {}, kindCount = {};
@@ -22256,7 +22419,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
      والأندية الكبيرة بوزن شهرتها، والخاصة بأوزانها المعتادة. */
   const kindWeight = {league: 10, leaguePair: 4, twoBigLeagues: 4,
     playedBig5: 3, leagueChamp: 3, threeBigLeagues: 2,
-    realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, bigClubCountry: 5, clubPair: 3, twoFamousClubs: 3, threeFamousClubs: 2, big5AndArab: 2.5, champBigClub: 3, twoBigSameCountry: 2.5, fourBigLeagues: 1.5, champTwoBig: 2.5, bigTwoCountries: 3, champTwoLeagues: 2.5, uclBigClub: 2.5, champThreeBig: 2.5, uclTwoBig: 2.5, champUclBig: 2.5, bigTwoLeaguesClubs: 2.5, wcBigClub: 2.5, champWc: 2.5, uclWcBig: 2.5, champBig5: 2.5, uclTwoLeagues: 2.5, champBigTwoCountries: 2.5, uclThreeBig: 2.5, wcTwoBig: 2.5, champThreeBig: 2.5, wcTwoLeagues: 2.5,
+    realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, bigClubCountry: 5, clubPair: 3, twoFamousClubs: 3, threeFamousClubs: 2, big5AndArab: 2.5, champBigClub: 3, twoBigSameCountry: 2.5, fourBigLeagues: 1.5, champTwoBig: 2.5, bigTwoCountries: 3, champTwoLeagues: 2.5, uclBigClub: 2.5, champThreeBig: 2.5, uclTwoBig: 2.5, champUclBig: 2.5, bigTwoLeaguesClubs: 2.5, wcBigClub: 2.5, champWc: 2.5, uclWcBig: 2.5, champBig5: 2.5, uclTwoLeagues: 2.5, champBigTwoCountries: 2.5, uclThreeBig: 2.5, wcTwoBig: 2.5, champThreeBig: 2.5, wcTwoLeagues: 2.5, champUclTwoBig: 2.5, wcChampTwoLeagues: 2.5,
     playedWC: 3, ucl: 3, wc: 2.5, egyptSaudi: 2.5, uclOrWc: 2.5,
     journeyman: 2, goals10: 2, contrib15: 2, retired: 1.5, captain: 1.5,
     wcFinal: 1.5, topScorer: 1.2, continentalNT: 1.2, young: 1.2,
