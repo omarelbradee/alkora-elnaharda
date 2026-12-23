@@ -8223,6 +8223,13 @@ const DRAFT_EXTRA16 = {"gk": [{"pool": ["أوناي سيمون", 88, "إسبان
   if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
   if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
 /* سلم الجولة: كارت لكل ترتيب، التقييمات نازلة بصرامة، والأول نجم له سؤال */
+/* ترتيب البداية ثابت بالتناوب (طلب عمر 2026-12-23): الجولة الأولى يبدأ
+   اللاعب الأول، والتانية التاني، وهكذا بالترتيب من غير أي لخبطة عشوائية */
+function draftTurnOrder(round, playerCount){
+  const n = Math.max(1, Number(playerCount) || 1);
+  const start = ((Number(round) || 0) % n + n) % n;
+  return Array.from({length: n}, (_, i) => (start + i) % n);
+}
 function draftLadder(posKey, playerCount, taken, rng){
   const bands = DRAFT_LADDER_BANDS[playerCount];
   /* البنك = نجوم المركز + الكروت العادية، من غير تكرار أسماء */
@@ -8546,6 +8553,7 @@ function draftOnlineCreateMatch(names, teamSize){
     usedQ: [], lastCat: null, taken: [], ladder: [], star: null,
     question: null, options: [], correctIdx: -1, kind: "main", qid: 0,
     guesses: [], mainGuesses: [], segments: [], tieAsked: 0,
+    starter: 0, turnOrder: [0, 1],
     reveal: null, allocated: false
   };
 }
@@ -8564,6 +8572,9 @@ function draftOnlineStartRound(S){
   S.ladder = draftLadder(pos.key, 2, new Set(S.taken));
   S.star = S.ladder[0];
   S.allocated = false; S.tieAsked = 0; S.segments = []; S.mainGuesses = []; S.lastTie = null;
+  /* المضيف بيحدد ترتيب البداية الثابت: جولة 1 اللاعب الأول، جولة 2 التاني، بالتناوب */
+  S.turnOrder = draftTurnOrder(S.round, 2);
+  S.starter = S.turnOrder[0];
   const q = draftPickQuestion(S.star, new Set(S.usedQ), S.lastCat);
   draftOnlineSetQuestion(S, q, "main");
   return S;
@@ -8733,6 +8744,9 @@ function draftOnlinePublicState(S){
     formation: S.formation, pos: pos,
     players: S.players.map(p => ({name: p.name, coins: p.coins, team: p.team})),
     ladder: S.ladder, star: S.star, kind: S.kind, qid: S.qid,
+    starter: (S.starter === 0 || S.starter === 1) ? S.starter : draftTurnOrder(S.round, 2)[0],
+    turnOrder: (Array.isArray(S.turnOrder) && S.turnOrder.length === 2)
+      ? S.turnOrder.slice() : draftTurnOrder(S.round, 2),
     secs: DRAFT_GUESS_SECS,
     question: S.phase === "question" && S.question
       ? {q: S.question.q, t: S.question.t, u: S.question.u || "", options: S.options.slice()}
@@ -8840,6 +8854,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
           ⭐ <b>سؤال واحد للكل</b> في كل جولة عن النجم المعروض وحاجة مميزة فيه — أهدافه، أنديته، انتقالاته، لحظاته المشهورة وحاجات تانية كتير — وكل واحد بيجاوب <b>في السر</b> وهو ماسك الموبايل. مفيش أسئلة لوحدك ومفيش حد بيقعد يتفرج!<br>
           🏆 <b>الأقرب للإجابة الصح ياخد النجم</b>، والباقيين ياخدوا لاعيبة على حسب ترتيبهم: التاني كارت أضعف من النجم بـ10 نقط على الأقل، والتالت أضعف، والأخير <b>لاعب عادي</b>. يعني ترتيبك في السؤال هو اللي بيحدد كارتك.<br>
           ⚖️ <b>لو اتعادلتوا</b> في القرب، اللي جاي <b>السؤال الفيصل لكسر التعادل عن نفس النجم</b>: حقيقة محددة وصعبة وإجابته رقم مكتوب، والأقرب يحسمها. الأسئلة الرقمية إجابتها <b>رقم مكتوب والأقرب يكسب</b>، والاختيار من متعدد للأسئلة النظرية بس. لو فضلتوا متعادلين بعد ${DRAFT_TIE_MAX} أسئلة كسر تعادل، الأسرع في الإجابة يتقدم.<br>
+          🔁 <b>ترتيب البداية ثابت:</b> اللاعب الأول يبدأ الجولة الأولى، والتاني يبدأ التانية، وهكذا بالتناوب من غير لخبطة.<br>
           🔢 الإصابة المباشرة في السؤال الأساسي 🎯 <b>+10 عملات</b>، والأول +3 عملات، وفي الاختيار أسرع إجابة صح +5 عملات. عندك ${DRAFT_GUESS_SECS} ثانية في دورك.<br>
           🧪 <b>كيمياء الفريق:</b> +1 على كل اتنين من نفس الجنسية و+1 على كل اتنين من نفس النادي (لحد حجم الفريق +1، يعني فريق 11 ممكن يوصل +12).<br>
           🏆 النتيجة = مجموع تقييمات فريقك كله + الكيمياء + العملات÷10.<br>
@@ -8900,10 +8915,9 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   function drStarReveal(){
     drClearTimers();
     const pos = drPos();
-    /* ترتيب الإجابة بيبدأ من لاعب مختلف كل جولة عشان العدالة — وبيتعلن بوضوح */
-    const allIdx = D.players.map((p, i) => i);
-    const startAt = D.solo ? 0 : D.round % allIdx.length;
-    D.mainOrder = allIdx.slice(startAt).concat(allIdx.slice(0, startAt));
+    /* ترتيب البداية ثابت بالتناوب: الأول يبدأ الجولة الأولى، والتاني يبدأ
+       التانية، وهكذا — في المحلي وضد الروبوت زي بعض، من غير لخبطة */
+    D.mainOrder = draftTurnOrder(D.round, D.players.length);
     const firstIdx = D.mainOrder[0];
     const orderNames = D.mainOrder.map(i => drAvatar(i) + " " + esc(D.players[i].name)).join(" ← ");
     drBody().innerHTML = `
@@ -8911,9 +8925,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <div class="gq-mini">الجولة ${D.round + 1}/${D.teamSize} • ${pos.icon} ${pos.label}</div>
         ${drStarCard(D.star, pos)}
         <div class="gq-question">${esc(D.question.q)}</div>
-        <div class="gq-mini" style="margin-bottom:14px">${D.solo
-          ? "انت الأول، وبعدك 🤖 الروبوت"
-          : "✍️ <b>" + drAvatar(firstIdx) + " " + esc(D.players[firstIdx].name) + "</b> هيبدأ • " + orderNames}</div>
+        <div class="gq-mini" style="margin-bottom:14px">${"✍️ <b>" + drAvatar(firstIdx) + " " + esc(D.players[firstIdx].name) + "</b> هيبدأ الجولة دي • " + orderNames}</div>
         ${drLadderHtml()}
         <button class="gq-main" id="drGo">▶️ يلا نجاوب</button>
         ${drSquadsToggle()}
@@ -10100,6 +10112,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <div class="gq-mini">${pos.icon} ${pos.label} • ${esc(view.star[2])} • ${esc(view.star[3])}</div>
         <div class="dr-ladderline">${view.ladder.map((c, rank) =>
           `<span>${["🥇","🥈"][rank]} ${esc(c[0])} <b>⭐${c[1]}</b></span>`).join("")}</div>
+        <div class="gq-mini">✍️ <b>${onAvatar(view.starter)} ${esc(view.players[view.starter].name)}</b> هيبدأ الجولة دي • ${(view.turnOrder || [0, 1]).map(i => onAvatar(i) + " " + esc(view.players[i].name)).join(" ← ")}</div>
         <div class="gq-mini">⏱️ <span id="onSecs">${view.secs}</span></div>
         <div class="gq-timerwrap"><div class="gq-timerbar" id="onTimerBar"></div></div>
         <div class="gq-question">${esc(q.q)}</div>
