@@ -14,7 +14,7 @@ html[data-tab="home"] [data-view]:not([data-view~="home"]),html[data-tab="games"
 html[data-tab="games"] .bottom-nav button[data-tab="home"].active,html[data-tab="feed"] .bottom-nav button[data-tab="home"].active{background:none;color:var(--muted,#8fb3d9)}
 html[data-nav="home"] .bottom-nav button[data-tab="home"],html[data-nav="games"] .bottom-nav button[data-tab="games"],html[data-nav="feed"] .bottom-nav button[data-tab="feed"]{background:var(--green,#00c853);color:#04150a}
 </style>
-<script>try{if(localStorage.getItem("grinta-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}var __th=localStorage.getItem("grintaTheme");if(__th==="light"||__th==="calm")document.documentElement.dataset.theme=__th;}catch(e){}</script>
+<script>try{if(localStorage.getItem("grinta-lang")==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr";}var __th=localStorage.getItem("grintaTheme");if(__th==="light"||__th==="calm"||__th==="navy")document.documentElement.dataset.theme=__th;}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Grinta جرينتا | نتائج مباريات اليوم وألعاب كورة أونلاين — درافت الأساطير وانتش واجري</title>
 <meta name="description" content="Grinta — نتائج مباريات اليوم لحظة بلحظة، الأهداف والتشكيلات والمواعيد بتوقيت القاهرة، ترتيب الدوري المصري والسعودي والإنجليزي والإسباني والإيطالي والألماني والفرنسي ودوري أبطال أوروبا وأفريقيا وكأس الكونفدرالية الأفريقية وماتشات الأهلي، وآخر أخبار الكورة، والعب ألعاب كورة أونلاين مجانًا: لعبة درافت الأساطير ولعبة انتش واجري ولعبة تحدي الأصدقاء ضد صحابك.">
@@ -1291,6 +1291,23 @@ input,button,select,textarea{max-width:100%}
    التشكيلة (الملعب/الخانات/ترتيبها) ثابتة كما هي — التغيير حوالينها بس. */
 html[data-theme="calm"] body{background:#26232e}
 html[data-theme="light"] body{background:#eef4fa}
+html[data-theme="navy"] body{background:#050d1f}
+/* --- المظهر الرابع: كحلي (كحلي عميق + دهبي دافئ + أبيض) --- */
+body.navy{--navy:#050d1f;--navy2:#0a1830;--card:#0d1f3c;--card2:#12294d;--text:#ffffff;--muted:#b9c9de;--green:#f2c14e;--green2:#ffd97a;--gold:#f2c14e;--red:#ff6b72;--border:rgba(242,193,78,.22);background:linear-gradient(180deg,#071228,#040a18)}
+body.navy header{background:rgba(5,13,31,.94);border-bottom-color:rgba(242,193,78,.25)}
+body.navy .drawer-panel,body.navy #chatDrawer .drawer-panel{background:linear-gradient(180deg,#0a1830,#050d1f)}
+body.navy .bottom-nav-in{background:rgba(10,24,48,.97);border:1px solid rgba(242,193,78,.28);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+body.navy .hero{background:radial-gradient(600px 220px at 85% -40px,rgba(242,193,78,.20),transparent),linear-gradient(135deg,#0d1f3c,#071228);border-color:rgba(242,193,78,.3)}
+body.navy .gq-overlay{background:radial-gradient(700px 300px at 85% -60px,rgba(242,193,78,.16),transparent),linear-gradient(180deg,#0a1830,#040a18)}
+body.navy .dr-chat-panel{background:#0a1830}
+body.navy .league-hub{background:linear-gradient(180deg,rgba(242,193,78,.07),transparent 55%)}
+body.navy .news-noimg{background:radial-gradient(420px 200px at 80% -40px,rgba(242,193,78,.28),transparent),linear-gradient(150deg,#12294d,#050d1f 60%,#040a18)}
+body.navy .feed-open-btn{background:var(--green);color:#231a00}
+body.navy .chat-msg.me,body.navy .tg-quick button.on{background:linear-gradient(150deg,#ffd97a,#e8b64c);color:#231a00}
+body.navy .switch.on::after{background:#231a00}
+body.navy .date-current input{color-scheme:dark}
+body.navy .match,body.navy .news-card,body.navy .game-card{border-color:rgba(242,193,78,.22)}
+body.navy .chip.active,body.navy .date-nav .today-btn{color:#231a00}
 /* --- المظهر الثالث: هادئ (موف رمادي دافئ، من غير أخضر ولا أسود) --- */
 body.calm{--navy:#26232e;--navy2:#2f2b3a;--card:#332f42;--card2:#3c3752;--text:#f2eee9;--muted:#beb4cc;--green:#b7a6e3;--green2:#d8ccf7;--gold:#e6c98c;--red:#e88a92;--border:rgba(242,238,233,.14);background:linear-gradient(180deg,#2a2735,#211e29)}
 body.calm header{background:rgba(38,35,46,.94)}
@@ -1306,7 +1323,7 @@ body.calm .chat-msg.me,body.calm .tg-quick button.on{background:linear-gradient(
 body.calm .switch.on::after{background:#241d33}
 body.calm .date-current input{color-scheme:dark}
 /* --- اختيار المظهر: 3 اختيارات واضحة --- */
-.theme-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.theme-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}
 .theme-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;background:var(--card);border:1.5px solid var(--border);color:var(--text);font-family:inherit;font-weight:900;font-size:.98rem;border-radius:16px;cursor:pointer;transition:border-color .18s,background .18s}
 .theme-seg button:hover{border-color:var(--muted)}
 .theme-seg button.active{border-color:var(--green);background:var(--card2);box-shadow:inset 0 0 0 1px var(--green)}
@@ -1314,6 +1331,7 @@ body.calm .date-current input{color-scheme:dark}
 .theme-seg .th-dot.dark{background:linear-gradient(135deg,#0b2745,#00c853)}
 .theme-seg .th-dot.light{background:linear-gradient(135deg,#ffffff,#cfe3f5)}
 .theme-seg .th-dot.calm{background:linear-gradient(135deg,#3c3752,#b7a6e3)}
+.theme-seg .th-dot.navy{background:linear-gradient(135deg,#050d1f 55%,#f2c14e)}
 .theme-seg button:focus-visible,.gq-seg button:focus-visible,.chip:focus-visible,.set-btn:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
 /* --- القوائم عمومًا: ألطف وأهدى وأسهل في الاستخدام --- */
 .set-sec{border-radius:20px;padding:16px}
@@ -1334,6 +1352,7 @@ body.calm .date-current input{color-scheme:dark}
 /* --- انتش واجري: هوية هادية جديدة (من غير نيون ولا توهج) --- */
 #teamOverlay{--tm-bg:#232b36;--tm-card:#2b3442;--tm-soft:#333e4f;--tm-line:rgba(238,242,247,.14);--tm-text:#eef2f7;--tm-muted:#aebccb;--tm-accent:#e8c98a;--tm-accent2:#9fc3e8;--tm-on:#2b2113;background:linear-gradient(180deg,#26303d,#1d242f);color:var(--tm-text)}
 body.light #teamOverlay{--tm-bg:#f4f1ea;--tm-card:#fffdf8;--tm-soft:#f1ebdf;--tm-line:rgba(46,52,64,.14);--tm-text:#2e3440;--tm-muted:#59636f;--tm-accent:#c98f2e;--tm-accent2:#4a7fb5;--tm-on:#fffaf0;background:linear-gradient(180deg,#f7f3ec,#efe9dd)}
+body.navy #teamOverlay{--tm-bg:#050d1f;--tm-card:#0d1f3c;--tm-soft:#12294d;--tm-line:rgba(242,193,78,.30);--tm-text:#ffffff;--tm-muted:#b9c9de;--tm-accent:#f2c14e;--tm-accent2:#a9c8ee;--tm-on:#231a00;background:radial-gradient(700px 320px at 85% -60px,rgba(242,193,78,.18),transparent),linear-gradient(180deg,#0a1830,#040a18)}
 body.calm #teamOverlay{--tm-bg:#26232e;--tm-card:#332f42;--tm-soft:#3c3752;--tm-line:rgba(242,238,233,.15);--tm-text:#f2eee9;--tm-muted:#beb4cc;--tm-accent:#e6c98c;--tm-accent2:#c9b8ef;--tm-on:#2b2113;background:linear-gradient(180deg,#2c2838,#211e29)}
 #teamOverlay .gq-head{background:transparent}
 #teamOverlay .gq-title{font-size:1.45rem;color:var(--tm-text);text-align:center;text-shadow:none}
@@ -1401,6 +1420,9 @@ body.light #teamOverlay .gq-answerbig,body.light #teamOverlay .gq-correct-answer
 body.light .game-card.team{background:linear-gradient(160deg,#fffdf8,#f1ebdf);border-color:rgba(201,143,46,.4);color:#2e3440}
 body.light .game-card.team p{color:#59636f}
 body.calm .game-card.team{background:linear-gradient(160deg,#3c3752,#2c2838);border-color:rgba(201,184,239,.4)}
+body.navy .game-card.team{background:linear-gradient(160deg,#12294d,#050d1f);border-color:rgba(242,193,78,.45);color:#ffffff}
+body.navy .game-card.team p{color:#b9c9de}
+body.navy .game-card.team .gc-play{background:#f2c14e;color:#231a00}
 </style>
 </head>
 <body>
@@ -1703,11 +1725,12 @@ body.calm .game-card.team{background:linear-gradient(160deg,#3c3752,#2c2838);bor
 
     <div class="set-sec">
       <h4>🌐 العرض</h4>
-      <div class="set-row"><div class="grow">المظهر<span class="sub">داكن أو فاتح أو هادئ مريح للعين</span></div></div>
+      <div class="set-row"><div class="grow">المظهر<span class="sub">داكن أو فاتح أو هادئ أو كحلي بدهبي</span></div></div>
       <div class="theme-seg" role="group" aria-label="المظهر">
         <button type="button" data-theme-choice="dark"><i class="th-dot dark"></i>داكن</button>
         <button type="button" data-theme-choice="light"><i class="th-dot light"></i>فاتح</button>
         <button type="button" data-theme-choice="calm"><i class="th-dot calm"></i>هادئ</button>
+        <button type="button" data-theme-choice="navy"><i class="th-dot navy"></i>كحلي</button>
       </div>
       <div class="set-row"><div class="grow">اللغة<span class="sub">العربية (مصري) / English</span></div>
       <div class="lang-seg"><button type="button" id="setLangAr" class="active">العربية</button><button type="button" id="setLangEn">English</button></div></div>
@@ -27749,15 +27772,16 @@ window.grintaUpdateChatBadge=function(part,n,pulse){
   if(pulse&&total){ b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
 };
 
-/* ---------- المظهر: داكن / فاتح / هادئ ---------- */
+/* ---------- المظهر: داكن / فاتح / هادئ / كحلي ---------- */
 function applyGrintaTheme(name,save){
-  if(name!=="light"&&name!=="calm") name="dark";
+  if(name!=="light"&&name!=="calm"&&name!=="navy") name="dark";
   document.body.classList.toggle("light",name==="light");
   document.body.classList.toggle("calm",name==="calm");
+  document.body.classList.toggle("navy",name==="navy");
   if(name==="dark") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme=name;
   var meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute("content",name==="light"?"#eef4fa":name==="calm"?"#26232e":"#071a2e");
+  if(meta) meta.setAttribute("content",name==="light"?"#eef4fa":name==="calm"?"#26232e":name==="navy"?"#050d1f":"#071a2e");
   document.querySelectorAll("[data-theme-choice]").forEach(function(b){
     var on=b.dataset.themeChoice===name;
     b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false");
@@ -31797,7 +31821,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     "⭐ فرقي المفضلة":"⭐ My favourite teams","🔔 التنبيهات":"🔔 Notifications",
     "🎮 الألعاب":"🎮 Games","🌐 العرض":"🌐 Display","📱 التطبيق":"📱 App",
     "🧹 البيانات":"🧹 Data","ℹ️ عن Grinta":"ℹ️ About Grinta",
-    "المظهر الفاتح":"Light theme","الافتراضي داكن":"Dark by default","المظهر":"Theme","داكن":"Dark","فاتح":"Light","هادئ":"Calm","داكن أو فاتح أو هادئ مريح للعين":"Dark, light, or a calm eye-friendly theme",
+    "المظهر الفاتح":"Light theme","الافتراضي داكن":"Dark by default","المظهر":"Theme","داكن":"Dark","فاتح":"Light","هادئ":"Calm","كحلي":"Navy","داكن أو فاتح أو هادئ أو كحلي بدهبي":"Dark, light, calm, or navy with gold",
     "اللغة":"Language","العربية (مصري)":"Arabic (Egyptian)","التوقيت":"Timezone",
     "📱 ثبّت Grinta على موبايلك":"📱 Install Grinta",
     "📤 شارك Grinta مع صحابك":"📤 Share Grinta with friends",
