@@ -1431,7 +1431,7 @@ body.navy .game-card.team .gc-play,html[data-theme="navy"] body .game-card.team 
   <div class="header-in">
     <div>
       <div class="logo"><img class="logo-img" src="grinta-logo.png" alt="Grinta" width="480" height="222" decoding="async"></div>
-      <div class="tagline">نتائج وأهداف وأخبار الدوريات الكبرى لحظة بلحظة</div>
+      <div class="tagline">نتائج وأهداف وأخبار الدوريات الكبرى أول بأول</div>
     </div>
   </div>
 </header>
@@ -2584,7 +2584,7 @@ async function openTeamPage(slug, id, name, logo){
       return ms > os ? "W" : ms === os ? "D" : "L";
     }).filter(Boolean);
     const normRow = (standingsNorm[slug] || []).find(r => String(r.id) === String(id));
-    const rankTxt = normRow ? "المركز " + normRow.rank + " • " + arCount(normRow.pts, "نقطة واحدة", "نقطتين", "نقاط", "نقطة") : "";
+    const rankTxt = normRow ? "المركز " + normRow.rank + (isFinite(Number(normRow.pts)) && normRow.pts !== "-" && normRow.pts !== "" ? " • " + arCount(normRow.pts, "نقطة واحدة", "نقطتين", "نقاط", "نقطة") : "") : "";
     const nextEv = next[0];
     const nextComp = nextEv && (nextEv.competitions || [])[0];
     const nextOff = nextEv && /POSTPONED|PST|CANCELED|CANCELLED|CANC/.test(
@@ -2737,7 +2737,7 @@ function tsdbEvent(e){
   const state = ["FT","AET","PEN","ABD","ABANDONED","AWD","WO","FINISHED"].includes(status) ? "post"
     : (postponed || ["NS","TBD","PST","POSTPONED","CANC","CANCELED","CANCELLED",""].includes(status)) ? "pre" : "in";
   const tsRaw = String(e.strTimestamp || "").trim().replace(" ", "T");
-  const when = tsRaw ? (tsRaw.endsWith("Z") ? tsRaw : tsRaw + "Z")
+  const when = tsRaw ? (/([+-]\d{2}:?\d{2}|Z)$/.test(tsRaw) ? tsRaw : tsRaw + "Z")
     : ((e.dateEvent || "") + "T" + (e.strTime || "12:00:00") + "Z");
   return {
     id: "tsdb-" + e.idEvent, date: when, _venue: e.strVenue || "", _round: e.intRound || "", _raw: e,
@@ -2763,7 +2763,7 @@ async function tsdbRound(league, round, season, maxAttempts){
     try{
       const data = await fetchTsdbJSON(TSDB + "eventsround.php?id=" + league.tsdbId + "&r=" + round + "&s=" + season);
       const events = data.events || [];
-      const done = events.length && events.every(e => ["FT","AET","PEN","ABD","AWD","WO","CANC"].includes(String(e.strStatus||"").toUpperCase()));
+      const done = events.length && events.every(e => ["FT","AET","PEN","ABD","AWD","WO","CANC","FINISHED","ABANDONED","CANCELLED","CANCELED"].includes(String(e.strStatus||"").toUpperCase()));
       try{ localStorage.setItem(key, JSON.stringify({at:Date.now(), done, events})); }catch(e){}
       return events;
     }catch(e){ lastErr=e; await sleepMs(1200*(a+1)); }
@@ -2784,7 +2784,7 @@ async function fetchTsdbEventsUncached(league){
   /* الدوري المصري: نجيب الجولة اللي فاتت والحالية والجاية كاملين (10 ماتشات كل جولة) */
   if(league.slug === "egy.1" && raw.length){
     const next = raw.filter(e => (e.intHomeScore == null || e.intHomeScore === "") && e.intRound &&
-      !/^yes$/i.test(String(e.strPostponed || "")) && !["PST","CANC"].includes(String(e.strStatus || "").toUpperCase()) &&
+      !/^yes$/i.test(String(e.strPostponed || "")) && !["PST","CANC","POSTPONED","CANCELLED","CANCELED"].includes(String(e.strStatus || "").toUpperCase()) &&
       new Date(e.strTimestamp || e.dateEvent).getTime() > Date.now() - 6*3600e3)
       .sort((a,b)=>new Date(a.strTimestamp)-new Date(b.strTimestamp))[0];
     const startedMax = Math.max(0, ...raw
@@ -2945,7 +2945,8 @@ function saveMatchesSnapshot(){
   lastSnapSaveAt = Date.now();
   try{
     let store = {};
-    try{ store = JSON.parse(localStorage.getItem(MATCH_SNAP_KEY) || "{}") || {}; }catch(e){}
+    try{ const parsed = JSON.parse(localStorage.getItem(MATCH_SNAP_KEY) || "{}");
+      if(parsed && typeof parsed === "object" && !Array.isArray(parsed)) store = parsed; }catch(e){}
     if(selected !== "all" && store[selectedDate] && store[selectedDate].sel === "all") return; /* سناب شوت «الكل» ما يتغطاش بعرض دوري واحد */
     store[selectedDate] = {at:Date.now(), sel:selected,
       items:allEvents.map(x => ({slug:x.league.slug, event:slimEventForSnap(x.event)}))};
@@ -2955,7 +2956,8 @@ function saveMatchesSnapshot(){
 }
 function restoreMatchesSnapshot(){
   try{
-    const store = JSON.parse(localStorage.getItem(MATCH_SNAP_KEY) || "{}") || {};
+    const parsedStore = JSON.parse(localStorage.getItem(MATCH_SNAP_KEY) || "{}");
+    const store = parsedStore && typeof parsedStore === "object" && !Array.isArray(parsedStore) ? parsedStore : {};
     const snap = store[selectedDate];
     if(!snap || !Array.isArray(snap.items) || !snap.items.length) return false;
     if(snap.sel !== "all" && snap.sel !== selected) return false;
@@ -2985,7 +2987,7 @@ function eventClockMins(e){
 }
 function eventGoalsTotal(e){
   return (((e && e.competitions || [])[0] || {}).competitors || [])
-    .reduce((a,c) => a + (parseInt(c.score,10) || 0), 0);
+    .reduce((a,c) => a + (parseInt(scoreVal(c.score),10) || 0), 0);
 }
 function eventDetailsCount(e){
   return (((e && e.competitions || [])[0] || {}).details || []).length;
@@ -3120,8 +3122,9 @@ function scorersHTML(comp, home, away){
     }).join("");
   const h = side(home.team.id), a = side(away.team.id);
   const penCount = c => (comp.details||[]).filter(d => d.shootout && d.scoringPlay && d.team && String(d.team.id) === String(c.team.id)).length;
+  const penVal = c => c.shootoutScore ?? ((comp.details||[]).some(d => d.shootout) ? penCount(c) : "–");
   const pens = shootout
-    ? `<div class="shootout-line">🎯 ضربات الترجيح: ${esc(teamName(home.team||{}))} <span class="score-line">${esc(home.shootoutScore ?? penCount(home))} - ${esc(away.shootoutScore ?? penCount(away))}</span> ${esc(teamName(away.team||{}))}</div>` : "";
+    ? `<div class="shootout-line">🎯 ضربات الترجيح: ${esc(teamName(home.team||{}))} <span class="score-line">${esc(penVal(home))} - ${esc(penVal(away))}</span> ${esc(teamName(away.team||{}))}</div>` : "";
   const orphans = goals.filter(g => !g.team ||
     (String(g.team.id) !== String(home.team.id) && String(g.team.id) !== String(away.team.id)));
   const orphanHTML = orphans.length ? `<div class="scorers"><div>${orphans.map(g => {
@@ -3149,7 +3152,7 @@ function matchCard(league, e){
   const date = new Date(e.date);
   let badge, center, kickoff = "";
   // النتيجة Flex باتجاه الصفحة: رقم صاحب الأرض يمين جنب فريقه، ورقم الضيف شمال جنب فريقه
-  const scoreHTML = `<div class="score"><span>${esc(home.score ?? "–")}</span><span class="dash">-</span><span>${esc(away.score ?? "–")}</span></div>`;
+  const scoreHTML = `<div class="score"><span>${esc(scoreVal(home.score) ?? "–")}</span><span class="dash">-</span><span>${esc(scoreVal(away.score) ?? "–")}</span></div>`;
   const stName = String(st.name || "").toUpperCase();
   const stDetail = String(st.detail || st.shortDetail || "");
   const whenLine = `<div class="kickoff">🕐 ${esc(cairo(date,{weekday:"long",day:"numeric",month:"long"}))} — الساعة ${esc(cairo(date,{hour:"numeric",minute:"2-digit"}))} بتوقيت القاهرة</div>`;
@@ -3189,7 +3192,7 @@ function matchCard(league, e){
     kickoff = whenLine + (soonMs > 0 && soonMs < 6*3600e3
       ? `<div class="kickoff">⏳ <span data-countdown="${esc(e.date)}">${esc(countdownText(e.date))}</span> على البداية</div>` : "");
   }
-  const hsN = Number(home.score), asN = Number(away.score);
+  const hsN = home.score == null ? NaN : Number(scoreVal(home.score)), asN = away.score == null ? NaN : Number(scoreVal(away.score));
   const hpN = Number(home.shootoutScore), apN = Number(away.shootoutScore);
   const winnerSide = state !== "post" || /ABANDONED|ABD|CANCELED|CANCELLED|CANC|POSTPONED|PST/.test(stName) ? "" /* ما كملتش/اتلغت: مفيش كسبان */
     : home.advance && !away.advance ? "home" : away.advance && !home.advance ? "away"
@@ -3282,10 +3285,10 @@ function teamSearchScore(q, enName){
 
 function matchesQuery(league, e){
   const cs = ((e.competitions||[])[0]?.competitors||[]);
-  if(favOnly && !cs.some(c => isFav(c.team.displayName))) return false;
+  if(favOnly && !cs.some(c => isFav(c.team && c.team.displayName))) return false;
   if(!query) return true;
   if(fuzzyScore(query, league.name) >= 50) return true;
-  return cs.some(c => teamSearchScore(query, c.team.displayName) >= 50);
+  return cs.some(c => teamSearchScore(query, (c.team || {}).displayName || "") >= 50);
 }
 
 function grintaOnHome(){ return (document.documentElement.dataset.tab||"home")==="home"; }
@@ -3515,7 +3518,7 @@ function eventsHTML(summary, league, event){
      نعلّم الهدف بـ«تم تأكيده بالفار» ونحذف السطر الزيادة */
   keyEvents = keyEvents.filter(k => {
     if(k.scoringPlay || !isVarConfirmedGoal(k)) return true;
-    const goal = keyEvents.find(g => g.scoringPlay && !g.shootout &&
+    const goal = keyEvents.find(g => g.scoringPlay && !g.shootout && !isDisallowedGoal(g) &&
       Math.abs(evMins(g) - evMins(k)) <= 2 &&
       (!k.team || !g.team ||
        String(k.team.id ?? k.team.displayName) === String(g.team.id ?? g.team.displayName)));
@@ -3796,7 +3799,7 @@ function lastFiveHTML(summary){
       const gd = new Date(ev.gameDate);
       return `<div class="mc-row">${formDotsHTML(res)}
         <span class="mc-opp">${opp.logo ? `<img src="${esc(opp.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[opp.displayName] || opp.displayName || "")}</span>
-        <b class="score-line">${esc(ms ?? "")} - ${esc(os ?? "")}</b>
+        <b class="score-line">${ms != null && os != null && ms !== "" && os !== "" ? esc(ms) + " - " + esc(os) : "—"}</b>
         <span class="mc-date">${isFinite(gd) ? esc(cairo(gd, {day:"numeric", month:"short"})) : ""}</span></div>`;
     }).join("");
     return rows ? `<div><div class="league-title" style="margin-top:6px">${esc(TEAM_AR[team.displayName] || team.displayName || "")}</div>${rows}</div>` : "";
@@ -3833,7 +3836,7 @@ function headToHeadHTML(summary, homeName, awayName){
       <span class="mc-opp end">${esc(teamName(away.team || {}))}</span>
       <span class="mc-date">${isFinite(new Date(ev.date)) ? esc(cairo(new Date(ev.date), {day:"numeric", month:"short", year:"numeric"})) : ""}</span></div>`;
   }).join("");
-  const tally = (homeName && awayName)
+  const tally = (homeName && awayName && hw + aw + dr === Math.min(5, events.length))
     ? `<div class="mc-note">في آخر ${arCount(hw + aw + dr, "مواجهة واحدة", "مواجهتين", "مواجهات", "مواجهة")} بينهم: ${esc(TEAM_AR[homeName] || homeName)} ${hw ? "كسب " + arCount(hw, "مرة واحدة", "مرتين", "مرات", "مرة") : "ما كسبش"}، ${esc(TEAM_AR[awayName] || awayName)} ${aw ? "كسب " + arCount(aw, "مرة واحدة", "مرتين", "مرات", "مرة") : "ما كسبش"}، ${dr ? "واتعادلوا " + arCount(dr, "مرة واحدة", "مرتين", "مرات", "مرة") : "ومفيش تعادل"}.</div>` : "";
   return `<h4>⚔️ آخر المواجهات المباشرة</h4>${rows}${tally}`;
 }
@@ -3845,7 +3848,7 @@ function matchLeadersHTML(summary){
     const rows = (g.leaders || []).map(cat => {
       const top = (cat.leaders || [])[0];
       if(!top || !top.athlete) return "";
-      const isGoals = /goal/i.test(cat.name || "");
+      const isGoals = /goal/i.test(cat.name || "") && !/assist/i.test(cat.name || "");
       if(!isGoals && !/assist/i.test(cat.name || "")) return "";
       const val = (isGoals
         ? (String(top.displayValue || "").match(/Goals:\s*(\d+)/) || [])[1]
@@ -3879,7 +3882,7 @@ function matchOverviewHTML(league, event, summary){
       ${rec ? `<span class="mc-note">سجل الموسم: <span class="num">${esc(rec)}</span> (فوز-تعادل-خسارة)</span>` : ""}
     </div>`;
   };
-  return `<div class="mc-versus">${teamCol(home)}<span class="mc-vs${state === "pre" ? "" : " score-line"}">${state === "pre" ? (/CANCELED|CANCELLED|CANC/.test(String((event.status && event.status.type && event.status.type.name) || "").toUpperCase()) ? "—" : "VS") : esc(home.score ?? "–") + " - " + esc(away.score ?? "–")}</span>${teamCol(away)}</div>
+  return `<div class="mc-versus">${teamCol(home)}<span class="mc-vs${state === "pre" ? "" : " score-line"}">${state === "pre" ? (/CANCELED|CANCELLED|CANC/.test(String((event.status && event.status.type && event.status.type.name) || "").toUpperCase()) ? "—" : "VS") : esc(scoreVal(home.score) ?? "–") + " - " + esc(scoreVal(away.score) ?? "–")}</span>${teamCol(away)}</div>
     ${state !== "pre" && (home.shootoutScore != null || away.shootoutScore != null) ? `<div class="shootout-line">🎯 ضربات الترجيح: ${esc(teamName(home.team||{}))} <span class="score-line">${esc(home.shootoutScore ?? "–")} - ${esc(away.shootoutScore ?? "–")}</span> ${esc(teamName(away.team||{}))}</div>` : ""}
     ${state === "pre" && /DELAY/.test(String((event.status && event.status.type && event.status.type.name) || "").toUpperCase()) ? `<div class="mc-count">⏳ تأخرت البداية — بنستنى التحديث</div>`
     : state === "pre" && !/POSTPONED|CANCEL/.test(String((event.status && event.status.type && event.status.type.name) || "").toUpperCase()) ? (new Date(event.date).getTime() < Date.now() - 20*60e3
@@ -4189,12 +4192,14 @@ async function fetchTsdbMatchDetails(eventId, knownEvent, force){
     let rosters = tsdbLineupRosters(tsdbArray(val(2), ["lineup", "events"]), raw, event);
     if(!rosters.length) rosters = tsdbEmbeddedRosters(raw, event);
     const boxscore = tsdbStatsBoxscore(tsdbArray(val(3), ["eventstats", "stats", "events"]), raw, event);
-    return {event, summary:{keyEvents, rosters, boxscore}};
+    return {event, summary:{keyEvents, rosters, boxscore},
+      _allFailed: settled.every(r => r.status === "rejected")};
   })();
   tsdbMatchCache.set(rawId, {at: hit ? hit.at : 0, data: hit && hit.state === state ? hit.data : null, promise, state});
   try {
     const data = await promise;
-    tsdbMatchCache.set(rawId, {at:Date.now(), data, state});
+    if(data && data._allFailed) tsdbMatchCache.delete(rawId); /* فشل كامل: ما نخزنش البديل كأنه طازة فيمنع إعادة المحاولة */
+    else tsdbMatchCache.set(rawId, {at:Date.now(), data, state});
     return data;
   } catch(e){
     if(hit && hit.data) return hit.data;
@@ -4620,7 +4625,7 @@ async function loadStandings(seq, force){
                 if(n && !tab[n]) tab[n] = {n, badge: badge || "", p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0,form:[]};
               }); /* فريق لسه ما لعبش يظهر في الجدول بصفر، ما يختفيش */
               if(e.intHomeScore == null || e.intHomeScore === "" || e.intAwayScore == null || e.intAwayScore === "") return;
-              if(!["FT","AET","PEN","AWD","WO"].includes(st)) return; /* نتيجة معتمدة تتحسب في النقاط */
+              if(!["FT","AET","PEN","AWD","WO","FINISHED"].includes(st)) return; /* نتيجة معتمدة تتحسب في النقاط */
               played.push([e.strHomeTeam, e.strAwayTeam, +e.intHomeScore, +e.intAwayScore]);
               [[e.strHomeTeam,+e.intHomeScore,+e.intAwayScore,e.strHomeTeamBadge],
                [e.strAwayTeam,+e.intAwayScore,+e.intHomeScore,e.strAwayTeamBadge]].forEach(([n,gf,ga,badge]) => {
@@ -4779,7 +4784,7 @@ function renderScorers(){
     ? `<div class="mc-actions"><button type="button" class="mc-btn" id="scorersMore">${scorersExpanded ? "شوف أقل" : "شوف أكتر"}</button></div>` : "");
   const btn = $("scorersMore");
   if(btn) btn.onclick = () => { scorersExpanded = !scorersExpanded; renderScorers(); };
-  if(scorersCache) sectionCacheSave("scorers", scorersCache.slug, $("scorers").innerHTML);
+  if(scorersCache && Date.now() - scorersCache.at < 60e3) sectionCacheSave("scorers", scorersCache.slug, $("scorers").innerHTML); /* إعادة عرض كاش قديم ما تصفرش عمره في تنبيه القدم */
 }
 
 /* هدافين الدوري المصري: بنجمعهم من تفاصيل أهداف كل جولة خلصت.
@@ -4803,7 +4808,7 @@ async function egyScorersData(league){
       catch(e){ failedRounds++; continue; }
       (evs || []).forEach(e => {
         const st = String(e.strStatus || "").toUpperCase();
-        if(!["FT","AET","PEN"].includes(st)) return;
+        if(!["FT","AET","PEN","FINISHED"].includes(st)) return;
         totalGoals += (parseInt(e.intHomeScore, 10) || 0) + (parseInt(e.intAwayScore, 10) || 0);
         [[e.strHomeGoalDetails, e.strHomeTeam], [e.strAwayGoalDetails, e.strAwayTeam]]
           .forEach(([str, team]) => parseTsdbPeople(str).forEach(g => {
@@ -4844,7 +4849,7 @@ function renderEgyScorers(data){
     ${data.list.length > 10 ? `<div class="mc-actions"><button type="button" class="mc-btn" id="egyScorersMore">${egyScorersExpanded ? "شوف أقل" : "شوف أكتر"}</button></div>` : ""}`;
   const btn = $("egyScorersMore");
   if(btn) btn.onclick = () => { egyScorersExpanded = !egyScorersExpanded; renderEgyScorers(data); };
-  sectionCacheSave("scorers", "egy.1", $("scorers").innerHTML);
+  if(egyScorersCache && Date.now() - egyScorersCache.at < 60e3) sectionCacheSave("scorers", "egy.1", $("scorers").innerHTML);
 }
 async function loadScorers(seq){
   const req = ++scorersReqSeq; // سباق مستقل: loadAll الدوري ما يلغييش تحميل هدافين طلبته بنفسك
@@ -5488,14 +5493,15 @@ function checkGoalAlerts(items){
     const home = cs.find(c => c.homeAway === "home") || cs[0];
     const away = cs.find(c => c.homeAway === "away") || cs[1];
     if(!home || !away) return;
+    const scoreKnown = scoreVal(home.score) != null && scoreVal(away.score) != null;
     const h = parseInt(scoreVal(home.score), 10) || 0, a = parseInt(scoreVal(away.score), 10) || 0;
     const key = league.slug + "|" + event.id;
     const state = event.status?.type?.state || "";
     const detail = String(event.status?.type?.detail || event.status?.type?.shortDetail || "") + " " +
       String(event.status?.type?.name || "") + " " + String(event.status?.displayClock || "");
-    const reds = (comp.details || []).filter(d => (d.redCard || /red/.test((d.type || {}).type || "")) && !/overturn|cancel|no red card/.test(eventText(d))).length;
+    const reds = (comp.details || []).filter(d => (d.redCard || /red/.test((d.type || {}).type || "") || /second yellow|second booking/.test(eventText(d))) && !/overturn|cancel|no red card/.test(eventText(d))).length;
     const prev = prevScores.get(key);
-    prevScores.set(key, {h, a, state, reds, detail});
+    prevScores.set(key, {h: scoreKnown ? h : (prev ? prev.h : h), a: scoreKnown ? a : (prev ? prev.a : a), state, reds, detail});
     if(!prev || !goalAlertsOn) return; // أول مرة نشوف الماتش: نسجل بس، من غير تنبيه
     const homeName = (home.team||{}).displayName || "", awayName = (away.team||{}).displayName || "";
     const followed = isFollowedMatch(league.slug, event.id);
@@ -5514,7 +5520,7 @@ function checkGoalAlerts(items){
       fireMatchAlert("⏸️ نهاية الشوط الأول", league, event, home, away, h, a);
     if(followed && reds > (prev.reds || 0) && once("red" + reds))
       fireMatchAlert("🟥 كارت أحمر!", league, event, home, away, h, a);
-    if(state !== "in" && state !== "post") return;
+    if(!scoreKnown || (state !== "in" && state !== "post")) return;
     if(/AWARDED|AWD|WALKOVER|FORFEIT|^WO$|ABANDONED|ABD|CANCELED|CANCELLED|CANC/.test(String(event.status?.type?.name || "").toUpperCase())) return; /* نتيجة معتمدة/متوقفة: مش أهداف حقيقية تتنبه */
     const big = isBigMatch(league, homeName, awayName);
     [["home", home, h, prev.h, homeName], ["away", away, a, prev.a, awayName]].forEach(([side, comp2, now, before, name]) => {
@@ -5621,7 +5627,7 @@ function leaguePollPlan(nowMs){
       if(x.league.slug !== league.slug) return;
       const st = x.event.status?.type?.state;
       const cs = ((x.event.competitions||[])[0]||{}).competitors || [];
-      const names = cs.map(c => c.team.displayName);
+      const names = cs.map(c => (c.team || {}).displayName || "");
       const followed = isFollowedMatch(league.slug, x.event.id);
       const fav = names.some(n => isFav(n));
       const big = names.length === 2 && isBigMatch(league, names[0], names[1]);
@@ -5880,7 +5886,7 @@ function renderSuggest(q){
   }
   const out = [];
   const teamNames = new Set();
-  allEvents.forEach(x => ((x.event.competitions||[])[0]?.competitors||[]).forEach(c => teamNames.add(c.team.displayName)));
+  allEvents.forEach(x => ((x.event.competitions||[])[0]?.competitors||[]).forEach(c => { if(c.team && c.team.displayName) teamNames.add(c.team.displayName); }));
   Object.keys(TEAM_AR).forEach(n => teamNames.add(n));
   const seenAr = new Set();
   [...teamNames].map(n => [teamSearchScore(q,n) + (teamRegistry.has(n) ? 5 : 0), n]).filter(x=>x[0]>=50)
@@ -6759,7 +6765,7 @@ function quizWinners(players){
 
 if(typeof document !== "undefined" && document.getElementById("gameBtn")){
   const G = {
-    setupCount: 2, setupPer: 10, names: ["","","",""],
+    setupCount: 2, setupPer: 10, setupTime: 15, names: ["","","",""],
     players: [], hands: [], turn: 0, qIdx: 0, showRules: false,
     answered: false, deadline: 0, timerInt: null, nextTimeout: null
   };
@@ -6790,10 +6796,14 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
         <div class="gq-seg" id="gqPerSeg">
           ${QUIZ_QCOUNTS.map(n => `<button data-per="${n}" class="${G.setupPer === n ? "active" : ""}">${n} أسئلة</button>`).join("")}
         </div>
+        <div class="gq-step"><span class="gq-stepno">4</span><h3>وقت كل سؤال؟</h3></div>
+        <div class="gq-seg" id="gqTimeSeg">
+          ${[[10,"10 ثواني"],[15,"15 ثانية"],[20,"20"],[30,"30"],[0,"بدون وقت"]].map(x => `<button data-time="${x[0]}" class="${G.setupTime === x[0] ? "active" : ""}">${x[1]}</button>`).join("")}
+        </div>
         <button class="gq-main" id="gqStart">▶️ ابدأ</button>
         <button class="gq-alt" id="gqOnline">🌐 أونلاين ضد صاحبك</button>
         <button class="gq-rules-toggle" id="gqRulesToggle">${G.showRules ? "🙈 اخفي الشرح" : "❓ إزاي بنلعب؟"}</button>
-        ${G.showRules ? `<p class="gq-rules" style="margin-top:10px">⏱️ كل سؤال ليه 15 ثانية. الإجابة الصح بـ10 نقط + بونص على قد سرعتك، والغلط بصفر. الأسئلة بتتدرج من السهل للصعب 🟢🟡🔴 وكل لاعب بياخد دوره على نفس الموبايل، فمرروا الموبايل لبعض ومحدش يبص على أسئلة غيره 😉</p>` : ""}
+        ${G.showRules ? `<p class="gq-rules" style="margin-top:10px">⏱️ وقت كل سؤال زي ما اخترته فوق${G.setupTime ? " (" + G.setupTime + " ثانية)" : " (بدون وقت)"}. الإجابة الصح بـ10 نقط + بونص على قد سرعتك، والغلط بصفر. الأسئلة بتتدرج من السهل للصعب 🟢🟡🔴 وكل لاعب بياخد دوره على نفس الموبايل، فمرروا الموبايل لبعض ومحدش يبص على أسئلة غيره 😉</p>` : ""}
       </div>`;
     const saveNames = () => {
       for(let i = 0; i < G.setupCount; i++){
@@ -6806,6 +6816,9 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
     });
     gqBody().querySelectorAll("#gqPerSeg button").forEach(b => b.onclick = () => {
       saveNames(); G.setupPer = Number(b.dataset.per); gqSetup();
+    });
+    gqBody().querySelectorAll("#gqTimeSeg button").forEach(b => b.onclick = () => {
+      saveNames(); G.setupTime = Number(b.dataset.time); gqSetup();
     });
     $("gqStart").onclick = () => { saveNames(); gqStartMatch(); };
     $("gqOnline").onclick = () => { saveNames(); if(window.GrintaMcqOnline) window.GrintaMcqOnline.open("quiz"); };
@@ -6828,7 +6841,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
         <div class="gq-big">${QUIZ_AVATARS[G.turn]}</div>
         <h3>دورك يا ${esc(p.name)}</h3>
         <button class="gq-main" id="gqGo">▶️ أنا ${esc(p.name)}</button>
-        <div class="gq-mini" style="margin-top:12px">${G.setupPer} أسئلة • 15 ثانية للسؤال</div>
+        <div class="gq-mini" style="margin-top:12px">${G.setupPer} أسئلة • ${G.setupTime ? G.setupTime + " ثانية للسؤال" : "بدون وقت"}</div>
       </div>` + gqBoard();
     $("gqGo").onclick = () => { G.qIdx = 0; gqQuestion(); };
   }
@@ -6839,7 +6852,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
     const item = G.hands[G.turn][G.qIdx];
     gqBody().innerHTML = `
       <div class="gq-card">
-        <div class="gq-progress"><span>${QUIZ_AVATARS[G.turn]} ${esc(p.name)} • سؤال ${G.qIdx + 1}/${G.setupPer} • ${QUIZ_LEVELS[item.level]}</span><span>⏱️ <span id="gqSecs">15</span></span></div>
+        <div class="gq-progress"><span>${QUIZ_AVATARS[G.turn]} ${esc(p.name)} • سؤال ${G.qIdx + 1}/${G.setupPer} • ${QUIZ_LEVELS[item.level]}</span><span>⏱️ <span id="gqSecs">${G.setupTime || "بدون وقت"}</span></span></div>
         <div class="gq-timerwrap"><div class="gq-timerbar" id="gqBar"></div></div>
         <div class="gq-question">${esc(item.q)}</div>
         <div class="gq-opts">
@@ -6848,12 +6861,14 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
         <div class="gq-feedback" id="gqFeedback"></div>
       </div>` + gqBoard();
     gqBody().querySelectorAll(".gq-opt").forEach(b => b.onclick = () => gqAnswer(Number(b.dataset.i)));
-    G.deadline = Date.now() + QUIZ_TIME_MS;
-    G.timerInt = setInterval(() => {
+    /* عمر 2026-12-24: وقت السؤال اختيار اللاعب (10/15/20/30/بدون وقت) */
+    G.deadline = G.setupTime ? Date.now() + G.setupTime * 1000 : 0;
+    if(!G.setupTime){ const bar0 = $("gqBar"); if(bar0) bar0.style.width = "100%"; }
+    else G.timerInt = setInterval(() => {
       const left = G.deadline - Date.now();
       const bar = $("gqBar"), secs = $("gqSecs");
       if(bar){
-        bar.style.width = Math.max(0, left / QUIZ_TIME_MS * 100) + "%";
+        bar.style.width = Math.max(0, left / (G.setupTime * 1000) * 100) + "%";
         bar.classList.toggle("low", left <= 5000);
       }
       if(secs) secs.textContent = Math.max(0, Math.ceil(left / 1000));
@@ -6863,7 +6878,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
   function gqAnswer(picked){
     if(G.answered) return;
     G.answered = true;
-    const remaining = G.deadline - Date.now();
+    const remaining = G.deadline ? G.deadline - Date.now() : 0;
     gqClearTimers();
     const p = G.players[G.turn];
     const item = G.hands[G.turn][G.qIdx];
@@ -8745,6 +8760,12 @@ const DRAFT_EXTRA23 = {"gk": [{"pool": ["جيمس ترافورد", 88, "إنجل
   if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
 const DRAFT_EXTRA24 = {"gk": [{"pool": ["أندريه لونين", 88, "أوكرانيا", "ريال مدريد"], "facts": [1999, 191], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص أندريه لونين مع ريال مدريد؟", "a": 13, "u": "رقم", "f": "يرتدي لونين الرقم 13 مع ريال مدريد.", "d": "easy"}, {"t": "n", "c": "لحظات", "q": "كم تصديًا قام به لونين أمام لايبزيج في دوري الأبطال 2024 ليعادل رقم كورتوا؟", "a": 9, "u": "تصديات", "f": "قام لونين بتسعة تصديات أمام لايبزيج في فبراير 2024.", "d": "normal"}, {"t": "n", "c": "لحظات", "q": "كم ركلة ترجيح تصدى لها لونين أمام مانشستر سيتي في ربع نهائي دوري الأبطال 2024؟", "a": 2, "u": "ركلة", "f": "تصدى لونين لركليتي برناردو سيلفا وماتيو كوفاتشيتش.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري أبطال أوروبا فاز به لونين مع ريال مدريد؟", "a": 2, "u": "لقبان", "f": "فاز لونين بدوري الأبطال مع ريال مدريد عامي 2022 و2024.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ أوكراني انضم لونين إلى ريال مدريد عام 2018؟", "o": ["شاختار دونيتسك", "دينامو كييف", "زوريا لوهانسك", "دنيبرو"], "a": 2, "f": "انضم لونين إلى ريال مدريد من زوريا لوهانسك عام 2018.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "إلى أي نادٍ أُعير لونين أولًا بعد انضمامه لريال مدريد؟", "o": ["ريال أوفييدو", "ليجانيس", "بلد الوليد", "ألافيس"], "a": 1, "f": "أُعير لونين أولًا إلى ليجانيس في موسم 2018-19.", "d": "hard"}, {"t": "m", "c": "زمايل", "q": "خلف أي حارس كان لونين بديلًا في ريال مدريد قبل إصابته في 2023؟", "o": ["كيبا أريزابالاجا", "تيبو كورتوا", "كيلور نافاس", "دافيد دي خيا"], "a": 1, "f": "كان لونين بديلًا لتيبو كورتوا قبل إصابة الأخير في 2023.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز لونين وريال مدريد بنهائي دوري الأبطال 2024؟", "o": ["مانشستر سيتي", "بايرن ميونيخ", "بوروسيا دورتموند", "باريس سان جيرمان"], "a": 2, "f": "فاز ريال مدريد على دورتموند في نهائي دوري الأبطال 2024.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم لونين إلى ريال مدريد؟", "a": 2018, "u": "عام", "f": "انضم لونين إلى ريال مدريد عام 2018.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز لونين بأول لقب دوري أبطال مع ريال مدريد؟", "a": 2022, "u": "عام", "f": "فاز لونين بأول أبطال له مع ريال مدريد عام 2022.", "d": "tie"}]}, {"pool": ["أناتولي تروبين", 89, "أوكرانيا", "بنفيكا"], "facts": [2001, 199], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص أناتولي تروبين مع بنفيكا؟", "a": 1, "u": "رقم", "f": "يرتدي تروبين الرقم 1 مع بنفيكا.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع بنفيكا لضم تروبين من شاختار عام 2023 دون الإضافات؟", "a": 10, "u": "مليون يورو", "f": "دفع بنفيكا 10 ملايين يورو لضم تروبين من شاختار عام 2023.", "d": "normal"}, {"t": "n", "c": "لحظات", "q": "كم ركلة ترجيح تصدى لها تروبين مع شاختار أمام رين في الدوري الأوروبي 2023؟", "a": 3, "u": "ركلة", "f": "تصدى تروبين لثلاث ركلات ترجيح أمام رين عام 2023.", "d": "hard"}, {"t": "n", "c": "لحظات", "q": "كم هدفًا سجله تروبين في مسيرته حتى هدفه الشهير في دوري الأبطال 2026؟", "a": 1, "u": "هدف", "f": "هدف تروبين أمام ريال مدريد في يناير 2026 كان أول أهداف مسيرته.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل تروبين هدفه برأسية في الوقت بدل الضائع في دوري الأبطال 2026؟", "o": ["برشلونة", "ريال مدريد", "مانشستر سيتي", "ليفربول"], "a": 1, "f": "سجل تروبين برأسية أمام ريال مدريد وفاز بنفيكا 4-2 عام 2026.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "في أكاديمية أي نادٍ نشأ تروبين قبل انتقاله إلى البرتغال؟", "o": ["دينامو كييف", "زوريا لوهانسك", "شاختار دونيتسك", "ميتاليست خاركيف"], "a": 2, "f": "نشأ تروبين في أكاديمية شاختار دونيتسك.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق ظهر تروبين لأول مرة في دوري الأبطال وفاز شاختار 3-2 عام 2020؟", "o": ["إنتر ميلان", "ريال مدريد", "بوروسيا مونشنجلادباخ", "أتالانتا"], "a": 1, "f": "ظهر تروبين لأول مرة في دوري الأبطال أمام ريال مدريد عام 2020.", "d": "normal"}, {"t": "m", "c": "ملاعب", "q": "على ملعب أي نادٍ يلعب تروبين مبارياته مع بنفيكا؟", "o": ["دراجاو", "خوسيه ألفالادي", "النور (دا لوز)", "براجا البلدي"], "a": 2, "f": "يلعب بنفيكا وتروبين على ملعب النور دا لوز.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم تروبين إلى بنفيكا؟", "a": 2023, "u": "عام", "f": "انضم تروبين إلى بنفيكا عام 2023.", "d": "tie"}, {"t": "n", "c": "لحظات", "q": "في أي عام سجل تروبين هدفه الشهير أمام ريال مدريد في دوري الأبطال؟", "a": 2026, "u": "عام", "f": "سجل تروبين هدفه أمام ريال مدريد عام 2026.", "d": "tie"}]}, {"pool": ["جولييلمو فيكاريو", 88, "إيطاليا", "يوفنتوس"], "facts": [1996, 194], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص جولييلمو فيكاريو مع يوفنتوس؟", "a": 25, "u": "رقم", "f": "يرتدي فيكاريو الرقم 25 مع يوفنتوس.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو تبلغ قيمة خيار شراء يوفنتوس لفيكاريو دون الإضافات؟", "a": 8, "u": "مليون يورو", "f": "خيار شراء يوفنتوس لفيكاريو 8 ملايين يورو دون الإضافات.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم عامًا مر على توتنهام دون لقب كبير قبل فوز فيكاريو معه بالدوري الأوروبي 2025؟", "a": 17, "u": "عامًا", "f": "فاز توتنهام بالدوري الأوروبي 2025 بعد 17 عامًا دون لقب كبير.", "d": "hard"}, {"t": "n", "c": "مسيرة", "q": "كم مباراة لعبها فيكاريو مع توتنهام قبل إعارته إلى يوفنتوس؟", "a": 117, "u": "مباراة", "f": "لعب فيكاريو 117 مباراة مع توتنهام قبل إعارته ليوفنتوس.", "d": "hard"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز فيكاريو وتوتنهام بنهائي الدوري الأوروبي 2025؟", "o": ["مانشستر يونايتد", "أتلتيك بلباو", "بودو جليمت", "آينتراخت فرانكفورت"], "a": 0, "f": "فاز توتنهام وفيكاريو على مانشستر يونايتد 1-0 في نهائي 2025.", "d": "easy"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ إيطالي انضم فيكاريو إلى توتنهام عام 2023؟", "o": ["أودينيزي", "إمبولي", "كالياري", "فينيزيا"], "a": 1, "f": "انضم فيكاريو إلى توتنهام من إمبولي عام 2023.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "تصدى فيكاريو في آخر نهائي الدوري الأوروبي 2025 لرأسية أي لاعب؟", "o": ["برونو فيرنانديز", "هاري ماجواير", "لوك شو", "كاسيميرو"], "a": 2, "f": "تصدى فيكاريو لرأسية لوك شو في نهائي الدوري الأوروبي 2025.", "d": "hard"}, {"t": "m", "c": "مسيرة", "q": "في أي مدينة إيطالية وُلد فيكاريو ونشأ في أكاديمية ناديها؟", "o": ["تورينو", "أوديني", "فلورنسا", "جنوة"], "a": 1, "f": "وُلد فيكاريو في أوديني ونشأ في أكاديمية أودينيزي.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم فيكاريو إلى توتنهام؟", "a": 2023, "u": "عام", "f": "انضم فيكاريو إلى توتنهام عام 2023.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز فيكاريو بالدوري الأوروبي مع توتنهام؟", "a": 2025, "u": "عام", "f": "فاز فيكاريو بالدوري الأوروبي عام 2025.", "d": "tie"}]}], "def": [{"pool": ["باو كوبارسي", 90, "إسبانيا", "برشلونة"], "facts": [2007, 183], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص باو كوبارسي مع برشلونة؟", "a": 5, "u": "رقم", "f": "يرتدي كوبارسي الرقم 5 مع برشلونة.", "d": "easy"}, {"t": "n", "c": "جوائز", "q": "في أي مركز حلّ كوبارسي في تصويت الكرة الذهبية عام 2026؟", "a": 12, "u": "مركز", "f": "حلّ كوبارسي في المركز 12 في الكرة الذهبية 2026.", "d": "hard"}, {"t": "n", "c": "جوائز", "q": "كم نقطة حصل عليها كوبارسي من 500 في تصويت الفتى الذهبي 2026؟", "a": 475, "u": "نقطة", "f": "حصل كوبارسي على 475 من 500 نقطة في الفتى الذهبي 2026.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إسباني فاز به كوبارسي مع برشلونة حتى 2026؟", "a": 2, "u": "لقبان", "f": "فاز كوبارسي بالدوري الإسباني مع برشلونة عامي 2025 و2026.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق ظهر كوبارسي لأول مرة في دوري الأبطال ونال جائزة رجل المباراة؟", "o": ["نابولي", "باريس سان جيرمان", "بورتو", "شاختار دونيتسك"], "a": 0, "f": "ظهر كوبارسي في دوري الأبطال أمام نابولي ونال رجل المباراة.", "d": "normal"}, {"t": "m", "c": "بطولات", "q": "ما الميدالية التي فاز بها كوبارسي مع إسبانيا في أولمبياد باريس 2024؟", "o": ["الفضية", "الذهبية", "البرونزية", "لم يفز بميدالية"], "a": 1, "f": "فاز كوبارسي بذهبية أولمبياد باريس 2024 مع إسبانيا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أكاديمية أي نادٍ كتالوني انضم كوبارسي إلى لا ماسيا؟", "o": ["إسبانيول", "جيرونا", "ريال سوسيداد", "سيلتا فيجو"], "a": 1, "f": "انضم كوبارسي إلى لا ماسيا من جيرونا عام 2018.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب فاز كوبارسي وإسبانيا بنهائي كأس العالم 2026؟", "o": ["فرنسا", "إنجلترا", "الأرجنتين", "البرازيل"], "a": 2, "f": "فازت إسبانيا وكوبارسي على الأرجنتين 1-0 في نهائي مونديال 2026.", "d": "easy"}], "tie": [{"t": "n", "c": "مسيرة", "q": "في أي عام ظهر كوبارسي لأول مرة مع الفريق الأول لبرشلونة؟", "a": 2024, "u": "عام", "f": "ظهر كوبارسي مع برشلونة لأول مرة عام 2024.", "d": "tie"}, {"t": "n", "c": "جوائز", "q": "في أي عام فاز كوبارسي بجائزة الفتى الذهبي؟", "a": 2026, "u": "عام", "f": "فاز كوبارسي بالفتى الذهبي عام 2026.", "d": "tie"}]}, {"pool": ["ميكي فان دي فين", 89, "هولندا", "توتنهام هوتسبير"], "facts": [2001, 193], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص ميكي فان دي فين مع توتنهام؟", "a": 37, "u": "رقم", "f": "يرتدي فان دي فين الرقم 37 مع توتنهام.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني تقريبًا بلغت القيمة القصوى لانتقال فان دي فين إلى توتنهام مع الإضافات؟", "a": 43, "u": "مليون جنيه", "f": "بلغت قيمة انتقال فان دي فين القصوى نحو 43 مليون جنيه مع الإضافات.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله فان دي فين في الدوري الألماني مع فولفسبورج؟", "a": 1, "u": "هدف", "f": "سجل فان دي فين هدفًا واحدًا في الدوري الألماني مع فولفسبورج.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم لقبًا كبيرًا فاز به فان دي فين مع توتنهام حتى 2026؟", "a": 1, "u": "لقب", "f": "فاز فان دي فين بالدوري الأوروبي 2025 مع توتنهام.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل فان دي فين سرعته القياسية 37.38 كم/ساعة في الدوري الإنجليزي؟", "o": ["برينتفورد", "تشيلسي", "أرسنال", "مانشستر سيتي"], "a": 0, "f": "سجل فان دي فين سرعته القياسية أمام برينتفورد عام 2024.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق أنقذ فان دي فين كرة من على خط المرمى في نهائي الدوري الأوروبي 2025؟", "o": ["مانشستر يونايتد", "أتلتيك بلباو", "آينتراخت فرانكفورت", "بودو جليمت"], "a": 0, "f": "أنقذ فان دي فين كرة من على الخط أمام مانشستر يونايتد في نهائي 2025.", "d": "easy"}, {"t": "m", "c": "كابتن", "q": "من خلف فان دي فين في قيادة توتنهام عام 2026؟", "o": ["سون هيونج مين", "كريستيان روميرو", "جيمس ماديسون", "بن ديفيز"], "a": 1, "f": "خلف فان دي فين كريستيان روميرو في قيادة توتنهام عام 2026.", "d": "hard"}, {"t": "m", "c": "عائلة", "q": "لماذا اختار فان دي فين الرقم 37؟", "o": ["رقم مثله الأعلى", "تكريمًا لصديق طفولة توفي", "رقم منزله", "طلب من المدرب"], "a": 1, "f": "اختار فان دي فين الرقم 37 تكريمًا لصديق طفولة توفي.", "d": "hard"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم فان دي فين إلى توتنهام؟", "a": 2023, "u": "عام", "f": "انضم فان دي فين إلى توتنهام عام 2023.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز فان دي فين بالدوري الأوروبي مع توتنهام؟", "a": 2025, "u": "عام", "f": "فاز فان دي فين بالدوري الأوروبي عام 2025.", "d": "tie"}]}, {"pool": ["أليخاندرو جريمالدو", 89, "إسبانيا", "أتلتيكو مدريد"], "facts": [1995, 171], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص أليخاندرو جريمالدو مع أتلتيكو مدريد؟", "a": 22, "u": "رقم", "f": "يرتدي جريمالدو الرقم 22 مع أتلتيكو مدريد.", "d": "easy"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله جريمالدو في الدوري الألماني في موسم ليفركوزن الذهبي 2023-24؟", "a": 10, "u": "أهداف", "f": "سجل جريمالدو 10 أهداف في الدوري الألماني موسم 2023-24.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم تمريرة حاسمة قدمها جريمالدو في الدوري الألماني 2023-24 ليتصدر صانعي الأهداف؟", "a": 13, "u": "تمريرة حاسمة", "f": "قدم جريمالدو 13 تمريرة حاسمة في الدوري الألماني 2023-24.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري برتغالي فاز به جريمالدو مع بنفيكا؟", "a": 4, "u": "ألقاب", "f": "فاز جريمالدو بأربعة ألقاب دوري برتغالي مع بنفيكا.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "أي مدرب قاد جريمالدو وليفركوزن لموسم الدوري دون هزيمة؟", "o": ["تشابي ألونسو", "يورجن كلوب", "هانسي فليك", "توماس توخيل"], "a": 0, "f": "قاد تشابي ألونسو ليفركوزن وجريمالدو لموسم دون هزيمة.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "في أكاديمية أي نادٍ نشأ جريمالدو دون أن يلعب لفريقه الأول؟", "o": ["ريال مدريد", "برشلونة", "فالنسيا", "إشبيلية"], "a": 1, "f": "نشأ جريمالدو في لا ماسيا برشلونة دون لعب للفريق الأول.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل جريمالدو أول أهدافه مع ليفركوزن من ركلة حرة؟", "o": ["بايرن ميونيخ", "بوروسيا دورتموند", "لايبزيج", "شتوتجارت"], "a": 0, "f": "سجل جريمالدو أول أهدافه مع ليفركوزن أمام بايرن ميونيخ.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق خسر جريمالدو وليفركوزن نهائي الدوري الأوروبي 2024؟", "o": ["روما", "أتالانتا", "مارسيليا", "ليفربول"], "a": 1, "f": "خسر ليفركوزن وجريمالدو نهائي الدوري الأوروبي 2024 أمام أتالانتا.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم جريمالدو إلى أتلتيكو مدريد؟", "a": 2026, "u": "عام", "f": "انضم جريمالدو إلى أتلتيكو مدريد عام 2026.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز جريمالدو بالدوري الألماني مع ليفركوزن؟", "a": 2024, "u": "عام", "f": "فاز جريمالدو بالدوري الألماني عام 2024.", "d": "tie"}]}], "mid": [{"pool": ["مانو كوني", 88, "فرنسا", "روما"], "facts": [2001, 185], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص مانو كوني مع روما؟", "a": 17, "u": "رقم", "f": "يرتدي كوني الرقم 17 مع روما.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو تقريبًا دفع روما لضم كوني من مونشنجلادباخ؟", "a": 18, "u": "مليون يورو", "f": "انتقل كوني إلى روما مقابل نحو 18 مليون يورو.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع مونشنجلادباخ لضم كوني من تولوز؟", "a": 9, "u": "مليون يورو", "f": "دفع مونشنجلادباخ 9 ملايين يورو لضم كوني من تولوز.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم ميدالية أولمبية فاز بها كوني مع فرنسا؟", "a": 1, "u": "ميدالية", "f": "فاز كوني بفضية أولمبياد باريس 2024 مع فرنسا.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب خسر كوني وفرنسا نهائي أولمبياد باريس 2024؟", "o": ["إسبانيا", "المغرب", "مصر", "الأرجنتين"], "a": 0, "f": "خسرت فرنسا وكوني نهائي أولمبياد 2024 أمام إسبانيا 5-3.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل كوني أول أهدافه مع مونشنجلادباخ في فوز 5-0 بالكأس؟", "o": ["بوروسيا دورتموند", "بايرن ميونيخ", "لايبزيج", "فولفسبورج"], "a": 1, "f": "سجل كوني أول أهدافه مع جلادباخ أمام بايرن ميونيخ في الكأس.", "d": "hard"}, {"t": "m", "c": "مسيرة", "q": "مع أي نادٍ فرنسي ظهر كوني لأول مرة احترافيًا؟", "o": ["باريس سان جيرمان", "تولوز", "ليل", "موناكو"], "a": 1, "f": "ظهر كوني لأول مرة احترافيًا مع تولوز.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب ظهر كوني لأول مرة مع منتخب فرنسا الأول عام 2024؟", "o": ["إيطاليا", "بلجيكا", "كرواتيا", "ألمانيا"], "a": 0, "f": "ظهر كوني مع فرنسا لأول مرة أمام إيطاليا عام 2024.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم كوني إلى روما؟", "a": 2024, "u": "عام", "f": "انضم كوني إلى روما عام 2024.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز كوني بفضية الأولمبياد مع فرنسا؟", "a": 2024, "u": "عام", "f": "فاز كوني بفضية الأولمبياد عام 2024.", "d": "tie"}]}, {"pool": ["كوبي ماينو", 89, "إنجلترا", "مانشستر يونايتد"], "facts": [2005, 184], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص كوبي ماينو مع مانشستر يونايتد؟", "a": 37, "u": "رقم", "f": "يرتدي ماينو الرقم 37 مع مانشستر يونايتد.", "d": "easy"}, {"t": "n", "c": "نهائيات", "q": "كم هدفًا سجله ماينو في نهائي كأس الاتحاد الإنجليزي 2024؟", "a": 1, "u": "هدف", "f": "سجل ماينو هدف الفوز في نهائي كأس الاتحاد 2024.", "d": "easy"}, {"t": "n", "c": "مسيرة", "q": "كم عامًا كان عمر ماينو عندما بدأ نهائي يورو 2024 مع إنجلترا؟", "a": 19, "u": "عامًا", "f": "بدأ ماينو نهائي يورو 2024 وهو في التاسعة عشرة.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي مركز أنهى ماينو وإنجلترا كأس العالم 2026؟", "a": 3, "u": "مركز", "f": "أنهت إنجلترا وماينو مونديال 2026 في المركز الثالث.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق سجل ماينو هدف فوز مانشستر يونايتد بكأس الاتحاد 2024؟", "o": ["ليفربول", "مانشستر سيتي", "تشيلسي", "أرسنال"], "a": 1, "f": "سجل ماينو هدف الفوز أمام مانشستر سيتي في نهائي 2024.", "d": "easy"}, {"t": "m", "c": "عائلة", "q": "من أي بلد ينحدر والدا ماينو؟", "o": ["نيجيريا", "غانا", "جامايكا", "الكاميرون"], "a": 1, "f": "ينحدر والدا ماينو من غانا.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل ماينو هدف فوز في الوقت بدل الضائع نال جائزة هدف الشهر 2024؟", "o": ["ولفرهامبتون", "ليفربول", "نيوكاسل", "وست هام"], "a": 0, "f": "سجل ماينو هدف الفوز القاتل أمام ولفرهامبتون عام 2024.", "d": "normal"}, {"t": "m", "c": "ملاعب", "q": "على أي ملعب سجل ماينو هدف فوز نهائي كأس الاتحاد 2024؟", "o": ["أولد ترافورد", "ويمبلي", "الاتحاد", "الإمارات"], "a": 1, "f": "سجل ماينو هدف نهائي كأس الاتحاد 2024 على ويمبلي.", "d": "easy"}], "tie": [{"t": "n", "c": "بطولات", "q": "في أي عام فاز ماينو بكأس الاتحاد الإنجليزي؟", "a": 2024, "u": "عام", "f": "فاز ماينو بكأس الاتحاد عام 2024.", "d": "tie"}, {"t": "n", "c": "نهائيات", "q": "في أي عام لعب ماينو نهائي اليورو مع إنجلترا؟", "a": 2024, "u": "عام", "f": "لعب ماينو نهائي يورو 2024 مع إنجلترا.", "d": "tie"}]}, {"pool": ["أنجيلو ستيلر", 88, "ألمانيا", "شتوتجارت"], "facts": [2001, 183], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص أنجيلو ستيلر مع شتوتجارت؟", "a": 6, "u": "رقم", "f": "يرتدي ستيلر الرقم 6 مع شتوتجارت.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو تقريبًا دفع شتوتجارت لضم ستيلر من هوفنهايم؟", "a": 6, "u": "مليون يورو", "f": "انتقل ستيلر إلى شتوتجارت مقابل نحو 5.5 مليون يورو.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "في أي مركز أنهى ستيلر وشتوتجارت الدوري الألماني موسم 2023-24؟", "a": 2, "u": "مركز", "f": "أنهى شتوتجارت وستيلر الدوري الألماني 2023-24 في المركز الثاني.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب كأس ألمانيا فاز به ستيلر مع شتوتجارت؟", "a": 1, "u": "لقب", "f": "فاز ستيلر بكأس ألمانيا مع شتوتجارت عام 2025.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "في أكاديمية أي نادٍ ألماني نشأ ستيلر قبل هوفنهايم؟", "o": ["بوروسيا دورتموند", "بايرن ميونيخ", "شالكه", "هامبورج"], "a": 1, "f": "نشأ ستيلر في أكاديمية بايرن ميونيخ.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز ستيلر وشتوتجارت بنهائي كأس ألمانيا 2025؟", "o": ["أرمينيا بيليفيلد", "باير ليفركوزن", "لايبزيج", "آينتراخت فرانكفورت"], "a": 0, "f": "فاز شتوتجارت وستيلر على أرمينيا بيليفيلد في نهائي كأس 2025.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب ظهر ستيلر لأول مرة مع ألمانيا في فوز 5-0 عام 2024؟", "o": ["هولندا", "المجر", "البوسنة", "سويسرا"], "a": 1, "f": "ظهر ستيلر مع ألمانيا لأول مرة أمام المجر عام 2024.", "d": "hard"}, {"t": "m", "c": "عائلة", "q": "إلى أي منتخب آخر كان ستيلر مؤهلًا بسبب جذوره العائلية؟", "o": ["كرواتيا", "النمسا", "بولندا", "تركيا"], "a": 0, "f": "كان ستيلر مؤهلًا لكرواتيا بسبب جذوره العائلية.", "d": "hard"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم ستيلر إلى شتوتجارت؟", "a": 2023, "u": "عام", "f": "انضم ستيلر إلى شتوتجارت عام 2023.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز ستيلر بكأس ألمانيا مع شتوتجارت؟", "a": 2025, "u": "عام", "f": "فاز ستيلر بكأس ألمانيا عام 2025.", "d": "tie"}]}], "cam": [{"pool": ["تشافي سيمونز", 89, "هولندا", "توتنهام هوتسبير"], "facts": [2003, 179], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص تشافي سيمونز مع توتنهام؟", "a": 7, "u": "رقم", "f": "يرتدي سيمونز الرقم 7 مع توتنهام.", "d": "easy"}, {"t": "n", "c": "جوائز", "q": "كم هدفًا سجله سيمونز في الدوري الهولندي مع آيندهوفن ليكون هدافًا مشتركًا؟", "a": 19, "u": "هدفًا", "f": "سجل سيمونز 19 هدفًا وكان هدافًا مشتركًا للدوري الهولندي.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو تقريبًا دفع لايبزيج لضم سيمونز نهائيًا من باريس سان جيرمان؟", "a": 50, "u": "مليون يورو", "f": "ضم لايبزيج سيمونز نهائيًا مقابل نحو 50 مليون يورو.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم عامًا قضاه سيمونز في أكاديمية لا ماسيا؟", "a": 9, "u": "أعوام", "f": "قضى سيمونز تسعة أعوام في لا ماسيا.", "d": "hard"}, {"t": "m", "c": "عائلة", "q": "على اسم أي لاعب سُمّي تشافي سيمونز؟", "o": ["تشافي هيرنانديز", "تشابي ألونسو", "تشافي مارتينيز", "تشافي بريتو"], "a": 0, "f": "سُمّي سيمونز على اسم تشافي هيرنانديز.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب سجل سيمونز هدف هولندا في نصف نهائي يورو 2024؟", "o": ["فرنسا", "إنجلترا", "تركيا", "رومانيا"], "a": 1, "f": "سجل سيمونز أمام إنجلترا في نصف نهائي يورو 2024.", "d": "normal"}, {"t": "m", "c": "بطولات", "q": "ما البطولتان اللتان فاز بهما سيمونز في موسمه الوحيد مع آيندهوفن؟", "o": ["الدوري والكأس", "كأس هولندا وكأس السوبر", "الدوري وكأس السوبر", "كأس هولندا فقط"], "a": 1, "f": "فاز سيمونز مع آيندهوفن بكأس هولندا وكأس السوبر.", "d": "hard"}, {"t": "m", "c": "زمايل", "q": "رقم أي نجم سابق في توتنهام أخذه سيمونز عند انضمامه؟", "o": ["هاري كين", "سون هيونج مين", "جاريث بيل", "لوكا مودريتش"], "a": 1, "f": "أخذ سيمونز الرقم 7 الذي كان لسون هيونج مين في توتنهام.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم سيمونز إلى توتنهام؟", "a": 2025, "u": "عام", "f": "انضم سيمونز إلى توتنهام عام 2025.", "d": "tie"}, {"t": "n", "c": "جوائز", "q": "في أي عام كان سيمونز هدافًا مشتركًا للدوري الهولندي؟", "a": 2023, "u": "عام", "f": "كان سيمونز هدافًا مشتركًا للدوري الهولندي عام 2023.", "d": "tie"}]}, {"pool": ["نيكو باز", 90, "الأرجنتين", "كومو"], "facts": [2004, 185], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص نيكو باز مع كومو؟", "a": 10, "u": "رقم", "f": "يرتدي نيكو باز الرقم 10 مع كومو.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع كومو أولًا لضم نيكو باز من ريال مدريد عام 2024؟", "a": 6, "u": "مليون يورو", "f": "دفع كومو 6 ملايين يورو أولًا لضم نيكو باز عام 2024.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو تبلغ قيمة خيار إعادة شراء ريال مدريد لنيكو باز لعام 2027؟", "a": 80, "u": "مليون يورو", "f": "خيار إعادة شراء ريال مدريد لنيكو باز 80 مليون يورو.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله نيكو باز في الدوري الإيطالي موسم 2025-26؟", "a": 12, "u": "هدفًا", "f": "سجل نيكو باز 12 هدفًا في الدوري الإيطالي موسم 2025-26.", "d": "hard"}, {"t": "m", "c": "عائلة", "q": "من والد نيكو باز الذي لعب للأرجنتين في مونديال 1998؟", "o": ["بابلو باز", "روبرتو أيالا", "خوسيه تشاموت", "نيلسون فيفاس"], "a": 0, "f": "والد نيكو باز هو بابلو باز مدافع الأرجنتين في مونديال 1998.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "أي مدرب إسباني جعل نيكو باز نجم كومو الأول؟", "o": ["تشافي هيرنانديز", "سيسك فابريجاس", "لويس إنريكي", "أوناي إيمري"], "a": 1, "f": "أصبح نيكو باز نجم كومو تحت قيادة سيسك فابريجاس.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "في أكاديمية أي نادٍ نشأ نيكو باز قبل كومو؟", "o": ["برشلونة", "ريال مدريد", "أتلتيكو مدريد", "تينيريفي"], "a": 1, "f": "نشأ نيكو باز في أكاديمية ريال مدريد لا فابريكا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "في أي مدينة إسبانية وُلد نيكو باز أثناء لعب والده هناك؟", "o": ["سانتا كروز دي تينيريفي", "مدريد", "برشلونة", "فالنسيا"], "a": 0, "f": "وُلد نيكو باز في سانتا كروز دي تينيريفي.", "d": "hard"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم نيكو باز إلى كومو؟", "a": 2024, "u": "عام", "f": "انضم نيكو باز إلى كومو عام 2024.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "في أي عام انضم نيكو باز إلى أكاديمية ريال مدريد؟", "a": 2016, "u": "عام", "f": "انضم نيكو باز إلى أكاديمية ريال مدريد عام 2016.", "d": "tie"}]}, {"pool": ["فرانكو ماستانتونو", 88, "الأرجنتين", "فيورنتينا"], "facts": [2007, 178], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص فرانكو ماستانتونو مع فيورنتينا؟", "a": 30, "u": "رقم", "f": "يرتدي ماستانتونو الرقم 30 مع فيورنتينا.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع ريال مدريد قيمة الشرط الجزائي لضم ماستانتونو من ريفر بليت؟", "a": 45, "u": "مليون يورو", "f": "دفع ريال مدريد 45 مليون يورو لضم ماستانتونو من ريفر بليت.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم عامًا كان عمر ماستانتونو عندما ظهر لأول مرة مع الأرجنتين كأصغر لاعب في تاريخها؟", "a": 17, "u": "عامًا", "f": "ظهر ماستانتونو مع الأرجنتين وهو في السابعة عشرة.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله ماستانتونو مع ريفر بليت في كل البطولات؟", "a": 10, "u": "أهداف", "f": "سجل ماستانتونو 10 أهداف مع ريفر بليت في كل البطولات.", "d": "hard"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل ماستانتونو من ركلة حرة في السوبر كلاسيكو؟", "o": ["بوكا جونيورز", "إندبندينتي", "راسينج كلوب", "سان لورينزو"], "a": 0, "f": "سجل ماستانتونو من ركلة حرة أمام بوكا جونيورز في السوبر كلاسيكو.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "رقم أي أسطورة في ريفر بليت كسره ماستانتونو كأصغر هداف في تاريخ النادي؟", "o": ["أرييل أورتيجا", "خافيير سافيولا", "إنزو فرانشيسكولي", "مارسيلو جاياردو"], "a": 1, "f": "كسر ماستانتونو رقم خافيير سافيولا كأصغر هداف لريفر بليت.", "d": "hard"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ أُعير ماستانتونو إلى فيورنتينا عام 2026؟", "o": ["ريفر بليت", "ريال مدريد", "برشلونة", "أتلتيكو مدريد"], "a": 1, "f": "أُعير ماستانتونو إلى فيورنتينا من ريال مدريد عام 2026.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب ظهر ماستانتونو لأول مرة مع الأرجنتين عام 2025؟", "o": ["تشيلي", "كولومبيا", "أوروجواي", "البرازيل"], "a": 0, "f": "ظهر ماستانتونو مع الأرجنتين لأول مرة أمام تشيلي عام 2025.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم ماستانتونو إلى ريال مدريد؟", "a": 2025, "u": "عام", "f": "انضم ماستانتونو إلى ريال مدريد عام 2025.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "في أي عام أُعير ماستانتونو إلى فيورنتينا؟", "a": 2026, "u": "عام", "f": "أُعير ماستانتونو إلى فيورنتينا عام 2026.", "d": "tie"}]}], "fwd": [{"pool": ["نيكو ويليامز", 90, "إسبانيا", "أتلتيك بلباو"], "facts": [2002, 181], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص نيكو ويليامز مع أتلتيك بلباو؟", "a": 10, "u": "رقم", "f": "يرتدي نيكو ويليامز الرقم 10 مع أتلتيك بلباو.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "حتى أي عام يمتد عقد نيكو ويليامز مع أتلتيك بلباو بعد تجديده؟", "a": 2035, "u": "عام", "f": "يمتد عقد نيكو ويليامز مع أتلتيك بلباو حتى 2035.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم عامًا انتظر أتلتيك بلباو لقبًا كبيرًا قبل كأس الملك 2024 مع نيكو ويليامز؟", "a": 40, "u": "عامًا", "f": "فاز أتلتيك بلباو بكأس الملك 2024 بعد 40 عامًا دون لقب كبير.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم لقبًا كبيرًا فاز به نيكو ويليامز مع إسبانيا حتى 2026؟", "a": 2, "u": "لقبان", "f": "فاز نيكو ويليامز مع إسبانيا بيورو 2024 ومونديال 2026.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب سجل نيكو ويليامز ونال رجل مباراة نهائي يورو 2024؟", "o": ["فرنسا", "إنجلترا", "ألمانيا", "إيطاليا"], "a": 1, "f": "سجل نيكو ويليامز أمام إنجلترا في نهائي يورو 2024.", "d": "easy"}, {"t": "m", "c": "عائلة", "q": "من شقيق نيكو ويليامز وزميله في أتلتيك بلباو؟", "o": ["إينياكي ويليامز", "أنسو فاتي", "لامين يامال", "أداما تراوري"], "a": 0, "f": "شقيق نيكو ويليامز وزميله هو إينياكي ويليامز.", "d": "easy"}, {"t": "m", "c": "عائلة", "q": "لأي منتخب يلعب إينياكي شقيق نيكو ويليامز دوليًا؟", "o": ["إسبانيا", "غانا", "نيجيريا", "الكاميرون"], "a": 1, "f": "يلعب إينياكي ويليامز دوليًا لغانا.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز نيكو ويليامز وأتلتيك بلباو بنهائي كأس الملك 2024 بركلات الترجيح؟", "o": ["ريال مايوركا", "ريال سوسيداد", "برشلونة", "فالنسيا"], "a": 0, "f": "فاز أتلتيك بلباو على مايوركا بركلات الترجيح في نهائي كأس 2024.", "d": "normal"}], "tie": [{"t": "n", "c": "بطولات", "q": "في أي عام فاز نيكو ويليامز بكأس الملك مع أتلتيك بلباو؟", "a": 2024, "u": "عام", "f": "فاز نيكو ويليامز بكأس الملك عام 2024.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز نيكو ويليامز بكأس العالم مع إسبانيا؟", "a": 2026, "u": "عام", "f": "فاز نيكو ويليامز بكأس العالم عام 2026.", "d": "tie"}]}, {"pool": ["برادلي باركولا", 91, "فرنسا", "ليفربول"], "facts": [2002, 182], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص برادلي باركولا مع ليفربول؟", "a": 29, "u": "رقم", "f": "يرتدي باركولا الرقم 29 مع ليفربول.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو تقريبًا دفع ليفربول لضم باركولا من باريس سان جيرمان دون الإضافات؟", "a": 125, "u": "مليون يورو", "f": "دفع ليفربول نحو 125 مليون يورو لضم باركولا دون الإضافات.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري أبطال أوروبا فاز به باركولا مع باريس سان جيرمان؟", "a": 2, "u": "لقبان", "f": "فاز باركولا بدوري الأبطال مع باريس عامي 2025 و2026.", "d": "normal"}, {"t": "n", "c": "نهائيات", "q": "كم هدفًا سجله باركولا في نهائي كأس فرنسا 2025 أمام ريمس؟", "a": 2, "u": "هدفان", "f": "سجل باركولا هدفين في نهائي كأس فرنسا 2025 أمام ريمس.", "d": "hard"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق صنع باركولا الهدف الخامس في نهائي دوري الأبطال 2025؟", "o": ["إنتر ميلان", "أرسنال", "ليفربول", "أستون فيلا"], "a": 0, "f": "صنع باركولا الهدف الخامس أمام إنتر ميلان في نهائي 2025.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "في أكاديمية أي نادٍ فرنسي نشأ باركولا؟", "o": ["مارسيليا", "ليون", "موناكو", "ليل"], "a": 1, "f": "نشأ باركولا في أكاديمية ليون.", "d": "easy"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز باركولا وباريس بنهائي دوري الأبطال 2026 بركلات الترجيح؟", "o": ["أرسنال", "بايرن ميونيخ", "ريال مدريد", "برشلونة"], "a": 0, "f": "فاز باريس وباركولا على أرسنال بركلات الترجيح في نهائي 2026.", "d": "normal"}, {"t": "m", "c": "عائلة", "q": "من أي بلد ينحدر والد باركولا؟", "o": ["الكاميرون", "توجو", "ساحل العاج", "مالي"], "a": 1, "f": "ينحدر والد باركولا من توجو.", "d": "hard"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم باركولا إلى ليفربول؟", "a": 2026, "u": "عام", "f": "انضم باركولا إلى ليفربول عام 2026.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز باركولا بأول دوري أبطال مع باريس سان جيرمان؟", "a": 2025, "u": "عام", "f": "فاز باركولا بأول أبطال له عام 2025.", "d": "tie"}]}, {"pool": ["ماتيوس كونيا", 90, "البرازيل", "مانشستر يونايتد"], "facts": [1999, 183], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص ماتيوس كونيا مع مانشستر يونايتد؟", "a": 10, "u": "رقم", "f": "يرتدي كونيا الرقم 10 مع مانشستر يونايتد.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني تقريبًا دفع مانشستر يونايتد لضم كونيا من ولفرهامبتون؟", "a": 63, "u": "مليون جنيه", "f": "دفع مانشستر يونايتد نحو 62.5 مليون جنيه لضم كونيا.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم هدفًا سجله كونيا مع البرازيل في أولمبياد طوكيو 2020؟", "a": 3, "u": "أهداف", "f": "سجل كونيا ثلاثة أهداف في أولمبياد طوكيو 2020.", "d": "hard"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله كونيا في الدوري الألماني مع هيرتا برلين؟", "a": 12, "u": "هدفًا", "f": "سجل كونيا 12 هدفًا في الدوري الألماني مع هيرتا برلين.", "d": "hard"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب سجل كونيا في نهائي أولمبياد طوكيو وفازت البرازيل بالذهب؟", "o": ["إسبانيا", "المكسيك", "اليابان", "كوريا الجنوبية"], "a": 0, "f": "سجل كونيا أمام إسبانيا في نهائي أولمبياد طوكيو.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "إلى أي نادٍ سويسري انتقل كونيا في أوروبا وهو في الثامنة عشرة؟", "o": ["بازل", "سيون", "يونج بويز", "زيورخ"], "a": 1, "f": "انتقل كونيا إلى سيون السويسري وهو في الثامنة عشرة.", "d": "hard"}, {"t": "m", "c": "جوائز", "q": "هدفه الرائع مع لايبزيج أمام أي فريق رُشح لجائزة بوشكاش 2019؟", "o": ["باير ليفركوزن", "بايرن ميونيخ", "بوروسيا دورتموند", "شالكه"], "a": 0, "f": "رُشح هدف كونيا أمام ليفركوزن لجائزة بوشكاش 2019.", "d": "hard"}, {"t": "m", "c": "انتقالات", "q": "من أي نادٍ إسباني انضم كونيا إلى ولفرهامبتون؟", "o": ["إشبيلية", "أتلتيكو مدريد", "فالنسيا", "ريال بيتيس"], "a": 1, "f": "انضم كونيا إلى ولفرهامبتون من أتلتيكو مدريد.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم كونيا إلى مانشستر يونايتد؟", "a": 2025, "u": "عام", "f": "انضم كونيا إلى مانشستر يونايتد عام 2025.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم كونيا إلى ولفرهامبتون؟", "a": 2023, "u": "عام", "f": "انضم كونيا إلى ولفرهامبتون عام 2023.", "d": "tie"}]}]};
 (function(){ Object.keys(DRAFT_EXTRA24).forEach(function(pos){ DRAFT_EXTRA24[pos].forEach(function(p){ const name=p.pool[0];
+  if(!DRAFT_POOL[pos].some(c=>c[0]===name)) DRAFT_POOL[pos].push(p.pool);
+  if(!DRAFT_QUESTIONS[name]) DRAFT_QUESTIONS[name]=p.questions;
+  if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
+  if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
+const DRAFT_EXTRA25 = {"gk": [{"facts": [1999, 189], "pool": ["ميل سفيلار", 89, "صربيا", "روما"], "questions": [{"a": 99, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي سفيلار الرقم 99 مع روما.", "q": "ما رقم قميص ميل سفيلار مع روما؟", "t": "n", "u": "رقم"}, {"a": 16, "c": "لحظات", "d": "normal", "f": "حقق سفيلار 16 مباراة بشباك نظيفة في الدوري الإيطالي 2024-25.", "q": "كم مباراة بشباك نظيفة حققها سفيلار في الدوري الإيطالي موسم 2024-25؟", "t": "n", "u": "مباراة"}, {"a": 2, "c": "لحظات", "d": "normal", "f": "تصدى سفيلار لركليتي ترجيح أمام فينورد وفاز روما 4-2 بركلات الترجيح.", "q": "كم ركلة ترجيح تصدى لها سفيلار أمام فينورد في الدوري الأوروبي 2024؟", "t": "n", "u": "ركلة"}, {"a": 2, "c": "جوائز", "d": "hard", "f": "فاز سفيلار بأفضل حارس في الدوري الإيطالي موسمي 2024-25 و2025-26.", "q": "كم مرة فاز سفيلار بجائزة أفضل حارس في الدوري الإيطالي حتى 2026؟", "t": "n", "u": "مرة"}, {"a": 1, "c": "لحظات", "d": "normal", "f": "أصبح سفيلار أصغر حارس في دوري الأبطال أمام مانشستر يونايتد عام 2017.", "o": ["ريال مدريد", "مانشستر يونايتد", "بايرن ميونيخ", "برشلونة"], "q": "ضد أي فريق أصبح سفيلار أصغر حارس يلعب في دوري الأبطال عام 2017؟", "t": "m"}, {"a": 2, "c": "عائلة", "d": "normal", "f": "راتكو والد سفيلار حارس مرمى يوغوسلافي سابق.", "o": ["مهاجم يوغوسلافي", "مدرب بنفيكا", "حارس مرمى يوغوسلافي", "حكم دولي"], "q": "ما مهنة راتكو والد سفيلار السابقة في كرة القدم؟", "t": "m"}, {"a": 1, "c": "مسيرة", "d": "easy", "f": "نشأ سفيلار في أكاديمية أندرلخت قبل انتقاله إلى بنفيكا.", "o": ["كلوب بروج", "أندرلخت", "جينك", "ستاندار لييج"], "q": "في أكاديمية أي نادٍ بلجيكي نشأ سفيلار قبل انتقاله إلى بنفيكا؟", "t": "m"}, {"a": 2, "c": "مسيرة", "d": "hard", "f": "وُلد سفيلار في أنتويرب ببلجيكا ويلعب لمنتخب صربيا.", "o": ["بروكسل", "جنت", "أنتويرب", "لييج"], "q": "في أي مدينة بلجيكية وُلد سفيلار؟", "t": "m"}], "tie": [{"a": 2022, "c": "انتقالات", "d": "tie", "f": "انضم سفيلار إلى روما عام 2022.", "q": "في أي عام انضم سفيلار إلى روما؟", "t": "n", "u": "عام"}, {"a": 2019, "c": "بطولات", "d": "tie", "f": "فاز سفيلار بالدوري البرتغالي مع بنفيكا عام 2019.", "q": "في أي عام فاز سفيلار بالدوري البرتغالي مع بنفيكا؟", "t": "n", "u": "عام"}]}, {"facts": [2002, 193], "pool": ["بارت فيربروجن", 89, "هولندا", "برايتون"], "questions": [{"a": 1, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي فيربروجن الرقم 1 مع برايتون.", "q": "ما رقم قميص بارت فيربروجن مع برايتون؟", "t": "n", "u": "رقم"}, {"a": 20, "c": "انتقالات", "d": "normal", "f": "دفع برايتون 20 مليون يورو لضم فيربروجن من أندرلخت.", "q": "كم مليون يورو دفع برايتون لضم فيربروجن من أندرلخت؟", "t": "n", "u": "مليون يورو"}, {"a": 3, "c": "لحظات", "d": "normal", "f": "تصدى فيربروجن لثلاث ركلات ترجيح أمام لودوجوريتس عام 2023.", "q": "كم ركلة ترجيح تصدى لها فيربروجن أمام لودوجوريتس في دوري المؤتمر 2023؟", "t": "n", "u": "ركلة"}, {"a": 6, "c": "بطولات", "d": "normal", "f": "لعب فيربروجن مباريات هولندا الست كلها في يورو 2024 حتى نصف النهائي.", "q": "كم مباراة لعبها فيربروجن مع هولندا في يورو 2024؟", "t": "n", "u": "مباريات"}, {"a": 1, "c": "انتقالات", "d": "easy", "f": "انضم فيربروجن إلى برايتون من أندرلخت عام 2023.", "o": ["كلوب بروج", "أندرلخت", "جينك", "رويال أنتويرب"], "q": "من أي نادٍ بلجيكي انضم فيربروجن إلى برايتون عام 2023؟", "t": "m"}, {"a": 0, "c": "لحظات", "d": "hard", "f": "حقق فيربروجن أول شباك نظيفة بالدوري الإنجليزي أمام شيفيلد يونايتد.", "o": ["شيفيلد يونايتد", "لوتون تاون", "بيرنلي", "إيفرتون"], "q": "ضد أي فريق حقق فيربروجن أول شباك نظيفة له في الدوري الإنجليزي بفوز 5-0؟", "t": "m"}, {"a": 0, "c": "مدربون", "d": "hard", "f": "ظهر فيربروجن مع أندرلخت لأول مرة تحت قيادة فينسنت كومباني.", "o": ["فينسنت كومباني", "برايان ريمر", "فيليب كليمنت", "هاين فانهازيبروك"], "q": "تحت قيادة أي مدرب ظهر فيربروجن لأول مرة مع أندرلخت؟", "t": "m"}, {"a": 1, "c": "لحظات", "d": "normal", "f": "ظهر فيربروجن مع برايتون لأول مرة أمام وست هام يونايتد عام 2023.", "o": ["أرسنال", "وست هام يونايتد", "تشيلسي", "نيوكاسل يونايتد"], "q": "ضد أي فريق ظهر فيربروجن لأول مرة مع برايتون في الدوري الإنجليزي؟", "t": "m"}], "tie": [{"a": 2023, "c": "انتقالات", "d": "tie", "f": "انضم فيربروجن إلى برايتون عام 2023.", "q": "في أي عام انضم فيربروجن إلى برايتون؟", "t": "n", "u": "عام"}, {"a": 2024, "c": "بطولات", "d": "tie", "f": "وصل فيربروجن مع هولندا إلى نصف نهائي يورو 2024.", "q": "في أي عام وصل فيربروجن مع هولندا إلى نصف نهائي اليورو؟", "t": "n", "u": "عام"}]}, {"facts": [1997, 188], "pool": ["دين هندرسون", 88, "إنجلترا", "كريستال بالاس"], "questions": [{"a": 1, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي هندرسون الرقم 1 مع كريستال بالاس.", "q": "ما رقم قميص دين هندرسون مع كريستال بالاس؟", "t": "n", "u": "رقم"}, {"a": 2, "c": "نهائيات", "d": "normal", "f": "تصدى هندرسون لركليتي ترجيح أمام ليفربول في درع المجتمع 2025.", "q": "كم ركلة ترجيح تصدى لها هندرسون أمام ليفربول في درع المجتمع 2025؟", "t": "n", "u": "ركلة"}, {"a": 20, "c": "جوائز", "d": "hard", "f": "حقق هندرسون 20 مباراة بشباك نظيفة وفاز بالقفاز الذهبي في التشامبيونشيب.", "q": "كم مباراة بشباك نظيفة حققها هندرسون مع شيفيلد يونايتد ليفوز بالقفاز الذهبي في التشامبيونشيب 2018-19؟", "t": "n", "u": "مباراة"}, {"a": 91, "c": "لحظات", "d": "hard", "f": "حقق هندرسون وزميله 91 تمريرة رأسية في دقيقة واحدة برقم قياسي.", "q": "كم تمريرة رأسية حققها هندرسون مع زميله في دقيقة واحدة برقم جينيس القياسي؟", "t": "n", "u": "تمريرة"}, {"a": 1, "c": "نهائيات", "d": "easy", "f": "تصدى هندرسون لركلة جزاء عمر مرموش في نهائي كأس الاتحاد 2025.", "o": ["إيرلينج هالاند", "عمر مرموش", "فيل فودين", "برناردو سيلفا"], "q": "لأي لاعب تصدى هندرسون لركلة جزاء في نهائي كأس الاتحاد 2025؟", "t": "m"}, {"a": 0, "c": "كابتن", "d": "normal", "f": "أصبح هندرسون قائد كريستال بالاس بعد رحيل مارك جويهي عام 2026.", "o": ["مارك جويهي", "ماكسينس لاكروا", "كريس ريتشاردز", "تيريك ميتشل"], "q": "خلف أي مدافع أصبح هندرسون قائد كريستال بالاس عام 2026؟", "t": "m"}, {"a": 1, "c": "مسيرة", "d": "hard", "f": "انضم هندرسون إلى مانشستر يونايتد من كارلايل يونايتد.", "o": ["بريستون", "كارلايل يونايتد", "بلاكبيرن روفرز", "ميدلزبره"], "q": "من أكاديمية أي نادٍ انضم هندرسون إلى أكاديمية مانشستر يونايتد؟", "t": "m"}, {"a": 2, "c": "عائلة", "d": "normal", "f": "أهدى هندرسون فوز كأس الاتحاد 2025 لوالده الراحل.", "o": ["والدته", "مدربه", "والده الراحل", "شقيقه"], "q": "لمن أهدى هندرسون فوز كريستال بالاس بكأس الاتحاد 2025؟", "t": "m"}], "tie": [{"a": 2023, "c": "انتقالات", "d": "tie", "f": "انضم هندرسون نهائيًا إلى كريستال بالاس عام 2023.", "q": "في أي عام انضم هندرسون نهائيًا إلى كريستال بالاس؟", "t": "n", "u": "عام"}, {"a": 2025, "c": "بطولات", "d": "tie", "f": "فاز هندرسون بكأس الاتحاد الإنجليزي عام 2025.", "q": "في أي عام فاز هندرسون بكأس الاتحاد الإنجليزي مع كريستال بالاس؟", "t": "n", "u": "عام"}]}], "def": [{"facts": [2005, 196], "pool": ["دين هويسن", 90, "إسبانيا", "ريال مدريد"], "questions": [{"a": 4, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي هويسن الرقم 4 مع ريال مدريد في موسم 2026-27.", "q": "ما رقم قميص دين هويسن مع ريال مدريد في موسم 2026-27؟", "t": "n", "u": "رقم"}, {"a": 50, "c": "انتقالات", "d": "normal", "f": "دفع ريال مدريد 50 مليون جنيه إسترليني قيمة الشرط الجزائي لهويسن.", "q": "كم مليون جنيه إسترليني بلغ الشرط الجزائي الذي دفعه ريال مدريد لضم هويسن من بورنموث؟", "t": "n", "u": "مليون جنيه"}, {"a": 4, "c": "عائلة", "d": "hard", "f": "يتحدث هويسن الهولندية والإسبانية والإيطالية والإنجليزية.", "q": "كم لغة يتحدثها هويسن؟", "t": "n", "u": "لغات"}, {"a": 3, "c": "مسيرة", "d": "normal", "f": "سجل هويسن ثلاثة أهداف في الدوري الإنجليزي مع بورنموث موسم 2024-25.", "q": "كم هدفًا سجله هويسن في الدوري الإنجليزي مع بورنموث موسم 2024-25؟", "t": "n", "u": "أهداف"}, {"a": 1, "c": "قدوة", "d": "easy", "f": "كان سيرخيو راموس مثل هويسن الأعلى في طفولته.", "o": ["جيرارد بيكيه", "سيرخيو راموس", "فيرجيل فان دايك", "تياجو سيلفا"], "q": "من كان مثل هويسن الأعلى في طفولته؟", "t": "m"}, {"a": 1, "c": "أرقام قمصان", "d": "normal", "f": "ورث هويسن الرقم 4 في ريال مدريد بعد رحيل دافيد ألابا.", "o": ["ناتشو فيرنانديز", "دافيد ألابا", "إيدر ميليتاو", "أنطونيو روديجر"], "q": "بعد رحيل أي مدافع ورث هويسن الرقم 4 في ريال مدريد؟", "t": "m"}, {"a": 0, "c": "لحظات", "d": "hard", "f": "سجل هويسن أول أهدافه في الدوري الإيطالي أمام كالياري مع روما.", "o": ["كالياري", "أتالانتا", "نابولي", "لاتسيو"], "q": "ضد أي فريق سجل هويسن أول أهدافه في الدوري الإيطالي مع روما؟", "t": "m"}, {"a": 1, "c": "مسيرة", "d": "normal", "f": "وُلد هويسن في أمستردام ويلعب لمنتخب إسبانيا.", "o": ["ماربيا", "أمستردام", "روتردام", "ملقة"], "q": "في أي مدينة وُلد هويسن قبل أن يلعب لمنتخب إسبانيا؟", "t": "m"}], "tie": [{"a": 2025, "c": "انتقالات", "d": "tie", "f": "انضم هويسن إلى ريال مدريد عام 2025.", "q": "في أي عام انضم هويسن إلى ريال مدريد؟", "t": "n", "u": "عام"}, {"a": 2023, "c": "مسيرة", "d": "tie", "f": "ظهر هويسن لأول مرة في الدوري الإيطالي مع يوفنتوس عام 2023.", "q": "في أي عام ظهر هويسن لأول مرة في الدوري الإيطالي مع يوفنتوس؟", "t": "n", "u": "عام"}]}, {"facts": [2001, 188], "pool": ["ويليان باتشو", 90, "الإكوادور", "باريس سان جيرمان"], "questions": [{"a": 51, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي باتشو الرقم 51 مع باريس سان جيرمان.", "q": "ما رقم قميص ويليان باتشو مع باريس سان جيرمان؟", "t": "n", "u": "رقم"}, {"a": 2, "c": "بطولات", "d": "easy", "f": "فاز باتشو بدوري الأبطال مع باريس سان جيرمان عامي 2025 و2026.", "q": "كم لقب دوري أبطال أوروبا فاز به باتشو مع باريس سان جيرمان حتى 2026؟", "t": "n", "u": "لقبان"}, {"a": 20, "c": "جوائز", "d": "hard", "f": "حلّ باتشو في المركز 20 في الكرة الذهبية 2026.", "q": "في أي مركز حلّ باتشو في تصويت الكرة الذهبية عام 2026؟", "t": "n", "u": "مركز"}, {"a": 40, "c": "انتقالات", "d": "normal", "f": "دفع باريس سان جيرمان 40 مليون يورو مبدئيًا لضم باتشو.", "q": "كم مليون يورو دفع باريس سان جيرمان مبدئيًا لضم باتشو من آينتراخت فرانكفورت دون الإضافات؟", "t": "n", "u": "مليون يورو"}, {"a": 1, "c": "نهائيات", "d": "easy", "f": "أصبح باتشو أول إكوادوري يفوز بدوري الأبطال أمام إنتر ميلان عام 2025.", "o": ["أرسنال", "إنتر ميلان", "بايرن ميونيخ", "برشلونة"], "q": "ضد أي فريق أصبح باتشو أول إكوادوري يفوز بدوري الأبطال عام 2025؟", "t": "m"}, {"a": 0, "c": "لحظات", "d": "normal", "f": "سجل باتشو أول أهدافه مع الأندية أمام باير ليفركوزن عام 2025.", "o": ["باير ليفركوزن", "بوروسيا دورتموند", "أتلتيكو مدريد", "ليفربول"], "q": "ضد أي فريق سجل باتشو أول هدف في مسيرته مع الأندية عام 2025؟", "t": "m"}, {"a": 1, "c": "مدربون", "d": "hard", "f": "فاز باتشو بثنائية بلجيكا مع أنتويرب تحت قيادة مارك فان بومل.", "o": ["برايان بريسكه", "مارك فان بومل", "فيليب كليمنت", "إيفان ليكو"], "q": "تحت قيادة أي مدرب فاز باتشو بثنائية الدوري والكأس في بلجيكا مع رويال أنتويرب؟", "t": "m"}, {"a": 1, "c": "زملاء", "d": "easy", "f": "يلعب باتشو بجوار قائد باريس سان جيرمان ماركينيوس.", "o": ["أشرف حكيمي", "ماركينيوس", "لوكاس هيرنانديز", "نونو مينديز"], "q": "بجوار أي قائد لباريس سان جيرمان يلعب باتشو في قلب الدفاع؟", "t": "m"}], "tie": [{"a": 2024, "c": "انتقالات", "d": "tie", "f": "انضم باتشو إلى باريس سان جيرمان عام 2024.", "q": "في أي عام انضم باتشو إلى باريس سان جيرمان؟", "t": "n", "u": "عام"}, {"a": 2025, "c": "بطولات", "d": "tie", "f": "فاز باتشو بأول دوري أبطال له عام 2025.", "q": "في أي عام فاز باتشو بأول لقب دوري أبطال له؟", "t": "n", "u": "عام"}]}, {"facts": [1998, 186], "pool": ["دايوت أوباميكانو", 90, "فرنسا", "بايرن ميونيخ"], "questions": [{"a": 2, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي أوباميكانو الرقم 2 مع بايرن ميونيخ.", "q": "ما رقم قميص دايوت أوباميكانو مع بايرن ميونيخ؟", "t": "n", "u": "رقم"}, {"a": 4, "c": "بطولات", "d": "normal", "f": "فاز أوباميكانو بأربعة ألقاب دوري ألماني مع بايرن ميونيخ حتى 2026.", "q": "كم لقب دوري ألماني فاز به أوباميكانو مع بايرن ميونيخ حتى 2026؟", "t": "n", "u": "ألقاب"}, {"a": 26, "c": "جوائز", "d": "hard", "f": "حلّ أوباميكانو في المركز 26 في الكرة الذهبية 2026.", "q": "في أي مركز حلّ أوباميكانو في تصويت الكرة الذهبية عام 2026؟", "t": "n", "u": "مركز"}, {"a": 120, "c": "نهائيات", "d": "normal", "f": "لعب أوباميكانو 120 دقيقة كاملة في نهائي كأس العالم 2022.", "q": "كم دقيقة لعبها أوباميكانو في نهائي كأس العالم 2022 أمام الأرجنتين؟", "t": "n", "u": "دقيقة"}, {"a": 1, "c": "عائلة", "d": "hard", "f": "سُمّي أوباميكانو على اسم جده الأكبر ملك قرية في غينيا بيساو.", "o": ["والده", "جده الأكبر ملك قرية في غينيا بيساو", "مدربه الأول", "عمه لاعب فرنسا السابق"], "q": "على اسم من سُمّي أوباميكانو؟", "t": "m"}, {"a": 1, "c": "زملاء", "d": "normal", "f": "لعب أوباميكانو في طفولته بإيفرو مع عثمان ديمبيلي.", "o": ["كيليان مبابي", "عثمان ديمبيلي", "أنطوان جريزمان", "أوريلين تشواميني"], "q": "مع أي نجم فرنسي لعب أوباميكانو في طفولته بنادي إيفرو؟", "t": "m"}, {"a": 1, "c": "لحظات", "d": "normal", "f": "سجل أوباميكانو أول أهدافه في دوري الأبطال أمام باريس سان جيرمان عام 2026.", "o": ["ريال مدريد", "باريس سان جيرمان", "مانشستر سيتي", "أرسنال"], "q": "ضد أي فريق سجل أوباميكانو أول أهدافه في دوري الأبطال عام 2026؟", "t": "m"}, {"a": 2, "c": "مدربون", "d": "easy", "f": "تحسّن أوباميكانو كثيرًا تحت قيادة فينسنت كومباني في بايرن ميونيخ.", "o": ["توماس توخيل", "يوليان ناجلسمان", "فينسنت كومباني", "هانسي فليك"], "q": "تحت قيادة أي مدرب تحسّن أداء أوباميكانو كثيرًا واستعاد بايرن لقب الدوري 2024-25؟", "t": "m"}], "tie": [{"a": 2021, "c": "انتقالات", "d": "tie", "f": "انضم أوباميكانو إلى بايرن ميونيخ عام 2021.", "q": "في أي عام انضم أوباميكانو إلى بايرن ميونيخ؟", "t": "n", "u": "عام"}, {"a": 2017, "c": "انتقالات", "d": "tie", "f": "انضم أوباميكانو إلى لايبزيج عام 2017.", "q": "في أي عام انضم أوباميكانو إلى لايبزيج؟", "t": "n", "u": "عام"}]}], "mid": [{"facts": [2006, 178], "pool": ["وارن زائير إيمري", 89, "فرنسا", "باريس سان جيرمان"], "questions": [{"a": 33, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي زائير إيمري الرقم 33 مع باريس سان جيرمان.", "q": "ما رقم قميص وارن زائير إيمري مع باريس سان جيرمان؟", "t": "n", "u": "رقم"}, {"a": 4, "c": "بطولات", "d": "normal", "f": "فاز زائير إيمري بأربعة ألقاب دوري فرنسي مع باريس سان جيرمان حتى 2026.", "q": "كم لقب دوري فرنسي فاز به زائير إيمري مع باريس سان جيرمان حتى 2026؟", "t": "n", "u": "ألقاب"}, {"a": 16, "c": "لحظات", "d": "easy", "f": "أصبح زائير إيمري أصغر لاعب يشارك مع باريس سان جيرمان بعمر 16 عامًا.", "q": "كم كان عمر زائير إيمري عندما أصبح أصغر لاعب يشارك مع باريس سان جيرمان؟", "t": "n", "u": "عامًا"}, {"a": 3, "c": "جوائز", "d": "hard", "f": "حلّ زائير إيمري في المركز الثالث في الفتى الذهبي 2026.", "q": "في أي مركز حلّ زائير إيمري في تصويت الفتى الذهبي عام 2026؟", "t": "n", "u": "مركز"}, {"a": 1, "c": "مدربون", "d": "normal", "f": "عيّن تييري هنري زائير إيمري قائدًا لفرنسا تحت 21 عامًا.", "o": ["ديدييه ديشامب", "تييري هنري", "سيلفان ريبول", "جيرالد باتيكل"], "q": "أي مدرب عيّن زائير إيمري قائدًا لفرنسا تحت 21 عامًا وهو الأصغر منذ 30 عامًا؟", "t": "m"}, {"a": 0, "c": "عائلة", "d": "hard", "f": "لعب فرانك والد زائير إيمري مع ريد ستار.", "o": ["ريد ستار", "باريس إف سي", "أوكسير", "لانس"], "q": "مع أي نادٍ فرنسي لعب فرانك والد زائير إيمري؟", "t": "m"}, {"a": 1, "c": "لحظات", "d": "normal", "f": "سجل زائير إيمري أول أهدافه مع باريس سان جيرمان أمام مونبلييه.", "o": ["رين", "مونبلييه", "بريست", "لانس"], "q": "ضد أي فريق سجل زائير إيمري أول أهدافه مع الفريق الأول لباريس سان جيرمان؟", "t": "m"}, {"a": 1, "c": "كابتن", "d": "normal", "f": "حمل زائير إيمري شارة قيادة باريس سان جيرمان لأول مرة أمام رين.", "o": ["أنجيه", "رين", "موناكو", "مارسيليا"], "q": "ضد أي فريق حمل زائير إيمري شارة قيادة باريس سان جيرمان لأول مرة في عيد ميلاده التاسع عشر؟", "t": "m"}], "tie": [{"a": 2023, "c": "بطولات", "d": "tie", "f": "فاز زائير إيمري بأول دوري فرنسي له عام 2023.", "q": "في أي عام فاز زائير إيمري بأول لقب دوري فرنسي له؟", "t": "n", "u": "عام"}, {"a": 2025, "c": "بطولات", "d": "tie", "f": "فاز زائير إيمري بأول دوري أبطال له عام 2025.", "q": "في أي عام فاز زائير إيمري بأول لقب دوري أبطال له؟", "t": "n", "u": "عام"}]}, {"facts": [2004, 182], "pool": ["آدم وارتون", 88, "إنجلترا", "كريستال بالاس"], "questions": [{"a": 20, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي وارتون الرقم 20 مع كريستال بالاس.", "q": "ما رقم قميص آدم وارتون مع كريستال بالاس؟", "t": "n", "u": "رقم"}, {"a": 18, "c": "انتقالات", "d": "normal", "f": "دفع كريستال بالاس 18 مليون جنيه إسترليني مبدئيًا لضم وارتون.", "q": "كم مليون جنيه إسترليني دفع كريستال بالاس مبدئيًا لضم وارتون من بلاكبيرن دون الإضافات؟", "t": "n", "u": "مليون جنيه"}, {"a": 4, "c": "عائلة", "d": "hard", "f": "كان وارتون تميمة بلاكبيرن أمام تشيلسي بعمر أربعة أعوام.", "q": "كم كان عمر وارتون عندما كان تميمة بلاكبيرن في مباراة أمام تشيلسي؟", "t": "n", "u": "أعوام"}, {"a": 2, "c": "لحظات", "d": "hard", "f": "قدم وارتون تمريرتين حاسمتين أمام توتنهام عام 2026.", "q": "كم تمريرة حاسمة قدمها وارتون أمام توتنهام في فوز كريستال بالاس 3-1 عام 2026؟", "t": "n", "u": "تمريرة حاسمة"}, {"a": 0, "c": "عائلة", "d": "normal", "f": "سكوت وارتون هو الشقيق الأكبر لآدم ويلعب لبلاكبيرن.", "o": ["سكوت وارتون", "جاك وارتون", "رايان وارتون", "توم وارتون"], "q": "من هو شقيق وارتون الأكبر لاعب بلاكبيرن؟", "t": "m"}, {"a": 1, "c": "نهائيات", "d": "normal", "f": "نال وارتون رجل مباراة نهائي دوري المؤتمر 2026 أمام رايو فايكانو.", "o": ["فيورنتينا", "رايو فايكانو", "ريال بيتيس", "تشيلسي"], "q": "ضد أي فريق نال وارتون جائزة رجل مباراة نهائي دوري المؤتمر 2026؟", "t": "m"}, {"a": 0, "c": "لحظات", "d": "hard", "f": "سجل وارتون أول أهدافه مع كريستال بالاس أمام برينتفورد.", "o": ["برينتفورد", "فولهام", "برايتون", "وست هام يونايتد"], "q": "ضد أي فريق سجل وارتون أول أهدافه مع كريستال بالاس؟", "t": "m"}, {"a": 1, "c": "ملاعب", "d": "easy", "f": "يلعب كريستال بالاس ووارتون على ملعب سيلهرست بارك.", "o": ["كريفن كوتيج", "سيلهرست بارك", "لندن ستاديوم", "برامال لين"], "q": "على أي ملعب يلعب وارتون مبارياته مع كريستال بالاس؟", "t": "m"}], "tie": [{"a": 2024, "c": "انتقالات", "d": "tie", "f": "انضم وارتون إلى كريستال بالاس عام 2024.", "q": "في أي عام انضم وارتون إلى كريستال بالاس؟", "t": "n", "u": "عام"}, {"a": 2025, "c": "بطولات", "d": "tie", "f": "فاز وارتون بكأس الاتحاد الإنجليزي عام 2025.", "q": "في أي عام فاز وارتون بكأس الاتحاد الإنجليزي مع كريستال بالاس؟", "t": "n", "u": "عام"}]}, {"facts": [2002, 179], "pool": ["إليوت أندرسون", 90, "إنجلترا", "مانشستر سيتي"], "questions": [{"a": 5, "c": "أرقام قمصان", "d": "easy", "f": "يرتدي أندرسون الرقم 5 مع مانشستر سيتي.", "q": "ما رقم قميص إليوت أندرسون مع مانشستر سيتي؟", "t": "n", "u": "رقم"}, {"a": 116, "c": "انتقالات", "d": "easy", "f": "دفع مانشستر سيتي 116 مليون جنيه إسترليني لضم أندرسون.", "q": "كم مليون جنيه إسترليني دفع مانشستر سيتي لضم أندرسون من نوتنجهام فورست؟", "t": "n", "u": "مليون جنيه"}, {"a": 7, "c": "مسيرة", "d": "normal", "f": "سجل أندرسون سبعة أهداف في الدوري مع بريستول روفرز أثناء إعارته.", "q": "كم هدفًا سجله أندرسون في الدوري مع بريستول روفرز أثناء إعارته؟", "t": "n", "u": "أهداف"}, {"a": 19, "c": "انتقالات", "d": "hard", "f": "ظل انتقال أندرسون رقمًا قياسيًا إنجليزيًا 19 يومًا قبل مورجان روجرز.", "q": "كم يومًا ظل انتقال أندرسون رقمًا قياسيًا للاعب إنجليزي قبل أن يكسره مورجان روجرز؟", "t": "n", "u": "يومًا"}, {"a": 1, "c": "عائلة", "d": "normal", "f": "لعب جيف ألين جد أندرسون لأمه مع نيوكاسل يونايتد.", "o": ["سندرلاند", "نيوكاسل يونايتد", "ميدلزبره", "ليدز يونايتد"], "q": "مع أي نادٍ لعب جيف ألين جد أندرسون لأمه؟", "t": "m"}, {"a": 0, "c": "لحظات", "d": "normal", "f": "سجل أندرسون أول أهدافه في الدوري الإنجليزي أمام ساوثهامبتون.", "o": ["ساوثهامبتون", "ليستر سيتي", "إيبسويتش تاون", "ولفرهامبتون"], "q": "ضد أي فريق سجل أندرسون أول أهدافه في الدوري الإنجليزي مع نوتنجهام فورست؟", "t": "m"}, {"a": 1, "c": "مسيرة", "d": "easy", "f": "لعب أندرسون لمنتخبات شباب اسكتلندا قبل اختيار إنجلترا.", "o": ["ويلز", "اسكتلندا", "أيرلندا", "أيرلندا الشمالية"], "q": "لمنتخبات شباب أي بلد لعب أندرسون قبل أن يختار إنجلترا؟", "t": "m"}, {"a": 0, "c": "لحظات", "d": "hard", "f": "سجل أندرسون أول أهدافه مع مانشستر سيتي أمام أيك أثينا.", "o": ["أيك أثينا", "نابولي", "فياريال", "كلوب بروج"], "q": "ضد أي فريق سجل أندرسون أول أهدافه مع مانشستر سيتي في دوري الأبطال؟", "t": "m"}], "tie": [{"a": 2026, "c": "انتقالات", "d": "tie", "f": "انضم أندرسون إلى مانشستر سيتي عام 2026.", "q": "في أي عام انضم أندرسون إلى مانشستر سيتي؟", "t": "n", "u": "عام"}, {"a": 2025, "c": "بطولات", "d": "tie", "f": "فاز أندرسون مع إنجلترا ببطولة أوروبا تحت 21 عامًا عام 2025.", "q": "في أي عام فاز أندرسون مع إنجلترا ببطولة أوروبا تحت 21 عامًا؟", "t": "n", "u": "عام"}]}], "cam": [{"pool": ["فيرمين لوبيز", 90, "إسبانيا", "برشلونة"], "facts": [2003, 176], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص فيرمين لوبيز مع برشلونة؟", "a": 7, "u": "رقم", "f": "يرتدي فيرمين لوبيز الرقم 7 مع برشلونة.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم هدفًا سجله فيرمين لوبيز مع إسبانيا في أولمبياد باريس 2024؟", "a": 6, "u": "أهداف", "f": "سجل فيرمين لوبيز ستة أهداف في أولمبياد باريس 2024.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله فيرمين لوبيز في موسم إعارته إلى ليناريس؟", "a": 12, "u": "هدفًا", "f": "سجل فيرمين لوبيز 12 هدفًا مع ليناريس في موسم الإعارة.", "d": "hard"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إسباني فاز به فيرمين لوبيز مع برشلونة حتى 2026؟", "a": 2, "u": "لقبان", "f": "فاز فيرمين لوبيز بالدوري الإسباني مرتين مع برشلونة حتى 2026.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي منتخب سجل فيرمين لوبيز هدفين في نهائي أولمبياد باريس 2024؟", "o": ["فرنسا", "المغرب", "مصر", "اليابان"], "a": 0, "f": "سجل فيرمين لوبيز هدفين أمام فرنسا في نهائي أولمبياد باريس 2024.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "ضد أي فريق سجل فيرمين لوبيز أول هاتريك في مسيرته بدوري الأبطال؟", "o": ["شاختار دونيتسك", "أولمبياكوس", "رويال أنتويرب", "سلافيا براج"], "a": 1, "f": "سجل فيرمين لوبيز هاتريك أمام أولمبياكوس في دوري الأبطال.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "إلى أي نادٍ أُعير فيرمين لوبيز من برشلونة في الدرجة الثالثة الإسبانية؟", "o": ["ليناريس", "ريكرياتيفو هويلفا", "ميريدا", "رايو ماخاداوندا"], "a": 0, "f": "أُعير فيرمين لوبيز إلى ليناريس في الدرجة الثالثة الإسبانية.", "d": "hard"}, {"t": "m", "c": "مدربون", "q": "أي مدرب صعّد فيرمين لوبيز إلى الفريق الأول لبرشلونة عام 2023؟", "o": ["هانزي فليك", "تشافي هيرنانديز", "رونالد كومان", "إرنستو فالفيردي"], "a": 1, "f": "صعّد تشافي هيرنانديز فيرمين لوبيز إلى الفريق الأول لبرشلونة عام 2023.", "d": "normal"}], "tie": [{"t": "n", "c": "بطولات", "q": "في أي عام فاز فيرمين لوبيز بيورو وأولمبياد باريس مع إسبانيا؟", "a": 2024, "u": "عام", "f": "فاز فيرمين لوبيز بيورو وأولمبياد باريس عام 2024.", "d": "tie"}, {"t": "n", "c": "لحظات", "q": "في أي عام سجل فيرمين لوبيز هاتريك دوري الأبطال أمام أولمبياكوس؟", "a": 2025, "u": "عام", "f": "سجل فيرمين لوبيز هاتريك أمام أولمبياكوس عام 2025.", "d": "tie"}]}, {"pool": ["تياجو ألمادا", 88, "الأرجنتين", "ريفر بليت"], "facts": [2001, 171], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص تياجو ألمادا مع ريفر بليت؟", "a": 23, "u": "رقم", "f": "يرتدي تياجو ألمادا الرقم 23 مع ريفر بليت.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع ريفر بليت لضم تياجو ألمادا من أتلتيكو مدريد؟", "a": 20, "u": "مليون يورو", "f": "دفع ريفر بليت 20 مليون يورو لضم تياجو ألمادا من أتلتيكو مدريد.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون دولار بلغت صفقة تياجو ألمادا القياسية إلى أتلانتا يونايتد؟", "a": 16, "u": "مليون دولار", "f": "انتقل تياجو ألمادا إلى أتلانتا يونايتد مقابل 16 مليون دولار.", "d": "normal"}, {"t": "n", "c": "جوائز", "q": "كم تمريرة حاسمة صنعها تياجو ألمادا في الدوري الأمريكي موسم 2023؟", "a": 19, "u": "تمريرة حاسمة", "f": "صنع تياجو ألمادا 19 تمريرة حاسمة في الدوري الأمريكي موسم 2023.", "d": "hard"}, {"t": "m", "c": "ألقاب", "q": "ما لقب تياجو ألمادا الشهير؟", "o": ["جوايو", "إل بيبي", "لا بولجا", "إل تورو"], "a": 0, "f": "لقب تياجو ألمادا الشهير هو جوايو.", "d": "normal"}, {"t": "m", "c": "بطولات", "q": "ما البطولتان اللتان فاز بهما تياجو ألمادا مع بوتافوجو عام 2024؟", "o": ["الدوري البرازيلي وكوبا ليبرتادوريس", "كأس البرازيل وكوبا سودأمريكانا", "الدوري البرازيلي وكأس البرازيل", "كوبا ليبرتادوريس فقط"], "a": 0, "f": "فاز تياجو ألمادا مع بوتافوجو بالدوري البرازيلي وكوبا ليبرتادوريس عام 2024.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "مكان أي لاعب مصاب انضم تياجو ألمادا لقائمة الأرجنتين في مونديال 2022؟", "o": ["جيوفاني لو سيلسو", "خواكين كوريا", "نيكولاس جونزاليس", "أنخيل كوريا"], "a": 1, "f": "انضم تياجو ألمادا لقائمة الأرجنتين في مونديال 2022 مكان خواكين كوريا.", "d": "hard"}, {"t": "m", "c": "مسيرة", "q": "في أكاديمية أي نادٍ أرجنتيني نشأ تياجو ألمادا؟", "o": ["ريفر بليت", "بوكا جونيورز", "فيليز سارسفيلد", "إندبندينتي"], "a": 2, "f": "نشأ تياجو ألمادا في أكاديمية فيليز سارسفيلد.", "d": "easy"}], "tie": [{"t": "n", "c": "بطولات", "q": "في أي عام فاز تياجو ألمادا بكأس العالم مع الأرجنتين؟", "a": 2022, "u": "عام", "f": "فاز تياجو ألمادا بكأس العالم مع الأرجنتين عام 2022.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم تياجو ألمادا إلى ريفر بليت؟", "a": 2026, "u": "عام", "f": "انضم تياجو ألمادا إلى ريفر بليت عام 2026.", "d": "tie"}]}, {"pool": ["محمد قدوس", 89, "غانا", "توتنهام هوتسبير"], "facts": [2000, 175], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص محمد قدوس مع توتنهام هوتسبير؟", "a": 20, "u": "رقم", "f": "يرتدي محمد قدوس الرقم 20 مع توتنهام هوتسبير.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني تقريبًا دفع توتنهام لضم محمد قدوس من وست هام؟", "a": 55, "u": "مليون جنيه", "f": "دفع توتنهام نحو 55 مليون جنيه لضم محمد قدوس من وست هام.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري هولندي فاز به محمد قدوس مع أياكس؟", "a": 2, "u": "لقبان", "f": "فاز محمد قدوس بالدوري الهولندي مرتين مع أياكس.", "d": "normal"}, {"t": "n", "c": "جوائز", "q": "كم مرة فاز محمد قدوس بجائزة أفضل لاعب في غانا؟", "a": 2, "u": "مرتان", "f": "فاز محمد قدوس بجائزة أفضل لاعب في غانا مرتين.", "d": "hard"}, {"t": "m", "c": "مسيرة", "q": "في أي أكاديمية غانية نشأ محمد قدوس قبل الاحتراف في الدنمارك؟", "o": ["رايت تو دريم", "أشانتي كوتوكو", "هارتس أوف أوك", "سترونج تاور"], "a": 0, "f": "نشأ محمد قدوس في أكاديمية رايت تو دريم الغانية.", "d": "hard"}, {"t": "m", "c": "جوائز", "q": "هدفه الفردي مع وست هام أمام أي فريق رُشح لجائزة بوشكاش 2024؟", "o": ["فرايبورج", "باير ليفركوزن", "أولمبياكوس", "باتشكا توبولا"], "a": 0, "f": "رُشح هدف محمد قدوس أمام فرايبورج لجائزة بوشكاش 2024.", "d": "normal"}, {"t": "m", "c": "انتقالات", "q": "إلى أي نادٍ دنماركي انتقل محمد قدوس في أول خطوة احترافية بأوروبا؟", "o": ["كوبنهاجن", "ميتيلاند", "نورشيلاند", "بروندبي"], "a": 2, "f": "انتقل محمد قدوس إلى نورشيلاند الدنماركي في أول خطوة بأوروبا.", "d": "normal"}, {"t": "m", "c": "لحظات", "q": "ضد أي منتخب سجل محمد قدوس هدفين لغانا في مونديال 2022؟", "o": ["البرتغال", "كوريا الجنوبية", "أوروجواي", "مصر"], "a": 1, "f": "سجل محمد قدوس هدفين أمام كوريا الجنوبية في مونديال 2022.", "d": "easy"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم محمد قدوس إلى توتنهام هوتسبير؟", "a": 2025, "u": "عام", "f": "انضم محمد قدوس إلى توتنهام هوتسبير عام 2025.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم محمد قدوس إلى أياكس؟", "a": 2020, "u": "عام", "f": "انضم محمد قدوس إلى أياكس عام 2020.", "d": "tie"}]}], "fwd": [{"pool": ["جواو بيدرو", 90, "البرازيل", "تشيلسي"], "facts": [2001, 186], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص جواو بيدرو مع تشيلسي؟", "a": 9, "u": "رقم", "f": "يرتدي جواو بيدرو الرقم 9 مع تشيلسي.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني دفع تشيلسي أولًا لضم جواو بيدرو من برايتون دون الإضافات؟", "a": 55, "u": "مليون جنيه", "f": "دفع تشيلسي 55 مليون جنيه أولًا لضم جواو بيدرو من برايتون.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "كم هدفًا سجله جواو بيدرو مع برايتون في دور مجموعات الدوري الأوروبي 2023-24؟", "a": 6, "u": "أهداف", "f": "سجل جواو بيدرو ستة أهداف في دور مجموعات الدوري الأوروبي 2023-24.", "d": "normal"}, {"t": "n", "c": "نهائيات", "q": "كم هدفًا سجله جواو بيدرو لتشيلسي في كأس العالم للأندية 2025؟", "a": 3, "u": "أهداف", "f": "سجل جواو بيدرو ثلاثة أهداف لتشيلسي في كأس العالم للأندية 2025.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق سابق له سجل جواو بيدرو هدفين لتشيلسي في نصف نهائي مونديال الأندية 2025؟", "o": ["فلومينينسي", "واتفورد", "برايتون", "بالميراس"], "a": 0, "f": "سجل جواو بيدرو هدفين أمام فلومينينسي في نصف نهائي مونديال الأندية 2025.", "d": "easy"}, {"t": "m", "c": "لحظات", "q": "أمام أي فريق سجل جواو بيدرو أول أهداف برايتون في البطولات الأوروبية؟", "o": ["مارسيليا", "أياكس", "آيك أثينا", "أولمبياكوس"], "a": 2, "f": "سجل جواو بيدرو أول أهداف برايتون الأوروبية أمام آيك أثينا.", "d": "hard"}, {"t": "m", "c": "عائلة", "q": "ما لقب والد جواو بيدرو اللاعب المحترف السابق؟", "o": ["شيكاو", "روبينيو", "دينيلسون", "كاريوكا"], "a": 0, "f": "والد جواو بيدرو هو اللاعب السابق شيكاو.", "d": "hard"}, {"t": "m", "c": "جوائز", "q": "أي جائزة فردية نالها جواو بيدرو مع تشيلسي في موسم 2025-26؟", "o": ["أفضل لاعب في تشيلسي بالموسم", "هداف الدوري الإنجليزي", "أفضل لاعب شاب في الدوري", "الحذاء الذهبي الأوروبي"], "a": 0, "f": "نال جواو بيدرو جائزة أفضل لاعب في تشيلسي موسم 2025-26.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم جواو بيدرو إلى تشيلسي؟", "a": 2025, "u": "عام", "f": "انضم جواو بيدرو إلى تشيلسي عام 2025.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم جواو بيدرو إلى برايتون؟", "a": 2023, "u": "عام", "f": "انضم جواو بيدرو إلى برايتون عام 2023.", "d": "tie"}]}, {"pool": ["ماركوس تورام", 90, "فرنسا", "إنتر ميلان"], "facts": [1997, 192], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص ماركوس تورام مع إنتر ميلان؟", "a": 9, "u": "رقم", "f": "يرتدي ماركوس تورام الرقم 9 مع إنتر ميلان.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري إيطالي فاز به ماركوس تورام مع إنتر ميلان حتى 2026؟", "a": 2, "u": "لقبان", "f": "فاز ماركوس تورام بالدوري الإيطالي مرتين مع إنتر ميلان حتى 2026.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع بوروسيا مونشنجلادباخ لضم ماركوس تورام من جانجون؟", "a": 12, "u": "مليون يورو", "f": "دفع بوروسيا مونشنجلادباخ 12 مليون يورو لضم ماركوس تورام من جانجون.", "d": "hard"}, {"t": "n", "c": "مسيرة", "q": "حتى أي عام يمتد عقد ماركوس تورام مع إنتر ميلان؟", "a": 2028, "u": "عام", "f": "يمتد عقد ماركوس تورام مع إنتر ميلان حتى 2028.", "d": "normal"}, {"t": "m", "c": "عائلة", "q": "من والد ماركوس تورام بطل العالم 1998 مع فرنسا؟", "o": ["ليليان تورام", "مارسيل ديسايي", "لوران بلان", "فرانك لوبوف"], "a": 0, "f": "والد ماركوس تورام هو ليليان تورام بطل العالم 1998.", "d": "easy"}, {"t": "m", "c": "عائلة", "q": "مع أي نادٍ إيطالي يلعب كيفرين شقيق ماركوس تورام؟", "o": ["ميلان", "يوفنتوس", "نابولي", "روما"], "a": 1, "f": "يلعب كيفرين تورام شقيق ماركوس مع يوفنتوس.", "d": "normal"}, {"t": "m", "c": "عائلة", "q": "على اسم أي ناشط جامايكي سُمّي ماركوس تورام؟", "o": ["ماركوس جارفي", "بوب مارلي", "مارتن لوثر كينج", "نيلسون مانديلا"], "a": 0, "f": "سُمّي ماركوس تورام على اسم الناشط الجامايكي ماركوس جارفي.", "d": "hard"}, {"t": "m", "c": "نهائيات", "q": "لأي لاعب صنع ماركوس تورام هدف التعادل لفرنسا في نهائي مونديال 2022؟", "o": ["أوليفييه جيرو", "أنطوان جريزمان", "كيليان مبابي", "عثمان ديمبيلي"], "a": 2, "f": "صنع ماركوس تورام هدف التعادل لكيليان مبابي في نهائي مونديال 2022.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم ماركوس تورام إلى إنتر ميلان مجانًا؟", "a": 2023, "u": "عام", "f": "انضم ماركوس تورام إلى إنتر ميلان مجانًا عام 2023.", "d": "tie"}, {"t": "n", "c": "نهائيات", "q": "في أي عام لعب ماركوس تورام نهائي دوري الأبطال مع إنتر ميلان أمام باريس سان جيرمان؟", "a": 2025, "u": "عام", "f": "لعب ماركوس تورام نهائي دوري الأبطال مع إنتر ميلان عام 2025.", "d": "tie"}]}, {"pool": ["كودي جاكبو", 89, "هولندا", "ليفربول"], "facts": [1999, 193], "questions": [{"t": "n", "c": "أرقام قمصان", "q": "ما رقم قميص كودي جاكبو مع ليفربول؟", "a": 18, "u": "رقم", "f": "يرتدي كودي جاكبو الرقم 18 مع ليفربول.", "d": "easy"}, {"t": "n", "c": "جوائز", "q": "كم هدفًا سجله كودي جاكبو لهولندا في يورو 2024 ليتقاسم الحذاء الذهبي؟", "a": 3, "u": "أهداف", "f": "سجل كودي جاكبو ثلاثة أهداف في يورو 2024 وتقاسم الحذاء الذهبي.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "كم هدفًا سجله كودي جاكبو مع آيندهوفن في كل البطولات موسم 2021-22؟", "a": 21, "u": "هدفًا", "f": "سجل كودي جاكبو 21 هدفًا مع آيندهوفن موسم 2021-22.", "d": "hard"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني بلغ عرض مانشستر سيتي الذي رفضه ليفربول لضم كودي جاكبو عام 2026؟", "a": 80, "u": "مليون جنيه", "f": "رفض ليفربول عرضًا بقيمة 80 مليون جنيه من مانشستر سيتي لضم كودي جاكبو عام 2026.", "d": "hard"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق سجل كودي جاكبو هدف فوز آيندهوفن بنهائي كأس هولندا 2022؟", "o": ["أياكس", "فينورد", "ألكمار", "أوتريخت"], "a": 0, "f": "سجل كودي جاكبو هدف فوز آيندهوفن أمام أياكس في نهائي كأس هولندا 2022.", "d": "normal"}, {"t": "m", "c": "عائلة", "q": "في أي بلد وُلد والد كودي جاكبو؟", "o": ["غانا", "توجو", "هولندا", "سورينام"], "a": 1, "f": "وُلد والد كودي جاكبو في توجو.", "d": "normal"}, {"t": "m", "c": "مدربون", "q": "تحت قيادة أي مدرب فاز كودي جاكبو بالدوري الإنجليزي مع ليفربول؟", "o": ["يورجن كلوب", "أرني سلوت", "أندوني إيراولا", "برندان رودجرز"], "a": 1, "f": "فاز كودي جاكبو بالدوري الإنجليزي مع ليفربول تحت قيادة أرني سلوت.", "d": "easy"}, {"t": "m", "c": "زمايل", "q": "أي قائد هولندي في ليفربول شجّع كودي جاكبو على الانتقال إلى النادي؟", "o": ["فيرجيل فان دايك", "جورجينيو فينالدوم", "رايان جرافينبيرش", "فرانكي دي يونج"], "a": 0, "f": "شجّع فيرجيل فان دايك كودي جاكبو على الانتقال إلى ليفربول.", "d": "normal"}], "tie": [{"t": "n", "c": "انتقالات", "q": "في أي عام انضم كودي جاكبو إلى ليفربول؟", "a": 2023, "u": "عام", "f": "انضم كودي جاكبو إلى ليفربول عام 2023.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز كودي جاكبو بالدوري الإنجليزي مع ليفربول؟", "a": 2025, "u": "عام", "f": "فاز كودي جاكبو بالدوري الإنجليزي مع ليفربول عام 2025.", "d": "tie"}]}]};
+(function(){ Object.keys(DRAFT_EXTRA25).forEach(function(pos){ DRAFT_EXTRA25[pos].forEach(function(p){ const name=p.pool[0];
   if(!DRAFT_POOL[pos].some(c=>c[0]===name)) DRAFT_POOL[pos].push(p.pool);
   if(!DRAFT_QUESTIONS[name]) DRAFT_QUESTIONS[name]=p.questions;
   if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
@@ -11529,9 +11550,9 @@ const TEAM_PLAYERS_RAW = [
 ["محمد صبحي", "Mohamed Sobhi", "gk", "مصر", "egy", "الزمالك|فاركو|بتروجيت", 0, "R", 0, 0, 77],
 ["محمود الونش", "Mahmoud El Wensh", "def", "مصر", "egy", "الزمالك|طلائع الجيش", 0, "R", 0, 0, 78],
 ["حسام عبد المجيد", "Hossam Abdelmaguid", "def", "مصر", "other", "لودوغوريتس رازغراد|الزمالك", 0, "R", 0, 0, 78],
-["نبيل دونجا", "Nabil Donga", "mid", "مصر", "egy", "الزمالك|بيراميدز", 0, "R", 0, 0, 76],
+["نبيل دونجا", "Nabil Donga", "mid", "مصر", "egy", "النجمة|الزمالك|بيراميدز", 0, "R", 0, 0, 76],
 ["محمد شحاتة", "Mohamed Shehata", "mid", "مصر", "egy", "الزمالك|طلائع الجيش", 0, "R", 0, 0, 77],
-["مصطفى شلبي", "Mostafa Shalaby", "fwd", "مصر", "egy", "الزمالك|إنبي", 0, "R", 0, 0, 77],
+["مصطفى شلبي", "Mostafa Shalaby", "fwd", "مصر", "egy", "البنك الأهلي|الزمالك|إنبي", 0, "R", 0, 0, 77],
 ["سيف الدين الجزيري", "Seifeddine Jaziri", "fwd", "تونس", "egy", "الزمالك|المقاولون العرب|طنطا", 0, "R", 0, 0, 77],
 ["عمر جابر", "Omar Gaber", "def/mid", "مصر", "egy", "الزمالك|بيراميدز|لوس أنجلوس إف سي", 0, "R", 0, 0, 77],
 ["مصطفى فتحي", "Mostafa Fathi", "fwd", "مصر", "egy", "بيراميدز|الزمالك|التعاون", 0, "L", 0, 0, 79],
@@ -11761,7 +11782,7 @@ const TEAM_PLAYERS_RAW = [
 ["إسلام عيسى","Islam Issa","cam","مصر","egy","سيراميكا كليوباترا|بيراميدز|المصري",0,"R",0,0,76],
 ["عدي الدباغ","Oday Dabbagh","fwd","فلسطين","egy","الزمالك|شارلروا",0,"R",0,0,77],
 ["شيكو بانزا","Chico Banza","fwd","أنجولا","egy","الزمالك|إستريلا أمادورا",0,"R",0,0,77],
-["نيتس جراديشار","Nejc Gradisar","fwd","سلوفينيا","egy","الأهلي|فيهيرفار",0,"R",0,0,76],
+["نيتس جراديشار","Nejc Gradisar","fwd","سلوفينيا","egy","سيراميكا كليوباترا|الأهلي|فيهيرفار",0,"R",0,0,76],
 ["إفرتون دا سيلفا","Evertoon da Silva","fwd","البرازيل","egy","بيراميدز|بانيك أوسترافا",0,"R",0,0,77],
 ["مصطفى زيكو","Mostafa Zico","fwd","مصر","egy","بيراميدز|زد",0,"R",0,0,76],
 ["عمرو ناصر","Amr Nasser","fwd","مصر","egy","الزمالك|فاركو",0,"R",0,0,75],
@@ -13264,7 +13285,7 @@ const TEAM_PLAYERS_RAW = [
 ["ماتياس سفانبيرغ", "Mattias Svanberg", "mid", "السويد", "ger", "فولفسبورغ|بولونيا|مالمو", 0, "R", 0, 0, 77],
 ["يسبر ليندستروم", "Jesper Lindstrom", "cam", "الدنمارك", "ger", "فولفسبورغ|نابولي|آينتراخت فرانكفورت", 0, "R", 0, 0, 77],
 ["كيفن شلوتربيك", "Keven Schlotterbeck", "def", "ألمانيا", "ger", "أوغسبورغ|بوخوم|فرايبورغ", 0, "L", 0, 0, 76],
-["صامويل إيسيندي", "Samuel Essende", "fwd", "جمهورية الكونغو الديمقراطية", "ger", "أوغسبورغ|فيزيلا|كان", 0, "R", 0, 0, 76],
+["صامويل إيسيندي", "Samuel Essende", "fwd", "جمهورية الكونغو الديمقراطية", "ger", "يونغ بويز|أوغسبورغ|فيزيلا|كان", 0, "R", 0, 0, 76],
 ["آدم كارابيتس", "Adam Karabec", "cam", "التشيك", "fra", "ليون|هامبورغ|سبارتا براغ", 0, "L", 0, 0, 76],
 ["روبن كلويفرت", "Ruben Kluivert", "def", "هولندا", "fra", "ليون|كازا بيا|أوتريخت", 0, "R", 0, 0, 75],
 ["رشيد غزال", "Rachid Ghezzal", "fwd", "الجزائر", "fra", "ليون|ريزه سبور|بشكتاش|موناكو", 0, "L", 0, 0, 77],
@@ -13303,7 +13324,7 @@ const TEAM_PLAYERS_RAW = [
 ["لوكاش هاراسلين", "Lukas Haraslin", "fwd", "سلوفاكيا", "other", "سبارتا براغ|ساسولو", 0, "R", 0, 0, 77],
 ["دومينيك شميد", "Dominik Schmid", "def", "سويسرا", "other", "بازل|غراسهوبر", 0, "L", 0, 0, 74],
 ["ماركو ليفايا", "Marko Livaja", "fwd", "كرواتيا", "other", "هايدوك سبليت|أيك أثينا|أتالانتا|إنتر", 0, "R", 0, 0, 78],
-["نبيل عماد دونجا", "Nabil Emad Donga", "mid", "مصر", "egy", "الزمالك|بيراميدز", 0, "R", 0, 0, 71],
+["نبيل عماد دونجا", "Nabil Emad Donga", "mid", "مصر", "egy", "النجمة|الزمالك|بيراميدز", 0, "R", 0, 0, 71],
 ["خوان ألفينا بيزيرا", "Juan Alvina Bezerra", "fwd", "البرازيل", "egy", "الزمالك|أولكساندريا", 0, "L", 0, 0, 72],
 ["كريستوس زافيريس", "Christos Zafeiris", "mid", "اليونان", "other", "باوك|سلافيا براغ", 0, "R", 0, 0, 76],
 ["سامي النجعي", "Sami Al-Najei", "cam", "السعودية", "sau", "النصر", 0, "R", 0, 0, 71],
@@ -13724,7 +13745,7 @@ const TEAM_PLAYERS_RAW = [
 ["إدموند بايدو", "Edmund Baidoo", "fwd", "غانا", "aut", "ريد بول سالزبورغ|سوغندال", 0, "R", 0, 0, 70],
 ["لورينزو بيرولا", "Lorenzo Pirola", "def", "إيطاليا", "gre", "أولمبياكوس|ساليرنيتانا|إنتر", 0, "L", 0, 0, 73],
 ["فيليب جوريتشيتش", "Filip Djuricic", "cam", "صربيا", "gre", "باناثينايكوس|سامبدوريا|ساسولو|بنفيكا", 0, "R", 0, 0, 73],
-["يندريش ستانيك", "Jindrich Stanek", "gk", "التشيك", "cze", "سلافيا براغ|فيكتوريا بلزن", 0, "R", 0, 0, 74],
+["يندريش ستانيك", "Jindrich Stanek", "gk", "التشيك", "cze", "الحزم|سلافيا براغ|فيكتوريا بلزن", 0, "R", 0, 0, 74],
 ["مويمير خيتيل", "Mojmir Chytil", "fwd", "التشيك", "cze", "سلافيا براغ|سيغما أولوموتس", 0, "R", 0, 0, 74],
 ["أرمين غيغوفيتش", "Armin Gigovic", "mid", "البوسنة والهرسك", "sui", "يونغ بويز|هولشتاين كيل|روستوف", 0, "R", 0, 0, 73],
 ["ديون درينا بيليو", "Dion Drena Beljo", "fwd", "كرواتيا", "cro", "دينامو زغرب|أوغسبورغ|أوسييك", 0, "L", 0, 0, 74],
@@ -13923,8 +13944,8 @@ const TEAM_PLAYERS_RAW = [
 ["رافا مير", "Rafa Mir", "fwd", "إسبانيا", "esp", "إلتشي|إشبيلية|فالنسيا|وولفرهامبتون", 0, "R", 0, 0, 74],
 ["سانتي كازورلا", "Santi Cazorla", "cam", "إسبانيا", "esp", "ريال أوفييدو|السد|أرسنال|فياريال", 0, "R", 0, 1, 76],
 ["لوكاس بيلتران", "Lucas Beltran", "fwd", "الأرجنتين", "esp", "فالنسيا|فيورنتينا|ريفر بليت", 0, "R", 0, 0, 77],
-["كريستيان أصلاني", "Kristjan Asllani", "mid", "ألبانيا", "ita", "تورينو|إنتر|إمبولي", 0, "R", 0, 0, 76],
-["باتريك كوتروني", "Patrick Cutrone", "fwd", "إيطاليا", "ita", "بارما|كومو|ميلان|وولفرهامبتون", 0, "R", 0, 0, 73],
+["كريستيان أصلاني", "Kristjan Asllani", "mid", "ألبانيا", "ita", "الجزيرة|بشكتاش|تورينو|إنتر|إمبولي", 0, "R", 0, 0, 76],
+["باتريك كوتروني", "Patrick Cutrone", "fwd", "إيطاليا", "ita", "مونزا|بارما|كومو|ميلان|وولفرهامبتون", 0, "R", 0, 0, 73],
 ["غابرييلي زابا", "Gabriele Zappa", "def", "إيطاليا", "ita", "كالياري|بيسكارا", 0, "R", 0, 0, 72],
 ["ماتيو براتي", "Matteo Prati", "mid", "إيطاليا", "ita", "كالياري|سبال", 0, "R", 0, 0, 72],
 ["ساندي لوفريتش", "Sandi Lovric", "mid", "سلوفينيا", "ita", "أودينيزي|لوغانو|شتورم غراتس", 0, "R", 0, 0, 74],
@@ -14003,7 +14024,7 @@ const TEAM_PLAYERS_RAW = [
 ["أندرياس بيريرا", "Andreas Pereira", "cam", "البرازيل", "other", "بالميراس|فولهام|مانشستر يونايتد|فلامنغو|فالنسيا|لاتسيو", 0, "R", 0, 0, 77],
 ["أوناي غوميز", "Unai Gomez", "mid", "إسبانيا", "esp", "أتلتيك بيلباو", 0, "L", 0, 0, 75],
 ["أبيل رويز", "Abel Ruiz", "fwd", "إسبانيا", "esp", "جيرونا|براغا|برشلونة", 0, "R", 0, 0, 76],
-["ياسر أسبريا", "Yaser Asprilla", "fwd", "كولومبيا", "esp", "جيرونا|واتفورد", 0, "L", 0, 0, 74],
+["ياسر أسبريا", "Yaser Asprilla", "fwd", "كولومبيا", "esp", "جيرونا|غلطة سراي|واتفورد", 0, "L", 0, 0, 74],
 ["مارك بيرنال", "Marc Bernal", "mid", "إسبانيا", "esp", "برشلونة", 0, "L", 0, 0, 73],
 ["مارك بوبيل", "Marc Pubill", "def", "إسبانيا", "esp", "أتلتيكو مدريد|ألميريا|ليفانتي", 0, "R", 0, 0, 75],
 ["فاسيلي أدزيتش", "Vasilije Adzic", "cam", "الجبل الأسود", "ita", "يوفنتوس|بودوتشنوست", 0, "R", 0, 0, 67],
@@ -14086,7 +14107,7 @@ const TEAM_PLAYERS_RAW = [
 ["يوسوفا موكوكو", "Youssoufa Moukoko", "fwd", "ألمانيا", "other", "بوروسيا دورتموند|نيس|كوبنهاغن", 0, "L", 0, 0, 73],
 ["ماركو سبورتييلو", "Marco Sportiello", "gk", "إيطاليا", "ita", "أتالانتا|فيورنتينا|ميلان", 0, "R", 0, 0, 76],
 ["بييترو تيراتشيانو", "Pietro Terracciano", "gk", "إيطاليا", "ita", "ميلان|كاتانيا|إمبولي|فيورنتينا", 0, "R", 0, 0, 78],
-["ميكيل فيسغا", "Mikel Vesga", "mid", "إسبانيا", "esp", "أتلتيك بيلباو|ليغانيس|سبورتنج خيخون", 0, "L", 0, 0, 74],
+["ميكيل فيسغا", "Mikel Vesga", "mid", "إسبانيا", "esp", "ألميريا|أتلتيك بيلباو|ليغانيس|سبورتنج خيخون", 0, "L", 0, 0, 74],
 ["أوناي نونييز", "Unai Núñez", "def", "إسبانيا", "esp", "أتلتيك بيلباو|سيلتا فيغو|هيلاس فيرونا|فالنسيا", 0, "R", 0, 0, 76],
 ["نيكو سيرانو", "Nico Serrano", "fwd", "إسبانيا", "esp", "أتلتيك بيلباو|بي إي سي زفوله|سبورتنج خيخون", 0, "L", 0, 0, 70],
 ["توبي ألدرفيريلد", "Toby Alderweireld", "def", "بلجيكا", "other", "أياكس|أتلتيكو مدريد|ساوثهامبتون|توتنهام|الدحيل|رويال أنتويرب", 1, "R", 0, 0, 86],
@@ -14532,6 +14553,20 @@ const TEAM_PLAYERS_RAW = [
 ["ماتيو ديبوشي", "Mathieu Debuchy", "def", "فرنسا", "fra", "ليل|نيوكاسل يونايتد|أرسنال|بوردو|سانت إتيان|فالنسيان", 1, "R", 0, 0, 80],
 ["أليكس سونغ", "Alex Song", "mid", "الكاميرون", "eng", "باستيا|أرسنال|تشارلتون أثلتيك|برشلونة|وست هام يونايتد|روبين كازان|سيون|أرتا سولار7", 1, "R", 0, 0, 83],
 ["دانييل ستوريدج", "Daniel Sturridge", "fwd", "إنجلترا", "eng", "مانشستر سيتي|تشيلسي|بولتون واندررز|ليفربول|وست بروميتش ألبيون|طرابزون سبور|بيرث غلوري", 1, "L", 1, 0, 85],
+["فين عزاز", "Finn Azaz", "cam", "أيرلندا", "eng", "ساوثهامبتون|ميدلزبره|بليموث أرجايل|نيوبورت كاونتي|أستون فيلا|تشيلتنهام تاون|وست بروميتش ألبيون", 0, "R", 0, 0, 74],
+["هايدن هاكني", "Hayden Hackney", "mid", "إنجلترا", "eng", "إيفرتون|ميدلزبره|سكونثورب يونايتد|ميدلزبره", 0, "R", 0, 0, 73],
+["ماريو سوريانو", "Mario Soriano", "cam", "إسبانيا", "esp", "ديبورتيفو لا كورونيا|إيبار|ديبورتيفو لا كورونيا|أتلتيكو مدريد", 0, "R", 0, 0, 73],
+["جويل بوهيانبالو", "Joel Pohjanpalo", "fwd", "فنلندا", "ita", "باليرمو|فينيسيا|ريزه سبور|يونيون برلين|هامبورغ|باير ليفركوزن|فورتونا دوسلدورف|في إف آر آلن|هلسنكي", 0, "R", 0, 0, 74],
+["فيليب ساندلر", "Philippe Sandler", "def", "هولندا", "ned", "نيميخن|فاينورد|تروا|أندرلخت|مانشستر سيتي|بيك زفوله", 0, "R", 0, 0, 74],
+["أمين سباعي", "Amine Sbai", "fwd", "المغرب", "fra", "أنجيه|الفتح|غرونوبل|سيت|أليس", 0, "R", 0, 0, 68],
+["أندريه هورتا", "Andre Horta", "mid", "البرتغال", "sau", "العلا|ألميريا|أولمبياكوس|سبورتينغ براغا|لوس أنجلوس|سبورتينغ براغا|بنفيكا|فيتوريا سيتوبال", 0, "R", 0, 0, 75],
+["مات غرايمز", "Matt Grimes", "mid", "إنجلترا", "eng", "كوفنتري سيتي|سوانزي سيتي|نورثامبتون تاون|ليدز يونايتد|بلاكبيرن روفرز|سوانزي سيتي|إكستر سيتي", 0, "L", 0, 0, 74],
+["أنيس محمدي", "Anis Mehmeti", "cam", "ألبانيا", "eng", "إيبسويتش تاون|بريستول سيتي|ويكومب واندررز|وودفورد تاون", 0, "R", 0, 0, 72],
+["باتريتسيو ماسيني", "Patrizio Masini", "mid", "إيطاليا", "ita", "فروزينوني|جنوى|أسكولي|نوفارا|ليكو|سامبينيديتيزي|جنوى", 0, "R", 0, 0, 61],
+["فينيسيوس سوزا", "Vinicius Souza", "mid", "البرازيل", "ger", "فولفسبورغ|شيفيلد يونايتد|إسبانيول|ميشلين|لوميل|فلامنغو", 0, "R", 0, 0, 75],
+["سكوت تواين", "Scott Twine", "cam", "إنجلترا", "eng", "بريستول سيتي|هال سيتي|بيرنلي|ميلتون كينز دونز|سويندون تاون|نيوبورت كاونتي|تشيبنهام تاون|ووترفورد|تشيبنهام تاون|سويندون تاون", 0, "R", 0, 0, 72],
+["جيسون نايت", "Jason Knight", "mid", "أيرلندا", "eng", "بريستول سيتي|ديربي كاونتي", 0, "R", 0, 0, 73],
+["جون كاريكابورو", "Jon Karrikaburu", "fwd", "إسبانيا", "esp", "بورغوس|ريال سوسيداد|راسينغ سانتاندير|أندورا|ألافيس|ليغانيس|ريال سوسيداد", 0, "R", 0, 0, 67],
 ];
 /* أرقام دوري 2025-2026 الموثقة فقط (بحث 2026-12-20، مصادر FBref/Opta/دوريات؛ اختلاف المصادر في حساب الوقت بدل الضائع دقائق معدودة). اللي مش هنا مالوش رقم موسمي أصلًا (null) وممنوع في جولات الموسم — مفيش أي تقدير. */
 const TEAM_SEASON_OVERRIDES = {
@@ -18069,6 +18104,22 @@ Object.assign(TEAM_WEIGHT_OVERRIDES, {
   "Dominique Heintz": 89, "Lorenzo De Silvestri": 84, "Etienne Youte Kinkoue": 88, "Haroune Camara": 81,
   "Abdullah Al Salem": 78, "Abde Rebbach": 70, "Emil Bohinen": 81, "Stewart Downing": 64,
   "Charles N'Zogbia": 70, "Mathieu Debuchy": 76, "Alex Song": 74, "Daniel Sturridge": 76});
+/* تحديث انتش واجري 2026-12-24 11:28 معلومات أولًا: ميلاد/طول/وزن/موسم موثقين */
+Object.assign(TEAM_BIRTH_OVERRIDES, {
+  "Finn Azaz": 2000, "Hayden Hackney": 2002, "Mario Soriano": 2002, "Joel Pohjanpalo": 1994,
+  "Philippe Sandler": 1997, "Amine Sbai": 2000, "Andre Horta": 1996, "Matt Grimes": 1995,
+  "Anis Mehmeti": 2001, "Patrizio Masini": 2001, "Vinicius Souza": 1999, "Scott Twine": 1999,
+  "Jason Knight": 2001, "Jon Karrikaburu": 2002});
+Object.assign(TEAM_HEIGHT_OVERRIDES, {
+  "Finn Azaz": 185, "Hayden Hackney": 178, "Mario Soriano": 163, "Joel Pohjanpalo": 186,
+  "Philippe Sandler": 188, "Amine Sbai": 175, "Andre Horta": 174, "Matt Grimes": 179,
+  "Anis Mehmeti": 180, "Patrizio Masini": 182, "Vinicius Souza": 187, "Scott Twine": 174,
+  "Jason Knight": 179, "Jon Karrikaburu": 183});
+Object.assign(TEAM_WEIGHT_OVERRIDES, {
+  "Finn Azaz": 70, "Hayden Hackney": 70, "Mario Soriano": 60, "Joel Pohjanpalo": 84,
+  "Philippe Sandler": 76, "Amine Sbai": 72, "Andre Horta": 70, "Matt Grimes": 70,
+  "Anis Mehmeti": 63, "Patrizio Masini": 72, "Vinicius Souza": 80, "Scott Twine": 69,
+  "Jason Knight": 63, "Jon Karrikaburu": 82});
 const TEAM_CONTINENT = {};
 [["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|التشيك|جورجيا|كوسوفو|ويلز|الاتحاد السوفيتي|أيرلندا|أيرلندا الشمالية|اليونان|رومانيا|بلغاريا|فنلندا|أيسلندا|البوسنة والهرسك|الجبل الأسود|ألبانيا|مقدونيا الشمالية|ليتوانيا|لاتفيا|إستونيا|بيلاروسيا|روسيا|قبرص|مالطا|لوكسمبورج|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
  ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|مالي|بوركينا فاسو|غينيا|الجابون|ليبيريا|أنغولا|زامبيا|جنوب أفريقيا|الكونغو|الكونغو الديمقراطية|الرأس الأخضر|موريتانيا|ليبيا|السودان|إثيوبيا|كينيا|أوغندا|تنزانيا|موزمبيق|مدغشقر|جزر القمر|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
@@ -18626,6 +18677,13 @@ TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Abdullah Al Salem", "Ale
 TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, ["Goduine Koyalipou"], ["Patrik Schick"]);
 TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Alex Song", "Daniel Sturridge", "Ederson", "Leo Ostigard", "Mathieu Debuchy", "Stewart Downing"], []));
 TEAM_PLAYED_WC_NO_MINUTES.splice(0, TEAM_PLAYED_WC_NO_MINUTES.length, ...TEAM_PLAYED_WC_NO_MINUTES.filter(n => ["Alex Song", "Daniel Sturridge", "Ederson", "Leo Ostigard", "Mathieu Debuchy", "Stewart Downing"].indexOf(n) < 0));
+
+/* مراجعة أعلام انتش واجري 2026-12-24 11:28 في الاتجاهين */
+TEAM_FLAGS.leagueChamp = _teamFlagFix(TEAM_FLAGS.leagueChamp, ["Andre Horta", "Dion Beljo", "Dion Drena Beljo", "Finn Azaz", "Joel Pohjanpalo", "Mahmoud Gehad", "Matt Grimes", "Nabil Donga", "Nabil Emad Donga", "Scott Twine", "Vinicius Souza", "Yaser Asprilla"], []);
+TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Cole Palmer", "Dayot Upamecano", "Eric Garcia", "Florian Wirtz", "Jason Knight", "Joel Pohjanpalo", "Kenan Yildiz", "Lamine Yamal", "Matt Grimes", "Pedri", "Sandro Tonali", "Vitinha"], []);
+TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, ["Amine Sbai", "Christian Fassnacht", "Dion Beljo", "Dion Drena Beljo", "Joel Pohjanpalo", "Jon Karrikaburu"], []);
+TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Amine Sbai", "Mojmir Chytil"], []));
+TEAM_PLAYED_WC_NO_MINUTES.splice(0, TEAM_PLAYED_WC_NO_MINUTES.length, ...TEAM_PLAYED_WC_NO_MINUTES.filter(n => ["Amine Sbai", "Mojmir Chytil"].indexOf(n) < 0));
 
 const TEAM_CLUB_LEAGUE = {
   eng: ["ليفربول","أرسنال","مانشستر سيتي","مانشستر يونايتد","تشيلسي","توتنهام","توتنهام","نيوكاسل يونايتد","أستون فيلا","برايتون","وست هام","وست هام","إيفرتون","فولهام","برينتفورد","كريستال بالاس","بورنموث","وولفرهامبتون","نوتنغهام فورست","ليستر سيتي","ليدز يونايتد","سندرلاند","بيرنلي","شيفيلد يونايتد","إيبسويتش تاون","ساوثهامبتون","واتفورد","نورويتش سيتي","هال سيتي","ستوك سيتي","بلاكبيرن روفرز","برمنجهام سيتي","ميدلزبره","ويجان","ويجان","بريستول سيتي","بريستون نورث إند"],
@@ -20780,7 +20838,14 @@ const TEAM_FIFA_CARDS = {
 "Dominique Heintz":[73, 53, 37, 60, 58, 73, 74],"Lorenzo De Silvestri":[71, 61, 65, 70, 66, 69, 74],
 "Etienne Youte Kinkoue":[72, 61, 31, 50, 48, 70, 78],"Haroune Camara":[61, 83, 59, 50, 59, 21, 70],
 "Abdullah Al Salem":[67, 65, 66, 60, 66, 52, 76],"Abde Rebbach":[69, 73, 70, 65, 68, 36, 68],
-"Emil Bohinen":[69, 58, 62, 69, 69, 67, 71],"Daniel Sturridge":[85, 91, 85, 71, 86, 31, 75]
+"Emil Bohinen":[69, 58, 62, 69, 69, 67, 71],"Daniel Sturridge":[85, 91, 85, 71, 86, 31, 75],
+"Finn Azaz":[74, 74, 71, 73, 74, 57, 68],"Hayden Hackney":[73, 67, 62, 69, 72, 68, 74],
+"Mario Soriano":[73, 82, 70, 67, 76, 40, 68],"Joel Pohjanpalo":[74, 68, 76, 63, 70, 36, 76],
+"Philippe Sandler":[74, 68, 44, 69, 70, 74, 72],"Amine Sbai":[68, 76, 62, 62, 73, 27, 55],
+"Andre Horta":[75, 73, 70, 75, 76, 67, 70],"Matt Grimes":[74, 62, 60, 76, 72, 68, 71],
+"Anis Mehmeti":[72, 76, 69, 67, 74, 54, 66],"Patrizio Masini":[61, 68, 51, 60, 63, 55, 57],
+"Vinicius Souza":[75, 65, 58, 65, 68, 76, 82],"Scott Twine":[72, 77, 71, 71, 73, 55, 53],
+"Jason Knight":[73, 72, 64, 70, 72, 67, 72],"Jon Karrikaburu":[67, 71, 65, 50, 66, 27, 63]
 };
 /* تقدير مهارة قريب جدًا من الواقع للي مالوش كارت موثق (طلب عمر:
    محدش بره التحدي). البروفايلات دي معايرة على الـ93 كارت الموثق
@@ -20825,6 +20890,11 @@ function teamSkillHash(str){
    تدريجيًا في تحديثات الساعة — صفر قيم موثقة مخترعة. */
 const TEAM_SUBSKILL_DOCUMENTED = {
   penalties: {
+    "Finn Azaz":65,"Hayden Hackney":56,"Mario Soriano":60,
+    "Joel Pohjanpalo":74,"Philippe Sandler":46,"Amine Sbai":56,
+    "Andre Horta":57,"Matt Grimes":60,"Anis Mehmeti":66,
+    "Patrizio Masini":48,"Vinicius Souza":50,"Scott Twine":65,
+    "Jason Knight":56,"Jon Karrikaburu":73,
     "Tommy Doyle":56,"Matheus Franca":59,"Manu Sanchez":38,
     "Roger Brugue":69,"Goduine Koyalipou":60,"Leo Ostigard":42,
     "Jeff Ekhator":59,"Denis Huseinbasic":43,"Dominique Heintz":41,
@@ -21465,6 +21535,11 @@ const TEAM_SUBSKILL_DOCUMENTED = {
     "Zlatan Ibrahimovic":89,"Álex Jiménez":46,"Álex Moreno":56,"Álex Valle":55,"Álvaro García":55,
     "Álvaro Valles":14,"Çağlar Söyüncü":52,"Óscar Valentín":40,"Đorđe Petrović":13,"Łukasz Skorupski":22},
   freekicks: {
+    "Finn Azaz":66,"Hayden Hackney":57,"Mario Soriano":65,
+    "Joel Pohjanpalo":48,"Philippe Sandler":67,"Amine Sbai":46,
+    "Andre Horta":58,"Matt Grimes":68,"Anis Mehmeti":65,
+    "Patrizio Masini":50,"Vinicius Souza":48,"Scott Twine":80,
+    "Jason Knight":55,"Jon Karrikaburu":38,
     "Tommy Doyle":69,"Matheus Franca":54,"Manu Sanchez":34,
     "Roger Brugue":70,"Goduine Koyalipou":65,"Leo Ostigard":24,
     "Jeff Ekhator":36,"Denis Huseinbasic":36,"Dominique Heintz":32,
@@ -22106,6 +22181,11 @@ const TEAM_SUBSKILL_DOCUMENTED = {
     "Álex Moreno":52,"Álex Valle":43,"Álvaro García":50,"Álvaro Valles":8,"Çağlar Söyüncü":39,
     "Óscar Valentín":41,"Đorđe Petrović":12,"Łukasz Skorupski":19},
   jumping: {
+    "Finn Azaz":68,"Hayden Hackney":66,"Mario Soriano":69,
+    "Joel Pohjanpalo":82,"Philippe Sandler":83,"Amine Sbai":55,
+    "Andre Horta":74,"Matt Grimes":63,"Anis Mehmeti":69,
+    "Patrizio Masini":59,"Vinicius Souza":83,"Scott Twine":60,
+    "Jason Knight":72,"Jon Karrikaburu":76,
     "Tommy Doyle":56,"Matheus Franca":73,"Manu Sanchez":66,
     "Roger Brugue":84,"Goduine Koyalipou":83,"Leo Ostigard":83,
     "Jeff Ekhator":63,"Denis Huseinbasic":65,"Dominique Heintz":71,
@@ -23082,6 +23162,7 @@ function teamCondTest(player, cond){
     case "twoFamousClubs": return player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
     case "threeFamousClubs": return player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 3;
     case "champBigClub": return player.flags.leagueChamp && player.clubs.some(c => TEAM_FAMOUS_CLUBS[c] != null);
+    case "champBigCountry": return player.flags.leagueChamp && player.clubs.some(c => (TEAM_BIG_CLUBS_BY_COUNTRY[v] || []).indexOf(c) >= 0);
     case "twoBigSameCountry": return Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).some(k => player.clubs.filter(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0).length >= 2);
     case "fourBigLeagues": return teamClubLeagues(player).size >= 4;
     case "champTwoBig": return player.flags.leagueChamp && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
@@ -23203,6 +23284,12 @@ function teamConditionPool(posKey, taken, attrKey, filters){
    ["بورتو","سبورتنج لشبونة"],["باريس سان جيرمان","موناكو"],["غلطة سراي","بشكتاش"]].forEach(pr =>
     add("clubPair", pr[0] + "|" + pr[1], "لعب لـ" + pr[0] + " أو " + pr[1], "👕"));
   add("champBigClub", "1", "كسب الدوري ولعب لنادي كبير", "🥇");
+  [["تشيلسي","إشبيلية"],["تشيلسي","أتالانتا"],["أستون فيلا","بايرن ميونخ"],
+   ["نيوكاسل يونايتد","برشلونة"],["أستون فيلا","ميلان"],
+   ["مانشستر يونايتد","مارسيليا"]].forEach(pr =>
+    add("clubPair", pr[0] + "|" + pr[1], "لعب لـ" + pr[0] + " أو " + pr[1], "👕"));
+  [["eng","إنجلترا"],["esp","إسبانيا"],["ita","إيطاليا"],["ned","هولندا"]].forEach(pr =>
+    add("champBigCountry", pr[0], "كسب الدوري ولعب لنادي كبير في " + pr[1], "🥇"));
   add("twoBigSameCountry", "1", "لعب لناديين كبار في نفس البلد", "👑");
   add("fourBigLeagues", "4", "لعب في 4 دوريات كبار مختلفة", "🌍");
   [["توتنهام","تشيلسي"],["إشبيلية","فالنسيا"],["نابولي","يوفنتوس"],["ميلان","نابولي"],
@@ -23407,7 +23494,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
      و30% بس شرط خاص كل فين وفين (كابتن/هداف/كأس عالم...). */
   const mainKinds = ["league","club","nat","playedBig5","twoBigLeagues",
     "threeBigLeagues","leaguePair","leagueChamp","realBarca",
-    "ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","fourBigLeagues","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","champUclTwoBig","wcChampTwoLeagues","champUclThreeLeagues","wcUclBigTwoCountries","bigThreeCountries","bigClubEngEsp","egySauBigFour"];
+    "ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","fourBigLeagues","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","champUclTwoBig","wcChampTwoLeagues","champUclThreeLeagues","wcUclBigTwoCountries","bigThreeCountries","bigClubEngEsp","egySauBigFour","champBigCountry"];
   const mainPool = pool.filter(c => mainKinds.indexOf(c.kind) >= 0);
   const specialPool = pool.filter(c => mainKinds.indexOf(c.kind) < 0);
   if(mainPool.length && specialPool.length)
@@ -23419,7 +23506,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
   if(notRecent.length >= 8) pool = notRecent;
   /* تنويع داخل الماتش: نفس عيلة الشرط ما تتكررش كتير */
   const famOf = k => ["league","leaguePair","playedBig5","twoBigLeagues","threeBigLeagues","fourBigLeagues"].indexOf(k) >= 0 ? "leagueFam"
-    : ["club","realBarca","ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","champUclTwoBig","wcChampTwoLeagues","champUclThreeLeagues","wcUclBigTwoCountries","bigThreeCountries","bigClubEngEsp","egySauBigFour","egyptSaudi","egyAndSau"].indexOf(k) >= 0 ? "clubFam"
+    : ["club","realBarca","ahlyZamalek","hilalNassr","bigClubCountry","clubPair","twoFamousClubs","threeFamousClubs","big5AndArab","champBigClub","twoBigSameCountry","champTwoBig","bigTwoCountries","champTwoLeagues","uclBigClub","champThreeBig","uclTwoBig","champUclBig","bigTwoLeaguesClubs","wcBigClub","champWc","uclWcBig","champBig5","uclTwoLeagues","champBigTwoCountries","uclThreeBig","wcTwoBig","champThreeBig","wcTwoLeagues","champUclTwoBig","wcChampTwoLeagues","champUclThreeLeagues","wcUclBigTwoCountries","bigThreeCountries","bigClubEngEsp","egySauBigFour","champBigCountry","egyptSaudi","egyAndSau"].indexOf(k) >= 0 ? "clubFam"
     : ["nat","continent","arab","africanNT","europeanNT"].indexOf(k) >= 0 ? "natFam"
     : ["ucl","wc","uclOrWc","ballon","ballonOrWc","uclAndWc","uclTwoClubs","wcFinal","continentalNT","leagueChamp","leagueTwoCountries"].indexOf(k) >= 0 ? "trophyFam" : k;
   const famCount = {}, kindCount = {};
@@ -23445,7 +23532,7 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
      والأندية الكبيرة بوزن شهرتها، والخاصة بأوزانها المعتادة. */
   const kindWeight = {league: 10, leaguePair: 4, twoBigLeagues: 4,
     playedBig5: 3, leagueChamp: 3, threeBigLeagues: 2,
-    realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, bigClubCountry: 5, clubPair: 3, twoFamousClubs: 3, threeFamousClubs: 2, big5AndArab: 2.5, champBigClub: 3, twoBigSameCountry: 2.5, fourBigLeagues: 1.5, champTwoBig: 2.5, bigTwoCountries: 3, champTwoLeagues: 2.5, uclBigClub: 2.5, champThreeBig: 2.5, uclTwoBig: 2.5, champUclBig: 2.5, bigTwoLeaguesClubs: 2.5, wcBigClub: 2.5, champWc: 2.5, uclWcBig: 2.5, champBig5: 2.5, uclTwoLeagues: 2.5, champBigTwoCountries: 2.5, uclThreeBig: 2.5, wcTwoBig: 2.5, champThreeBig: 2.5, wcTwoLeagues: 2.5, champUclTwoBig: 2.5, wcChampTwoLeagues: 2.5, champUclThreeLeagues: 2.5, wcUclBigTwoCountries: 2.5, bigThreeCountries: 2.5, bigClubEngEsp: 2.5, egySauBigFour: 2.5,
+    realBarca: 3, ahlyZamalek: 3, hilalNassr: 3, bigClubCountry: 5, clubPair: 3, twoFamousClubs: 3, threeFamousClubs: 2, big5AndArab: 2.5, champBigClub: 3, champBigCountry: 2.5, twoBigSameCountry: 2.5, fourBigLeagues: 1.5, champTwoBig: 2.5, bigTwoCountries: 3, champTwoLeagues: 2.5, uclBigClub: 2.5, champThreeBig: 2.5, uclTwoBig: 2.5, champUclBig: 2.5, bigTwoLeaguesClubs: 2.5, wcBigClub: 2.5, champWc: 2.5, uclWcBig: 2.5, champBig5: 2.5, uclTwoLeagues: 2.5, champBigTwoCountries: 2.5, uclThreeBig: 2.5, wcTwoBig: 2.5, champThreeBig: 2.5, wcTwoLeagues: 2.5, champUclTwoBig: 2.5, wcChampTwoLeagues: 2.5, champUclThreeLeagues: 2.5, wcUclBigTwoCountries: 2.5, bigThreeCountries: 2.5, bigClubEngEsp: 2.5, egySauBigFour: 2.5,
     playedWC: 3, ucl: 3, wc: 2.5, egyptSaudi: 2.5, uclOrWc: 2.5,
     journeyman: 2, goals10: 2, contrib15: 2, retired: 1.5, captain: 1.5,
     wcFinal: 1.5, topScorer: 1.2, continentalNT: 1.2, young: 1.2,
@@ -26019,7 +26106,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   const AVATARS=["🍿","🎬","⭐","🎭"];
   let M=null;
-  let setupCount=1, setupNames=[], setupQ=10;
+  let setupCount=1, setupNames=[], setupQ=10, setupTime=20;
   const QCOUNTS=[5,10,15,20,30];
   function clearTimers(){if(M&&M.timer){clearInterval(M.timer);M.timer=null;}}
   function pick3(pool,exclude){
@@ -26175,12 +26262,14 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function setup(){
     clearTimers();M=null;
     $("movieBody").innerHTML=
-    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🎥 أسئلة أفلام وممثلين</h3><p>أسئلة اختيار من متعدد عن الأفلام الأجنبي والعربي والمصري والمسلسلات الأجنبي والمصري والممثلين: فيلم كذا بطولة مين؟ مين أخد أوسكار سنة كذا؟ مين لعب الشخصية دي؟ وفي النص أسئلة «خمّن الفيلم من الإيموجي» 🎭 اختار عدد الأسئلة لحد 30، 20 ثانية للسؤال، والصعوبة بتزيد على آخر الماتش، والإجابة السريعة بتزود نقطك.</p></div>'+
+    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🎥 أسئلة أفلام وممثلين</h3><p>أسئلة اختيار من متعدد عن الأفلام الأجنبي والعربي والمصري والمسلسلات الأجنبي والمصري والممثلين: فيلم كذا بطولة مين؟ مين أخد أوسكار سنة كذا؟ مين لعب الشخصية دي؟ وفي النص أسئلة «خمّن الفيلم من الإيموجي» 🎭 اختار عدد الأسئلة لحد 30، وقت السؤال من اختيارك (10/15/20/30 ثانية أو بدون وقت)، والصعوبة بتزيد على آخر الماتش، والإجابة السريعة بتزود نقطك.</p></div>'+
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="mvCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===setupCount?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="mvNames"></div>'+
     '<div class="gq-step"><span class="gq-stepno">3</span><h3>كام سؤال في الماتش؟</h3></div>'+
     '<div class="gq-seg" id="mvQSeg">'+QCOUNTS.map(n=>'<button data-q="'+n+'"'+(n===setupQ?' class="active"':"")+">"+n+" أسئلة</button>").join("")+"</div>"+
+    '<div class="gq-step"><span class="gq-stepno">4</span><h3>وقت كل سؤال؟</h3></div>'+
+    '<div class="gq-seg" id="mvTimeSeg">'+[[10,"10 ثواني"],[15,"15 ثانية"],[20,"20"],[30,"30"],[0,"بدون وقت"]].map(x=>'<button data-time="'+x[0]+'"'+(x[0]===setupTime?' class="active"':"")+">"+x[1]+"</button>").join("")+"</div>"+
     '<button class="gq-main" id="mvStart">🎥 ابدأ الأسئلة</button><button class="gq-alt" id="mvOnline">🌐 أونلاين ضد صاحبك</button></div>';
     let count=setupCount;
     const namesEl=$("mvNames");
@@ -26199,6 +26288,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       setupQ=+b.dataset.q;
       $("mvQSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
     });
+    $("mvTimeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      setupTime=+b.dataset.time;
+      $("mvTimeSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    });
     $("mvStart").onclick=()=>{
       setupCount=count;
       setupNames=Array.from({length:count},(_,i)=>$("mvName"+i).value);
@@ -26209,7 +26302,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function startMatch(players){
     const qs=pickQuestions(setupQ);
-    M={players:players||M.players,round:0,turn:0,questions:qs,total:qs.length,timer:null,left:20,answered:false,opts:[]};
+    M={players:players||M.players,round:0,turn:0,questions:qs,total:qs.length,timer:null,left:setupTime,time:setupTime,answered:false,opts:[]};
     M.players.forEach(p=>{p.score=0;p.correct=0;});
     nextTurn();
   }
@@ -26227,10 +26320,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const ov=document.querySelector(".gq-overlay:not([hidden])"); if(ov) ov.scrollTop=0;
     const q=M.questions[M.round];
     M.opts=shuffle([q.correct].concat(q.wrong));
-    M.left=20;M.answered=false;M.deadline=Date.now()+20000;
+    M.left=M.time;M.answered=false;M.deadline=M.time?Date.now()+M.time*1000:0;
     const diff=q.diff==="e"?["gq-diff-e","سهل 🟢"]:q.diff==="m"?["gq-diff-m","متوسط 🟡"]:["gq-diff-h","صعب 🔴"];
     $("movieBody").innerHTML=
-    '<div class="gq-card"><div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من '+M.total+'</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="mvTime">20</span></span></div>'+
+    '<div class="gq-card"><div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من '+M.total+'</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="mvTime">'+(M.time||"بدون وقت")+'</span></span></div>'+
     '<div class="gq-timerwrap"><div class="gq-timerbar" id="mvBar"></div></div>'+
     '<span class="gq-diff '+diff[0]+'">'+diff[1]+'</span><span class="mv-type">'+(q.type==="إيموجي"?"🎭 إيموجي":"🎬 "+esc(q.type))+'</span>'+
     '<div class="gq-question">'+esc(q.q)+'</div>'+
@@ -26239,11 +26332,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     '<div id="mvFeedback"></div></div>'+board();
     $("mvOpts").querySelectorAll(".gq-opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
     clearTimers();
-    M.timer=setInterval(()=>{
+    if(!M.time){const bar0=$("mvBar");if(bar0)bar0.style.width="100%";}
+    else M.timer=setInterval(()=>{
       M.left=Math.max(0,(M.deadline-Date.now())/1000);
       const t=$("mvTime"),bar=$("mvBar");
       if(t)t.textContent=Math.ceil(M.left);
-      if(bar){bar.style.width=(M.left/20*100)+"%";bar.classList.toggle("low",M.left<=5);}
+      if(bar){bar.style.width=(M.left/M.time*100)+"%";bar.classList.toggle("low",M.left<=5);}
       if(M.left<=0){clearTimers();answer(-1);}
     },100);
   }
@@ -27985,7 +28079,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
 
   const AVATARS=["🧠","🌍","📚","🔬"];
   let M=null;
-  let setupCount=1, setupNames=[], setupQ=10;
+  let setupCount=1, setupNames=[], setupQ=10, setupTime=20;
   const QCOUNTS=[5,10,15,20,30];
   function clearTimers(){if(M&&M.timer){clearInterval(M.timer);M.timer=null;}}
   function board(){
@@ -27996,13 +28090,15 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function setup(){
     clearTimers();M=null;
     $("generalBody").innerHTML=
-    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🧠 أسئلة عامة</h3><p>أسئلة اختيار من متعدد في الجغرافيا والعواصم والتاريخ والعلوم والفضاء والأدب والفن والحيوانات وغيرها. اختار عدد الأسئلة لحد 30، متدرجة سهل ومتوسط وصعب، 20 ثانية للسؤال، والإجابة السريعة بتزود نقطك.</p>'+
+    '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🧠 أسئلة عامة</h3><p>أسئلة اختيار من متعدد في الجغرافيا والعواصم والتاريخ والعلوم والفضاء والأدب والفن والحيوانات وغيرها. اختار عدد الأسئلة لحد 30، متدرجة سهل ومتوسط وصعب، وقت السؤال من اختيارك (10/15/20/30 ثانية أو بدون وقت)، والإجابة السريعة بتزود نقطك.</p>'+
     '</div>'+
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
     '<div class="gq-seg" id="gkCount">'+[1,2,3,4].map(n=>'<button data-n="'+n+'"'+(n===setupCount?' class="active"':"")+">"+(n===1?"👤 لوحدي":n+" لاعيبة")+"</button>").join("")+"</div>"+
     '<div class="gq-step"><span class="gq-stepno">2</span><h3>أسماء اللاعيبة</h3></div><div class="gq-names" id="gkNames"></div>'+
     '<div class="gq-step"><span class="gq-stepno">3</span><h3>كام سؤال في الماتش؟</h3></div>'+
     '<div class="gq-seg" id="gkQSeg">'+QCOUNTS.map(n=>'<button data-q="'+n+'"'+(n===setupQ?' class="active"':"")+">"+n+" أسئلة</button>").join("")+"</div>"+
+    '<div class="gq-step"><span class="gq-stepno">4</span><h3>وقت كل سؤال؟</h3></div>'+
+    '<div class="gq-seg" id="gkTimeSeg">'+[[10,"10 ثواني"],[15,"15 ثانية"],[20,"20"],[30,"30"],[0,"بدون وقت"]].map(x=>'<button data-time="'+x[0]+'"'+(x[0]===setupTime?' class="active"':"")+">"+x[1]+"</button>").join("")+"</div>"+
     '<button class="gq-main" id="gkStart">🧠 ابدأ الأسئلة</button><button class="gq-alt" id="gkOnline">🌐 أونلاين ضد صاحبك</button>'+
     "</div>";
     let count=setupCount;
@@ -28022,6 +28118,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       setupQ=+b.dataset.q;
       $("gkQSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
     });
+    $("gkTimeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      setupTime=+b.dataset.time;
+      $("gkTimeSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    });
     $("gkStart").onclick=()=>{
       setupCount=count;
       setupNames=Array.from({length:count},(_,i)=>$("gkName"+i).value);
@@ -28032,7 +28132,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function startMatch(players){
     const picked=pickQuestions(setupQ);
-    M={players:players||M.players,round:0,turn:0,questions:picked.questions,total:picked.questions.length,timer:null,left:20,answered:false,opts:[]};
+    M={players:players||M.players,round:0,turn:0,questions:picked.questions,total:picked.questions.length,timer:null,left:setupTime,time:setupTime,answered:false,opts:[]};
     M.players.forEach(p=>{p.score=0;p.correct=0;});
     nextTurn();
   }
@@ -28050,12 +28150,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     const ov=document.querySelector(".gq-overlay:not([hidden])"); if(ov) ov.scrollTop=0;
     const q=M.questions[M.round];
     M.opts=shuffle([q.correct].concat(q.wrong));
-    M.left=20;M.answered=false;M.deadline=Date.now()+20000;
+    M.left=M.time;M.answered=false;M.deadline=M.time?Date.now()+M.time*1000:0;
     const diff=q.diff==="e"?["gq-diff-e","سهل 🟢"]:q.diff==="m"?["gq-diff-m","متوسط 🟡"]:["gq-diff-h","صعب 🔴"];
     $("generalBody").innerHTML=
     '<div class="gq-card">'+
 
-    '<div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من '+M.total+'</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="gkTime">20</span></span></div>'+
+    '<div class="gq-progress"><span>السؤال <span class="num">'+(M.round+1)+'</span> من '+M.total+'</span><span>'+AVATARS[M.turn]+" "+esc(M.players[M.turn].name)+'</span><span>⏱️ <span class="num" id="gkTime">'+(M.time||"بدون وقت")+'</span></span></div>'+
     '<div class="gq-timerwrap"><div class="gq-timerbar" id="gkBar"></div></div>'+
     '<span class="gq-diff '+diff[0]+'">'+diff[1]+'</span><span class="gk-type">🧠 '+esc(q.cat)+'</span>'+
     '<div class="gq-question">'+esc(q.q)+'</div>'+
@@ -28063,11 +28163,12 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     '<div id="gkFeedback"></div></div>'+board();
     $("gkOpts").querySelectorAll(".gq-opt").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
     clearTimers();
-    M.timer=setInterval(()=>{
+    if(!M.time){const bar0=$("gkBar");if(bar0)bar0.style.width="100%";}
+    else M.timer=setInterval(()=>{
       M.left=Math.max(0,(M.deadline-Date.now())/1000);
       const t=$("gkTime"),bar=$("gkBar");
       if(t)t.textContent=Math.ceil(M.left);
-      if(bar){bar.style.width=(M.left/20*100)+"%";bar.classList.toggle("low",M.left<=5);}
+      if(bar){bar.style.width=(M.left/M.time*100)+"%";bar.classList.toggle("low",M.left<=5);}
       if(M.left<=0){clearTimers();answer(-1);}
     },100);
   }
@@ -31209,7 +31310,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     clientId:"", guestId:"", seq:0, seen:{}, gen:0, busy:false,
     active:false, established:false, joined:false, guestConnected:false,
     leaving:false, brokerIdx:-1, joinBroker:null, joinCode:"",
-    tab:"create", myName:"", oppName:"", engine:null, view:null, qCount:10,
+    tab:"create", myName:"", oppName:"", engine:null, view:null, qCount:10, qTime:null,
     chat:[], unread:0, chatOpen:false, myAnswered:false, myPicked:-1, seenQid:-1,
     deadline:0, timerInt:null, hostTimeout:null, heartbeatInt:null,
     watchdogInt:null, helloInt:null, presenceSeen:false,
@@ -31381,7 +31482,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
   }
   function resetState(){
     clearTimers();
-    const keep={cfg:A.cfg, myName:A.myName, tab:A.tab, qCount:A.qCount,
+    const keep={cfg:A.cfg, myName:A.myName, tab:A.tab, qCount:A.qCount, qTime:A.qTime,
                 joinCode:A.joinCode, joinBroker:A.joinBroker,
                 mqttLibOverride:A.mqttLibOverride, gen:A.gen};
     Object.assign(A, {
@@ -31589,7 +31690,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     A.established=false; A.joined=false; A.brokerIdx=-1;
     A.foreignPresence=false; A.clientId=randomId("alkora-h-");
     A.engine=createMatch(A.cfg.key, [A.myName, "مستني صاحبك…"],
-      A.cfg.pick(A.qCount), A.cfg.secs, A.cfg.scoreMode);
+      A.cfg.pick(A.qCount), A.qTime===null?A.cfg.secs:A.qTime, A.cfg.scoreMode);
     const fail=function(msg){
       if(gen!==A.gen) return;
       disconnectClient(false);
@@ -31716,9 +31817,12 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     if(A.role!=="host"||!A.engine) return;
     const view=publicState(A.engine, A.guestConnected, A.code);
     if(view.phase==="question"){
-      if(A.qDeadlineQid!==view.qid){ A.qDeadlineQid=view.qid;
-        A.deadline=Date.now()+view.secs*1000; }
-      view.deadline=A.deadline;
+      if(!view.secs){ A.deadline=0; view.deadline=0; }
+      else{
+        if(A.qDeadlineQid!==view.qid){ A.qDeadlineQid=view.qid;
+          A.deadline=Date.now()+view.secs*1000; }
+        view.deadline=A.deadline;
+      }
     }
     A.view=view;
     send(view);
@@ -31727,7 +31831,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
   }
   function armHostTimeout(view){
     if(A.hostTimeout){ clearTimeout(A.hostTimeout); A.hostTimeout=null; }
-    if(A.role!=="host"||!view||view.phase!=="question") return;
+    if(A.role!=="host"||!view||view.phase!=="question"||!view.secs) return;
     const qid=view.qid;
     A.hostTimeout=setTimeout(function(){
       if(A.engine&&A.engine.phase==="question"&&A.engine.qid===qid){
@@ -31862,6 +31966,10 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
         <div class="gq-step"><span class="gq-stepno">❓</span><h3>كام سؤال في الماتش؟</h3></div>
         <div class="gq-seg" id="mqQSeg">
           ${[5,10,15,20,30].map(n=>`<button data-q="${n}" ${A.busy?"disabled":""} class="${A.qCount===n?"active":""}">${n} أسئلة</button>`).join("")}
+        </div>
+        <div class="gq-step"><span class="gq-stepno">⏱️</span><h3>وقت كل سؤال؟ (اختيارك كمضيف)</h3></div>
+        <div class="gq-seg" id="mqTimeSeg">
+          ${[[10,"10 ثواني"],[15,"15 ثانية"],[20,"20"],[30,"30"],[0,"بدون وقت"]].map(x=>`<button data-time="${x[0]}" ${A.busy?"disabled":""} class="${(A.qTime===null?A.cfg.secs:A.qTime)===x[0]?"active":""}">${x[1]}</button>`).join("")}
         </div>`:""}
         <div class="gq-mini" style="margin-top:12px">اتنين بس، كل واحد على موبايله، نفس الأسئلة للاتنين وكل واحد بيجاوب في السر، وفيه شات بينكم أثناء اللعب 💬</div>
         <button class="gq-alt" id="mqBack" ${A.busy?"disabled":""}>← رجوع</button>
@@ -31876,6 +31984,9 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     });
     bodyEl().querySelectorAll("#mqQSeg button").forEach(function(b){
       b.onclick=function(){ save(); A.qCount=Number(b.dataset.q); renderSetup(); };
+    });
+    bodyEl().querySelectorAll("#mqTimeSeg button").forEach(function(b){
+      b.onclick=function(){ save(); A.qTime=Number(b.dataset.time); renderSetup(); };
     });
     $("mqGo").onclick=function(){
       save();
@@ -31921,7 +32032,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
         <button class="gq-alt" id="mqCopyCode">📋 انسخ الكود</button>
         <button class="gq-alt" id="mqCopyLink">🔗 انسخ لينك الدعوة</button>
         <button class="gq-alt" id="mqShare">📤 شارك اللينك</button>`:""}
-        <div class="gq-mini" style="margin-top:12px">❓ الماتش ${view.total} سؤال</div>
+        <div class="gq-mini" style="margin-top:12px">❓ الماتش ${view.total} سؤال • ⏱️ ${view.secs?view.secs+" ثانية للسؤال":"بدون وقت"}</div>
         <div class="gq-mini" style="margin-top:8px">${ready
           ?"✅ "+esc(view.players[1].name)+" دخل الأوضة"
           :isHost?"⏳ مستني صاحبك يدخل بالكود أو اللينك…"
@@ -31976,7 +32087,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
     if(!view||view.phase!=="question") return;
     A.myAnswered=true;
     A.myPicked=picked;
-    const remaining=Math.max(0, A.deadline-Date.now());
+    const remaining=A.deadline?Math.max(0, A.deadline-Date.now()):0;
     stopQuestionTimer();
     /* الاختيار يبان أزرق فورًا في نفس الكارت، من غير إعادة رسم تهز الشاشة.
        الأخضر/الأحمر بييجوا في الكشف بعد ما الطرف التاني يجاوب. */
@@ -31995,13 +32106,18 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       A.seenQid=view.qid;
       A.myAnswered=false;
       A.myPicked=-1;
-      A.deadline=(view.deadline&&view.deadline>Date.now()-2000&&
+      A.deadline=!view.secs?0:
+        (view.deadline&&view.deadline>Date.now()-2000&&
         view.deadline<Date.now()+view.secs*1000+5000)
         ? view.deadline : Date.now()+view.secs*1000;
     }
     if(view.answered[A.myIdx]) A.myAnswered=true;
     const q=view.question;
     const tick=function(){
+      if(!view.secs){ const bar0=$("mqBar"), secs0=$("mqSecs");
+        if(bar0) bar0.style.width="100%";
+        if(secs0) secs0.textContent="بدون وقت";
+        return; }
       const left=A.deadline-Date.now();
       const bar=$("mqBar"), secs=$("mqSecs");
       if(bar){
@@ -32022,14 +32138,14 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       paintPicked();
       const note=$("mqAnsweredNote");
       if(note) note.textContent=questionNote(view);
-      if(A.myAnswered) stopQuestionTimer();
+      if(A.myAnswered||!view.secs) stopQuestionTimer();
       else if(!A.timerInt){ tick(); A.timerInt=setInterval(tick,100); }
       return;
     }
     stopQuestionTimer();
     bodyEl().innerHTML=`
       <div class="gq-card" data-mq-qid="${view.qid}">
-        <div class="gq-progress"><span>السؤال ${view.round+1}/${view.total} • ${esc(q.label)}</span><span>⏱️ <span id="mqSecs">${view.secs}</span></span></div>
+        <div class="gq-progress"><span>السؤال ${view.round+1}/${view.total} • ${esc(q.label)}</span><span>⏱️ <span id="mqSecs">${view.secs||"بدون وقت"}</span></span></div>
         <div class="gq-timerwrap"><div class="gq-timerbar" id="mqBar"></div></div>
         <div class="gq-question">${esc(q.q)}</div>
         ${q.emoji?`<div class="mv-emoji">${esc(q.emoji)}</div>`:""}
@@ -32042,7 +32158,7 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
       b.onclick=()=>answerMine(Number(b.dataset.i));
     });
     tick();
-    if(!A.myAnswered) A.timerInt=setInterval(tick,100);
+    if(!A.myAnswered&&view.secs) A.timerInt=setInterval(tick,100);
   }
   function renderReveal(view){
     const q=view.question, r=view.reveal;
