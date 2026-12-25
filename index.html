@@ -2440,7 +2440,7 @@ function rosterStat(p, name){
   const cats0 = (((p.statistics || {}).splits || {}).categories) || [];
   const cats = Array.isArray(cats0) ? cats0 : [];
   for(const cat of cats){
-    const s = ((cat && cat.stats) || []).find(x => x && x.name === name);
+    const s = ((cat && Array.isArray(cat.stats)) ? cat.stats : []).find(x => x && x.name === name);
     if(s) return Number(String((s.value !== "" && s.value != null) ? s.value : (s.displayValue ?? "")).replace(/,/g, "")) || 0;
   }
   return 0;
@@ -2941,7 +2941,7 @@ function slimEventForSnap(e){
         team:c.team ? {id:c.team.id, displayName:c.team.displayName,
           logo:c.team.logo || ((c.team.logos || [])[0] || {}).href || ""} : {}
       })),
-      details:(comp.details || []).filter(d => d && (d.scoringPlay || d.redCard || isDisallowedGoal(d))).map(d => ({
+      details:(Array.isArray(comp.details) ? comp.details : []).filter(d => d && (d.scoringPlay || d.redCard || isDisallowedGoal(d))).map(d => ({
         scoringPlay:!!d.scoringPlay, shootout:!!d.shootout, redCard:!!d.redCard, ownGoal:!!d.ownGoal,
         penaltyKick:!!d.penaltyKick,
         type:d.type ? {type:d.type.type || "", text:d.type.text || ""} : undefined,
@@ -3032,7 +3032,7 @@ async function loadMatches(seq, force){
   const collect = settled => {
     const out = [];
     settled.forEach((r,i) => {
-      if(r.status === "fulfilled") (r.value || []).forEach(e => { if(e) out.push({league:leagues[i], event:e}); });
+      if(r.status === "fulfilled") (Array.isArray(r.value) ? r.value : []).forEach(e => { if(e) out.push({league:leagues[i], event:e}); });
     });
     out.sort((a,b) => new Date(a.event.date) - new Date(b.event.date));
     out.forEach(x => registerEventTeams(x.league, x.event));
@@ -3120,8 +3120,8 @@ async function refreshMatches(showLoading){
   }
 }
 function scorersHTML(comp, home, away){
-  const goals = (comp.details||[]).filter(d => d && d.scoringPlay && !d.shootout && !isDisallowedGoal(d));
-  const shootout = (comp.details||[]).some(d => d && d.shootout) ||
+  const goals = (Array.isArray(comp.details)?comp.details:[]).filter(d => d && d.scoringPlay && !d.shootout && !isDisallowedGoal(d));
+  const shootout = (Array.isArray(comp.details)?comp.details:[]).some(d => d && d.shootout) ||
     scoreVal(home.shootoutScore) != null || scoreVal(away.shootoutScore) != null;
   if(!goals.length && !shootout) return "";
   // details.team = الفريق اللي الهدف اتحسب له (حتى في الهدف العكسي)
@@ -3304,7 +3304,7 @@ function teamSearchScore(q, enName){
 }
 
 function matchesQuery(league, e){
-  const cs = (((e.competitions||[])[0]||{}).competitors||[]).filter(Boolean);
+  const cs0 = (((e.competitions||[])[0]||{}).competitors||[]); const cs = (Array.isArray(cs0) ? cs0 : []).filter(Boolean);
   if(favOnly && !cs.some(c => isFav(c.team && c.team.displayName))) return false;
   if(!query) return true;
   if(fuzzyScore(query, league.name) >= 50) return true;
@@ -3330,8 +3330,8 @@ function setStableHTML(el, html){
 function renderMatches(){
   renderDateNav();
   const items = allEvents.filter(x => (selected === "all" || x.league.slug === selected) && matchesQuery(x.league, x.event)).slice().sort((a,b) => {
-    const fa = ((a.event.competitions||[])[0]?.competitors||[]).some(c=>c && isFav(c.team && c.team.displayName)) ? 0 : 1;
-    const fb = ((b.event.competitions||[])[0]?.competitors||[]).some(c=>c && isFav(c.team && c.team.displayName)) ? 0 : 1;
+    const fa = (Array.isArray((a.event.competitions||[])[0]?.competitors)?(a.event.competitions||[])[0].competitors:[]).some(c=>c && isFav(c.team && c.team.displayName)) ? 0 : 1;
+    const fb = (Array.isArray((b.event.competitions||[])[0]?.competitors)?(b.event.competitions||[])[0].competitors:[]).some(c=>c && isFav(c.team && c.team.displayName)) ? 0 : 1;
     return (fa - fb) || (new Date(a.event.date) - new Date(b.event.date));
   });
   const live = isSelectedToday() ? items.filter(x => x.event.status?.type?.state === "in") : [];
@@ -3387,7 +3387,7 @@ const POS_AR = {
   "LAM":"وسط مهاجم أيسر","RAM":"وسط مهاجم أيمن"
 };
 function posName(p){
-  const ab = ((p.position||{}).abbreviation || "").toUpperCase();
+  const ab = String((p.position||{}).abbreviation || "").toUpperCase();
   if(POS_AR[ab]) return POS_AR[ab];
   const base = ab.replace(/-[LR]$/,"");
   if(POS_AR[base]) return POS_AR[base] + (ab.endsWith("-L") ? " أيسر" : ab.endsWith("-R") ? " أيمن" : "");
@@ -3486,7 +3486,7 @@ function eventsHTML(summary, league, event){
       return String((k.clock||{}).displayValue||"").replace(/[^0-9+]/g,"") + "|" + ((nm.athlete||nm).displayName||"") + "|" +
         (isDisallowedGoal(k) ? "dis" : k.scoringPlay ? "goal" : /red/i.test((k.type||{}).type||"") ? "red" : "x");
     }));
-    (comp.details||[]).forEach(d => {
+    (Array.isArray(comp.details)?comp.details:[]).forEach(d => {
       if(!d) return;
       const kind = isDisallowedGoal(d) ? "dis" : d.scoringPlay ? "goal" : d.redCard ? "red" : null;
       if(!kind) return;
@@ -3499,8 +3499,8 @@ function eventsHTML(summary, league, event){
       scoringPlay:!!d.scoringPlay && !isDisallowedGoal(d), shootout:!!d.shootout,
       ownGoal:!!d.ownGoal, penaltyKick:!!d.penaltyKick, redCard:!!d.redCard,
       text:d.text || "", _detail:d._detail || "",
-      participants:(d.athletesInvolved||[]).map(a => ({athlete:a})),
-        team:((comp.competitors||[]).find(c => c && c.team && d.team && String(c.team.id) === String(d.team.id)) || {}).team || null,
+      participants:(Array.isArray(d.athletesInvolved)?d.athletesInvolved:[]).map(a => ({athlete:a})),
+        team:((Array.isArray(comp.competitors)?comp.competitors:[]).find(c => c && c.team && d.team && String(c.team.id) === String(d.team.id)) || {}).team || null,
         clock:d.clock || null
       });
     });
@@ -3786,7 +3786,7 @@ function matchStatsHTML(summary, homeId){
   if(teams.length < 2) return "";
   const home = teams.find(t => t && String(t.team?.id) === String(homeId)) || teams[0];
   const away = teams.find(t => t && t !== home) || teams[1];
-  const get = (t,n) => { const x=(t.statistics||[]).find(s=>s&&s.name===n); return x?parseFloat(String((x.displayValue !== "" && x.displayValue != null) ? x.displayValue : (x.value ?? "")).replace(/[,%]/g,"")):NaN; };
+  const get = (t,n) => { const x=((t && Array.isArray(t.statistics)) ? t.statistics : []).find(s=>s&&s.name===n); return x?parseFloat(String((x.displayValue !== "" && x.displayValue != null) ? x.displayValue : (x.value ?? "")).replace(/[,%]/g,"")):NaN; };
   const defs = [["possessionPct","الاستحواذ %"],["expectedGoals","الأهداف المتوقعة xG"],["totalShots","التسديدات"],["shotsOnTarget","على المرمى"],
     ["blockedShots","تسديدات محجوبة"],["wonCorners","ركنيات"],["foulsCommitted","أخطاء"],["offsides","تسلل"],
     ["saves","تصديات"],["yellowCards","كروت صفرا"],["redCards","كروت حمرا"],
@@ -3811,11 +3811,11 @@ function matchStatsHTML(summary, homeId){
 
 /* ---------- مركز الماتش: نظرة عامة / مواجهات / آخر 5 ---------- */
 function lastFiveHTML(summary){
-  const groups = summary.lastFiveGames || [];
+  const groups = Array.isArray(summary && summary.lastFiveGames) ? summary.lastFiveGames : [];
   if(!groups.length) return "";
   const cols = groups.filter(Boolean).slice(0, 2).map(g => {
     const team = g.team || {};
-    const rows = (g.events || []).filter(ev => { if(!ev) return false; const gd0 = new Date(ev.gameDate); return !isFinite(gd0) || gd0.getTime() <= Date.now(); }).slice(0, 5).map(ev => {
+    const rows = (Array.isArray(g.events) ? g.events : []).filter(ev => { if(!ev) return false; const gd0 = new Date(ev.gameDate); return !isFinite(gd0) || gd0.getTime() <= Date.now(); }).slice(0, 5).map(ev => {
       const opp = ev.opponent || {};
       const mineHome = String(ev.homeTeamId) === String(team.id);
       const ms = mineHome ? ev.homeTeamScore : ev.awayTeamScore;
@@ -3869,13 +3869,13 @@ function headToHeadHTML(summary, homeName, awayName){
   return `<h4>⚔️ آخر المواجهات المباشرة</h4>${rows}${tally}`;
 }
 function matchLeadersHTML(summary){
-  const groups = summary.leaders || [];
+  const groups = Array.isArray(summary && summary.leaders) ? summary.leaders : [];
   if(!groups.length) return "";
   const cols = groups.filter(Boolean).slice(0, 2).map(g => {
     const team = g.team || {};
-    const rows = (g.leaders || []).map(cat => {
+    const rows = (Array.isArray(g.leaders) ? g.leaders : []).map(cat => {
       if(!cat) return "";
-      const top = (cat.leaders || [])[0];
+      const top = (Array.isArray(cat.leaders) ? cat.leaders : [])[0];
       if(!top || !top.athlete) return "";
       const isGoals = /goal/i.test(cat.name || "") && !/assist|own/i.test(cat.name || "");
       if(!isGoals && !/assist/i.test(cat.name || "")) return "";
@@ -4651,7 +4651,7 @@ async function loadStandings(seq, force){
         try{
           if(!egyCurrentRound){
             const nx = await fetchTsdbJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId);
-            egyCurrentRound = Math.max(12, ...((nx && nx.events)||[])
+            egyCurrentRound = Math.max(12, ...((nx && Array.isArray(nx.events)) ? nx.events : [])
               .filter(e => e && !/^yes$/i.test(String(e.strPostponed || "")))
               .map(e => parseInt(e.intRound,10) || 0)); /* مؤجلة قديمة في أول القائمة ما تقطعش الجدول عند جولتها */
           }
@@ -4737,7 +4737,7 @@ async function loadStandings(seq, force){
     }
     const data = await cachedJSON(API2 + slug + "/standings", 5*60e3, force);
     if(!stillCurrent()) return;
-    const groups = ((data && data.children && data.children.length) ? data.children : [data || {}]).filter(Boolean);
+    const groups = ((data && Array.isArray(data.children) && data.children.length) ? data.children : [data || {}]).filter(Boolean);
     const stat = (e, name) => {
       const s = (Array.isArray(e.stats) ? e.stats : []).find(s => s && s.name === name);
       const v = s ? ((s.displayValue !== "" && s.displayValue != null) ? s.displayValue : s.value) : null;
@@ -4827,7 +4827,7 @@ function renderScorers(){
       <td class="pts"><span class="num">${arCount(Number(l.value), unit + " واحد", unit === "جول" ? "جولين" : "أسيستين", unit === "جول" ? "أجوال" : "أسيستات", unit)}</span></td></tr>`;}).join("");
     return `<div><div class="league-title">${title}</div><table><tbody>${rows}</tbody></table></div>`;
   }).join("") + `</div>` +
-  (cats.some(([name]) => ((data.stats||[]).find(x => x && x.name === name)?.leaders || []).filter(l => l && Number(l.value) > 0).length > 10)
+  (cats.some(([name]) => { const ld2 = (data.stats||[]).find(x => x && x.name === name)?.leaders; return (Array.isArray(ld2) ? ld2 : []).filter(l => l && Number(l.value) > 0).length > 10; })
     ? `<div class="mc-actions"><button type="button" class="mc-btn" id="scorersMore">${scorersExpanded ? "شوف أقل" : "شوف أكتر"}</button></div>` : "");
   const btn = $("scorersMore");
   if(btn) btn.onclick = () => { scorersExpanded = !scorersExpanded; renderScorers(); };
@@ -4843,7 +4843,7 @@ async function egyScorersData(league){
   egyScorersPromise = (async () => {
     if(!egyCurrentRound){
       const nx = await fetchTsdbJSON(TSDB + "eventsnextleague.php?id=" + league.tsdbId);
-      egyCurrentRound = Math.max(12, ...((nx && nx.events)||[])
+      egyCurrentRound = Math.max(12, ...((nx && Array.isArray(nx.events)) ? nx.events : [])
         .filter(e => e && !/^yes$/i.test(String(e.strPostponed || "")))
         .map(e => parseInt(e.intRound,10) || 0)); /* مؤجلة قديمة ما تقطعش حساب الهدافين عند جولتها */
     }
@@ -5282,8 +5282,8 @@ async function loadNews(seq, force){
   if(seq !== loadSeq) return;
   /* تنضيف: وصف بيكرر العنوان + اسم المصدر (أخبار جوجل) يتشال */
   articles.forEach(a => {
-    const d = (a.description || "").trim();
-    if(d && (d === a.headline || d.startsWith(a.headline))){
+    const d = String(a.description || "").trim();
+    if(d && typeof a.headline === "string" && (d === a.headline || d.startsWith(a.headline))){
       const rest = d.slice(a.headline.length).trim();
       if(rest.length < 40){ a.description = ""; a.fullText = ""; }
     }
@@ -5560,7 +5560,7 @@ function checkGoalAlerts(items){
     const state = event.status?.type?.state || "";
     const detail = String(event.status?.type?.detail || event.status?.type?.shortDetail || "") + " " +
       String(event.status?.type?.name || "") + " " + String(event.status?.displayClock || "");
-    const reds = (comp.details || []).filter(d => d && (d.redCard || /red/.test((d.type || {}).type || "") || /second yellow|second booking/.test(eventText(d))) && !/overturn|cancel|no red card/.test(eventText(d))).length;
+    const reds = (Array.isArray(comp.details) ? comp.details : []).filter(d => d && (d.redCard || /red/.test((d.type || {}).type || "") || /second yellow|second booking/.test(eventText(d))) && !/overturn|cancel|no red card/.test(eventText(d))).length;
     const prev = prevScores.get(key);
     prevScores.set(key, {h: scoreKnown ? h : (prev ? prev.h : h), a: scoreKnown ? a : (prev ? prev.a : a), state, reds, detail});
     if(!prev || !goalAlertsOn) return; // أول مرة نشوف الماتش: نسجل بس، من غير تنبيه
@@ -5693,7 +5693,7 @@ function leaguePollPlan(nowMs){
     allEvents.forEach(x => {
       if(x.league.slug !== league.slug) return;
       const st = x.event.status?.type?.state;
-      const cs = ((x.event.competitions||[])[0]||{}).competitors || [];
+      const cs0 = ((x.event.competitions||[])[0]||{}).competitors || []; const cs = Array.isArray(cs0) ? cs0 : [];
       const names = cs.map(c => ((c && c.team) || {}).displayName || "");
       const followed = isFollowedMatch(league.slug, x.event.id);
       const fav = names.some(n => isFav(n));
@@ -5781,7 +5781,7 @@ async function pollLeague(league, interval){
     checkGoalAlerts(fetched);
     const sig = allEvents.map(x => {
       const cs = ((x.event.competitions || [])[0] || {}).competitors || [];
-      const det = (((x.event.competitions || [])[0] || {}).details || [])
+      const det0 = (((x.event.competitions || [])[0] || {}).details || []); const det = (Array.isArray(det0) ? det0 : [])
         .map(d => d ? [d.scoringPlay?1:0, d.shootout?1:0, d.redCard?1:0, isDisallowedGoal(d)?1:0,
           (d.clock||{}).displayValue || "", ((d.athletesInvolved||[])[0]||{}).displayName || ""].join(",") : "").join(";");
       return x.event.id + ":" + (x.event.status?.type?.state || "") + ":" +
@@ -5954,7 +5954,7 @@ function renderSuggest(q){
   }
   const out = [];
   const teamNames = new Set();
-  allEvents.forEach(x => { if(x && x.event) ((x.event.competitions||[])[0]?.competitors||[]).forEach(c => { if(c && c.team && c.team.displayName) teamNames.add(c.team.displayName); }); });
+  allEvents.forEach(x => { if(x && x.event) (Array.isArray((x.event.competitions||[])[0]?.competitors)?(x.event.competitions||[])[0].competitors:[]).forEach(c => { if(c && c.team && c.team.displayName) teamNames.add(c.team.displayName); }); });
   Object.keys(TEAM_AR).forEach(n => teamNames.add(n));
   const seenAr = new Set();
   [...teamNames].map(n => [teamSearchScore(q,n) + (teamRegistry.has(n) ? 5 : 0), n]).filter(x=>x[0]>=50)
@@ -8882,6 +8882,12 @@ const DRAFT_EXTRA32 = {"gk": [{"pool": ["زيون سوزوكي", 84, "الياب
   if(!DRAFT_QUESTIONS[name]) DRAFT_QUESTIONS[name]=p.questions;
   if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
   if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
+const DRAFT_EXTRA33 = {"gk": [{"pool": ["لوكاس شوفالييه", 86, "فرنسا", "باريس سان جيرمان"], "facts": [2001, 189], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص لوكاس شوفالييه مع باريس سان جيرمان؟", "a": 30, "u": "رقم", "f": "يرتدي شوفالييه الرقم 30 مع باريس سان جيرمان.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو كانت قيمة انتقال شوفالييه الأساسية من ليل إلى باريس سان جيرمان عام 2025؟", "a": 40, "u": "مليون يورو", "f": "بلغت الصفقة نحو 40 مليون يورو أساسية مع إضافات محتملة.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم شوفالييه إلى باريس سان جيرمان؟", "a": 2025, "u": "عام", "f": "انضم شوفالييه إلى باريس في أغسطس 2025.", "d": "normal"}, {"t": "n", "c": "عقود", "q": "حتى أي عام يمتد عقد شوفالييه مع باريس سان جيرمان؟", "a": 2030, "u": "عام", "f": "وقع شوفالييه عقدًا لخمس سنوات حتى 2030.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة فرنسية وُلد لوكاس شوفالييه؟", "o": ["ليل", "كاليه", "لانس", "دنكيرك"], "a": 1, "f": "وُلد شوفالييه في كاليه بشمال فرنسا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل شوفالييه إلى باريس سان جيرمان؟", "o": ["موناكو", "مارسيليا", "ليل", "رين"], "a": 2, "f": "جاء شوفالييه إلى باريس من ليل الذي تدرج في أكاديميته.", "d": "normal"}, {"t": "m", "c": "منتخب", "q": "ضد أي منتخب لعب شوفالييه أول مباراة دولية مع فرنسا عام 2025؟", "o": ["أوكرانيا", "أيسلندا", "أذربيجان", "كازاخستان"], "a": 2, "f": "بدأ شوفالييه أساسيًا ضد أذربيجان في تصفيات كأس العالم وفازت فرنسا 3-1.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "في أي بطولة كانت أول مباراة لشوفالييه بقميص باريس سان جيرمان؟", "o": ["الدوري الفرنسي", "كأس السوبر الأوروبي", "دوري الأبطال", "كأس فرنسا"], "a": 1, "f": "ظهر شوفالييه أول مرة مع باريس في كأس السوبر الأوروبي في أغسطس 2025.", "d": "hard"}], "tie": [{"t": "n", "c": "بطولات", "q": "في أي عام فاز شوفالييه بالدوري الفرنسي مع ليل وهو حارس ثالث في الفريق؟", "a": 2021, "u": "عام", "f": "كان شوفالييه الحارس الثالث في فريق ليل بطل 2020-21.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "في أي عام وُلد لوكاس شوفالييه؟", "a": 2001, "u": "عام", "f": "وُلد شوفالييه في 6 نوفمبر 2001.", "d": "tie"}]}, {"pool": ["خوان غارسيا", 86, "إسبانيا", "برشلونة"], "facts": [2001, 193], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص خوان غارسيا مع برشلونة منذ موسم 2026-27؟", "a": 1, "u": "رقم", "f": "ورث خوان غارسيا القميص رقم 1 في برشلونة صيف 2026.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع برشلونة قيمة الشرط الجزائي لضم خوان غارسيا من إسبانيول؟", "a": 25, "u": "مليون يورو", "f": "فعّل برشلونة الشرط الجزائي البالغ 25 مليون يورو في يونيو 2025.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم خوان غارسيا إلى برشلونة؟", "a": 2025, "u": "عام", "f": "انضم خوان غارسيا إلى برشلونة في صيف 2025.", "d": "normal"}, {"t": "n", "c": "عقود", "q": "حتى أي عام يمتد عقد خوان غارسيا مع برشلونة؟", "a": 2031, "u": "عام", "f": "وقع خوان غارسيا عقدًا حتى 30 يونيو 2031.", "d": "hard"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل خوان غارسيا إلى برشلونة؟", "o": ["جيرونا", "إسبانيول", "ريال بيتيس", "فالنسيا"], "a": 1, "f": "عبر خوان غارسيا المدينة من إسبانيول إلى غريمه برشلونة.", "d": "easy"}, {"t": "m", "c": "بدايات", "q": "في أي بلدة كتالونية وُلد خوان غارسيا؟", "o": ["ساباديل", "تيراسا", "سايينت", "مانريسا"], "a": 2, "f": "وُلد خوان غارسيا في سايينت بمقاطعة برشلونة.", "d": "normal"}, {"t": "m", "c": "رقم القميص", "q": "ما الرقم الذي ارتداه خوان غارسيا في موسمه الأول مع برشلونة؟", "o": ["1", "13", "25", "26"], "a": 1, "f": "ارتدى خوان غارسيا الرقم 13 في موسمه الأول قبل أن يأخذ الرقم 1.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ أكمل خوان غارسيا تكوينه منذ سن 15 عامًا؟", "o": ["برشلونة", "إسبانيول", "دام", "مانريسا"], "a": 1, "f": "انضم خوان غارسيا لأكاديمية إسبانيول عام 2016 وهو في الخامسة عشرة.", "d": "hard"}], "tie": [{"t": "n", "c": "إحصائيات", "q": "كم تصديًا قام به خوان غارسيا في الدوري الإسباني موسم 2024-25 مع إسبانيول، الأكثر في البطولة؟", "a": 146, "u": "تصديًا", "f": "قام خوان غارسيا بـ146 تصديًا في الليجا موسم 2024-25.", "d": "tie"}, {"t": "n", "c": "بدايات", "q": "في أي سن انضم خوان غارسيا إلى أكاديمية إسبانيول؟", "a": 15, "u": "عامًا", "f": "انضم خوان غارسيا لإسبانيول وهو في الخامسة عشرة.", "d": "tie"}]}, {"pool": ["كاويمين كيليهر", 84, "أيرلندا", "برنتفورد"], "facts": [1998, 188], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص كاويمين كيليهر مع برنتفورد؟", "a": 1, "u": "رقم", "f": "يرتدي كيليهر الرقم 1 مع برنتفورد.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم كيليهر إلى برنتفورد؟", "a": 2025, "u": "عام", "f": "انضم كيليهر إلى برنتفورد في يونيو 2025.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "في أي عام ظهر كيليهر أول مرة مع الفريق الأول لليفربول؟", "a": 2019, "u": "عام", "f": "ظهر كيليهر أول مرة مع ليفربول في سبتمبر 2019.", "d": "normal"}, {"t": "n", "c": "عقود", "q": "حتى أي عام يمتد عقد كيليهر مع برنتفورد؟", "a": 2030, "u": "عام", "f": "وقع كيليهر عقدًا لخمس سنوات حتى 2030 مع خيار سنة إضافية.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة أيرلندية وُلد كاويمين كيليهر؟", "o": ["دبلن", "كورك", "غالواي", "ليمريك"], "a": 1, "f": "وُلد كيليهر في كورك جنوب أيرلندا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل كيليهر إلى برنتفورد؟", "o": ["أرسنال", "ليفربول", "تشيلسي", "توتنهام"], "a": 1, "f": "جاء كيليهر إلى برنتفورد من ليفربول بحثًا عن اللعب أساسيًا.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "من أكاديمية أي نادٍ أيرلندي صغير ضم ليفربول كيليهر عام 2015؟", "o": ["رينجماهون رينجرز", "كورك سيتي", "شامروك روفرز", "بوهيميانز"], "a": 0, "f": "ضم ليفربول كيليهر من رينجماهون رينجرز في كورك وهو في السادسة عشرة.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "كيف شارك كيليهر في نهائي دوري أبطال أوروبا 2019 مع ليفربول؟", "o": ["أساسي", "بديل دخل في الشوط الثاني", "بديل لم يشارك", "خارج القائمة"], "a": 2, "f": "كان كيليهر بديلًا غير مستخدم في نهائي مدريد ضد توتنهام.", "d": "hard"}], "tie": [{"t": "n", "c": "مشاركات", "q": "كم مباراة لعب كيليهر في الدوري الإنجليزي مع ليفربول؟", "a": 25, "u": "مباراة", "f": "لعب كيليهر 25 مباراة دوري مع ليفربول قبل رحيله.", "d": "tie"}, {"t": "n", "c": "بدايات", "q": "في أي سن انضم كيليهر إلى أكاديمية ليفربول؟", "a": 16, "u": "عامًا", "f": "انضم كيليهر لأكاديمية ليفربول وهو في السادسة عشرة.", "d": "tie"}]}], "def": [{"pool": ["مارك غيهي", 87, "إنجلترا", "مانشستر سيتي"], "facts": [2000, 183], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص مارك غيهي مع مانشستر سيتي؟", "a": 6, "u": "رقم", "f": "يرتدي غيهي الرقم 6 مع مانشستر سيتي.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم غيهي إلى مانشستر سيتي؟", "a": 2026, "u": "عام", "f": "انضم غيهي إلى مانشستر سيتي في يناير 2026.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني دفع كريستال بالاس لضم غيهي من تشيلسي عام 2021؟", "a": 18, "u": "مليون جنيه إسترليني", "f": "ضم كريستال بالاس غيهي مقابل 18 مليون جنيه إسترليني.", "d": "normal"}, {"t": "n", "c": "كابتن", "q": "في أي عام أصبح غيهي قائد كريستال بالاس؟", "a": 2024, "u": "عام", "f": "عُين غيهي قائدًا لكريستال بالاس عام 2024.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة وُلد مارك غيهي؟", "o": ["لندن", "أبيدجان", "أكرا", "باريس"], "a": 1, "f": "وُلد غيهي في أبيدجان بكوت ديفوار وانتقل لندن طفلًا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل غيهي إلى مانشستر سيتي؟", "o": ["تشيلسي", "سوانزي سيتي", "كريستال بالاس", "ليفربول"], "a": 2, "f": "جاء غيهي إلى السيتي من كريستال بالاس الذي قاده كقائد.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ تدرج غيهي قبل كريستال بالاس؟", "o": ["أرسنال", "تشيلسي", "توتنهام", "وست هام"], "a": 1, "f": "تخرج غيهي في أكاديمية تشيلسي ولعب معارًا لسوانزي.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق فاز غيهي مع كريستال بالاس بنهائي كأس الاتحاد الإنجليزي 2025؟", "o": ["مانشستر يونايتد", "مانشستر سيتي", "ليفربول", "تشيلسي"], "a": 1, "f": "قاد غيهي بالاس للفوز 1-0 على مانشستر سيتي في أول لقب كبير بتاريخ النادي.", "d": "hard"}], "tie": [{"t": "n", "c": "بطولات", "q": "في أي عام فاز غيهي مع إنجلترا بكأس العالم تحت 17 عامًا؟", "a": 2017, "u": "عام", "f": "فاز غيهي بكأس العالم للناشئين 2017 وسجل في النهائي.", "d": "tie"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل غيهي في الدوري الإنجليزي مع كريستال بالاس؟", "a": 8, "u": "أهداف", "f": "سجل غيهي 8 أهداف دوري في 152 مباراة مع بالاس.", "d": "tie"}]}, {"pool": ["بييرو هينكابي", 86, "الإكوادور", "أرسنال"], "facts": [2002, 183], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص بييرو هينكابي مع أرسنال؟", "a": 5, "u": "رقم", "f": "يرتدي هينكابي الرقم 5 مع أرسنال.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم هينكابي إلى أرسنال على سبيل الإعارة؟", "a": 2025, "u": "عام", "f": "انضم هينكابي لأرسنال معارًا في سبتمبر 2025.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام أصبح انتقال هينكابي إلى أرسنال نهائيًا؟", "a": 2026, "u": "عام", "f": "فعّل أرسنال خيار شراء هينكابي نهائيًا في يونيو 2026.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "في أي عام انضم هينكابي إلى باير ليفركوزن؟", "a": 2021, "u": "عام", "f": "انضم هينكابي إلى ليفركوزن في أغسطس 2021.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة إكوادورية وُلد بييرو هينكابي؟", "o": ["كيتو", "غواياكيل", "إزميرالداس", "كوينكا"], "a": 2, "f": "وُلد هينكابي في إزميرالداس على ساحل الإكوادور.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل هينكابي إلى أرسنال؟", "o": ["بوروسيا دورتموند", "باير ليفركوزن", "لايبزيج", "شتوتجارت"], "a": 1, "f": "جاء هينكابي إلى أرسنال من باير ليفركوزن.", "d": "normal"}, {"t": "m", "c": "بطولات", "q": "مع أي نادٍ فاز هينكابي بالدوري الألماني موسم 2023-24؟", "o": ["بايرن ميونيخ", "باير ليفركوزن", "بوروسيا دورتموند", "لايبزيج"], "a": 1, "f": "كان هينكابي ضمن فريق ليفركوزن بطل البوندسليجا بلا هزيمة.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ أرجنتيني انتقل هينكابي إلى باير ليفركوزن؟", "o": ["ريفر بليت", "بوكا جونيورز", "تاليريس", "إنديبندينتي"], "a": 2, "f": "جاء هينكابي إلى ليفركوزن من تاليريس الأرجنتيني.", "d": "hard"}], "tie": [{"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني كانت قيمة خيار شراء هينكابي المعلنة عند إعارته لأرسنال؟", "a": 45, "u": "مليون جنيه إسترليني", "f": "أُعلنت الإعارة بخيار شراء بقيمة 45 مليون جنيه إسترليني تقريبًا.", "d": "tie"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز هينكابي بالدوري الألماني مع ليفركوزن؟", "a": 2024, "u": "عام", "f": "فاز هينكابي بالبوندسليجا موسم 2023-24.", "d": "tie"}]}, {"pool": ["جيريمي فريمبونغ", 86, "هولندا", "ليفربول"], "facts": [2000, 171], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص جيريمي فريمبونغ مع ليفربول؟", "a": 30, "u": "رقم", "f": "يرتدي فريمبونغ الرقم 30 مع ليفربول.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع ليفربول قيمة الشرط الجزائي لضم فريمبونغ من ليفركوزن؟", "a": 35, "u": "مليون يورو", "f": "فعّل ليفربول الشرط الجزائي البالغ 35 مليون يورو عام 2025.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم فريمبونغ إلى ليفربول؟", "a": 2025, "u": "عام", "f": "انضم فريمبونغ إلى ليفربول في مايو 2025.", "d": "normal"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل فريمبونغ في الدوري الألماني مع باير ليفركوزن؟", "a": 23, "u": "هدفًا", "f": "سجل فريمبونغ 23 هدفًا في 133 مباراة بوندسليجا مع ليفركوزن.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة هولندية وُلد جيريمي فريمبونغ؟", "o": ["روتردام", "أمستردام", "أيندهوفن", "أوتريخت"], "a": 1, "f": "وُلد فريمبونغ في أمستردام وانتقل إنجلترا طفلًا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل فريمبونغ إلى ليفربول؟", "o": ["بايرن ميونيخ", "باير ليفركوزن", "بوروسيا دورتموند", "أياكس"], "a": 1, "f": "جاء فريمبونغ إلى ليفربول من باير ليفركوزن.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "مع أي نادٍ اسكتلندي لعب فريمبونغ قبل ليفركوزن؟", "o": ["رينجرز", "سلتيك", "هارتس", "أبردين"], "a": 1, "f": "لعب فريمبونغ لسلتيك بين 2019 و2021.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ إنجليزي تدرج فريمبونغ؟", "o": ["مانشستر يونايتد", "مانشستر سيتي", "ليفربول", "تشيلسي"], "a": 1, "f": "تدرج فريمبونغ في أكاديمية مانشستر سيتي قبل سلتيك.", "d": "hard"}], "tie": [{"t": "n", "c": "مشاركات", "q": "كم مباراة لعب فريمبونغ في الدوري الألماني مع ليفركوزن؟", "a": 133, "u": "مباراة", "f": "لعب فريمبونغ 133 مباراة بوندسليجا مع ليفركوزن.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "في أي عام وُلد جيريمي فريمبونغ؟", "a": 2000, "u": "عام", "f": "وُلد فريمبونغ في 10 ديسمبر 2000.", "d": "tie"}]}], "mid": [{"pool": ["رايان غرافنبيرخ", 87, "هولندا", "ليفربول"], "facts": [2002, 190], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص رايان غرافنبيرخ مع ليفربول؟", "a": 38, "u": "رقم", "f": "يرتدي غرافنبيرخ الرقم 38 مع ليفربول.", "d": "easy"}, {"t": "n", "c": "بطولات", "q": "كم لقب دوري هولندي فاز به غرافنبيرخ مع أياكس؟", "a": 3, "u": "ألقاب", "f": "فاز غرافنبيرخ بثلاثة ألقاب إيريديفيزي مع أياكس.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم غرافنبيرخ إلى ليفربول؟", "a": 2023, "u": "عام", "f": "انضم غرافنبيرخ إلى ليفربول في سبتمبر 2023.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز غرافنبيرخ بالدوري الإنجليزي مع ليفربول؟", "a": 2025, "u": "عام", "f": "فاز غرافنبيرخ بالبريميرليج موسم 2024-25.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة هولندية وُلد رايان غرافنبيرخ؟", "o": ["روتردام", "أمستردام", "أيندهوفن", "هارلم"], "a": 1, "f": "وُلد غرافنبيرخ في أمستردام لأبوين من أصول سورينامية.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل غرافنبيرخ إلى ليفربول؟", "o": ["أياكس", "بايرن ميونيخ", "بوروسيا دورتموند", "ليفركوزن"], "a": 1, "f": "جاء غرافنبيرخ إلى ليفربول من بايرن ميونيخ.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ تدرج غرافنبيرخ؟", "o": ["أياكس", "فينورد", "أيندهوفن", "ألكمار"], "a": 0, "f": "تخرج غرافنبيرخ في أكاديمية أياكس الشهيرة.", "d": "normal"}, {"t": "m", "c": "جوائز", "q": "ما الجائزة الفردية التي فاز بها غرافنبيرخ في الدوري الإنجليزي موسم 2024-25؟", "o": ["أفضل لاعب", "أفضل لاعب شاب", "أفضل صانع ألعاب", "أفضل لاعب وسط"], "a": 1, "f": "فاز غرافنبيرخ بجائزة أفضل لاعب شاب في البريميرليج 2024-25.", "d": "hard"}], "tie": [{"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع بايرن ميونيخ أساسية لضم غرافنبيرخ من أياكس عام 2022؟", "a": 18, "u": "مليون يورو", "f": "ضم بايرن غرافنبيرخ مقابل 18 مليون يورو أساسية مع إضافات.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "كم سنتيمترًا طول رايان غرافنبيرخ؟", "a": 190, "u": "سنتيمترًا", "f": "يبلغ طول غرافنبيرخ 190 سنتيمترًا.", "d": "tie"}]}, {"pool": ["برونو غيمارايش", 87, "البرازيل", "أرسنال"], "facts": [1997, 182], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص برونو غيمارايش الشهير الذي يرتديه مع أرسنال؟", "a": 39, "u": "رقم", "f": "يرتدي برونو الرقم 39 تكريمًا لرقم تاكسي والده.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني دفع أرسنال تقريبًا لضم برونو غيمارايش من نيوكاسل عام 2026؟", "a": 75, "u": "مليون جنيه إسترليني", "f": "انتقل برونو إلى أرسنال في أغسطس 2026 مقابل نحو 75 مليون جنيه إسترليني.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم برونو غيمارايش إلى أرسنال؟", "a": 2026, "u": "عام", "f": "انضم برونو إلى أرسنال في أغسطس 2026.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون جنيه إسترليني دفع نيوكاسل تقريبًا لضم برونو من ليون عام 2022؟", "a": 40, "u": "مليون جنيه إسترليني", "f": "ضم نيوكاسل برونو من ليون مقابل نحو 40 مليون جنيه إسترليني.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة برازيلية وُلد برونو غيمارايش؟", "o": ["ساو باولو", "ريو دي جانيرو", "بورتو أليجري", "بيلو هوريزونتي"], "a": 1, "f": "وُلد برونو في ريو دي جانيرو.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل برونو غيمارايش إلى أرسنال؟", "o": ["ليون", "نيوكاسل يونايتد", "أتلتيكو باراناينسي", "أستون فيلا"], "a": 1, "f": "جاء برونو إلى أرسنال من نيوكاسل الذي كان قائده.", "d": "normal"}, {"t": "m", "c": "رقم القميص", "q": "لماذا يرتدي برونو غيمارايش الرقم 39؟", "o": ["رقم مثله الأعلى", "رقم تاكسي والده", "سنة ميلاد والدته", "رقم منزله"], "a": 1, "f": "الرقم 39 هو رقم لوحة تاكسي والده الذي موّل بدايته.", "d": "normal"}, {"t": "m", "c": "نهائيات", "q": "ضد أي فريق قاد برونو نيوكاسل للفوز بكأس الرابطة 2025؟", "o": ["مانشستر سيتي", "ليفربول", "أرسنال", "تشيلسي"], "a": 1, "f": "رفع برونو كأس الرابطة بعد الفوز 2-1 على ليفربول في ويمبلي.", "d": "hard"}], "tie": [{"t": "n", "c": "بطولات دولية", "q": "في أي نسخة أولمبية فاز برونو غيمارايش بالميدالية الذهبية مع البرازيل؟", "a": 2020, "u": "عام", "f": "فاز برونو بذهبية أولمبياد طوكيو 2020 مع البرازيل.", "d": "tie"}, {"t": "n", "c": "كابتن", "q": "في أي عام أصبح برونو غيمارايش قائد نيوكاسل؟", "a": 2024, "u": "عام", "f": "عُين برونو قائدًا لنيوكاسل في أغسطس 2024.", "d": "tie"}]}, {"pool": ["كيفيرين تورام", 85, "فرنسا", "يوفنتوس"], "facts": [2001, 193], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص كيفيرين تورام مع يوفنتوس؟", "a": 19, "u": "رقم", "f": "يرتدي كيفيرين تورام الرقم 19 مع يوفنتوس.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع يوفنتوس لضم كيفيرين تورام من نيس؟", "a": 20, "u": "مليون يورو", "f": "ضم يوفنتوس تورام مقابل 20 مليون يورو عام 2024.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم كيفيرين تورام إلى يوفنتوس؟", "a": 2024, "u": "عام", "f": "انضم تورام إلى يوفنتوس في يوليو 2024.", "d": "normal"}, {"t": "n", "c": "مشاركات", "q": "كم مباراة لعب كيفيرين تورام إجمالًا مع نيس؟", "a": 167, "u": "مباراة", "f": "لعب تورام 167 مباراة مع نيس في خمسة مواسم.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة إيطالية وُلد كيفيرين تورام؟", "o": ["تورينو", "ريجيو إيميليا", "ميلانو", "بارما"], "a": 1, "f": "وُلد تورام في ريجيو إيميليا أثناء لعب والده لبارما.", "d": "easy"}, {"t": "m", "c": "عائلة", "q": "من والد كيفيرين تورام نجم فرنسا السابق؟", "o": ["ليليان تورام", "مارسيل ديسايي", "باتريك فييرا", "لوران بلان"], "a": 0, "f": "كيفيرين هو ابن ليليان تورام بطل العالم 1998.", "d": "normal"}, {"t": "m", "c": "عائلة", "q": "من شقيق كيفيرين تورام الأكبر مهاجم فرنسا؟", "o": ["ماركوس تورام", "كيليان مبابي", "عثمان ديمبيلي", "راندال كولو مواني"], "a": 0, "f": "ماركوس تورام هو الشقيق الأكبر لكيفيرين.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل كيفيرين تورام إلى يوفنتوس؟", "o": ["موناكو", "نيس", "مارسيليا", "ليل"], "a": 1, "f": "جاء تورام إلى يوفنتوس من نيس بعد تكوينه في موناكو.", "d": "hard"}], "tie": [{"t": "n", "c": "أهداف", "q": "كم هدفًا سجل كيفيرين تورام مع نيس إجمالًا؟", "a": 9, "u": "أهداف", "f": "سجل تورام 9 أهداف في 167 مباراة مع نيس.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "كم مباراة لعب كيفيرين تورام بديلًا مع موناكو قبل انتقاله لنيس؟", "a": 3, "u": "مباريات", "f": "لعب تورام ثلاث مباريات بديلًا مع موناكو.", "d": "tie"}]}], "cam": [{"pool": ["أردا غولر", 86, "تركيا", "ريال مدريد"], "facts": [2005, 175], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص أردا غولر مع ريال مدريد؟", "a": 15, "u": "رقم", "f": "يرتدي أردا غولر الرقم 15 مع ريال مدريد.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع ريال مدريد أساسية لضم أردا غولر من فنربخشة؟", "a": 20, "u": "مليون يورو", "f": "ضم ريال مدريد أردا مقابل 20 مليون يورو أساسية مع إضافات.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم أردا غولر إلى ريال مدريد؟", "a": 2023, "u": "عام", "f": "انضم أردا إلى ريال مدريد في يوليو 2023.", "d": "normal"}, {"t": "n", "c": "بطولات", "q": "في أي عام فاز أردا غولر بدوري أبطال أوروبا مع ريال مدريد؟", "a": 2024, "u": "عام", "f": "فاز أردا بدوري الأبطال في موسمه الأول 2023-24.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة تركية وُلد أردا غولر؟", "o": ["إسطنبول", "أنقرة", "إزمير", "بورصة"], "a": 1, "f": "وُلد أردا غولر في أنقرة عاصمة تركيا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل أردا غولر إلى ريال مدريد؟", "o": ["غلطة سراي", "بشكتاش", "فنربخشة", "طرابزون سبور"], "a": 2, "f": "جاء أردا إلى ريال مدريد من فنربخشة.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ في أنقرة بدأ أردا غولر؟", "o": ["أنقرة غوجو", "غينتشلربيرليغي", "هاجيتيبي", "أوسمانلي سبور"], "a": 1, "f": "بدأ أردا في أكاديمية غينتشلربيرليغي قبل فنربخشة.", "d": "normal"}, {"t": "m", "c": "أسلوب", "q": "بأي قدم يلعب أردا غولر أساسًا؟", "o": ["اليمنى", "اليسرى", "كلتيهما بالتساوي", "لا يعرف"], "a": 1, "f": "أردا غولر صانع ألعاب أعسر القدم.", "d": "hard"}], "tie": [{"t": "n", "c": "عقود", "q": "حتى أي عام مدد أردا غولر عقده مع ريال مدريد عام 2026؟", "a": 2032, "u": "عام", "f": "مدد أردا عقده مع ريال مدريد حتى 2032.", "d": "tie"}, {"t": "n", "c": "رقم القميص", "q": "ما أول رقم ارتداه أردا غولر مع ريال مدريد؟", "a": 24, "u": "رقم", "f": "ارتدى أردا الرقم 24 في موسمه الأول مع ريال مدريد.", "d": "tie"}]}, {"pool": ["كاورو ميتوما", 85, "اليابان", "برايتون"], "facts": [1997, 178], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص كاورو ميتوما مع برايتون منذ موسم 2026-27؟", "a": 7, "u": "رقم", "f": "يرتدي ميتوما الرقم 7 مع برايتون.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم ميتوما إلى برايتون؟", "a": 2021, "u": "عام", "f": "انضم ميتوما إلى برايتون في أغسطس 2021.", "d": "easy"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل ميتوما في الدوري الياباني مع كاواساكي فرونتال؟", "a": 21, "u": "هدفًا", "f": "سجل ميتوما 21 هدفًا في 50 مباراة دوري مع كاواساكي.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع برايتون تقريبًا لضم ميتوما من كاواساكي؟", "a": 3, "u": "ملايين يورو", "f": "ضم برايتون ميتوما مقابل نحو 3 ملايين يورو.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة يابانية وُلد كاورو ميتوما؟", "o": ["طوكيو", "هيتا", "أوساكا", "كاواساكي"], "a": 1, "f": "وُلد ميتوما في هيتا بمحافظة أويتا ونشأ في كاواساكي.", "d": "easy"}, {"t": "m", "c": "إعارات", "q": "إلى أي نادٍ بلجيكي أُعير ميتوما في موسمه الأول مع برايتون؟", "o": ["أندرلخت", "كلوب بروج", "يونيون سانت جيلواز", "جينك"], "a": 2, "f": "لعب ميتوما معارًا ليونيون سانت جيلواز في 2021-22.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "ماذا فعل ميتوما بدل قبول عقد احترافي في سن 18 عامًا؟", "o": ["سافر أوروبا", "دخل الجامعة", "لعب البيسبول", "اعتزل مؤقتًا"], "a": 1, "f": "رفض ميتوما العقد ودخل جامعة تسوكوبا قبل الاحتراف.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ ياباني انتقل ميتوما إلى برايتون؟", "o": ["أوراوا ريدز", "كاواساكي فرونتال", "فيسيل كوبي", "يوكوهاما مارينوس"], "a": 1, "f": "جاء ميتوما إلى برايتون من كاواساكي فرونتال.", "d": "hard"}], "tie": [{"t": "n", "c": "أهداف", "q": "كم هدفًا سجل ميتوما في الدوري الإنجليزي مع برايتون حتى مايو 2026؟", "a": 23, "u": "هدفًا", "f": "سجل ميتوما 23 هدفًا في 113 مباراة دوري مع برايتون حتى مايو 2026.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "في أي عام وُلد كاورو ميتوما؟", "a": 1997, "u": "عام", "f": "وُلد ميتوما في 20 مايو 1997.", "d": "tie"}]}, {"pool": ["لي كانغ إن", 85, "كوريا الجنوبية", "أتلتيكو مدريد"], "facts": [2001, 173], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص لي كانغ إن مع أتلتيكو مدريد؟", "a": 7, "u": "رقم", "f": "يرتدي لي كانغ إن الرقم 7 مع أتلتيكو مدريد.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم لي كانغ إن إلى أتلتيكو مدريد؟", "a": 2026, "u": "عام", "f": "انضم لي إلى أتلتيكو في يوليو 2026.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع باريس سان جيرمان لضم لي كانغ إن من مايوركا عام 2023؟", "a": 22, "u": "مليون يورو", "f": "ضم باريس لي مقابل 22 مليون يورو.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو كانت قيمة انتقال لي كانغ إن الأساسية من باريس إلى أتلتيكو تقريبًا؟", "a": 35, "u": "مليون يورو", "f": "بلغت الصفقة نحو 35 مليون يورو أساسية مع إضافات.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة كورية وُلد لي كانغ إن؟", "o": ["سيول", "إنتشون", "بوسان", "دايغو"], "a": 1, "f": "وُلد لي كانغ إن في إنتشون بكوريا الجنوبية.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل لي كانغ إن إلى أتلتيكو مدريد؟", "o": ["فالنسيا", "مايوركا", "باريس سان جيرمان", "ريال سوسيداد"], "a": 2, "f": "جاء لي إلى أتلتيكو من باريس سان جيرمان.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ إسباني تدرج لي كانغ إن منذ سن العاشرة؟", "o": ["برشلونة", "فالنسيا", "فياريال", "إشبيلية"], "a": 1, "f": "انضم لي لأكاديمية فالنسيا وهو في العاشرة.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "ما المميز في انتقال لي كانغ إن إلى باريس سان جيرمان عام 2023؟", "o": ["أغلى لاعب آسيوي", "أول كوري جنوبي يلعب لباريس", "أصغر لاعب في تاريخ النادي", "أول لاعب من مايوركا لباريس"], "a": 1, "f": "كان لي أول لاعب كوري جنوبي في تاريخ باريس سان جيرمان.", "d": "hard"}], "tie": [{"t": "n", "c": "مشاركات", "q": "كم مباراة لعب لي كانغ إن إجمالًا مع باريس سان جيرمان؟", "a": 124, "u": "مباراة", "f": "لعب لي 124 مباراة مع باريس في ثلاثة مواسم.", "d": "tie"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل لي كانغ إن إجمالًا مع باريس سان جيرمان؟", "a": 16, "u": "هدفًا", "f": "سجل لي 16 هدفًا مع باريس سان جيرمان.", "d": "tie"}]}], "fwd": [{"pool": ["هوغو إيكيتيكي", 86, "فرنسا", "ليفربول"], "facts": [2002, 190], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص هوغو إيكيتيكي مع ليفربول؟", "a": 22, "u": "رقم", "f": "يرتدي إيكيتيكي الرقم 22 مع ليفربول.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع ليفربول أساسية لضم إيكيتيكي من فرانكفورت؟", "a": 80, "u": "مليون يورو", "f": "ضم ليفربول إيكيتيكي مقابل 80 مليون يورو أساسية مع إضافات.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم إيكيتيكي إلى ليفربول؟", "a": 2025, "u": "عام", "f": "انضم إيكيتيكي إلى ليفربول في يوليو 2025.", "d": "normal"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل إيكيتيكي في الدوري الألماني موسم 2024-25 مع فرانكفورت؟", "a": 15, "u": "هدفًا", "f": "سجل إيكيتيكي 15 هدفًا في 33 مباراة بوندسليجا موسم 2024-25.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة فرنسية وُلد هوغو إيكيتيكي؟", "o": ["باريس", "ريمس", "ليل", "ليون"], "a": 1, "f": "وُلد إيكيتيكي في ريمس وتدرج في أكاديمية ناديها.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل إيكيتيكي إلى ليفربول؟", "o": ["باريس سان جيرمان", "آينتراخت فرانكفورت", "ريمس", "بوروسيا دورتموند"], "a": 1, "f": "جاء إيكيتيكي إلى ليفربول من آينتراخت فرانكفورت.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "مع أي نادٍ فرنسي كبير لعب إيكيتيكي قبل فرانكفورت؟", "o": ["مارسيليا", "باريس سان جيرمان", "موناكو", "ليل"], "a": 1, "f": "لعب إيكيتيكي لباريس سان جيرمان قبل إعارته لفرانكفورت.", "d": "normal"}, {"t": "m", "c": "بدايات", "q": "في أكاديمية أي نادٍ تدرج إيكيتيكي؟", "o": ["ريمس", "باريس سان جيرمان", "أوكسير", "سوشو"], "a": 0, "f": "انضم إيكيتيكي لأكاديمية ريمس عام 2013.", "d": "hard"}], "tie": [{"t": "n", "c": "بدايات", "q": "في أي عام انضم إيكيتيكي إلى أكاديمية ريمس؟", "a": 2013, "u": "عام", "f": "انضم إيكيتيكي لأكاديمية ريمس عام 2013.", "d": "tie"}, {"t": "n", "c": "مسيرة", "q": "كم سنتيمترًا طول هوغو إيكيتيكي؟", "a": 190, "u": "سنتيمترًا", "f": "يبلغ طول إيكيتيكي 190 سنتيمترًا.", "d": "tie"}]}, {"pool": ["بنيامين شيشكو", 85, "سلوفينيا", "مانشستر يونايتد"], "facts": [2003, 195], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص بنيامين شيشكو مع مانشستر يونايتد؟", "a": 30, "u": "رقم", "f": "يرتدي شيشكو الرقم 30 مع مانشستر يونايتد.", "d": "easy"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم شيشكو إلى مانشستر يونايتد؟", "a": 2025, "u": "عام", "f": "انضم شيشكو إلى مانشستر يونايتد في أغسطس 2025.", "d": "normal"}, {"t": "n", "c": "مسيرة", "q": "في أي عام انضم شيشكو إلى لايبزيج؟", "a": 2023, "u": "عام", "f": "انضم شيشكو إلى لايبزيج في يوليو 2023.", "d": "normal"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل شيشكو في الدوري الإنجليزي في موسمه الأول مع مانشستر يونايتد؟", "a": 11, "u": "هدفًا", "f": "سجل شيشكو 11 هدفًا في البريميرليج وكان هداف فريقه بالتساوي.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي بلدة سلوفينية وُلد بنيامين شيشكو؟", "o": ["ليوبليانا", "راديتشي", "ماريبور", "تسليه"], "a": 1, "f": "وُلد شيشكو في راديتشي بسلوفينيا.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل شيشكو إلى مانشستر يونايتد؟", "o": ["ريد بول سالزبورج", "لايبزيج", "بوروسيا دورتموند", "باير ليفركوزن"], "a": 1, "f": "جاء شيشكو إلى مانشستر يونايتد من لايبزيج.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "مع أي نادٍ نمساوي تألق شيشكو قبل لايبزيج؟", "o": ["رابيد فيينا", "ريد بول سالزبورج", "شتورم غراتس", "أوستريا فيينا"], "a": 1, "f": "تألق شيشكو مع ريد بول سالزبورج قبل لايبزيج.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "ما المميز في انتقال شيشكو إلى مانشستر يونايتد؟", "o": ["أغلى لاعب سلوفيني", "أول سلوفيني يلعب لمانشستر يونايتد", "أصغر هداف في تاريخ النادي", "أول لاعب من لايبزيج لليونايتد"], "a": 1, "f": "أصبح شيشكو أول لاعب سلوفيني في تاريخ مانشستر يونايتد.", "d": "hard"}], "tie": [{"t": "n", "c": "مسيرة", "q": "كم سنتيمترًا طول بنيامين شيشكو؟", "a": 195, "u": "سنتيمترًا", "f": "يبلغ طول شيشكو 195 سنتيمترًا.", "d": "tie"}, {"t": "n", "c": "عقود", "q": "حتى أي عام يمتد عقد شيشكو مع مانشستر يونايتد؟", "a": 2030, "u": "عام", "f": "وقع شيشكو عقدًا حتى 2030.", "d": "tie"}]}, {"pool": ["فيكتور غيوكيريس", 88, "السويد", "أرسنال"], "facts": [1998, 189], "questions": [{"t": "n", "c": "رقم القميص", "q": "ما رقم قميص فيكتور غيوكيريس مع أرسنال؟", "a": 14, "u": "رقم", "f": "يرتدي غيوكيريس الرقم 14 الشهير في أرسنال.", "d": "easy"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل غيوكيريس إجمالًا مع سبورتينج لشبونة؟", "a": 97, "u": "هدفًا", "f": "سجل غيوكيريس 97 هدفًا في 102 مباراة مع سبورتينج.", "d": "normal"}, {"t": "n", "c": "أهداف", "q": "كم هدفًا سجل غيوكيريس في الدوري البرتغالي مع سبورتينج؟", "a": 68, "u": "هدفًا", "f": "سجل غيوكيريس 68 هدفًا في 66 مباراة دوري مع سبورتينج.", "d": "normal"}, {"t": "n", "c": "انتقالات", "q": "في أي عام انضم غيوكيريس إلى أرسنال؟", "a": 2025, "u": "عام", "f": "انضم غيوكيريس إلى أرسنال في يوليو 2025.", "d": "hard"}, {"t": "m", "c": "بدايات", "q": "في أي مدينة سويدية وُلد فيكتور غيوكيريس؟", "o": ["غوتنبرج", "ستوكهولم", "مالمو", "أوبسالا"], "a": 1, "f": "وُلد غيوكيريس في ستوكهولم عاصمة السويد.", "d": "easy"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ انتقل غيوكيريس إلى أرسنال؟", "o": ["بنفيكا", "بورتو", "سبورتينج لشبونة", "برايتون"], "a": 2, "f": "جاء غيوكيريس إلى أرسنال من سبورتينج لشبونة.", "d": "normal"}, {"t": "m", "c": "رقم القميص", "q": "أي أسطورة أرسنال اشتهرت بالقميص رقم 14 قبل غيوكيريس؟", "o": ["دينيس بيركامب", "تييري هنري", "إيان رايت", "روبن فان بيرسي"], "a": 1, "f": "الرقم 14 في أرسنال مرتبط بتييري هنري.", "d": "normal"}, {"t": "m", "c": "مسيرة", "q": "من أي نادٍ إنجليزي انتقل غيوكيريس إلى سبورتينج لشبونة؟", "o": ["برايتون", "سوانزي سيتي", "كوفنتري سيتي", "سانت باولي"], "a": 2, "f": "جاء غيوكيريس إلى سبورتينج من كوفنتري سيتي عام 2023.", "d": "hard"}], "tie": [{"t": "n", "c": "أهداف", "q": "كم هدفًا سجل غيوكيريس في كل البطولات موسم 2024-25 مع سبورتينج؟", "a": 54, "u": "هدفًا", "f": "سجل غيوكيريس 54 هدفًا في 52 مباراة موسم 2024-25.", "d": "tie"}, {"t": "n", "c": "انتقالات", "q": "كم مليون يورو دفع سبورتينج أساسية لضم غيوكيريس من كوفنتري عام 2023؟", "a": 20, "u": "مليون يورو", "f": "ضم سبورتينج غيوكيريس مقابل 20 مليون يورو أساسية، رقم قياسي للنادي وقتها.", "d": "tie"}]}]};
+(function(){ Object.keys(DRAFT_EXTRA33).forEach(function(pos){ DRAFT_EXTRA33[pos].forEach(function(p){ const name=p.pool[0];
+  if(!DRAFT_POOL[pos].some(c=>c[0]===name)) DRAFT_POOL[pos].push(p.pool);
+  if(!DRAFT_QUESTIONS[name]) DRAFT_QUESTIONS[name]=p.questions;
+  if(p.tie && p.tie.length && !DRAFT_TIE_POOL[name]) DRAFT_TIE_POOL[name]=p.tie;
+  if(p.facts && !DRAFT_TIE_FACTS[name]) DRAFT_TIE_FACTS[name]=p.facts; }); }); })();
 /* سلم الجولة: كارت لكل ترتيب، التقييمات نازلة بصرامة، والأول نجم له سؤال */
 /* ترتيب البداية ثابت بالتناوب (طلب عمر 2026-12-23): الجولة الأولى يبدأ
    اللاعب الأول، والتانية التاني، وهكذا بالترتيب من غير أي لخبطة عشوائية */
@@ -11179,13 +11185,13 @@ const TEAM_PLAYERS_RAW = [
 ["يان أوبلاك", "Jan Oblak", "gk", "سلوفينيا", "esp", "أتلتيكو مدريد|بنفيكا|ريو آفي|أونياو ليريا|أولمبيا ليوبليانا", 0, "R", 0, 0, 88],
 ["أوناي سيمون", "Unai Simon", "gk", "إسبانيا", "esp", "أتلتيك بيلباو", 0, "R", 0, 0, 85],
 ["إيكر كاسياس", "Iker Casillas", "gk", "إسبانيا", "esp", "ريال مدريد|بورتو", 1, "R", 1, 1, 90],
-["فيكتور فالديز", "Victor Valdes", "gk", "إسبانيا", "esp", "برشلونة|مانشستر يونايتد", 1, "R", 1, 1, 87],
+["فيكتور فالديز", "Victor Valdes", "gk", "إسبانيا", "esp", "برشلونة|مانشستر يونايتد|ستاندارد لييج|ميدلزبره", 1, "R", 1, 1, 87],
 ["مايك ماينان", "Mike Maignan", "gk", "فرنسا", "ita", "ميلان|ليل", 0, "R", 0, 0, 87],
 ["يان سومر", "Yann Sommer", "gk", "سويسرا", "other", "كلوب بروج|إنتر|بايرن ميونخ|بوروسيا مونشنجلادباخ", 0, "R", 0, 0, 86],
 ["أليكس ميريت", "Alex Meret", "gk", "إيطاليا", "ita", "نابولي|أودينيزي", 0, "R", 0, 0, 83],
 ["ميكيلي دي غريغوريو", "Michele Di Gregorio", "gk", "إيطاليا", "eng", "بورنموث|يوفنتوس|مونزا", 0, "R", 0, 0, 84],
 ["جيجي بوفون", "Gianluigi Buffon", "gk", "إيطاليا", "ita", "يوفنتوس|بارما|باريس سان جيرمان", 1, "R", 0, 1, 91],
-["ديدا", "Dida", "gk", "البرازيل", "ita", "ميلان|كورينثيانز", 1, "R", 1, 1, 87],
+["ديدا", "Dida", "gk", "البرازيل", "ita", "ميلان|كورينثيانز|فيتوريا|كروزيرو|بورتوغيزا|غريميو|إنترناسيونال", 1, "R", 1, 1, 87],
 ["مانويل نوير", "Manuel Neuer", "gk", "ألمانيا", "ger", "بايرن ميونخ|شالكه", 0, "R", 1, 1, 90],
 ["جريجور كوبل", "Gregor Kobel", "gk", "سويسرا", "ger", "بوروسيا دورتموند|شتوتغارت|أوغسبورغ|هوفنهايم", 0, "R", 0, 0, 86],
 ["أوليفر باومان", "Oliver Baumann", "gk", "ألمانيا", "ger", "هوفنهايم|فرايبورغ", 0, "R", 0, 0, 83],
@@ -11196,11 +11202,11 @@ const TEAM_PLAYERS_RAW = [
 ["لوكاس شوفالييه", "Lucas Chevalier", "gk", "فرنسا", "fra", "باريس سان جيرمان|ليل|فالنسيان", 0, "R", 0, 0, 84],
 ["خيرونيمو رولي", "Geronimo Rulli", "gk", "الأرجنتين", "eng", "مانشستر سيتي|مارسيليا|فياريال|أياكس", 0, "R", 0, 1, 83],
 ["فابيان بارتيز", "Fabien Barthez", "gk", "فرنسا", "fra", "مارسيليا|موناكو|مانشستر يونايتد", 1, "R", 1, 1, 87],
-["ستيف مانداندا", "Steve Mandanda", "gk", "فرنسا", "fra", "مارسيليا|رين", 1, "R", 0, 1, 85],
+["ستيف مانداندا", "Steve Mandanda", "gk", "فرنسا", "fra", "مارسيليا|رين|لوهافر|كريستال بالاس", 1, "R", 0, 1, 85],
 ["محمد الشناوي", "Mohamed El Shenawy", "gk", "مصر", "other", "الأهلي", 0, "R", 0, 0, 82],
 ["ياسين بونو", "Yassine Bounou", "gk", "المغرب", "other", "الهلال|إشبيلية|جيرونا|ريال سرقسطة|الوداد", 0, "R", 0, 0, 86],
 ["ليف ياشين", "Lev Yashin", "gk", "الاتحاد السوفيتي", "other", "دينامو موسكو", 1, "R", 0, 0, 91],
-["رينيه هيجيتا", "Rene Higuita", "gk", "كولومبيا", "other", "أتلتيكو ناسيونال", 1, "R", 0, 0, 85],
+["رينيه هيجيتا", "Rene Higuita", "gk", "كولومبيا", "other", "أتلتيكو ناسيونال|ميوناريوس|ريال بلد الوليد|فيراكروز|إنديبندينتي ميديلين|ريال قرطاجنة|جونيور|ديبورتيفو بيريرا|أوكاس|باخو كاوكا|غواروس دي لارا|ديبورتيفو ريو نيغرو", 1, "R", 0, 0, 85],
 ["خورخي كامبوس", "Jorge Campos", "gk", "المكسيك", "other", "بوماس|لوس أنجلوس غالاكسي|أتلانتي|كروز أزول|شيكاغو فاير|تيغريس|بويبلا", 1, "R", 0, 0, 85],
 ["إدوين فان دير سار", "Edwin van der Sar", "gk", "هولندا", "other", "أياكس|مانشستر يونايتد|فولهام|يوفنتوس", 1, "R", 1, 0, 89],
 ["فيرجيل فان دايك", "Virgil van Dijk", "def", "هولندا", "eng", "ليفربول|ساوثهامبتون|سلتيك|غرونينغن", 0, "R", 1, 0, 90],
@@ -11391,8 +11397,8 @@ const TEAM_PLAYERS_RAW = [
 ["واين روني", "Wayne Rooney", "fwd", "إنجلترا", "eng", "ديربي كاونتي|دي سي يونايتد|إيفرتون|مانشستر يونايتد", 1, "R", 1, 0, 90],
 ["صامويل إيتو", "Samuel Eto'o", "fwd", "الكاميرون", "esp", "برشلونة|إنتر|إيفرتون|تشيلسي|ريال مدريد", 1, "R", 1, 0, 90],
 ["ديدييه دروغبا", "Didier Drogba", "fwd", "ساحل العاج", "eng", "تشيلسي|مارسيليا|غلطة سراي|شنغهاي|مونتريال|فينيكس|غانغان|لو مان", 1, "R", 1, 0, 89],
-["محمد أبو تريكة", "Mohamed Aboutrika", "fwd/cam", "مصر", "other", "الأهلي|بني ياس", 1, "R", 0, 0, 86],
-["حسام حسن", "Hossam Hassan", "fwd", "مصر", "other", "الأهلي|الزمالك", 1, "R", 0, 0, 85],
+["محمد أبو تريكة", "Mohamed Aboutrika", "fwd/cam", "مصر", "other", "الأهلي|بني ياس|الترسانة", 1, "R", 0, 0, 86],
+["حسام حسن", "Hossam Hassan", "fwd", "مصر", "other", "الأهلي|الزمالك|باوك|نيوشاتيل زاماكس|العين|المصري|الترسانة|الاتحاد السكندري", 1, "R", 0, 0, 85],
 ["ريفالدو", "Rivaldo", "fwd", "البرازيل", "esp", "برشلونة|ميلان|بالميراس|ساو باولو|كورينثيانز|ديبورتيفو لا كورونيا|أولمبياكوس|أيك أثينا", 1, "L", 1, 1, 92],
 ["دينيس بيركامب", "Dennis Bergkamp", "fwd/cam", "هولندا", "eng", "أرسنال|إنتر|أياكس", 1, "R", 0, 0, 90],
 ["ليونيل ميسي", "Lionel Messi", "fwd/cam", "الأرجنتين", "other", "إنتر ميامي|باريس سان جيرمان|برشلونة", 0, "L", 1, 1, 95],
@@ -11753,8 +11759,8 @@ const TEAM_PLAYERS_RAW = [
 ["حمد اليامي", "Hamad Al Yami", "def", "السعودية", "sau", "الهلال|القادسية", 0, "R", 0, 0, 74],
 ["خليفة الدوسري", "Khalifah Al Dawsari", "def", "السعودية", "sau", "الهلال|القادسية", 0, "R", 0, 0, 74],
 ["سعد الناصر", "Saad Al Nasser", "def", "السعودية", "sau", "النصر|التعاون", 0, "L", 0, 0, 74],
-["جارينشا", "Garrincha", "fwd", "البرازيل", "other", "بوتافوغو|كورينثيانز|فلامنغو", 1, "R", 0, 1, 92],
-["أوزيبيو", "Eusebio", "fwd", "البرتغال", "other", "بنفيكا|بوسطن مينيوتمن|تورونتو متروز", 1, "R", 1, 0, 92],
+["جارينشا", "Garrincha", "fwd", "البرازيل", "other", "بوتافوغو|كورينثيانز|فلامنغو|سيرانو|جونيور|ساكروفانو|أولاريا", 1, "R", 0, 1, 92],
+["أوزيبيو", "Eusebio", "fwd", "البرتغال", "other", "بنفيكا|بوسطن مينيوتمن|تورونتو متروز|سبورتينغ لورينسو ماركيش|مونتيري|بيرا مار|لاس فيغاس كويك سيلفرز|أونياو دي تومار", 1, "R", 1, 0, 92],
 ["بوبي تشارلتون", "Bobby Charlton", "cam/mid", "إنجلترا", "other", "مانشستر يونايتد|بريستون نورث إند", 1, "R", 1, 1, 92],
 ["فرانز بيكنباور", "Franz Beckenbauer", "def/mid", "ألمانيا", "other", "بايرن ميونخ|نيويورك كوزموس|هامبورغ", 1, "R", 1, 1, 93],
 ["جيرد مولر", "Gerd Muller", "fwd", "ألمانيا", "other", "بايرن ميونخ|فورت لودرديل سترايكرز", 1, "R", 1, 1, 92],
@@ -11950,10 +11956,10 @@ const TEAM_PLAYERS_RAW = [
 ["روبرتو أيالا", "Roberto Ayala", "def", "الأرجنتين", "esp", "فالنسيا|ميلان|ريفر بليت|نابولي", 1, "R", 0, 0, 86],
 ["لوسيو", "Lucio", "def", "البرازيل", "ger", "بايرن ميونخ|إنتر|باير ليفركوزن|بالميراس|ساو باولو|يوفنتوس|إنترناسيونال", 1, "R", 1, 1, 88],
 ["جون أرنه ريسه", "John Arne Riise", "def", "النرويج", "eng", "ليفربول|روما|موناكو", 1, "L", 1, 0, 84],
-["برانيسلاف إيفانوفيتش", "Branislav Ivanovic", "def", "صربيا", "eng", "تشيلسي|زينيت", 1, "R", 1, 0, 85],
+["برانيسلاف إيفانوفيتش", "Branislav Ivanovic", "def", "صربيا", "eng", "تشيلسي|زينيت|سريم|أو إف كا بلغراد|لوكوموتيف موسكو|وست بروميتش ألبيون", 1, "R", 1, 0, 85],
 ["جورجيو كيليني", "Giorgio Chiellini", "def", "إيطاليا", "ita", "يوفنتوس|لوس أنجلوس إف سي|فيورنتينا|ليفورنو", 1, "L", 0, 0, 88],
 ["ليوناردو بونوتشي", "Leonardo Bonucci", "def", "إيطاليا", "ita", "يوفنتوس|ميلان|إنتر|فنربخشة", 1, "R", 0, 0, 87],
-["رافائيل فاران", "Raphael Varane", "def", "فرنسا", "esp", "ريال مدريد|مانشستر يونايتد", 1, "R", 1, 1, 87],
+["رافائيل فاران", "Raphael Varane", "def", "فرنسا", "esp", "ريال مدريد|مانشستر يونايتد|لانس|كومو", 1, "R", 1, 1, 87],
 ["جيروم بواتينغ", "Jerome Boateng", "def", "ألمانيا", "ger", "بايرن ميونخ|مانشستر سيتي|ليون", 1, "R", 1, 1, 86],
 ["نيمانيا فيديتش", "Nemanja Vidic", "def", "صربيا", "eng", "مانشستر يونايتد|إنتر|النجم الأحمر بلغراد", 1, "R", 1, 0, 88],
 ["ريكاردو كارفاليو", "Ricardo Carvalho", "def", "البرتغال", "eng", "تشيلسي|بورتو|ريال مدريد|موناكو", 1, "R", 1, 0, 87],
@@ -11981,14 +11987,14 @@ const TEAM_PLAYERS_RAW = [
 ["بافل نيدفيد", "Pavel Nedved", "mid", "التشيك", "ita", "يوفنتوس|لاتسيو|سبارتا براغ", 1, "R", 0, 0, 89],
 ["مايكل لاودروب", "Michael Laudrup", "cam", "الدنمارك", "esp", "برشلونة|ريال مدريد|يوفنتوس|أياكس|لاتسيو|بروندبي|فيسيل كوبي", 1, "R", 1, 0, 90],
 ["جورجي هاجي", "Gheorghe Hagi", "cam", "رومانيا", "other", "غلطة سراي|ريال مدريد|برشلونة|ستيوا بوخارست|بريشيا", 1, "L", 0, 0, 89],
-["إنزو فرانشيسكولي", "Enzo Francescoli", "cam/fwd", "أوروغواي", "other", "ريفر بليت|مارسيليا", 1, "R", 1, 0, 87],
+["إنزو فرانشيسكولي", "Enzo Francescoli", "cam/fwd", "أوروغواي", "other", "ريفر بليت|مارسيليا|مونتيفيديو واندررز|راسينغ باريس|كالياري|تورينو", 1, "R", 1, 0, 87],
 ["جيورجيان دي أراسكايتا", "Giorgian de Arrascaeta", "cam", "أوروغواي", "other", "فلامنغو|كروزيرو|ديفينسور سبورتينغ", 0, "R", 0, 0, 85],
 ["أوسكار", "Oscar", "cam", "البرازيل", "other", "ساو باولو|تشيلسي|شنغهاي بورت|إنترناسيونال", 1, "R", 0, 0, 83],
 ["دوشان تاديتش", "Dusan Tadic", "fwd", "صربيا", "other", "نيميخن|الوحدة الإماراتي|فنربخشة|أياكس|ساوثهامبتون|تفينتي|غرونينغن|فويفودينا", 0, "L", 0, 0, 83],
 ["رافا سيلفا", "Rafa Silva", "fwd", "البرتغال", "other", "بشكتاش|بنفيكا", 0, "R", 0, 0, 84],
 ["فيرينتس بوشكاش", "Ferenc Puskas", "fwd", "المجر", "esp", "ريال مدريد|هونفيد", 1, "L", 1, 0, 92],
 ["ألفريدو دي ستيفانو", "Alfredo Di Stefano", "fwd", "الأرجنتين", "esp", "ريال مدريد|ريفر بليت|ميلوناريوس|إسبانيول", 1, "R", 1, 0, 93],
-["جوست فونتين", "Just Fontaine", "fwd", "فرنسا", "fra", "ريمس|نيس", 1, "R", 0, 0, 89],
+["جوست فونتين", "Just Fontaine", "fwd", "فرنسا", "fra", "ريمس|نيس|يو إس إم الدار البيضاء", 1, "R", 0, 0, 89],
 ["ساندرو ماتزولا", "Sandro Mazzola", "fwd", "إيطاليا", "ita", "إنتر", 1, "R", 1, 0, 88],
 ["كارل هاينز رومينيغه", "Karl-Heinz Rummenigge", "fwd", "ألمانيا", "ger", "بايرن ميونخ|إنتر|سيرفيت", 1, "R", 1, 0, 90],
 ["هوغو سانشيز", "Hugo Sanchez", "fwd", "المكسيك", "esp", "ريال مدريد|أتلتيكو مدريد|بوماس|كلوب أمريكا|رايو فايكانو", 1, "L", 0, 0, 89],
@@ -12103,14 +12109,14 @@ const TEAM_PLAYERS_RAW = [
 ["أردا توران", "Arda Turan", "fwd", "تركيا", "other", "غلطة سراي|أتلتيكو مدريد|برشلونة", 1, "R", 0, 0, 85],
 ["زيكو", "Zico", "cam", "البرازيل", "other", "فلامنغو|أودينيزي|كاشيما أنتلرز", 1, "R", 0, 0, 90],
 ["سقراطيس", "Socrates", "cam", "البرازيل", "other", "كورينثيانز|فيورنتينا|فلامنغو|سانتوس", 1, "R", 0, 0, 88],
-["جايرزينيو", "Jairzinho", "fwd", "البرازيل", "other", "بوتافوغو|مارسيليا", 1, "R", 0, 1, 88],
+["جايرزينيو", "Jairzinho", "fwd", "البرازيل", "other", "بوتافوغو|مارسيليا|كايزر تشيفز|كروزيرو|بورتوغيزا فنزويلا|نوروستي|خورخي ويلسترمان|9 دي أكتوبر", 1, "R", 0, 1, 88],
 ["كارلوس ألبرتو توريس", "Carlos Alberto Torres", "def", "البرازيل", "other", "سانتوس|فلومينينسي|نيويورك كوزموس|فلامنغو", 1, "R", 0, 1, 87],
 ["هيرنان كريسبو", "Hernan Crespo", "fwd", "الأرجنتين", "other", "ريفر بليت|بارما|لاتسيو|إنتر|تشيلسي|ميلان", 1, "R", 0, 0, 87],
 ["خوان سيباستيان فيرون", "Juan Sebastian Veron", "mid", "الأرجنتين", "other", "إستوديانتس|بوكا جونيورز|سامبدوريا|بارما|لاتسيو|مانشستر يونايتد|تشيلسي|إنتر", 1, "R", 0, 0, 87],
 ["خافيير زانيتي", "Javier Zanetti", "def/mid", "الأرجنتين", "other", "تاليريس|إنتر|بانفيلد", 1, "R", 1, 0, 88],
 ["كيني دالغليش", "Kenny Dalglish", "fwd", "اسكتلندا", "other", "سلتيك|ليفربول", 1, "R", 1, 0, 89],
 ["إيان راش", "Ian Rush", "fwd", "ويلز", "other", "تشيستر|ليفربول|يوفنتوس|ليدز يونايتد|نيوكاسل يونايتد", 1, "R", 1, 0, 87],
-["غاري لينيكر", "Gary Lineker", "fwd", "إنجلترا", "other", "ليستر سيتي|إيفرتون|برشلونة|توتنهام", 1, "R", 0, 0, 87],
+["غاري لينيكر", "Gary Lineker", "fwd", "إنجلترا", "other", "ليستر سيتي|إيفرتون|برشلونة|توتنهام|ناغويا غرامبوس", 1, "R", 0, 0, 87],
 ["روبرتو باجيو", "Roberto Baggio", "fwd/cam", "إيطاليا", "other", "فيتشنزا|فيورنتينا|يوفنتوس|ميلان|بولونيا|إنتر|بريشيا", 1, "R", 0, 0, 89],
 ["جانفرانكو زولا", "Gianfranco Zola", "fwd/cam", "إيطاليا", "other", "كالياري|تشيلسي|بارما|نابولي|توريس|نوريسي", 1, "R", 0, 0, 87],
 ["كريستيان فييري", "Christian Vieri", "fwd", "إيطاليا", "other", "يوفنتوس|أتلتيكو مدريد|إنتر|ميلان|فيورنتينا|أتالانتا|لاتسيو|موناكو", 1, "L", 0, 0, 86],
@@ -12272,12 +12278,12 @@ const TEAM_PLAYERS_RAW = [
 ["بوبي مور", "Bobby Moore", "def", "إنجلترا", "other", "وست هام|فولهام", 1, "R", 0, 1, 90],
 ["ريمون كوبا", "Raymond Kopa", "fwd", "فرنسا", "other", "ريال مدريد|ريمس|أنجيه", 1, "R", 1, 0, 90],
 ["جياني ريفيرا", "Gianni Rivera", "cam", "إيطاليا", "other", "ميلان|أليساندريا", 1, "R", 1, 0, 90],
-["جيجي ريفا", "Gigi Riva", "fwd", "إيطاليا", "other", "كالياري", 1, "L", 0, 0, 89],
+["جيجي ريفا", "Gigi Riva", "fwd", "إيطاليا", "other", "كالياري|ليجنانو", 1, "L", 0, 0, 89],
 ["رودي فولر", "Rudi Voller", "fwd", "ألمانيا", "other", "باير ليفركوزن|مارسيليا|روما|فيردر بريمن", 1, "R", 1, 1, 88],
 ["يورغن كلينسمان", "Jurgen Klinsmann", "fwd", "ألمانيا", "other", "بايرن ميونخ|توتنهام|موناكو|إنتر", 1, "R", 0, 1, 89],
 ["دراغان ستويكوفيتش", "Dragan Stojkovic", "cam", "صربيا", "other", "ناغويا غرامبوس|مارسيليا|النجم الأحمر بلغراد", 1, "R", 1, 0, 88],
 ["زفونيمير بوبان", "Zvonimir Boban", "mid", "كرواتيا", "other", "سيلتا فيغو|ميلان|دينامو زغرب", 1, "R", 1, 0, 87],
-["دافور شوكر", "Davor Suker", "fwd", "كرواتيا", "other", "ميونخ 1860|وست هام|أرسنال|ريال مدريد|إشبيلية", 1, "L", 0, 0, 88],
+["دافور شوكر", "Davor Suker", "fwd", "كرواتيا", "other", "ميونخ 1860|وست هام|أرسنال|ريال مدريد|إشبيلية|أوسييك|دينامو زغرب", 1, "L", 0, 0, 88],
 ["بريان لاودروب", "Brian Laudrup", "fwd", "الدنمارك", "other", "أياكس|تشيلسي|رينجرز|ميلان|بايرن ميونخ|فيورنتينا", 1, "R", 0, 0, 87],
 ["جان بيير بابان", "Jean-Pierre Papin", "fwd", "فرنسا", "other", "بوردو|بايرن ميونخ|ميلان|مارسيليا|فالانسيان|غانغان", 1, "R", 1, 0, 88],
 ["ديفيد جينولا", "David Ginola", "fwd", "فرنسا", "other", "إيفرتون|أستون فيلا|توتنهام|نيوكاسل يونايتد|باريس سان جيرمان", 1, "R", 0, 0, 86],
@@ -12633,7 +12639,7 @@ const TEAM_PLAYERS_RAW = [
 ["يوناثان فيشر", "Jonathan Fischer", "gk", "الدنمارك", "fra", "ميتز", 0, "R", 0, 0, 76],
 ["يانيس زواوي", "Yanis Zouaoui", "def", "فرنسا", "fra", "لوهافر", 0, "L", 0, 0, 75],
 ["لويك نيغو", "Loic Négo", "def", "المجر", "fra", "لوهافر", 0, "R", 0, 0, 75],
-["أيوب بوعدي", "Ayyoub Bouaddi", "mid", "فرنسا", "eng", "مانشستر سيتي|ليل", 0, "R", 0, 0, 79],
+["أيوب بوعدي", "Ayyoub Bouaddi", "mid", "المغرب", "eng", "مانشستر سيتي|ليل", 0, "R", 0, 0, 79],
 ["غيديون منساه", "Gideon Mensah", "def", "غانا", "fra", "أوكسير", 0, "L", 0, 0, 76],
 ["أرونا سانغانتيه", "Arouna Sangante", "def", "السنغال", "fra", "لوهافر", 0, "R", 0, 0, 76],
 ["مامادو سانغاريه", "Mamadou Sangare", "mid", "مالي", "eng", "برينتفورد|لانس", 0, "R", 0, 0, 78],
@@ -12738,7 +12744,7 @@ const TEAM_PLAYERS_RAW = [
 ["باستيان شفاينشتايجر", "Bastian Schweinsteiger", "mid", "ألمانيا", "ger", "بايرن ميونخ|مانشستر يونايتد|شيكاغو فاير", 1, "R", 1, 1, 88],
 ["فرانك ريبيري", "Franck Ribery", "fwd", "فرنسا", "ger", "ساليرنيتانا|فيورنتينا|بايرن ميونخ|مارسيليا|غلطة سراي|ميتز|بريست|أليس|بولون", 1, "R", 1, 1, 88],
 ["رونالد كومان", "Ronald Koeman", "def/mid", "هولندا", "esp", "برشلونة|آيندهوفن|أياكس|فينورد", 1, "R", 1, 0, 88],
-["جيف هيرست", "Geoff Hurst", "fwd", "إنجلترا", "eng", "وست هام|ستوك سيتي", 1, "R", 0, 1, 88],
+["جيف هيرست", "Geoff Hurst", "fwd", "إنجلترا", "eng", "وست هام|ستوك سيتي|كيب تاون سيتي|وست بروميتش ألبيون|كورك سلتيك|سياتل ساوندرز", 1, "R", 0, 1, 88],
 ["روبرت بيريس", "Robert Pires", "fwd", "فرنسا", "eng", "أرسنال|مارسيليا|فياريال|أستون فيلا", 1, "R", 0, 1, 87],
 ["جون بارنز", "John Barnes", "fwd", "إنجلترا", "eng", "ليفربول|واتفورد|نيوكاسل يونايتد|تشارلتون أثليتيك", 1, "L", 0, 0, 87],
 ["إيان رايت", "Ian Wright", "fwd", "إنجلترا", "eng", "أرسنال|كريستال بالاس|وست هام|سلتيك", 1, "R", 0, 0, 87],
@@ -12752,7 +12758,7 @@ const TEAM_PLAYERS_RAW = [
 ["بيكسنتي ليزارازو", "Bixente Lizarazu", "def", "فرنسا", "ger", "بايرن ميونخ|بوردو|باريس سان جيرمان", 1, "L", 1, 1, 88],
 ["ياري ليتمانن", "Jari Litmanen", "cam/fwd", "فنلندا", "other", "أياكس|ليفربول|برشلونة", 1, "R", 1, 0, 88],
 ["رافائيل ماركيز", "Rafael Marquez", "def", "المكسيك", "esp", "برشلونة|موناكو|أطلس", 1, "R", 1, 0, 88],
-["أنطونيو دي ناتالي", "Antonio Di Natale", "fwd", "إيطاليا", "ita", "أودينيزي|إمبولي", 1, "R", 0, 0, 88],
+["أنطونيو دي ناتالي", "Antonio Di Natale", "fwd", "إيطاليا", "ita", "أودينيزي|إمبولي|إيبرزولا|فاريزي|فياريجيو", 1, "R", 0, 0, 88],
 ["باولو فوتري", "Paulo Futre", "fwd", "البرتغال", "esp", "أتلتيكو مدريد|بورتو|ميلان|بنفيكا|سبورتنج لشبونة|مارسيليا|وست هام", 1, "L", 1, 0, 88],
 ["فينسنت كومباني", "Vincent Kompany", "def", "بلجيكا", "eng", "مانشستر سيتي|هامبورغ|أندرلخت", 1, "R", 0, 0, 88],
 ["دييغو ميليتو", "Diego Milito", "fwd", "الأرجنتين", "ita", "إنتر|ريال سرقسطة|راسينغ كلوب", 1, "R", 1, 0, 88],
@@ -12766,12 +12772,12 @@ const TEAM_PLAYERS_RAW = [
 ["ستيف ماكمانامان", "Steve McManaman", "fwd", "إنجلترا", "eng", "ليفربول|ريال مدريد|مانشستر سيتي", 1, "R", 1, 0, 87],
 ["روي ماكاي", "Roy Makaay", "fwd", "هولندا", "ger", "بايرن ميونخ|ديبورتيفو لاكورونيا|فينورد", 1, "R", 0, 0, 87],
 ["أندريا بارزالي", "Andrea Barzagli", "def", "إيطاليا", "ita", "يوفنتوس|فولفسبورغ|باليرمو", 1, "R", 0, 1, 87],
-["أولي غونار سولشاير", "Ole Gunnar Solskjaer", "fwd", "النرويج", "eng", "مانشستر يونايتد|مولده", 1, "R", 1, 0, 86],
+["أولي غونار سولشاير", "Ole Gunnar Solskjaer", "fwd", "النرويج", "eng", "مانشستر يونايتد|مولده|كلاوزنغن", 1, "R", 1, 0, 86],
 ["نوانكو كانو", "Nwankwo Kanu", "fwd", "نيجيريا", "eng", "أرسنال|أياكس|إنتر", 1, "R", 1, 0, 86],
 ["فريدريك ليونغبرغ", "Fredrik Ljungberg", "fwd", "السويد", "eng", "أرسنال|وست هام|سلتيك", 1, "R", 0, 0, 86],
 ["توماش روزيتسكي", "Tomas Rosicky", "cam", "التشيك", "eng", "أرسنال|بوروسيا دورتموند|سبارتا براغ", 1, "R", 0, 0, 86],
 ["ديرك كاوت", "Dirk Kuyt", "fwd", "هولندا", "eng", "ليفربول|فينورد|فنربخشة", 1, "R", 0, 0, 86],
-["بارك جي سونغ", "Park Ji-sung", "mid", "كوريا الجنوبية", "eng", "مانشستر يونايتد|آيندهوفن", 1, "R", 1, 0, 86],
+["بارك جي سونغ", "Park Ji-sung", "mid", "كوريا الجنوبية", "eng", "مانشستر يونايتد|آيندهوفن|كيوتو سانغا|كوينز بارك رينجرز", 1, "R", 1, 0, 86],
 ["ماريو ماندزوكيتش", "Mario Mandzukic", "fwd", "كرواتيا", "ger", "بايرن ميونخ|يوفنتوس|أتلتيكو مدريد|ميلان", 1, "R", 1, 0, 86],
 ["ماتيو كوفاتشيتش", "Mateo Kovacic", "mid", "كرواتيا", "eng", "مانشستر سيتي|تشيلسي|ريال مدريد|إنتر|دينامو زغرب", 0, "R", 1, 0, 83],
 ["جواو بالينيا", "Joao Palhinha", "mid", "البرتغال", "other", "بنفيكا|توتنهام|بايرن ميونخ|فولهام|سبورتنج لشبونة|موريرينسي|بيلينينسيش|براغا", 0, "R", 0, 0, 83],
@@ -12806,12 +12812,12 @@ const TEAM_PLAYERS_RAW = [
 ["تشانسيل مبيمبا", "Chancel Mbemba", "def", "الكونغو الديمقراطية", "fra", "ليل|مارسيليا|بورتو|نيوكاسل يونايتد", 0, "R", 0, 0, 75],
 ["إيلي واهي", "Elye Wahi", "fwd", "ساحل العاج", "ger", "آينتراخت فرانكفورت|مارسيليا|لانس", 0, "R", 0, 0, 75],
 ["كيوجو فوروهاشي", "Kyogo Furuhashi", "fwd", "اليابان", "eng", "برمنجهام سيتي|رين|سلتيك", 0, "R", 0, 0, 75],
-["توماس برولين", "Tomas Brolin", "fwd", "السويد", "other", "بارما|ليدز يونايتد", 1, "R", 0, 0, 87],
+["توماس برولين", "Tomas Brolin", "fwd", "السويد", "other", "بارما|ليدز يونايتد|ناسفيكن|سونسفال|نورشوبينغ|زيورخ|كريستال بالاس|هوديكسفال", 1, "R", 0, 0, 87],
 ["دانييلي دي روسي", "Daniele De Rossi", "mid", "إيطاليا", "other", "روما|بوكا جونيورز", 1, "R", 0, 0, 86],
 ["لودوفيك جولي", "Ludovic Giuly", "fwd", "فرنسا", "other", "ليون|برشلونة|روما|موناكو|باريس سان جيرمان", 1, "R", 0, 0, 86],
 ["لاندون دونوفان", "Landon Donovan", "fwd", "أمريكا", "other", "لوس أنجلوس غالاكسي|باير ليفركوزن|إيفرتون|بايرن ميونخ", 1, "R", 0, 0, 86],
 ["خوان كابديفيلا", "Joan Capdevila", "def", "إسبانيا", "other", "فياريال|بنفيكا|إسبانيول|أتلتيكو مدريد", 1, "L", 0, 0, 86],
-["سيدني جوفو", "Sidney Govou", "fwd", "فرنسا", "other", "ليون|باناثينايكوس", 1, "R", 0, 0, 86],
+["سيدني جوفو", "Sidney Govou", "fwd", "فرنسا", "other", "ليون|باناثينايكوس|إيفيان|مونت دور أزيرغ|ميامي سيتي|ليمونيست", 1, "R", 0, 0, 86],
 ["بليز ماتويدي", "Blaise Matuidi", "mid", "فرنسا", "other", "باريس سان جيرمان|يوفنتوس|إنتر ميامي", 1, "L", 0, 0, 86],
 ["راميريس", "Ramires", "mid", "البرازيل", "other", "تشيلسي|بنفيكا|جيانغسو سونينغ|بالميراس", 1, "R", 0, 0, 86],
 ["جوتي", "Guti", "cam", "إسبانيا", "other", "ريال مدريد|بشكتاش", 1, "L", 0, 0, 86],
@@ -12845,11 +12851,11 @@ const TEAM_PLAYERS_RAW = [
 ["هوانغ هي تشان", "Hwang Hee-chan", "fwd", "كوريا الجنوبية", "ger", "شالكه|وولفرهامبتون|لايبزيج", 0, "R", 0, 0, 75],
 ["إينر فالنسيا", "Enner Valencia", "fwd", "الإكوادور", "other", "بوكا جونيورز|فنربخشة|إيفرتون|وست هام", 0, "R", 0, 0, 75],
 ["سردار أزمون", "Sardar Azmoun", "fwd", "إيران", "other", "شباب الأهلي|زينيت|باير ليفركوزن|روما", 0, "R", 0, 0, 76],
-["إيفان راكيتيتش", "Ivan Rakitic", "mid", "كرواتيا", "other", "برشلونة|إشبيلية", 1, "R", 1, 0, 86],
+["إيفان راكيتيتش", "Ivan Rakitic", "mid", "كرواتيا", "other", "برشلونة|إشبيلية|بازل|شالكه|الشباب|هايدوك سبليت", 1, "R", 1, 0, 86],
 ["تياغو ألكانتارا", "Thiago Alcantara", "mid", "إسبانيا", "other", "بايرن ميونخ|برشلونة|ليفربول", 1, "R", 1, 0, 87],
 ["ناني", "Nani", "fwd", "البرتغال", "other", "مانشستر يونايتد|سبورتنج لشبونة|فالنسيا|فنربخشة|لاتسيو", 1, "R", 1, 0, 86],
-["كلاوديو برافو", "Claudio Bravo", "gk", "تشيلي", "other", "برشلونة|مانشستر سيتي", 1, "R", 1, 0, 85],
-["فرناندو موسليرا", "Fernando Muslera", "gk", "أوروغواي", "other", "غلطة سراي|لاتسيو", 1, "R", 0, 0, 84],
+["كلاوديو برافو", "Claudio Bravo", "gk", "تشيلي", "other", "برشلونة|مانشستر سيتي|كولو كولو|ريال سوسيداد|ريال بيتيس", 1, "R", 1, 0, 85],
+["فرناندو موسليرا", "Fernando Muslera", "gk", "أوروغواي", "other", "إستوديانتس|غلطة سراي|لاتسيو|ناسيونال أوروجواي|مونتيفيديو واندررز", 1, "R", 0, 0, 84],
 ["غييرمو أوتشوا", "Guillermo Ochoa", "gk", "المكسيك", "other", "كلوب أمريكا|أجاكسيو", 1, "R", 0, 0, 83],
 ["آرون رامسي", "Aaron Ramsey", "mid", "ويلز", "other", "أرسنال|يوفنتوس|رينجرز", 1, "R", 0, 0, 84],
 ["فريدريك أورسنيس", "Fredrik Aursnes", "mid", "النرويج", "other", "بنفيكا|فينورد", 0, "R", 0, 0, 80],
@@ -12930,7 +12936,7 @@ const TEAM_PLAYERS_RAW = [
 ["فيليبو إنزاغي", "Filippo Inzaghi", "fwd", "إيطاليا", "ita", "يوفنتوس|ميلان|أتالانتا", 1, "R", 1, 1, 88],
 ["دينيس لو", "Denis Law", "fwd", "اسكتلندا", "eng", "مانشستر يونايتد|مانشستر سيتي|تورينو|هدرسفيلد تاون", 1, "R", 1, 0, 90],
 ["جيمي غريفز", "Jimmy Greaves", "fwd", "إنجلترا", "eng", "تشيلسي|ميلان|توتنهام|وست هام", 1, "R", 0, 1, 90],
-["غوردون بانكس", "Gordon Banks", "gk", "إنجلترا", "eng", "ليستر سيتي|ستوك سيتي", 1, "R", 0, 1, 90],
+["غوردون بانكس", "Gordon Banks", "gk", "إنجلترا", "eng", "ليستر سيتي|ستوك سيتي|تشيسترفيلد|فورت لودرديل سترايكرز", 1, "R", 0, 1, 90],
 ["فرانسيسكو خينتو", "Francisco Gento", "fwd", "إسبانيا", "esp", "ريال مدريد|راسينغ سانتاندير", 1, "L", 1, 0, 89],
 ["ماتياس زامر", "Matthias Sammer", "def/mid", "ألمانيا", "ger", "بوروسيا دورتموند|شتوتغارت|إنتر|دينامو دريسدن", 1, "R", 1, 0, 89],
 ["مارك أوفرمارس", "Marc Overmars", "fwd", "هولندا", "other", "أياكس|أرسنال|برشلونة", 1, "R", 1, 0, 88],
@@ -12938,7 +12944,7 @@ const TEAM_PLAYERS_RAW = [
 ["باتريس إيفرا", "Patrice Evra", "def", "فرنسا", "eng", "مانشستر يونايتد|يوفنتوس|موناكو|مارسيليا|وست هام", 1, "L", 1, 0, 86],
 ["ديدييه ديشامب", "Didier Deschamps", "mid", "فرنسا", "fra", "مارسيليا|يوفنتوس|تشيلسي|فالنسيا", 1, "R", 1, 1, 87],
 ["روبيرتو مانشيني", "Roberto Mancini", "fwd", "إيطاليا", "ita", "سامبدوريا|لاتسيو|ليستر سيتي", 1, "R", 0, 0, 87],
-["توستاو", "Tostao", "fwd", "البرازيل", "other", "كروزيرو|فاسكو دا غاما", 1, "L", 0, 1, 89],
+["توستاو", "Tostao", "fwd", "البرازيل", "other", "كروزيرو|فاسكو دا غاما|أمريكا مينيرو", 1, "L", 0, 1, 89],
 ["باولو روبيرتو فالكاو", "Paulo Roberto Falcao", "mid", "البرازيل", "ita", "إنترناسيونال|روما|ساو باولو", 1, "R", 0, 0, 88],
 ["رابح ماجر", "Rabah Madjer", "fwd", "الجزائر", "other", "بورتو|فالنسيا|راسينغ باريس", 1, "R", 1, 0, 87],
 ["أولا آينا", "Ola Aina", "def", "نيجيريا", "eng", "نوتنغهام فورست|تورينو|تشيلسي|فولهام", 0, "R", 0, 0, 79],
@@ -12973,7 +12979,7 @@ const TEAM_PLAYERS_RAW = [
 ["لي كانغ إن", "Lee Kang-in", "fwd", "كوريا الجنوبية", "esp", "أتلتيكو مدريد|باريس سان جيرمان|مايوركا|فالنسيا", 0, "L", 1, 0, 79],
 ["جيفري كوندوغبيا", "Geoffrey Kondogbia", "def/mid", "جمهورية أفريقيا الوسطى", "fra", "مارسيليا|أتلتيكو مدريد|فالنسيا|إنتر|موناكو|إشبيلية", 0, "L", 0, 0, 78],
 ["مات أورايلي", "Matt O'Riley", "mid/cam", "الدنمارك", "eng", "برايتون|مارسيليا|سلتيك", 0, "R", 0, 0, 79],
-["تاكومي مينامينو", "Takumi Minamino", "cam", "اليابان", "fra", "موناكو|ليفربول|ريد بول سالزبورغ|ساوثهامبتون", 0, "R", 0, 0, 78],
+["تاكومي مينامينو", "Takumi Minamino", "fwd", "اليابان", "fra", "موناكو|ليفربول|ريد بول سالزبورغ|ساوثهامبتون|سيريزو أوساكا", 0, "R", 0, 0, 78],
 ["توماس مونييه", "Thomas Meunier", "def", "بلجيكا", "eng", "سندرلاند|ليل|باريس سان جيرمان|بوروسيا دورتموند|كلوب بروج", 0, "R", 0, 0, 78],
 ["هاكون أرنار هارالدسون", "Hakon Arnar Haraldsson", "cam", "آيسلندا", "fra", "ليل|كوبنهاغن", 0, "R", 0, 0, 79],
 ["فرانيو إيفانوفيتش", "Franjo Ivanovic", "fwd", "كرواتيا", "fra", "لانس|بنفيكا|يونيون سانت جيلواز", 0, "R", 0, 0, 78],
@@ -13013,9 +13019,9 @@ const TEAM_PLAYERS_RAW = [
 ["توماش خوري", "Tomas Chory", "fwd", "التشيك", "other", "سلافيا براغ|فيكتوريا بلزن", 0, "R", 0, 0, 76],
 ["كيفن كيجان", "Kevin Keegan", "fwd", "إنجلترا", "eng", "ليفربول|هامبورغ|نيوكاسل يونايتد|ساوثهامبتون", 1, "R", 1, 0, 89],
 ["بول غاسكوين", "Paul Gascoigne", "cam", "إنجلترا", "eng", "توتنهام|لاتسيو|رينجرز|نيوكاسل يونايتد|إيفرتون|ميدلزبره|بيرنلي", 1, "R", 0, 0, 87],
-["ديفيد سيمان", "David Seaman", "gk", "إنجلترا", "eng", "أرسنال|مانشستر سيتي", 1, "R", 0, 0, 86],
+["ديفيد سيمان", "David Seaman", "gk", "إنجلترا", "eng", "أرسنال|مانشستر سيتي|كوينز بارك رينجرز|برمنجهام سيتي|بيتربورو يونايتد", 1, "R", 0, 0, 86],
 ["آندي كول", "Andy Cole", "fwd", "إنجلترا", "eng", "مانشستر يونايتد|نيوكاسل يونايتد|بلاكبيرن روفرز|أرسنال|مانشستر سيتي", 1, "R", 1, 0, 86],
-["سامي هيبيا", "Sami Hyypia", "def", "فنلندا", "eng", "ليفربول|باير ليفركوزن", 1, "R", 1, 0, 85],
+["سامي هيبيا", "Sami Hyypia", "def", "فنلندا", "eng", "ليفربول|باير ليفركوزن|ميبا|فيليم الثاني|كومو كوسانكوسكي|بالو بيكوت", 1, "R", 1, 0, 85],
 ["جان تيغانا", "Jean Tigana", "mid", "فرنسا", "fra", "بوردو|مارسيليا|ليون", 1, "R", 0, 0, 87],
 ["آلان جيريس", "Alain Giresse", "cam", "فرنسا", "fra", "بوردو|مارسيليا", 1, "R", 0, 0, 87],
 ["مانويل أموروس", "Manuel Amoros", "def", "فرنسا", "fra", "موناكو|مارسيليا|ليون", 1, "R", 1, 0, 86],
@@ -13023,7 +13029,7 @@ const TEAM_PLAYERS_RAW = [
 ["زبيغنيو بونييك", "Zbigniew Boniek", "fwd", "بولندا", "ita", "يوفنتوس|روما|ويدزيف لودز", 1, "R", 1, 0, 87],
 ["أوليغ بلوخين", "Oleg Blokhin", "fwd", "الاتحاد السوفيتي", "other", "دينامو كييف", 1, "L", 0, 0, 89],
 ["كارلوس فالديراما", "Carlos Valderrama", "cam", "كولومبيا", "fra", "مونبلييه|ريال بلد الوليد|ديبورتيفو كالي|أونيون ماغدالينا|ميوناريوس|إنديبندينتي ميديلين|جونيور|تامبا باي ميوتيني|ميامي فيوجن|كولورادو رابيدز", 1, "R", 0, 0, 86],
-["تيوفيلو كوبياس", "Teofilo Cubillas", "cam", "بيرو", "other", "بورتو|أليانزا ليما", 1, "R", 0, 0, 88],
+["تيوفيلو كوبياس", "Teofilo Cubillas", "cam", "بيرو", "other", "بورتو|أليانزا ليما|بازل|فورت لودرديل سترايكرز|ساوث فلوريدا صن", 1, "R", 0, 0, 88],
 ["كولو توريه", "Kolo Toure", "def", "ساحل العاج", "eng", "أرسنال|مانشستر سيتي|ليفربول|سلتيك", 1, "R", 0, 0, 85],
 ["كلاوديو تافاريل", "Taffarel", "gk", "البرازيل", "ita", "بارما|غلطة سراي|إنترناسيونال", 1, "R", 0, 1, 86],
 ["إسماعيلا سار", "Ismaila Sarr", "fwd", "السنغال", "eng", "كريستال بالاس|مارسيليا|واتفورد|رين", 0, "R", 0, 0, 80],
@@ -13103,7 +13109,7 @@ const TEAM_PLAYERS_RAW = [
 ["ديان سافيتشيفيتش", "Dejan Savićević", "cam", "الجبل الأسود", "ita", "النجم الأحمر بلغراد|ميلان|رابيد فيينا", 1, "R", 1, 0, 88],
 ["باوليتا", "Pauleta", "fwd", "البرتغال", "fra", "باريس سان جيرمان|بوردو|ديبورتيفو لاكورونيا", 1, "R", 0, 0, 86],
 ["تيدي شيرينغهام", "Teddy Sheringham", "fwd", "إنجلترا", "eng", "توتنهام|مانشستر يونايتد|ميلوول|وست هام", 1, "R", 1, 0, 86],
-["جان ماري بفاف", "Jean-Marie Pfaff", "gk", "بلجيكا", "ger", "بايرن ميونخ|بيفيرين", 1, "R", 0, 0, 88],
+["جان ماري بفاف", "Jean-Marie Pfaff", "gk", "بلجيكا", "ger", "بايرن ميونخ|بيفيرين|لييرس|طرابزون سبور", 1, "R", 0, 0, 88],
 ["خوسيه لويس تشيلافيرت", "José Luis Chilavert", "gk", "باراغواي", "other", "فيليز سارسفيلد|سان لورينزو|ريال سرقسطة|ستراسبورغ", 1, "L", 0, 0, 88],
 ["علي دائي", "Ali Daei", "fwd", "إيران", "ger", "بايرن ميونخ|هيرتا برلين|بيرسبوليس|أرمينيا بيليفيلد", 1, "R", 0, 0, 85],
 ["مارك فيدوكا", "Mark Viduka", "fwd", "أستراليا", "eng", "ليدز يونايتد|سلتيك|دينامو زغرب|ميدلزبره|نيوكاسل يونايتد", 1, "R", 0, 0, 85],
@@ -13186,7 +13192,7 @@ const TEAM_PLAYERS_RAW = [
 ["بيتر شيلتون", "Peter Shilton", "gk", "إنجلترا", "eng", "ليستر سيتي|ستوك سيتي|نوتنغهام فورست|ساوثهامبتون|ديربي كاونتي|بليموث أرجايل|وست هام يونايتد", 1, "R", 1, 0, 89],
 ["أندرياس بريمه", "Andreas Brehme", "def", "ألمانيا", "ita", "كايزرسلاوترن|بايرن ميونخ|إنتر|ريال سرقسطة", 1, "L", 0, 1, 87],
 ["فولفغانغ أوفيرات", "Wolfgang Overath", "cam", "ألمانيا", "ger", "كولن", 1, "L", 0, 1, 88],
-["بول برايتنر", "Paul Breitner", "def", "ألمانيا", "ger", "بايرن ميونخ|ريال مدريد", 1, "R", 1, 1, 88],
+["بول برايتنر", "Paul Breitner", "def", "ألمانيا", "ger", "بايرن ميونخ|ريال مدريد|آينتراخت براونشفايغ", 1, "R", 1, 1, 88],
 ["شتيفان إيفنبرغ", "Stefan Effenberg", "mid", "ألمانيا", "ger", "بوروسيا مونشنجلادباخ|بايرن ميونخ|فيورنتينا|فولفسبورغ", 1, "R", 1, 0, 87],
 ["بيرند شوستر", "Bernd Schuster", "mid", "ألمانيا", "esp", "كولن|برشلونة|ريال مدريد|أتلتيكو مدريد|باير ليفركوزن", 1, "R", 0, 0, 88],
 ["أوفه زيلر", "Uwe Seeler", "fwd", "ألمانيا", "ger", "هامبورغ", 1, "R", 0, 0, 89],
@@ -13229,7 +13235,7 @@ const TEAM_PLAYERS_RAW = [
 ["يوناس فيند", "Jonas Wind", "fwd", "الدنمارك", "other", "براغا|فولفسبورغ|كوبنهاغن", 0, "R", 0, 0, 78],
 ["آلان سان ماكسيمين", "Allan Saint-Maximin", "fwd", "فرنسا", "other", "شارلوت|لانس|كلوب أمريكا|فنربخشة|الأهلي السعودي|نيوكاسل يونايتد|نيس|موناكو", 0, "R", 0, 0, 79],
 ["إيمانويل إيميجا", "Emmanuel Emegha", "fwd", "هولندا", "fra", "ستراسبورغ|شتورم غراتس|سبارتا روتردام", 0, "L", 0, 0, 78],
-["خوليو إنسيسو", "Julio Enciso", "cam", "باراغواي", "fra", "ستراسبورغ|برايتون|إيبسويتش تاون|ليبرتاد", 0, "R", 0, 0, 73],
+["خوليو إنسيسو", "Julio Enciso", "cam", "باراغواي", "fra", "إيبسويتش تاون|ستراسبورغ|برايتون|ليبرتاد", 0, "R", 0, 0, 73],
 ["جيلا دوي", "Guela Doue", "def", "ساحل العاج", "fra", "ستراسبورغ|رين", 0, "R", 0, 0, 77],
 ["حامد جونيور تراوري", "Hamed Junior Traore", "fwd", "ساحل العاج", "fra", "مارسيليا|بورنموث|أوكسير|ساسولو|إمبولي", 0, "R", 0, 0, 76],
 ["كيندري بايز", "Kendry Paez", "cam", "الإكوادور", "fra", "ستراسبورغ|تشيلسي|إنديبندينتي ديل فالي", 0, "L", 0, 0, 73],
@@ -13273,9 +13279,9 @@ const TEAM_PLAYERS_RAW = [
 ["ريفيلينو", "Rivelino", "cam", "البرازيل", "other", "كورينثيانز|فلومينينسي|الهلال", 1, "L", 0, 1, 90],
 ["كالوشا بواليا", "Kalusha Bwalya", "fwd", "زامبيا", "other", "سيركل بروج|آيندهوفن|كلوب أمريكا", 1, "L", 0, 0, 86],
 ["طارق ذياب", "Tarek Dhiab", "cam", "تونس", "other", "الترجي|الأهلي السعودي", 1, "R", 0, 0, 86],
-["ماركو تارديللي", "Marco Tardelli", "mid", "إيطاليا", "ita", "يوفنتوس|إنتر", 1, "R", 1, 1, 88],
+["ماركو تارديللي", "Marco Tardelli", "mid", "إيطاليا", "ita", "يوفنتوس|إنتر|بيزا|كومو|سانت غالن", 1, "R", 1, 1, 88],
 ["باكو خينتو", "Paco Gento", "fwd", "إسبانيا", "esp", "ريال مدريد|راسينغ سانتاندير", 1, "L", 1, 0, 89],
-["بيير ليتبارسكي", "Pierre Littbarski", "fwd", "ألمانيا", "ger", "كولن|راسينغ باريس", 1, "R", 0, 1, 87],
+["بيير ليتبارسكي", "Pierre Littbarski", "fwd", "ألمانيا", "ger", "كولن|راسينغ باريس|جيف يونايتد|بروميل سينداي", 1, "R", 0, 1, 87],
 ["براين روبسون", "Bryan Robson", "mid", "إنجلترا", "eng", "مانشستر يونايتد|وست بروميتش|ميدلزبره", 1, "R", 0, 0, 88],
 ["روب رينسينبرينك", "Rob Rensenbrink", "fwd", "هولندا", "other", "أندرلخت|كلوب بروج|تولوز", 1, "L", 0, 0, 89],
 ["غونار نوردال", "Gunnar Nordahl", "fwd", "السويد", "ita", "ميلان|روما|نورشوبينغ", 1, "R", 0, 0, 91],
@@ -13284,7 +13290,7 @@ const TEAM_PLAYERS_RAW = [
 ["بادو الزاكي", "Badou Zaki", "gk", "المغرب", "esp", "الوداد|مايوركا|الفتح الرباطي", 1, "R", 0, 0, 86],
 ["يونس محمود", "Younis Mahmoud", "fwd", "العراق", "other", "الغرافة|الطلبة|السد|الوكرة|الأهلي السعودي", 1, "R", 0, 0, 84],
 ["شونسوكي ناكامورا", "Shunsuke Nakamura", "cam", "اليابان", "other", "سلتيك|ريجينا|إسبانيول|يوكوهاما مارينوس|جوبيلو إيواتا", 1, "L", 0, 0, 86],
-["هارفي إليوت", "Harvey Elliott", "cam", "إنجلترا", "esp", "فالنسيا|أستون فيلا|ليفربول|فولهام", 0, "L", 0, 0, 78],
+["هارفي إليوت", "Harvey Elliott", "cam", "إنجلترا", "esp", "فالنسيا|أستون فيلا|ليفربول|فولهام|بلاكبيرن روفرز", 0, "L", 0, 0, 78],
 ["أولكسندر زينتشينكو", "Oleksandr Zinchenko", "def", "أوكرانيا", "other", "أياكس|نوتنغهام فورست|أرسنال|مانشستر سيتي|آيندهوفن", 0, "L", 0, 0, 79],
 ["بينوا بادياشيل", "Benoit Badiashile", "def", "فرنسا", "ita", "نابولي|تشيلسي|موناكو", 0, "L", 0, 0, 78],
 ["إيف بيسوما", "Yves Bissouma", "mid", "مالي", "other", "أياكس|توتنهام|برايتون|ليل", 0, "R", 0, 0, 80],
@@ -13361,9 +13367,9 @@ const TEAM_PLAYERS_RAW = [
 ["شاندور كوتشيش", "Sándor Kocsis", "fwd", "المجر", "esp", "فيرينتسفاروش|هونفيد|برشلونة", 1, "R", 0, 0, 89],
 ["عمر سيفوري", "Omar Sívori", "fwd", "الأرجنتين", "ita", "ريفر بليت|يوفنتوس|نابولي", 1, "L", 0, 0, 90],
 ["فلوريان ألبرت", "Flórián Albert", "fwd", "المجر", "other", "فيرينتسفاروش", 1, "R", 0, 0, 90],
-["كازيميرز دينا", "Kazimierz Deyna", "cam", "بولندا", "other", "ليجيا وارسو|مانشستر سيتي", 1, "R", 0, 0, 88],
+["كازيميرز دينا", "Kazimierz Deyna", "cam", "بولندا", "other", "ليجيا وارسو|مانشستر سيتي|إل كي إس لودز|سان دييغو سوكرز", 1, "R", 0, 0, 88],
 ["غجيغوج لاتو", "Grzegorz Lato", "fwd", "بولندا", "other", "ستال ميليتس|لوكيرين|أتلانتي", 1, "R", 0, 0, 88],
-["رود كرول", "Ruud Krol", "def", "هولندا", "other", "أياكس|نابولي", 1, "R", 1, 0, 90],
+["رود كرول", "Ruud Krol", "def", "هولندا", "other", "أياكس|نابولي|فانكوفر وايتكابس|كان", 1, "R", 1, 0, 90],
 ["ماريو كولونا", "Mário Coluna", "mid", "البرتغال", "other", "بنفيكا|ليون", 1, "L", 1, 0, 89],
 ["توم فيني", "Tom Finney", "fwd", "إنجلترا", "eng", "بريستون نورث إند", 1, "L", 0, 0, 90],
 ["فينيدي جورج", "Finidi George", "fwd", "نيجيريا", "other", "أياكس|ريال بيتيس|إيبسويتش تاون", 1, "R", 1, 0, 85],
@@ -13395,7 +13401,7 @@ const TEAM_PLAYERS_RAW = [
 ["باتريك فيمر", "Patrick Wimmer", "fwd", "النمسا", "ger", "هوفنهايم|فولفسبورغ|أرمينيا بيليفيلد|أوستريا فيينا", 0, "R", 0, 0, 78],
 ["يواكيم مايله", "Joakim Maehle", "def", "الدنمارك", "ger", "فولفسبورغ|أتالانتا|جينك", 0, "R", 0, 0, 78],
 ["ماتياس سفانبيرغ", "Mattias Svanberg", "mid", "السويد", "ger", "فولفسبورغ|بولونيا|مالمو", 0, "R", 0, 0, 77],
-["يسبر ليندستروم", "Jesper Lindstrom", "cam", "الدنمارك", "ger", "فولفسبورغ|نابولي|آينتراخت فرانكفورت|بروندبي|إيفرتون", 0, "R", 0, 0, 77],
+["يسبر ليندستروم", "Jesper Lindstrom", "fwd", "الدنمارك", "ger", "ريد بول سالزبورغ|فولفسبورغ|نابولي|آينتراخت فرانكفورت|بروندبي|إيفرتون", 0, "R", 0, 0, 77],
 ["كيفن شلوتربيك", "Keven Schlotterbeck", "def", "ألمانيا", "ger", "أوغسبورغ|بوخوم|فرايبورغ", 0, "L", 0, 0, 76],
 ["صامويل إيسيندي", "Samuel Essende", "fwd", "الكونغو الديمقراطية", "ger", "يونغ بويز|أوغسبورغ|فيزيلا|كان", 0, "R", 0, 0, 76],
 ["آدم كارابيتس", "Adam Karabec", "cam", "التشيك", "fra", "ليون|هامبورغ|سبارتا براغ", 0, "L", 0, 0, 76],
@@ -13449,9 +13455,9 @@ const TEAM_PLAYERS_RAW = [
 ["جيريمي", "Geremi", "def/mid", "الكاميرون", "esp", "ريال مدريد|تشيلسي|نيوكاسل يونايتد", 1, "R", 2, 0, 84],
 ["سينيشا ميهايلوفيتش", "Sinisa Mihajlovic", "def", "صربيا", "ita", "لاتسيو|إنتر|روما", 1, "L", 1, 0, 86],
 ["أرييل أورتيجا", "Ariel Ortega", "fwd", "الأرجنتين", "other", "ريفر بليت|فالنسيا|فنربخشة", 1, "R", 0, 0, 87],
-["إيفان كوردوبا", "Ivan Cordoba", "def", "كولومبيا", "ita", "إنتر|أتلتيكو ناسيونال", 1, "R", 1, 0, 86],
+["إيفان كوردوبا", "Ivan Cordoba", "def", "كولومبيا", "ita", "إنتر|أتلتيكو ناسيونال|ديبورتيفو ريو نيغرو|سان لورينزو", 1, "R", 1, 0, 86],
 ["جونينيو بيرنامبوكانو", "Juninho Pernambucano", "cam", "البرازيل", "fra", "ليون|فاسكو دا غاما|الغرافة|سيدني", 1, "R", 0, 0, 87],
-["كريستيان كاريمبو", "Christian Karembeu", "mid", "فرنسا", "esp", "ريال مدريد|أولمبياكوس", 1, "R", 2, 1, 84],
+["كريستيان كاريمبو", "Christian Karembeu", "mid", "فرنسا", "esp", "ريال مدريد|أولمبياكوس|نانت|سامبدوريا|ميدلزبره|سيرفيت|باستيا", 1, "R", 2, 1, 84],
 ["روبي كين", "Robbie Keane", "fwd", "أيرلندا", "eng", "توتنهام|لوس أنجلوس غالاكسي|أستون فيلا|إنتر|سلتيك|ليفربول|وست هام", 1, "R", 0, 0, 86],
 ["إيدور جوديونسن", "Eidur Gudjohnsen", "fwd", "آيسلندا", "eng", "تشيلسي|برشلونة|آيندهوفن|توتنهام|موناكو", 1, "R", 1, 0, 86],
 ["ياسوهيتو إندو", "Yasuhito Endo", "mid", "اليابان", "other", "جامبا أوساكا|جوبيلو إيواتا|يوكوهاما فلوغيلز|كيوتو سانغا", 1, "R", 0, 0, 83],
@@ -13530,17 +13536,17 @@ const TEAM_PLAYERS_RAW = [
 ["ديدي", "Didi", "mid", "البرازيل", "other", "بوتافوغو|ريال مدريد|ساو باولو", 1, "R", 1, 1, 89],
 ["نيلتون سانتوس", "Nilton Santos", "def", "البرازيل", "other", "بوتافوغو", 1, "L", 0, 1, 89],
 ["جلين هودل", "Glenn Hoddle", "cam", "إنجلترا", "eng", "توتنهام|موناكو|تشيلسي", 1, "R", 0, 0, 86],
-["سلفاتوري سكيلاتشي", "Salvatore Schillaci", "fwd", "إيطاليا", "ita", "يوفنتوس|إنتر", 1, "R", 0, 0, 85],
+["سلفاتوري سكيلاتشي", "Salvatore Schillaci", "fwd", "إيطاليا", "ita", "يوفنتوس|إنتر|ميسينا|جوبيلو إيواتا", 1, "R", 0, 0, 85],
 ["إنزو شيفو", "Enzo Scifo", "cam", "بلجيكا", "other", "أندرلخت|موناكو|إنتر|تورينو|بوردو|شارلروا", 1, "R", 0, 0, 85],
 ["ألان سيمونسن", "Allan Simonsen", "fwd", "الدنمارك", "ger", "بوروسيا مونشنجلادباخ|برشلونة|فايله|تشارلتون أثليتيك", 1, "R", 0, 0, 88],
-["توماس نكونو", "Thomas N'Kono", "gk", "الكاميرون", "esp", "إسبانيول|كانون ياوندي", 1, "R", 0, 0, 86],
+["توماس نكونو", "Thomas N'Kono", "gk", "الكاميرون", "esp", "إسبانيول|كانون ياوندي|تونير ياوندي|ساباديل|بوليفار", 1, "R", 0, 0, 86],
 ["دانيال أموكاشي", "Daniel Amokachi", "fwd", "نيجيريا", "eng", "إيفرتون|كلوب بروج|بشكتاش", 1, "R", 0, 0, 84],
 ["فريديريك كانوتيه", "Frederic Kanoute", "fwd", "مالي", "esp", "إشبيلية|توتنهام|ليون|وست هام", 1, "R", 0, 0, 86],
 ["العربي بن مبارك", "Larbi Benbarek", "cam", "المغرب", "esp", "أتلتيكو مدريد|مارسيليا", 1, "R", 0, 0, 87],
 ["حسن الشاذلي", "Hassan El-Shazly", "fwd", "مصر", "egy", "الترسانة", 1, "R", 0, 0, 85],
 ["أحمد راضي", "Ahmed Radhi", "fwd", "العراق", "other", "الزوراء|الرشيد", 1, "R", 0, 0, 85],
 ["فاوستينو أسبرلا", "Faustino Asprilla", "fwd", "كولومبيا", "ita", "بارما|نيوكاسل يونايتد|بالميراس", 1, "R", 0, 0, 85],
-["إلياس فيغيروا", "Elias Figueroa", "def", "تشيلي", "other", "إنترناسيونال|بينارول", 1, "R", 0, 0, 88],
+["إلياس فيغيروا", "Elias Figueroa", "def", "تشيلي", "other", "إنترناسيونال|بينارول|سانتياغو واندررز|أونيون لا كاليرا|باليستينو|فورت لودرديل سترايكرز|كولو كولو", 1, "R", 0, 0, 88],
 ["دوايت ماكنيل", "Dwight McNeil", "fwd", "إنجلترا", "eng", "إيفرتون|بيرنلي", 0, "L", 0, 0, 77],
 ["ديفيد بروكس", "David Brooks", "fwd", "ويلز", "eng", "بورنموث|شيفيلد يونايتد", 0, "L", 0, 0, 75],
 ["لويس كوك", "Lewis Cook", "mid", "إنجلترا", "eng", "بورنموث|ليدز يونايتد", 0, "R", 0, 0, 76],
@@ -13617,7 +13623,7 @@ const TEAM_PLAYERS_RAW = [
 ["ميلان باروش", "Milan Baros", "fwd", "التشيك", "eng", "ليفربول|غلطة سراي|أستون فيلا|ليون|بانيك أوسترافا|بورتسموث|أنطاليا سبور|ملادا بوليسلاف|سلوفان ليبيريتس", 1, "R", 1, 0, 84],
 ["بيرتي فوغتس", "Berti Vogts", "def", "ألمانيا", "ger", "بوروسيا مونشنجلادباخ", 1, "R", 0, 1, 87],
 ["باتريك مبوما", "Patrick Mboma", "fwd", "الكاميرون", "ita", "كالياري|بارما|باريس سان جيرمان", 1, "R", 0, 0, 84],
-["أليساندرو ألتوبيلي", "Alessandro Altobelli", "fwd", "إيطاليا", "ita", "إنتر|يوفنتوس", 1, "R", 0, 1, 86],
+["أليساندرو ألتوبيلي", "Alessandro Altobelli", "fwd", "إيطاليا", "ita", "إنتر|يوفنتوس|لاتينا|بريشيا", 1, "R", 0, 1, 86],
 ["أنجيلوس خاريستياس", "Angelos Charisteas", "fwd", "اليونان", "ger", "فيردر بريمن|أياكس|النصر|باير ليفركوزن|فينورد", 1, "R", 0, 0, 81],
 ["جوزيبي بيرغومي", "Giuseppe Bergomi", "def", "إيطاليا", "ita", "إنتر", 1, "R", 0, 1, 88],
 ["أنتونين بانينكا", "Antonin Panenka", "cam", "التشيك", "other", "بوهيميانز براغ|رابيد فيينا", 1, "R", 0, 0, 86],
@@ -13678,7 +13684,7 @@ const TEAM_PLAYERS_RAW = [
 ["بركان كوتلو", "Berkan Kutlu", "mid", "تركيا", "other", "غلطة سراي|جنوى", 0, "L", 0, 0, 73],
 ["يوسف ديمير", "Yusuf Demir", "fwd", "النمسا", "other", "غلطة سراي|برشلونة", 0, "L", 0, 0, 72],
 ["جينك توسون", "Cenk Tosun", "fwd", "تركيا", "other", "فنربخشة|بشكتاش", 0, "R", 0, 0, 74],
-["ديمير إيغي تيكناز", "Demir Ege Tiknaz", "mid", "تركيا", "other", "بشكتاش|ريو آفي", 0, "R", 0, 0, 70],
+["ديمير إيغي تيكناز", "Demir Ege Tiknaz", "mid", "تركيا", "other", "سبورتينغ براغا|بشكتاش|ريو آفي", 0, "R", 0, 0, 70],
 ["نجيب أويصال", "Necip Uysal", "def", "تركيا", "other", "بشكتاش", 0, "R", 0, 0, 71],
 ["دانيلو سيكان", "Danylo Sikan", "fwd", "أوكرانيا", "other", "طرابزون سبور|شاختار دونيتسك", 0, "R", 0, 0, 74],
 ["بنجامين بوشواري", "Benjamin Bouchouari", "mid", "المغرب", "other", "طرابزون سبور|سانت إتيان", 0, "R", 0, 0, 72],
@@ -13695,18 +13701,18 @@ const TEAM_PLAYERS_RAW = [
 ["فراس البريكان", "Firas Al-Buraikan", "fwd", "السعودية", "sau", "الأهلي السعودي|الفتح|النصر", 0, "L", 0, 0, 77],
 ["سيلفيو بيولا", "Silvio Piola", "fwd", "إيطاليا", "ita", "لاتسيو|تورينو|يوفنتوس", 1, "R", 0, 1, 89],
 ["جوني ريب", "Johnny Rep", "fwd", "هولندا", "other", "أياكس|فالنسيا|فينورد", 1, "R", 1, 0, 86],
-["لويس إنريكي", "Luis Enrique", "fwd", "إسبانيا", "esp", "برشلونة|ريال مدريد", 1, "R", 0, 0, 87],
+["لويس إنريكي", "Luis Enrique", "fwd", "إسبانيا", "esp", "برشلونة|ريال مدريد|سبورتنج خيخون", 1, "R", 0, 0, 87],
 ["أوسكار روجيري", "Oscar Ruggeri", "def", "الأرجنتين", "other", "ريفر بليت|ريال مدريد|بوكا جونيورز", 1, "R", 0, 1, 86],
-["باولو مونتيرو", "Paolo Montero", "def", "أوروغواي", "ita", "يوفنتوس|أتالانتا", 1, "L", 0, 0, 85],
-["أنطون بولستر", "Anton Polster", "fwd", "النمسا", "other", "أوستريا فيينا|إشبيلية", 1, "B", 0, 0, 85],
+["باولو مونتيرو", "Paolo Montero", "def", "أوروغواي", "ita", "يوفنتوس|أتالانتا|بينارول|سان لورينزو", 1, "L", 0, 0, 85],
+["أنطون بولستر", "Anton Polster", "fwd", "النمسا", "other", "أوستريا فيينا|إشبيلية|سيمرينغر|تورينو|لوغرونيو|رايو فايكانو|كولن|بوروسيا مونشنجلادباخ|أوستريا سالزبورغ", 1, "B", 0, 0, 85],
 ["سافيت سوشيتش", "Safet Sušić", "cam", "البوسنة والهرسك", "fra", "باريس سان جيرمان|سراييفو", 1, "R", 0, 0, 87],
 ["محمد شول", "Mehmet Scholl", "cam", "ألمانيا", "ger", "بايرن ميونخ|كارلسروه", 1, "R", 1, 0, 86],
 ["توغاي كريم أوغلو", "Tugay Kerimoğlu", "mid", "تركيا", "other", "غلطة سراي|بلاكبيرن روفرز|رينجرز", 1, "R", 0, 0, 84],
 ["رينات داساييف", "Rinat Dasayev", "gk", "روسيا", "other", "سبارتاك موسكو|إشبيلية", 1, "R", 0, 0, 87],
-["أندريه أرشافين", "Andrey Arshavin", "fwd", "روسيا", "eng", "أرسنال|زينيت", 1, "B", 0, 0, 86],
+["أندريه أرشافين", "Andrey Arshavin", "fwd", "روسيا", "eng", "أرسنال|زينيت|كوبان كراسنودار|كايرات", 1, "B", 0, 0, 86],
 ["هاني رمزي", "Hany Ramzy", "def", "مصر", "egy", "الأهلي|فيردر بريمن", 1, "R", 0, 0, 82],
 ["مروان الشماخ", "Marouane Chamakh", "fwd", "المغرب", "eng", "أرسنال|بوردو|وست هام", 1, "R", 0, 0, 82],
-["ستيفن أبياه", "Stephen Appiah", "mid", "غانا", "ita", "يوفنتوس|فنربخشة", 1, "R", 0, 0, 84],
+["ستيفن أبياه", "Stephen Appiah", "mid", "غانا", "ita", "يوفنتوس|فنربخشة|هارتس أوف أوك|أودينيزي|بارما|بريشيا|بولونيا|تشيزينا|فويفودينا", 1, "R", 0, 0, 84],
 ["بيني مكارثي", "Benni McCarthy", "fwd", "جنوب أفريقيا", "other", "بورتو|بلاكبيرن روفرز|أياكس|وست هام", 1, "R", 1, 0, 84],
 ["جورجي بيتروفيتش", "Djordje Petrovic", "gk", "صربيا", "eng", "بورنموث|تشيلسي|ستراسبورغ", 0, "R", 0, 0, 79],
 ["إيثان بينوك", "Ethan Pinnock", "def", "جامايكا", "eng", "كوفنتري سيتي|برينتفورد|بارنسلي", 0, "L", 0, 0, 77],
@@ -13784,8 +13790,8 @@ const TEAM_PLAYERS_RAW = [
 ["كورت هامرين", "Kurt Hamrin", "fwd", "السويد", "ita", "فيورنتينا|ميلان|نابولي|يوفنتوس", 1, "R", 1, 0, 88],
 ["كريستوف دوغاري", "Christophe Dugarry", "fwd", "فرنسا", "fra", "بوردو|مارسيليا|ميلان|برشلونة", 1, "L", 0, 1, 84],
 ["فرانك لوبوف", "Frank Leboeuf", "def", "فرنسا", "eng", "تشيلسي|ستراسبورغ|مارسيليا", 1, "R", 0, 1, 84],
-["برونو كونتي", "Bruno Conti", "fwd", "إيطاليا", "ita", "روما", 1, "R", 0, 1, 87],
-["أنطونيو كابريني", "Antonio Cabrini", "def", "إيطاليا", "ita", "يوفنتوس|أتالانتا", 1, "L", 1, 1, 87],
+["برونو كونتي", "Bruno Conti", "fwd", "إيطاليا", "ita", "روما|جنوى", 1, "R", 0, 1, 87],
+["أنطونيو كابريني", "Antonio Cabrini", "def", "إيطاليا", "ita", "يوفنتوس|أتالانتا|كريمونيزي|بولونيا", 1, "L", 1, 1, 87],
 ["أليساندرو كوستاكورتا", "Alessandro Costacurta", "def", "إيطاليا", "ita", "ميلان", 1, "R", 1, 0, 87],
 ["ديميتريو ألبرتيني", "Demetrio Albertini", "mid", "إيطاليا", "ita", "ميلان|برشلونة|أتالانتا|أتلتيكو مدريد|لاتسيو", 1, "R", 1, 0, 87],
 ["أوسي أرديليس", "Ossie Ardiles", "mid", "الأرجنتين", "eng", "توتنهام|هوراكان|باريس سان جيرمان", 1, "R", 0, 1, 86],
@@ -13865,13 +13871,13 @@ const TEAM_PLAYERS_RAW = [
 ["محمود بنتايج", "Mahmoud Bentayg", "def", "المغرب", "egy", "الزمالك|سانت إتيان|الرجاء", 0, "L", 0, 0, 72],
 ["جيانلوكا باغليوكا", "Gianluca Pagliuca", "gk", "إيطاليا", "ita", "سامبدوريا|إنتر|بولونيا", 1, "L", 0, 0, 86],
 ["فرانشيسكو تولدو", "Francesco Toldo", "gk", "إيطاليا", "ita", "فيورنتينا|إنتر", 1, "R", 1, 0, 86],
-["بات جينينغز", "Pat Jennings", "gk", "أيرلندا الشمالية", "eng", "توتنهام|أرسنال", 1, "R", 0, 0, 88],
-["راي كليمنس", "Ray Clemence", "gk", "إنجلترا", "eng", "ليفربول|توتنهام", 1, "R", 1, 0, 88],
-["كارلو أنشيلوتي", "Carlo Ancelotti", "mid", "إيطاليا", "ita", "روما|ميلان", 1, "R", 1, 0, 86],
+["بات جينينغز", "Pat Jennings", "gk", "أيرلندا الشمالية", "eng", "توتنهام|أرسنال|نيوري تاون|واتفورد", 1, "R", 0, 0, 88],
+["راي كليمنس", "Ray Clemence", "gk", "إنجلترا", "eng", "ليفربول|توتنهام|سكونثورب يونايتد", 1, "R", 1, 0, 88],
+["كارلو أنشيلوتي", "Carlo Ancelotti", "mid", "إيطاليا", "ita", "روما|ميلان|بارما", 1, "R", 1, 0, 86],
 ["تشيرو فيرارا", "Ciro Ferrara", "def", "إيطاليا", "ita", "نابولي|يوفنتوس", 1, "R", 1, 0, 87],
 ["روبرتو دونادوني", "Roberto Donadoni", "fwd", "إيطاليا", "ita", "أتالانتا|ميلان|الاتحاد", 1, "R", 1, 0, 87],
 ["دراغان دزايتش", "Dragan Dzajic", "fwd", "صربيا", "other", "النجم الأحمر بلغراد|باستيا", 1, "L", 0, 0, 89],
-["ماريوس تريزور", "Marius Tresor", "def", "فرنسا", "fra", "مارسيليا|بوردو", 1, "R", 0, 0, 87],
+["ماريوس تريزور", "Marius Tresor", "def", "فرنسا", "fra", "مارسيليا|بوردو|أجاكسيو", 1, "R", 0, 0, 87],
 ["جبريل سيسيه", "Djibril Cisse", "fwd", "فرنسا", "fra", "أوكسير|ليفربول|مارسيليا|لاتسيو", 1, "R", 1, 0, 85],
 ["ويليام غالاس", "William Gallas", "def", "فرنسا", "eng", "مارسيليا|تشيلسي|أرسنال|توتنهام", 1, "R", 0, 0, 85],
 ["أندوني زوبيزاريتا", "Andoni Zubizarreta", "gk", "إسبانيا", "esp", "أتلتيك بيلباو|برشلونة|فالنسيا", 1, "R", 1, 0, 87],
@@ -13949,10 +13955,10 @@ const TEAM_PLAYERS_RAW = [
 ["جهاد ذكري", "Jehad Thakri", "def", "السعودية", "sau", "القادسية", 0, "R", 0, 1, 71],
 ["محمود مرعي", "Mahmoud Marei", "def", "مصر", "egy", "بيراميدز|مودرن سبورت", 0, "R", 0, 0, 72],
 ["أحمد عاطف قطة", "Ahmed Atef Qatta", "mid", "مصر", "egy", "بيراميدز", 0, "R", 0, 0, 71],
-["نيفيل ساوثهول", "Neville Southall", "gk", "ويلز", "eng", "إيفرتون", 1, "R", 0, 0, 88],
+["نيفيل ساوثهول", "Neville Southall", "gk", "ويلز", "eng", "إيفرتون|بوري|بورت فايل|ساوثيند يونايتد|ستوك سيتي|دونكاستر روفرز|توركي يونايتد|برادفورد سيتي", 1, "R", 0, 0, 88],
 ["كارل هاينز شنيلينغر", "Karl-Heinz Schnellinger", "def", "ألمانيا", "ita", "كولن|روما|ميلان", 1, "L", 1, 0, 88],
 ["جون تشارلز", "John Charles", "fwd", "ويلز", "ita", "ليدز يونايتد|يوفنتوس|روما|كارديف سيتي", 1, "R", 0, 0, 91],
-["جالما سانتوس", "Djalma Santos", "def", "البرازيل", "other", "بورتوغيزا|بالميراس", 1, "R", 0, 1, 90],
+["جالما سانتوس", "Djalma Santos", "def", "البرازيل", "other", "بورتوغيزا|بالميراس|أتلتيكو باراناينسي", 1, "R", 0, 1, 90],
 ["خورخي فالدانو", "Jorge Valdano", "fwd", "الأرجنتين", "esp", "نيولز أولد بويز|ريال سرقسطة|ريال مدريد", 1, "R", 0, 1, 86],
 ["ساليف كيتا", "Salif Keita", "fwd", "مالي", "fra", "سانت إتيان|مارسيليا|فالنسيا|سبورتنج لشبونة", 1, "R", 0, 0, 88],
 ["علي كريمي", "Ali Karimi", "cam", "إيران", "ger", "بيرسبوليس|الأهلي دبي|بايرن ميونخ|قطر|شالكه", 1, "R", 0, 0, 85],
@@ -14037,7 +14043,7 @@ const TEAM_PLAYERS_RAW = [
 ["طاهر أبو زيد", "Taher Abou Zeid", "cam", "مصر", "egy", "الأهلي", 1, "R", 0, 0, 84],
 ["يوسف الثنيان", "Yousuf Al-Thunayan", "fwd", "السعودية", "sau", "الهلال", 1, "R", 0, 0, 85],
 ["هيلموت ران", "Helmut Rahn", "fwd", "ألمانيا", "ger", "روت فايس إيسن|كولن", 1, "R", 0, 1, 86],
-["هيكتور تشومبيتاز", "Hector Chumpitaz", "def", "بيرو", "other", "أونيفرسيتاريو|سبورتينغ كريستال", 1, "R", 0, 0, 87],
+["هيكتور تشومبيتاز", "Hector Chumpitaz", "def", "بيرو", "other", "أونيفرسيتاريو|سبورتينغ كريستال|ديبورتيفو مونيسيبال|أطلس", 1, "R", 0, 0, 87],
 
 ["بابا بوبا ديوب", "Papa Bouba Diop", "mid", "السنغال", "eng", "فولهام|بورتسموث|لانس|وست هام", 1, "R", 0, 0, 82],
 ["ليام برادي", "Liam Brady", "cam", "أيرلندا", "eng", "أرسنال|يوفنتوس|إنتر|وست هام", 1, "L", 0, 0, 87],
@@ -14113,20 +14119,20 @@ const TEAM_PLAYERS_RAW = [
 ["علي الحسن", "Ali Al-Hassan", "mid", "السعودية", "sau", "النصر|الفتح", 0, "R", 0, 0, 70],
 ["محمد شكري", "Mohamed Shokry", "def", "مصر", "egy", "الأهلي|سيراميكا كليوباترا", 0, "L", 0, 0, 70],
 ["أحمد سامي", "Ahmed Sami", "def", "مصر", "egy", "بيراميدز|طلائع الجيش|المقاصة", 0, "R", 0, 0, 71],
-["فيليب كوكو", "Phillip Cocu", "mid", "هولندا", "esp", "آيندهوفن|برشلونة", 1, "L", 0, 0, 86],
+["فيليب كوكو", "Phillip Cocu", "mid", "هولندا", "esp", "آيندهوفن|برشلونة|ألكمار|فيتيسه|الجزيرة", 1, "L", 0, 0, 86],
 ["سامي خضيرة", "Sami Khedira", "mid", "ألمانيا", "ita", "شتوتغارت|ريال مدريد|يوفنتوس", 1, "R", 1, 1, 86],
 ["ماريو جوميز", "Mario Gomez", "fwd", "ألمانيا", "ger", "شتوتغارت|بايرن ميونخ|فيورنتينا|بشكتاش", 1, "R", 1, 0, 87],
-["جون أوبي ميكيل", "John Obi Mikel", "mid", "نيجيريا", "eng", "تشيلسي|ميدلزبره", 1, "R", 1, 0, 84],
+["جون أوبي ميكيل", "John Obi Mikel", "mid", "نيجيريا", "eng", "تشيلسي|ميدلزبره|بلاتو يونايتد|لين|تيانجين تيدا|طرابزون سبور|ستوك سيتي|الكويت", 1, "R", 1, 0, 84],
 ["فابريتسيو رافانيلي", "Fabrizio Ravanelli", "fwd", "إيطاليا", "ita", "يوفنتوس|ميدلزبره|مارسيليا|لاتسيو", 1, "L", 1, 0, 86],
 ["ماركو ماتيراتزي", "Marco Materazzi", "def", "إيطاليا", "ita", "بيروجيا|إنتر|إيفرتون|مارسالا|تراباني|كاربي|تشينايين", 1, "L", 1, 1, 85],
-["ميتشيل سالجادو", "Michel Salgado", "def", "إسبانيا", "esp", "سيلتا فيغو|ريال مدريد", 1, "R", 1, 0, 84],
+["ميتشيل سالجادو", "Michel Salgado", "def", "إسبانيا", "esp", "سيلتا فيغو|ريال مدريد|سالامانكا|بلاكبيرن روفرز|إنديبندينتي لا تشوريرا", 1, "R", 1, 0, 84],
 ["جايزكا ميندييتا", "Gaizka Mendieta", "mid", "إسبانيا", "esp", "فالنسيا|لاتسيو|برشلونة|ميدلزبره", 1, "R", 0, 0, 87],
 ["روبي فاولر", "Robbie Fowler", "fwd", "إنجلترا", "eng", "ليفربول|ليدز يونايتد|مانشستر سيتي", 1, "L", 0, 0, 87],
 ["جونينيو باوليستا", "Juninho Paulista", "cam", "البرازيل", "eng", "ساو باولو|ميدلزبره|أتلتيكو مدريد|فاسكو دا غاما|بالميراس|سلتيك|فلامنغو", 1, "R", 0, 1, 86],
 ["إدموندو", "Edmundo", "fwd", "البرازيل", "other", "فاسكو دا غاما|بالميراس|فيورنتينا|سانتوس|فلامنغو|نابولي", 1, "R", 0, 0, 87],
 ["جيوفاني إلبر", "Giovane Elber", "fwd", "البرازيل", "ger", "ميلان|شتوتغارت|بايرن ميونخ|ليون", 1, "R", 1, 0, 87],
-["مارتن باليرمو", "Martin Palermo", "fwd", "الأرجنتين", "other", "بوكا جونيورز|فياريال", 1, "L", 0, 0, 86],
-["إبراهيم حسن", "Ibrahim Hassan", "def", "مصر", "egy", "الأهلي|الزمالك", 1, "R", 0, 0, 84],
+["مارتن باليرمو", "Martin Palermo", "fwd", "الأرجنتين", "other", "بوكا جونيورز|فياريال|إستوديانتس|ريال بيتيس|ألافيس", 1, "L", 0, 0, 86],
+["إبراهيم حسن", "Ibrahim Hassan", "def", "مصر", "egy", "الأهلي|الزمالك|باوك|نيوشاتيل زاماكس|العين|المصري", 1, "R", 0, 0, 84],
 ["توسين أدارابيويو", "Tosin Adarabioyo", "def", "إنجلترا", "eng", "توتنهام|تشيلسي|فولهام|مانشستر سيتي", 0, "R", 0, 0, 78],
 ["إيثان نوانيري", "Ethan Nwaneri", "fwd", "إنجلترا", "eng", "أرسنال|مارسيليا", 0, "L", 0, 0, 76],
 ["ألتاي بايندير", "Altay Bayindir", "gk", "تركيا", "eng", "مانشستر يونايتد|فنربخشة", 0, "R", 0, 0, 75],
@@ -14349,7 +14355,7 @@ const TEAM_PLAYERS_RAW = [
 ["شتيفان كيسلينغ", "Stefan Kiessling", "fwd", "ألمانيا", "ger", "نورنبرغ|باير ليفركوزن", 1, "R", 0, 0, 84],
 ["رومان فايدنفيلر", "Roman Weidenfeller", "gk", "ألمانيا", "ger", "كايزرسلاوترن|بوروسيا دورتموند", 1, "L", 0, 1, 84],
 ["ساميت أكايدين", "Samet Akaydin", "def", "تركيا", "tur", "أضنة ديمير سبور|فنربخشة|باناثينايكوس|ريزه سبور|طرابزون سبور", 0, "R", 0, 0, 72],
-["عبد القادر عمر", "Abdulkadir Omur", "cam", "تركيا", "eng", "طرابزون سبور|هال سيتي|ريزه سبور|أنطاليا سبور", 0, "L", 0, 0, 72],
+["عبد القادر عمر", "Abdulkadir Omur", "fwd", "تركيا", "eng", "هال سيتي|طرابزون سبور|ريزه سبور|أنطاليا سبور", 0, "L", 0, 0, 72],
 ["إلياس يليرت", "Elias Jelert", "def", "الدنمارك", "fra", "كوبنهاغن|غلطة سراي|ساوثهامبتون|لوهافر", 0, "R", 0, 0, 72],
 ["كريم دميرباي", "Kerem Demirbay", "mid", "ألمانيا", "tur", "هوفنهايم|باير ليفركوزن|غلطة سراي|أيوب سبور|قاسم باشا", 0, "L", 0, 0, 74],
 ["كالفين ستينغس", "Calvin Stengs", "fwd", "هولندا", "ned", "ألكمار|نيس|رويال أنتويرب|فينورد|بيزا", 0, "L", 0, 0, 76],
@@ -14410,7 +14416,7 @@ const TEAM_PLAYERS_RAW = [
 ["ماتيو لو تيسييه", "Matthew Le Tissier", "fwd", "إنجلترا", "eng", "ساوثهامبتون", 1, "R", 0, 0, 86],
 ["تانغي نيانزو", "Tanguy Nianzou", "def", "فرنسا", "fra", "باريس سان جيرمان|بايرن ميونخ|إشبيلية|ليل", 0, "R", 0, 0, 72],
 ["شيرالدو بيكر", "Sheraldo Becker", "fwd", "سورينام", "ger", "أياكس|بي إي سي زفوله|أدو دن هاغ|أونيون برلين|ريال سوسيداد|أوساسونا|ماينز", 0, "R", 0, 0, 75],
-["سيموني فيردي", "Simone Verdi", "cam", "إيطاليا", "ita", "ميلان|تورينو|يوفي ستابيا|إمبولي|ميلان|إيبار|كاربي|بولونيا|نابولي|تورينو|ساليرنيتانا|هيلاس فيرونا|كومو|ساسولو|سودتيرول|بينيفينتو", 0, "L", 0, 0, 71],
+["سيموني فيردي", "Simone Verdi", "cam", "إيطاليا", "ita", "بينيفينتو|ميلان|تورينو|يوفي ستابيا|إمبولي|إيبار|كاربي|بولونيا|نابولي|ساليرنيتانا|هيلاس فيرونا|كومو|ساسولو|سودتيرول", 0, "L", 0, 0, 71],
 ["لوكاس توسار", "Lucas Tousart", "mid", "فرنسا", "fra", "فالنسيان|ليون|هيرتا برلين|أونيون برلين|بريست", 0, "R", 0, 0, 74],
 ["ستيف مونييه", "Steve Mounié", "fwd", "بنين", "ger", "مونبلييه|نيم|مونبلييه|هدرسفيلد تاون|بريست|أوغسبورغ|ألانيا سبور|أوغسبورغ", 0, "R", 0, 0, 73],
 ["فارس مومبانيا", "Faris Moumbagna", "fwd", "الكاميرون", "fra", "فيلادلفيا يونيون|كريستيانسوند|سوندرييسكه|بودو غليمت|مارسيليا|كريمونيزي|مارسيليا", 0, "L", 0, 0, 73],
@@ -18576,6 +18582,10 @@ Object.assign(TEAM_SEASON_OVERRIDES["Mostafa Zico"] || (TEAM_SEASON_OVERRIDES["M
 Object.assign(TEAM_SEASON_OVERRIDES["Badr Mousa"] || (TEAM_SEASON_OVERRIDES["Badr Mousa"] = {}), {"assistsLast": 1});
 Object.assign(TEAM_SEASON_OVERRIDES["Yakou Meite"] || (TEAM_SEASON_OVERRIDES["Yakou Meite"] = {}), {"assistsLast": 0});
 Object.assign(TEAM_SEASON_OVERRIDES["Mohammed Abu Al Shamat"] || (TEAM_SEASON_OVERRIDES["Mohammed Abu Al Shamat"] = {}), {"goalsLast": 3});
+/* تحديث انتش واجري 2026-12-25 10:05: موسم موثق جديد وملء حقول ناقصة */
+Object.assign(TEAM_SEASON_OVERRIDES, {
+  "Blati Toure": {"minutes": 533, "goalsLast": 1, "assistsLast": 1}, "Dimitrios Giannoulis": {"minutes": 1902, "goalsLast": 2, "assistsLast": 5}, "Youcef Atal": {"minutes": 373, "goalsLast": 1, "assistsLast": 1}, "Abdullah Al Salem": {"minutes": 613, "goalsLast": 4, "assistsLast": 0},
+  "Pablo Sarabia": {"minutes": 1690, "goalsLast": 9, "assistsLast": 2}, "Gabri Martinez": {"minutes": 1320, "goalsLast": 1, "assistsLast": 2}});
 const TEAM_CONTINENT = {};
 [["أوروبا","إسبانيا|ألمانيا|فرنسا|إيطاليا|إنجلترا|هولندا|البرتغال|بلجيكا|كرواتيا|الدنمارك|سويسرا|النرويج|السويد|بولندا|صربيا|أوكرانيا|تركيا|اسكتلندا|المجر|سلوفينيا|سلوفاكيا|النمسا|تشيكيا|التشيك|جورجيا|كوسوفو|ويلز|الاتحاد السوفيتي|أيرلندا|أيرلندا الشمالية|اليونان|رومانيا|بلغاريا|فنلندا|أيسلندا|البوسنة والهرسك|الجبل الأسود|ألبانيا|مقدونيا الشمالية|ليتوانيا|لاتفيا|إستونيا|بيلاروسيا|روسيا|قبرص|مالطا|لوكسمبورج|إنجليزي|فرنسي|هولندي|ألماني|إسباني|إيطالي|برتغالي|نرويجي|سويدي|بولندي|صربي|تشيكي|دنماركي|بلجيكي|كرواتي"],
  ["أفريقيا","مصر|المغرب|الجزائر|تونس|السنغال|الكاميرون|نيجيريا|غانا|كوت ديفوار|مالي|بوركينا فاسو|غينيا|الجابون|ليبيريا|أنغولا|زامبيا|جنوب أفريقيا|الكونغو|الكونغو الديمقراطية|الرأس الأخضر|موريتانيا|ليبيا|السودان|إثيوبيا|كينيا|أوغندا|تنزانيا|موزمبيق|مدغشقر|جزر القمر|إيفواري|كاميروني|نيجيري|مغربي|جزائري|غيني|غابوني|ليبيري"],
@@ -19175,6 +19185,11 @@ TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Alessandro Costacurta", 
 
 /* مراجعة أعلام انتش واجري 2026-12-25 08:28 في الاتجاهين */
 TEAM_FLAGS.captain = _teamFlagFix(TEAM_FLAGS.captain, ["Hany Mukhtar", "Joe Hart", "Jonathan Woodgate", "Micah Richards", "Orkun Kokcu", "Paul Pogba", "Pepe Reina", "Theo Walcott", "Yann Sommer"], []);
+
+/* مراجعة أعلام انتش واجري 2026-12-25 10:05 في الاتجاهين */
+TEAM_FLAGS.topScorer = _teamFlagFix(TEAM_FLAGS.topScorer, ["Denis Law", "Garrincha", "James Rodriguez", "Kevin Keegan", "Salvatore Schillaci", "Thomas Muller", "Vava"], []);
+TEAM_FLAGS.ballon = _teamFlagFix(TEAM_FLAGS.ballon, [], ["Harry Kane"]);
+TEAM_PLAYED_WC_EXTRA.splice(0, TEAM_PLAYED_WC_EXTRA.length, ..._teamFlagFix(TEAM_PLAYED_WC_EXTRA, ["Ali Karimi", "Benni McCarthy", "Carlo Ancelotti", "Francois Omam-Biyik", "Gaizka Mendieta", "Gianluca Pagliuca", "Ibrahim Hassan", "Jared Borgetti", "Joaquin Sanchez", "John Obi Mikel", "Josef Masopust", "Lucas Radebe", "Mario Yepes", "Morten Olsen", "Nandor Hidegkuti", "Nils Liedholm", "Phillip Cocu", "Stephen Appiah", "Tugay Kerimoğlu"], []));
 
 const TEAM_CLUB_LEAGUE = {
   eng: ["ليفربول","أرسنال","مانشستر سيتي","مانشستر يونايتد","تشيلسي","توتنهام","توتنهام","نيوكاسل يونايتد","أستون فيلا","برايتون","وست هام","وست هام","إيفرتون","فولهام","برينتفورد","كريستال بالاس","بورنموث","وولفرهامبتون","نوتنغهام فورست","ليستر سيتي","ليدز يونايتد","سندرلاند","بيرنلي","شيفيلد يونايتد","إيبسويتش تاون","ساوثهامبتون","واتفورد","نورويتش سيتي","هال سيتي","ستوك سيتي","بلاكبيرن روفرز","برمنجهام سيتي","ميدلزبره","ويجان","ويجان","بريستول سيتي","بريستون نورث إند"],
@@ -21346,7 +21361,9 @@ const TEAM_FIFA_CARDS = {
 "Benjamín Domínguez":[73, 84, 67, 67, 75, 41, 54],"Samir Chergui":[67, 48, 43, 64, 63, 66, 66],
 "Freddie Ljungberg":[86, 87, 81, 82, 86, 45, 77],
 "Rui Patricio":[76, 78, 76, 77, 75, 55, 74],"Mohammed Al-Owais":[69, 77, 62, 60, 71, 51, 64],
-"Ellis Simms":[70, 73, 70, 54, 64, 34, 77]
+"Ellis Simms":[70, 73, 70, 54, 64, 34, 77],
+"Demir Ege Tiknaz":[71, 69, 65, 66, 69, 68, 75],"Mahmoud Bentayg":[64, 62, 28, 61, 57, 60, 63],
+"Mahmoud Bentayk":[64, 62, 28, 61, 57, 60, 63],"Adam Kaied":[61, 79, 47, 56, 64, 33, 49]
 };
 /* تقدير مهارة قريب جدًا من الواقع للي مالوش كارت موثق (طلب عمر:
    محدش بره التحدي). البروفايلات دي معايرة على الـ93 كارت الموثق
@@ -23356,6 +23373,10 @@ const TEAM_SUBSKILL_DOCUMENTED = {
 };
 /* حد أدنى تقديري للمتخصصين المشهورين تاريخيًا (مش موثق — تقدير
    واقعي بس، عشان متخصص زي بيكهام/جونينيو ما يطلعش برقم عادي) */
+/* مهارات فرعية موثقة 2026-12-25 10:05 (PEN/FK/Jumping، كارت أساسي بمصدرين) */
+Object.assign(TEAM_SUBSKILL_DOCUMENTED.penalties, {"Mahmoud Bentayg": 39, "Mahmoud Bentayk": 39, "Adam Kaied": 43, "Junior Messias": 62, "Ellis Simms": 64});
+Object.assign(TEAM_SUBSKILL_DOCUMENTED.freekicks, {"Mahmoud Bentayg": 31, "Mahmoud Bentayk": 31, "Adam Kaied": 42, "Junior Messias": 71, "Ellis Simms": 51});
+Object.assign(TEAM_SUBSKILL_DOCUMENTED.jumping, {"Mahmoud Bentayg": 61, "Mahmoud Bentayk": 61, "Adam Kaied": 53, "Junior Messias": 66, "Ellis Simms": 85});
 const TEAM_SUBSKILL_SPECIALIST_FLOOR = {
   penalties: {"Zlatan Ibrahimovic":87,"Alan Shearer":88,
     "Ronaldo Nazario":86,"Mohamed Aboutrika":85,
@@ -24028,6 +24049,23 @@ function teamConditionPool(posKey, taken, attrKey, filters){
   add("clubTrio", "مانشستر يونايتد|بايرن ميونخ|أرسنال", "لعب لـمانشستر يونايتد أو بايرن ميونخ أو أرسنال", "👕");
   add("clubTrio", "برشلونة|تشيلسي|أرسنال", "لعب لـبرشلونة أو تشيلسي أو أرسنال", "👕");
   add("clubTrio", "ريال مدريد|تشيلسي|مانشستر يونايتد", "لعب لـريال مدريد أو تشيلسي أو مانشستر يونايتد", "👕");
+  /* شروط مشهورة جديدة 2026-12-25 10:05 داخل مجموعة الـ70% */
+  add("natPair", "إنجلترا|البرازيل", "جنسيته إنجلترا أو البرازيل", "🌍");
+  add("natPair", "إنجلترا|البرتغال", "جنسيته إنجلترا أو البرتغال", "🌍");
+  add("natPair", "إنجلترا|الأرجنتين", "جنسيته إنجلترا أو الأرجنتين", "🌍");
+  add("natPair", "فرنسا|الأرجنتين", "جنسيته فرنسا أو الأرجنتين", "🌍");
+  add("natPair", "ألمانيا|البرازيل", "جنسيته ألمانيا أو البرازيل", "🌍");
+  add("natPair", "إيطاليا|هولندا", "جنسيته إيطاليا أو هولندا", "🌍");
+  add("natPair", "إسبانيا|بلجيكا", "جنسيته إسبانيا أو بلجيكا", "🌍");
+  add("natPair", "هولندا|البرازيل", "جنسيته هولندا أو البرازيل", "🌍");
+  add("clubTrio", "ريال مدريد|برشلونة|باريس سان جيرمان", "لعب لريال مدريد أو برشلونة أو باريس سان جيرمان", "👕");
+  add("clubTrio", "مانشستر سيتي|تشيلسي|أرسنال", "لعب لمانشستر سيتي أو تشيلسي أو أرسنال", "👕");
+  add("clubTrio", "يوفنتوس|إنتر|نابولي", "لعب ليوفنتوس أو إنتر أو نابولي", "👕");
+  add("clubTrio", "ليفربول|تشيلسي|توتنهام", "لعب لليفربول أو تشيلسي أو توتنهام", "👕");
+  add("clubPair", "برشلونة|باريس سان جيرمان", "لعب لبرشلونة أو باريس سان جيرمان", "👕");
+  add("clubPair", "مانشستر سيتي|ريال مدريد", "لعب لمانشستر سيتي أو ريال مدريد", "👕");
+  add("clubPair", "أرسنال|برشلونة", "لعب لأرسنال أو برشلونة", "👕");
+  add("clubPair", "ريال مدريد|ميلان", "لعب لريال مدريد أو ميلان", "👕");
   /* المنتخبات الكبيرة ضمن مجموعة الـ70% الرئيسية (طلب عمر 2026-12-22) */
   Object.keys(TEAM_FAMOUS_NATS).forEach(n =>
     add("nat", n, "جنسيته " + n, "🌍"));
