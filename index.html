@@ -27291,16 +27291,39 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     if(T.remaining.length === 1){
       const idx = T.remaining[0];
       if(T.players[idx].ai) tmAiTurn(idx);
+      else if(T.picks.length) tmPass(idx);
       else tmTurn(idx);
       return;
     }
     tmRace();
   }
+  /* شاشة تسليم واضحة بعد ما لاعب يختار أو يعدّي: من غيرها شاشة اللي بعده
+     نسخة طبق الأصل (نفس المركز والشرط) فبتبان كأن الدور اتكرر تاني. */
+  function tmPass(idx){
+    tmClearTimers();
+    const pos = tmPos();
+    const last = T.picks[T.picks.length - 1];
+    const from = T.players[last.playerIdx];
+    const what = last.player
+      ? "✅ " + esc(from.name) + " خد لاعب وخلّص دوره"
+      : "⏭️ " + esc(from.name) + " عدّى الدور — مش عارف";
+    tmBody().innerHTML = `
+      <div class="gq-card gq-pass">
+        <div class="gq-mini">المركز ${T.round + 1} من ${T.formation.length} • ${pos.icon} ${pos.label}</div>
+        <div class="gq-big">👋</div>
+        <h3>${what}</h3>
+        ${tmBoxes()}
+        <div class="gq-turnline">الدور دلوقتي على ${tmAvatar(idx)} ${esc(T.players[idx].name)}</div>
+        <button class="gq-main" id="tmPassGo" style="margin-top:16px">▶️ دور ${esc(T.players[idx].name)} — يختار من اللي فاضل</button>
+        ${tmBoard(idx)}
+      </div>`;
+    $("tmPassGo").onclick = () => tmTurn(idx);
+  }
   function tmRace(){
     tmClearTimers();
     const pos = tmPos();
     const deadline = T.setupTime ? Date.now() + T.setupTime * 1000 : 0;
-    const picked = T.picks.map(pk => T.players[pk.playerIdx].name);
+    const picked = T.picks.map(pk => T.players[pk.playerIdx].name + (pk.player ? " خد لاعب" : " عدّى"));
     tmBody().innerHTML = `
       <div class="gq-card tm-fit">
         <div class="gq-progress"><span>المركز ${T.round + 1} من ${T.formation.length}</span>
@@ -27311,7 +27334,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <div class="gq-question" style="margin-bottom:4px">${pos.icon} ${pos.label}</div>
         ${tmBoxes()}
         <div class="tm-race-note">${picked.length
-          ? "✅ " + picked.map(esc).join(" و") + " خد لاعب — اللي فاضل يختار من الباقي"
+          ? "✅ " + picked.map(esc).join(" و") + " — اللي فاضل يختار من الباقي"
           : "الكل شايف الشرط… الأسرع يدوس اسمه ويكتب الأول وياخد اللاعب"}</div>
         <div class="gq-seg tm-buzz" id="tmBuzz">
           ${T.remaining.filter(i => !T.players[i].ai).map(i =>
@@ -27372,7 +27395,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           <span class="tm-filter-chip">🎛️ ${esc(teamFilterLabel(T.matchFilters))}</span>
           ${T.setupTime ? `<span>⏱️ <span id="tmSecs">${deadline ? Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) : T.setupTime}</span></span>` : ""}</div>
         ${T.setupTime ? `<div class="gq-timerwrap"><div class="gq-timerbar" id="tmBar"></div></div>` : ""}
-        <div class="gq-turnline">⚡ ${tmAvatar(idx)} ${esc(p.name)} سبق — اكتب اختيارك</div>
+        <div class="gq-turnline">${T.picks.length ? "👉 دورك يا " + tmAvatar(idx) + " " + esc(p.name) + " — اكتب اختيارك" : "⚡ " + tmAvatar(idx) + " " + esc(p.name) + " سبق — اكتب اختيارك"}</div>
         <div class="gq-question" style="margin-bottom:4px">${pos.icon} ${pos.label}</div>
         ${tmBoxes()}
         ${tmPitch(idx)}
@@ -27400,7 +27423,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     });
     input.addEventListener("keydown", e => { if(e.key === "Enter") tmConfirm(idx); });
     $("tmConfirm").onclick = () => tmConfirm(idx);
-    $("tmSkip").onclick = () => tmRecord(idx, null);
+    $("tmSkip").onclick = e => { e.currentTarget.disabled = true; tmRecord(idx, null); };
     if(T.setupTime){
       T.deadline = deadline || Date.now() + T.setupTime * 1000;
       T.timerInt = setInterval(() => {
