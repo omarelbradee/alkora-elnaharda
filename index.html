@@ -2541,9 +2541,9 @@ function teamEventRow(league, e, teamId){
     : `<span class="tp-score score-line">${hs != null && as != null ? esc(hs) + " - " + esc(as) : "—"}</span>${scoreVal(home.shootoutScore) != null && scoreVal(away.shootoutScore) != null ? ` <small class="score-line">🎯 ${esc(scoreVal(home.shootoutScore))} - ${esc(scoreVal(away.shootoutScore))}</small>` : ""}${state === "in" ? ` 🔴 <span class="clock">${esc(/HALFTIME|STATUS_HALF|^HT$/.test(stName) ? "بين الشوطين" : /SHOOTOUT|PENALT|^P$|^PEN$/.test(stName) ? "ضربات ترجيح" : /^ET$/.test(stName) ? "وقت إضافي" : /^BT$/.test(stName) ? "استراحة الوقت الإضافي" : (e.status && e.status.displayClock) || "")}</span>` : ""}`;
   const stage = stageAr(comp.altGameNote);
   return `<button type="button" class="tp-match" data-open-match="${esc(league.slug)}|${esc(e.id != null && e.id !== "" ? e.id : eventKeyOf(league.slug, e))}">
-    <span class="tp-side">${logoOf(home.team) ? `<img src="${esc(logoOf(home.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""} /* شعار صاحب الأرض ككائن واحد/نص ما يضيعش من سطر صفحة الفريق */${esc(teamName(home.team || {}))}</span>
+    <span class="tp-side">${logoOf(home.team) ? `<img src="${esc(logoOf(home.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(home.team || {}))}</span>
     ${center}
-    <span class="tp-side end">${esc(teamName(away.team || {}))}${logoOf(away.team) ? `<img src="${esc(logoOf(away.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""} /* شعار الضيف ككائن واحد/نص ما يضيعش من سطر صفحة الفريق */</span>
+    <span class="tp-side end">${esc(teamName(away.team || {}))}${logoOf(away.team) ? `<img src="${esc(logoOf(away.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}</span>
     ${stage || e._round ? `<span class="tp-stage">${esc(stage || ("الجولة " + e._round))}</span>` : ""}
   </button>`;
 }
@@ -3437,7 +3437,7 @@ function matchCard(league, e){
     ${kickoff}
     ${venueText(comp, e) ? `<div class="tv-line">🏟️ <bdi>${esc(venueText(comp, e))}</bdi></div>` : ""}
     ${league.tv && state !== "post" && !/POSTPONED|PST|CANCELED|CANCELLED|CANC/.test(stName) ? `<div class="tv-line">📺 القناة الناقلة: ${esc(league.tv)}</div>` : ""}
-    ${state !== "pre" && !/POSTPONED|PST|CANCELED|CANCELLED|CANC/.test(stName) ? scorersHTML(comp, home, away) : ""} /* مؤجلة/ملغية: هدافين نسخة قديمة ما يظهروش تحت VS */
+    ${state !== "pre" && !/POSTPONED|PST|CANCELED|CANCELLED|CANC/.test(stName) ? scorersHTML(comp, home, away) : ""}
   </article>`;
 }
 
@@ -4200,7 +4200,7 @@ function lastFiveHTML(summary, homeId, homeName){
         res = Number(ms) > Number(os) ? "W" : Number(ms) === Number(os) ? "D" : "L";
       const gd = new Date(ev.gameDate);
       return `<div class="mc-row">${formDotsHTML(res)}
-        <span class="mc-opp">${logoOf(opp) ? `<img src="${esc(logoOf(opp))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""} /* شعار الخصم بصيغة logos ما يضيعش من آخر الماتشات */${esc(TEAM_AR[opp.displayName] || opp.displayName || "")}</span>
+        <span class="mc-opp">${logoOf(opp) ? `<img src="${esc(logoOf(opp))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[opp.displayName] || opp.displayName || "")}</span>
         <b class="score-line">${ms != null && os != null && ms !== "" && os !== "" ? esc(ms) + " - " + esc(os) : "—"}</b>
         <span class="mc-date">${isFinite(gd) ? esc(cairo(gd, {day:"numeric", month:"short"})) : ""}</span></div>`;
     }).join("");
@@ -4293,7 +4293,7 @@ function matchOverviewHTML(league, event, summary){
     const rec = rec0.summary || (typeof c.records === "string" ? c.records : "");
     return `<div class="mc-team">
       <button type="button" class="mc-team-btn" data-team-open="${esc(league.slug)}|${esc(c.team && c.team.id)}|${esc(c.team && c.team.displayName)}|${esc(logoOf(c.team))}">
-      ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""} /* شعار مركز الماتش ككائن واحد/نص ما يضيعش من العرض ولا من رابط صفحة الفريق */
+      ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
       <span>${esc(teamName(c.team || {}))}</span></button>
       ${c.form ? formDotsHTML(c.form) : ""}
       ${rec ? `<span class="mc-note">سجل الموسم: <span class="num">${esc(rec)}</span> (فوز-تعادل-خسارة)</span>` : ""}
@@ -5008,7 +5008,7 @@ function tsdbTableRowsHTML(table){
     .slice().sort((a,b) => (parseInt(a.intRank,10) || 999) - (parseInt(b.intRank,10) || 999)).map(r0 => { const r = {};
     Object.entries(r0 || {}).forEach(([k,v]) => { r[k] = v === "" ? null : v; });
     return `<tr data-team-open="egy.1|${esc(r.strTeam)}|${esc(r.strTeam)}|${esc(r.strBadge || "")}" title="افتح صفحة الفريق">
-    <td><span class="num">${esc(parseInt(r.intRank,10) > 0 ? r.intRank : "-")}</span></td> /* مركز صفر من المصدر البديل ما يتعرضش #0 في الترتيب */
+    <td><span class="num">${esc(parseInt(r.intRank,10) > 0 ? r.intRank : "-")}</span></td>
     <td class="team-cell">${r.strBadge ? `<img src="${esc(r.strBadge)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[r.strTeam] || r.strTeam)} <button class="fav-star" data-favteam="${esc(r.strTeam)}" title="تابع الفريق">${isFav(r.strTeam)?"⭐":"☆"}</button></td>
     <td><span class="num">${esc(r.intPlayed ?? "-")}</span></td><td><span class="num">${esc(r.intWin ?? "-")}</span></td>
     <td><span class="num">${esc(r.intDraw ?? "-")}</span></td><td><span class="num">${esc(r.intLoss ?? "-")}</span></td>
