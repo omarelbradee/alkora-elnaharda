@@ -7546,7 +7546,7 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
         <button class="gq-main" id="gqGo">▶️ أنا ${esc(p.name)}</button>
         <div class="gq-mini" style="margin-top:12px">${G.setupPer} أسئلة • ${G.setupTime ? G.setupTime + " ثانية للسؤال" : "بدون وقت"}</div>
       </div>` + gqBoard();
-    $("gqGo").onclick = () => { G.qIdx = 0; gqQuestion(); };
+    $("gqGo").onclick = e => { e.currentTarget.disabled = true; G.qIdx = 0; gqQuestion(); };
   }
   function gqQuestion(){
     gqClearTimers();
@@ -7601,13 +7601,30 @@ if(typeof document !== "undefined" && document.getElementById("gameBtn")){
     }
     const board = gqBody().querySelector(".mini-board");
     if(board) board.outerHTML = gqBoard();
-    G.nextTimeout = setTimeout(() => {
+    /* زرار «السؤال اللي بعده» حقيقي: من غيره اللاعب بيستنى التقديم
+       التلقائي ويدوس على الشاشة فتبان معلّقة. الدوسة بتنقل فورًا،
+       والتقديم التلقائي لسه شغال لو ما داسش، ومرة واحدة بس. */
+    let moved = false;
+    const advance = () => {
+      if(moved) return;
+      moved = true;
+      if(G.nextTimeout){ clearTimeout(G.nextTimeout); G.nextTimeout = null; }
       G.qIdx++;
       if(G.qIdx < G.setupPer){ gqQuestion(); return; }
       G.turn++;
       if(G.turn < G.players.length) gqPass();
       else gqEnd();
-    }, 2600);
+    };
+    if(fb){
+      const lastQ = G.qIdx >= G.setupPer - 1;
+      const lastP = G.turn >= G.players.length - 1;
+      fb.insertAdjacentHTML("beforeend",
+        `<button class="gq-main" id="gqNext" style="margin-top:14px">${lastQ
+          ? (lastP ? "🏆 شوف النتيجة" : "▶️ اللاعب اللي بعده")
+          : "➡️ السؤال اللي بعده"}</button>`);
+      $("gqNext").onclick = e => { e.currentTarget.disabled = true; advance(); };
+    }
+    G.nextTimeout = setTimeout(advance, 2600);
   }
   function gqEnd(){
     gqClearTimers();
@@ -10423,7 +10440,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <button class="gq-main" id="drGo">▶️ يلا نجاوب</button>
         ${drSquadsToggle()}
       </div>` + drBoard(-1);
-    $("drGo").onclick = () => {
+    $("drGo").onclick = e => {
+      e.currentTarget.disabled = true;
       D.flow = {kind: "main", q: D.question, options: D.options, correctIdx: D.correctIdx,
         order: D.mainOrder.slice(), pos: 0, guesses: []};
       drNextTurn();
@@ -10470,7 +10488,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <button class="gq-main" id="drReady">▶️ أنا ${esc(p.name)}</button>
         <div class="gq-mini" style="margin-top:12px">🤫 إجابتك سرية${D.flow.kind === "tie" ? " • ⚖️ السؤال الفيصل لكسر التعادل" : ""}</div>
       </div>`;
-    $("drReady").onclick = drAnswer;
+    $("drReady").onclick = e => { e.currentTarget.disabled = true; drAnswer(); };
   }
   function drAnswer(){
     const idx = D.flow.order[D.flow.pos], p = D.players[idx], q = D.flow.q;
@@ -10561,7 +10579,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <div class="gq-mini" style="margin:14px 0 18px">${names} • السؤال الفيصل لكسر التعادل عن ${esc(D.star[0])}</div>
         <button class="gq-main" id="drTieGo">▶️ السؤال الفيصل لكسر التعادل</button>
       </div>`;
-    $("drTieGo").onclick = () => {
+    $("drTieGo").onclick = e => {
+      e.currentTarget.disabled = true;
       const q = draftTieQuestion(D.star, drPos().key, seg.asked, null, D.usedQ, D.lastCat);
       D.usedQ.add(q.q); D.lastCat = q.c;
       seg.asked++;
@@ -10653,7 +10672,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         <button class="gq-main" id="drTieNext">${R.moreTies ? "⚖️ السؤال الفيصل لكسر التعادل كمان" : "▶️ توزيع الكروت"}</button>
         <div class="gq-mini" style="margin-top:12px">${esc(R.tieFact)}</div>
       </div>`;
-    $("drTieNext").onclick = drNextTieOrAllocate;
+    $("drTieNext").onclick = e => { e.currentTarget.disabled = true; drNextTieOrAllocate(); };
     drBindSquadsToggle(drTieRevealRender);
   }
   function drAllocate(){
@@ -10710,7 +10729,13 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         ${drSquadsToggle()}
         <div class="gq-mini" style="margin-top:10px">${esc(R.fact)}</div>
       </div>` + drBoard(R.winnerIdx);
-    $("drNext").onclick = () => {
+    /* دوسة مزدوجة كانت بتزوّد الجولة مرتين وتخطي جولة كاملة
+       (وممكن تعدي آخر جولة وتوقع الشاشة) — مرة واحدة بس. */
+    let drMoved = false;
+    $("drNext").onclick = e => {
+      if(drMoved) return;
+      drMoved = true;
+      e.currentTarget.disabled = true;
       if(last) drFinal();
       else { D.round++; drStartRound(); }
     };
@@ -11494,10 +11519,21 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
   function onNextIntent(){
     if(ON.role === "host"){
       if(draftOnlineNext(ON.engine)) onBroadcast();
+      else if(ON.view) onRender(ON.view); /* دوسة على حالة قديمة: ارسم الحالة الحالية بدل ما تبان معلّقة */
     } else {
       onSend({type: "next", qid: ON.view ? ON.view.qid : -1});
       const b = $("onNext");
-      if(b){ b.disabled = true; b.textContent = "⏳ مستني…"; }
+      if(b && !b.disabled){
+        const label = b.textContent;
+        b.disabled = true; b.textContent = "⏳ مستني…";
+        /* لو الرسالة ضاعت أو المضيف ما ردش، الزرار يرجع بعد 4 ثواني
+           عشان الضيف يقدر يبعت تاني بدل ما يفضل مقفول للأبد. */
+        setTimeout(() => {
+          if(b.isConnected && b.disabled && b.textContent === "⏳ مستني…"){
+            b.disabled = false; b.textContent = label;
+          }
+        }, 4000);
+      }
     }
   }
   function onRender(view){
@@ -27317,7 +27353,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         <button class="gq-main" id="tmPassGo" style="margin-top:16px">▶️ دور ${esc(T.players[idx].name)} — يختار من اللي فاضل</button>
         ${tmBoard(idx)}
       </div>`;
-    $("tmPassGo").onclick = () => tmTurn(idx);
+    $("tmPassGo").onclick = e => { e.currentTarget.disabled = true; tmTurn(idx); };
   }
   function tmRace(){
     tmClearTimers();
@@ -27591,7 +27627,11 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         ${tmBoard(-1)}
         <button class="gq-main" id="tmNext" style="margin-top:16px">${last ? "🏁 النتيجة النهائية" : "▶️ المركز اللي بعده"}</button>
       </div>`;
-    $("tmNext").onclick = () => {
+    let tmMoved = false;
+    $("tmNext").onclick = e => {
+      if(tmMoved) return;
+      tmMoved = true;
+      e.currentTarget.disabled = true;
       if(last) tmFinal();
       else { T.round++; tmStartRound(); }
     };
@@ -28570,10 +28610,19 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   function tmOnNextIntent(){
     if(TO.role === "host"){
       if(teamOnlineNext(TO.engine)) tmOnBroadcast();
+      else if(TO.view) tmOnRender(TO.view);
     } else {
       tmOnSend({type: "next", qid: TO.view ? TO.view.qid : -1});
       const b = $("tmOnNext");
-      if(b){ b.disabled = true; b.textContent = "⏳ مستني…"; }
+      if(b && !b.disabled){
+        const label = b.textContent;
+        b.disabled = true; b.textContent = "⏳ مستني…";
+        setTimeout(() => {
+          if(b.isConnected && b.disabled && b.textContent === "⏳ مستني…"){
+            b.disabled = false; b.textContent = label;
+          }
+        }, 4000);
+      }
     }
   }
   function tmOnRenderReveal(view){
@@ -28959,7 +29008,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     if(M.players.length>1){
       const p=M.players[M.turn];
       $("movieBody").innerHTML='<div class="gq-card gq-pass"><div class="gq-big">'+AVATARS[M.turn]+'</div><h3>دورك يا '+esc(p.name)+'</h3><p class="gq-sub">السؤال '+(M.round+1)+' من '+M.total+' — ادي الموبايل لـ'+esc(p.name)+'</p><button class="gq-main" id="mvReady">أنا '+esc(p.name)+'، جاهز 🎬</button></div>'+board();
-      $("mvReady").onclick=showRound;
+      $("mvReady").onclick=e=>{e.currentTarget.disabled=true;showRound();};
     }else showRound();
   }
   function showRound(){
@@ -29004,7 +29053,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       '<div class="mv-answer">الإجابة الصح: '+esc(q.correct)+"</div>"+
       '<div class="mv-explain">'+esc(q.expl)+"</div>"+
       '<button class="gq-main" id="mvNext" style="margin-top:16px">'+(M.round>=M.total-1?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده")+"</button>";
-    $("mvNext").onclick=()=>{M.round++;nextTurn();};
+    let mvMoved=false;$("mvNext").onclick=e=>{if(mvMoved)return;mvMoved=true;e.currentTarget.disabled=true;M.round++;nextTurn();};
   }
   function final(){
     clearTimers();
@@ -30789,7 +30838,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     if(M.players.length>1){
       const p=M.players[M.turn];
       $("generalBody").innerHTML='<div class="gq-card gq-pass"><div class="gq-big">'+AVATARS[M.turn]+'</div><h3>دورك يا '+esc(p.name)+'</h3><p class="gq-sub">السؤال '+(M.round+1)+' من '+M.total+' — ادي الموبايل لـ'+esc(p.name)+'</p><button class="gq-main" id="gkReady">أنا '+esc(p.name)+'، جاهز 🧠</button></div>'+board();
-      $("gkReady").onclick=showRound;
+      $("gkReady").onclick=e=>{e.currentTarget.disabled=true;showRound();};
     }else showRound();
   }
   function showRound(){
@@ -30835,7 +30884,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       '<div class="mv-answer">الإجابة الصح: '+esc(q.correct)+"</div>"+
       '<div class="mv-explain">'+esc(q.expl)+"</div>"+
       '<button class="gq-main" id="gkNext" style="margin-top:16px">'+(M.round>=M.total-1?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده")+"</button>";
-    $("gkNext").onclick=()=>{M.round++;nextTurn();};
+    let gkMoved=false;$("gkNext").onclick=e=>{if(gkMoved)return;gkMoved=true;e.currentTarget.disabled=true;M.round++;nextTurn();};
   }
   function final(){
     clearTimers();
@@ -34833,12 +34882,23 @@ window.GrintaAccount={me:function(){return me;},friends:function(){return friend
         <div class="gq-mini" style="margin-top:12px">${avatar(A.myIdx)} انت: ${mine.correct?"✅ +"+mine.points:"❌ 0"} • ${avatar(1-A.myIdx)} ${esc(view.players[1-A.myIdx].name)}: ${opp.correct?"✅ +"+opp.points:"❌ 0"}</div>
         <button class="gq-main" id="mqNext" style="margin-top:16px">${view.round+1>=view.total?"🏆 شوف النتيجة":"➡️ السؤال اللي بعده"}</button>
       </div>`+board(view);
-    $("mqNext").onclick=function(){
+    $("mqNext").onclick=function(e){
       if(A.role==="host"){
         if(next(A.engine)) broadcast();
+        else if(A.view) render(A.view);
       }else{
         send({type:"next", qid:view.qid});
         setStatus("مستني السؤال اللي بعده…");
+        const b=e.currentTarget;
+        if(b&&!b.disabled){
+          const label=b.textContent;
+          b.disabled=true;b.textContent="⏳ مستني…";
+          setTimeout(function(){
+            if(b.isConnected&&b.disabled&&b.textContent==="⏳ مستني…"){
+              b.disabled=false;b.textContent=label;
+            }
+          },4000);
+        }
       }
     };
   }
