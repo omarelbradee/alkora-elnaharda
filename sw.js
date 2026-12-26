@@ -1,5 +1,5 @@
 /* Grinta — service worker: app shell cache, live data always from network */
-const CACHE = "alkora-v255";
+const CACHE = "alkora-v256";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png"];
 const VERSION = CACHE.replace("alkora-", "");
 /* نخزن وقت تخزين الصفحة عشان ما نعيدش تنزيلها (حوالي 1MB مضغوطة)
