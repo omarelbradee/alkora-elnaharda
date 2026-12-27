@@ -2627,7 +2627,7 @@ function rosterHTML(athletes){
       assists ? "🎯 " + assists : "", saves ? "🧤 " + arCount(saves, "تصدي واحد", "تصديين", "تصديات", "تصدي") : ""].filter(Boolean).join(" • ");
     return `<div class="bench-row">
       <div class="bench-face">${esc(initials({athlete:p}))}${p.id ? `<img src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(p.id)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
-      <span class="bench-name"><bdi>${esc(athleteNameOf(p))}</bdi><span class="tp-player-sub"> /* لاعب قائمة بصيغة name ما يبقاش من غير اسم */${esc(bits)}</span></span>
+      <span class="bench-name"><bdi>${esc(athleteNameOf(p))}</bdi><span class="tp-player-sub">${esc(bits)}</span></span>
       <span class="bench-pos">${esc(nums)}</span></div>`;
   };
   let html = groups.map(([title, test]) => {
@@ -4109,14 +4109,14 @@ function lineupPanelHTML(roster, marks){
     <div class="pitch-circle"></div><div class="pitch-box top"></div><div class="pitch-box bot"></div>
     <div class="pitch-rows">${pitchRows}</div>
     <div class="pitch-foot">
-      <span class="pitch-team">${esc(teamName(team))}</span> /* فريق تشكيلة بصيغة name اسمه ما يضيعش */
-      ${formationTextOf(roster.formation) ? `<span class="formation-pill">${esc(formationTextOf(roster.formation))}</span>` : ""} /* تشكيل كمصفوفة/كائن يتعرض بصيغته */
+      <span class="pitch-team">${esc(teamName(team))}</span>
+      ${formationTextOf(roster.formation) ? `<span class="formation-pill">${esc(formationTextOf(roster.formation))}</span>` : ""}
     </div>
   </div>
   ${subs.length ? `<div class="lu-grp">🪑 البدلاء</div><div class="bench">${subs.map(p => {
     const ico = playerIcons(p, marks);
     return `<div class="bench-row">${faceHTML(p, "bench-face")}
-      <span class="bench-name"><bdi>${esc(athleteNameOf(p.athlete))}</bdi>${boolOf(p.subbedIn) ? " 🔁" : ""} /* بديل بصيغة name وتبديل كنص "false" */${ico ? " " + ico : ""}</span>
+      <span class="bench-name"><bdi>${esc(athleteNameOf(p.athlete))}</bdi>${boolOf(p.subbedIn) ? " 🔁" : ""}${ico ? " " + ico : ""}</span>
       <span class="bench-pos">${esc(posName(p))}</span></div>`;
   }).join("")}</div>` : ""}
   ${coachName ? `<div class="lu-grp">🧑‍🏫 المدرب</div><div class="coach-row"><bdi>${esc(coachName)}</bdi></div>` : ""}`;
@@ -4252,13 +4252,13 @@ function lastFiveHTML(summary, homeId, homeName){
         res = Number(ms) > Number(os) ? "W" : Number(ms) === Number(os) ? "D" : "L";
       const gd = new Date(ev.gameDate);
       return `<div class="mc-row">${formDotsHTML(res)}
-        <span class="mc-opp">${logoOf(opp) ? `<img src="${esc(logoOf(opp))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(opp))}</span> /* خصم آخر ماتش بصيغة name اسمه ما يضيعش */
+        <span class="mc-opp">${logoOf(opp) ? `<img src="${esc(logoOf(opp))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(opp))}</span>
         <b class="score-line">${ms != null && os != null && ms !== "" && os !== "" ? esc(ms) + " - " + esc(os) : "—"}</b>
         <span class="mc-date">${isFinite(gd) ? esc(cairo(gd, {day:"numeric", month:"short"})) : ""}</span></div>`;
     }).join("");
     return rows ? `<div><div class="league-title" style="margin-top:6px">${esc(teamName(team))}</div>${rows}</div>` : "";
   }).join("");
-  return cols ? `<h4>📈 آخر ماتشات كل فريق</h4> /* عنوان آخر ماتشات فريق بصيغة name ما يضيعش */<div class="mc-grid">${cols}</div><div class="mc-note">النتيجة مكتوبة من ناحية الفريق: أهدافه الأول.</div>` : "";
+  return cols ? `<h4>📈 آخر ماتشات كل فريق</h4><div class="mc-grid">${cols}</div><div class="mc-note">النتيجة مكتوبة من ناحية الفريق: أهدافه الأول.</div>` : "";
 }
 function headToHeadHTML(summary, homeName, awayName, homeId, awayId){
   const series = Array.isArray(summary.seasonseries) ? summary.seasonseries[0] : summary.seasonseries;
@@ -4325,7 +4325,7 @@ function matchLeadersHTML(summary, homeId, homeName){
     }).join("");
     return rows ? `<div><div class="league-title" style="margin-top:6px">${esc(teamName(team))}</div>${rows}</div>` : "";
   }).join("");
-  return cols ? `<h4>⭐ أبرز لاعيبة الفريقين في البطولة</h4> /* عنوان أبرز لاعيبة فريق بصيغة name ما يضيعش */<div class="mc-grid">${cols}</div>` : "";
+  return cols ? `<h4>⭐ أبرز لاعيبة الفريقين في البطولة</h4><div class="mc-grid">${cols}</div>` : "";
 }
 
 function matchOverviewHTML(league, event, summary){
@@ -4345,7 +4345,7 @@ function matchOverviewHTML(league, event, summary){
     const recRaw = rec0.summary || (typeof c.records === "string" ? c.records : "");
     const rec = recRaw && typeof recRaw === "object" ? (recRaw.displayValue || recRaw.summary || recRaw.value || "") : recRaw; /* سجل موسم ككائن ما يتعرضش [object Object] */
     return `<div class="mc-team">
-      <button type="button" class="mc-team-btn" data-team-open="${esc(league.slug)}|${esc(c.team && c.team.id)}|${esc(teamDisplayName(c.team))}|${esc(logoOf(c.team))}"> /* فريق نظرة بصيغة name دوسة صفحته ما تبقاش فاضية */
+      <button type="button" class="mc-team-btn" data-team-open="${esc(league.slug)}|${esc(c.team && c.team.id)}|${esc(teamDisplayName(c.team))}|${esc(logoOf(c.team))}">
       ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
       <span>${esc(teamName(c.team || {}))}</span></button>
       ${c.form ? formDotsHTML(c.form) : ""}
@@ -4372,7 +4372,7 @@ function matchOverviewHTML(league, event, summary){
       <button type="button" class="mc-btn" data-match-share>🔗 شارك الماتش</button>
       ${state === "pre" && !/POSTPONED|PST|CANCELED|CANCELLED|CANC|DELAY/.test(stName) ? `<button type="button" class="mc-btn" data-match-ics>📅 ضيفه للتقويم</button>` : ""}
     </div>
-    ${summary ? lastFiveHTML(summary, (home.team||{}).id, teamDisplayName(home.team)) + headToHeadHTML(summary, teamDisplayName(home.team), teamDisplayName(away.team), (home.team||{}).id, (away.team||{}).id) + matchLeadersHTML(summary, (home.team||{}).id, teamDisplayName(home.team)) : ""} /* صاحب أرض بصيغة name: آخر ماتشات ومواجهات وأبرز لاعيبة في مكانهم */`;
+    ${summary ? lastFiveHTML(summary, (home.team||{}).id, teamDisplayName(home.team)) + headToHeadHTML(summary, teamDisplayName(home.team), teamDisplayName(away.team), (home.team||{}).id, (away.team||{}).id) + matchLeadersHTML(summary, (home.team||{}).id, teamDisplayName(home.team)) : ""}`;
 }
 function bindMatchCentre(league, event){
   const body = $("modalBody");
@@ -4908,11 +4908,11 @@ async function openMatchDetails(leagueSlug, eventId, silent, tab, forceSummary){
       matchOverviewHTML(league, event, summary),
       (arrOf(summary.keyEvents).length || arrOf((arrOf(event.competitions)[0] || {}).details).length) /* حدث واحد ككائن: تبويب أحداث المركز ما يبقاش مش متاح */
         ? eventsHTML(summary, league, event)
-        : `<div class="state">${teamEventState(event) === "pre" ? "الماتش لسه ما بدأش، الأحداث هتظهر هنا أول ما يبدأ." : "لسه مفيش أحداث في الماتش ده."} /* ماتش جاي حالته كنص: رسالة التبويب الفاضي صح */</div>`,
+        : `<div class="state">${teamEventState(event) === "pre" ? "الماتش لسه ما بدأش، الأحداث هتظهر هنا أول ما يبدأ." : "لسه مفيش أحداث في الماتش ده."}</div>`,
       hasLineups ? lineupsHTML(rosters, summary, eventId)
-        : `<div class="state">${teamEventState(event) === "pre" ? "التشكيلات لسه ما اتعلنتش." : "التشكيلات مش متاحة عندنا للماتش ده."} /* ماتش جاي حالته كنص: رسالة التبويب الفاضي صح */</div>`,
+        : `<div class="state">${teamEventState(event) === "pre" ? "التشكيلات لسه ما اتعلنتش." : "التشكيلات مش متاحة عندنا للماتش ده."}</div>`,
       matchStatsHTML(summary, homeId, homeName) ||
-        `<div class="state">${teamEventState(event) === "pre" ? "إحصائيات الماتش هتظهر بعد ما يبدأ." : "إحصائيات الماتش ده مش متاحة عندنا دلوقتي."} /* ماتش جاي حالته كنص: رسالة التبويب الفاضي صح */</div>`);
+        `<div class="state">${teamEventState(event) === "pre" ? "إحصائيات الماتش هتظهر بعد ما يبدأ." : "إحصائيات الماتش ده مش متاحة عندنا دلوقتي."}</div>`);
     bindMatchCentre(league, event);
     if(tab){ const t=$("modalBody").querySelector(`[data-mtab="${tab}"]`); if(t) t.click(); }
     restoreScroll();
@@ -5286,9 +5286,9 @@ async function loadStandings(seq, force){
         const ded = Math.abs(Number(stat(e,"deductions")) || 0);
         const gdRaw = stat(e,"pointDifferential"), gdNum = Number(gdRaw);
         const gd = isFinite(gdNum) && gdNum > 0 && !String(gdRaw).startsWith("+") ? "+" + gdRaw : gdRaw;
-        return `<tr data-team-open="${esc(slug)}|${esc(e.team.id)}|${esc(teamDisplayName(e.team))}|${esc(logoOf(e.team))}" title="افتح صفحة الفريق"> /* دوسة فريق ترتيب بصيغة name ما تبقاش فاضية */
+        return `<tr data-team-open="${esc(slug)}|${esc(e.team.id)}|${esc(teamDisplayName(e.team))}|${esc(logoOf(e.team))}" title="افتح صفحة الفريق">
         <td>${zc ? `<span class="zone-bar" style="background:${esc(zc)}"></span>` : ""}<span class="num">${esc(rank)}</span>${rcHTML}</td>
-        <td class="team-cell">${logoOf(e.team) ? `<img src="${esc(logoOf(e.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(teamDisplayName(e.team))}" title="تابع الفريق">${isFav(teamDisplayName(e.team))?"⭐":"☆"}</button> /* مفضل ترتيب بصيغة name نجمته ما تضيعش */${isFinite(ded) && ded > 0 ? ` <span class="rank-down" title="خصم نقاط">(-${ded})</span>` : ""}</td>
+        <td class="team-cell">${logoOf(e.team) ? `<img src="${esc(logoOf(e.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(teamDisplayName(e.team))}" title="تابع الفريق">${isFav(teamDisplayName(e.team))?"⭐":"☆"}</button>${isFinite(ded) && ded > 0 ? ` <span class="rank-down" title="خصم نقاط">(-${ded})</span>` : ""}</td>
         <td><span class="num">${esc(stat(e,"gamesPlayed"))}</span></td>
         <td><span class="num">${esc(stat(e,"wins"))}</span></td>
         <td><span class="num">${esc(stat(e,"ties"))}</span></td>
@@ -5358,7 +5358,7 @@ function renderScorers(){
       const aid = l.athlete && l.athlete.id;
       const scorerTeam = teamDisplayName(l.athlete && l.athlete.team) || teamDisplayName(l.team) || ""; /* فريق هداف بصيغة name/نص ما يضيعش */
       return `<tr><td><span class="num">${rank}</span></td>
-      <td class="team-cell">${aid ? `<img class="scorer-face" src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<bdi>${esc(athleteNameOf(l.athlete))}</bdi> /* اسم هداف بصيغة name ما يضيعش */${scorerTeam ? ` <span class="mc-date">${esc(TEAM_AR[scorerTeam] || scorerTeam)}</span>` : ""}${apps ? ` <span class="mc-date">${arCount(Number(apps), "ماتش واحد", "ماتشين", "ماتشات", "ماتش")}</span>` : ""}</td>
+      <td class="team-cell">${aid ? `<img class="scorer-face" src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<bdi>${esc(athleteNameOf(l.athlete))}</bdi>${scorerTeam ? ` <span class="mc-date">${esc(TEAM_AR[scorerTeam] || scorerTeam)}</span>` : ""}${apps ? ` <span class="mc-date">${arCount(Number(apps), "ماتش واحد", "ماتشين", "ماتشات", "ماتش")}</span>` : ""}</td>
       <td class="pts"><span class="num">${arCount(leaderVal(l), unit + " واحد", unit === "جول" ? "جولين" : "أسيستين", unit === "جول" ? "أجوال" : "أسيستات", unit)}</span></td></tr>`;}).join("");
     return `<div><div class="league-title">${title}</div><table><tbody>${rows}</tbody></table></div>`;
   }).join("") + `</div>` +
