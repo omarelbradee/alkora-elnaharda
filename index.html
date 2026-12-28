@@ -4651,6 +4651,86 @@ function tsdbStatsBoxscore(rows, raw, event){
   return {teams:[{team:home.team || {}, statistics:hStats},
                  {team:away.team || {}, statistics:aStats}]};
 }
+// مصدر أحداث بديل للدوري المصري بس: المصدر الأساسي بيرجع النتيجة من غير
+// تايملاين ولا تفاصيل أهداف للموسم الحالي، فالأحداث كانت بتظهر «مش متاحة»
+// رغم إن الماتش خلص. البديل بيشتغل فقط لو الأساسي رجع فاضي، وبيطابق
+// الماتش بالفريقين والنتيجة والموعد، من غير ما يظهر اسم أي مصدر على الموقع.
+const EGY_ALT_SLUGS = {
+  "Pyramids":"pyramids", "Zamalek":"el-zamalek", "Al Ahly":"al-ahly-sc",
+  "ENPPI":"enppi", "National Bank of Egypt":"national-bank-of-egypt",
+  "El Gouna":"el-gounah", "Ghazl El Mahalla":"ghazl-el-mehalla",
+  "Al-Mokawloon al-Arab":"al-mokawloon-al-arab",
+  "Abou Qir Fertilizers":"abo-qir-semad", "El Qanah":"el-qanah-fc",
+  "Petrojet":"petrojet", "Al Ittihad Alexandria":"al-ittehad",
+  "Modern Sport":"modern-sport-fc", "Al Masry":"al-masry", "ZED":"zed-fc",
+  "Smouha":"smouha", "Wadi Degla":"wadi-degla",
+  "Asyut Petroleum":"petrol-asyut", "Tala'ea El Gaish":"el-geish",
+  "Ceramica Cleopatra":"ceramica-cleopatra"
+};
+function egyAltSlug(name){
+  if(EGY_ALT_SLUGS[name]) return EGY_ALT_SLUGS[name];
+  return String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+async function egyAltKeyEvents(raw, event){
+  if(!raw || String(raw.idLeague || "") !== "4829") return [];
+  const cs = arrOf((arrOf((event || {}).competitions)[0] || {}).competitors).filter(Boolean);
+  const home = cs.find(c => homeAwayOf(c) === "home") || cs[0] || {};
+  const away = cs.find(c => homeAwayOf(c) === "away" && c !== home) || cs.find(c => c !== home) || {};
+  const homeName = teamDisplayName(home.team), awayName = teamDisplayName(away.team);
+  const day = String(raw.dateEvent || "").slice(0, 10);
+  if(!homeName || !awayName || !isValidISODate(day)) return [];
+  const dmy = iso => iso.split("-").reverse().join("/");
+  const base = "https://webws.365scores.com/web/";
+  const q = "appTypeId=5&langId=27&timezoneName=Africa%2FCairo&userCountryId=1";
+  const list = await fetchJSON(base + "games/?" + q + "&competitions=552&startDate=" +
+    dmy(addDaysISO(day, -1)) + "&endDate=" + dmy(addDaysISO(day, 1)), {timeoutMs:8000});
+  const hs = egyAltSlug(homeName), as = egyAltSlug(awayName);
+  const kick = new Date(raw.strTimestamp || raw.dateEvent).getTime();
+  const cands = arrOf(list && list.games).filter(g => g && g.homeCompetitor && g.awayCompetitor &&
+    g.homeCompetitor.nameForURL === hs && g.awayCompetitor.nameForURL === as &&
+    (raw.intHomeScore == null || raw.intHomeScore === "" ||
+      (Number(g.homeCompetitor.score) === Number(raw.intHomeScore) &&
+       Number(g.awayCompetitor.score) === Number(raw.intAwayScore))));
+  if(!cands.length) return [];
+  cands.sort((a, b) => Math.abs(new Date(a.startTime) - kick) - Math.abs(new Date(b.startTime) - kick));
+  const game0 = cands[0];
+  const detail = await fetchJSON(base + "game/?" + q + "&gameId=" + encodeURIComponent(game0.id),
+    {timeoutMs:8000});
+  const g = (detail && detail.game) || {};
+  const members = new Map(arrOf(g.members).filter(Boolean).map(m => [String(m.id), m.name || ""]));
+  const out = [];
+  arrOf(g.events).filter(Boolean).forEach(e => {
+    const et = e.eventType || {};
+    const label = String(et.name || "") + " " + String(et.subTypeName || "");
+    let type = null, scoringPlay = false;
+    if(/ملغي|ملغى/.test(label)) type = "var-goal-disallowed";
+    else if(et.id === 1 || /^هدف/.test(label)){
+      scoringPlay = true;
+      type = /عكسي|ذاتي/.test(label) ? "own-goal"
+        : /جزاء/.test(label) ? "penalty-goal" : "goal";
+    }
+    else if(et.id === 6 || /إضاعة|اضاعة/.test(label)) type = "penalty-missed";
+    else if(/حمراء/.test(label) || et.id === 3) type = "red-card";
+    else if(/صفراء/.test(label) || et.id === 2) type = "yellow-card";
+    else if(et.id === 1000 || /تبديل|substitution/i.test(label)) type = "substitution";
+    if(!type) return;
+    const isHome = String(e.competitorId) === String((g.homeCompetitor || {}).id);
+    const people = [];
+    const main = members.get(String(e.playerId));
+    if(main) people.push({athlete:{id:"alt-" + e.playerId, displayName:main}});
+    const extra = arrOf(e.extraPlayers).map(id => members.get(String(id))).filter(Boolean)[0];
+    if(extra && (type === "substitution" || scoringPlay))
+      people.push({athlete:{id:"alt-x-" + e.playerId, displayName:extra}});
+    const min = Number(e.gameTime) || 0, added = Number(e.addedTime) || 0;
+    out.push({type:{type}, scoringPlay,
+      _detail: type === "var-goal-disallowed" && /تسلل/.test(label) ? "goal disallowed offside" : "",
+      participants:people,
+      team:{displayName: isHome ? homeName : awayName},
+      clock: min ? {displayValue: min + (added ? "+" + added : "") + "'"} : null,
+      _sort: min + added / 100});
+  });
+  return out.sort((a, b) => a._sort - b._sort);
+}
 const tsdbMatchCache = new Map();
 async function fetchTsdbMatchDetails(eventId, knownEvent, force){
   const rawId = String(eventId).replace(/^tsdb-/, "");
@@ -4675,6 +4755,9 @@ async function fetchTsdbMatchDetails(eventId, knownEvent, force){
     if(!event) throw new Error("tsdb match not found");
     let keyEvents = tsdbTimelineKeyEvents(tsdbArray(val(1), ["timeline", "events"]), raw, event);
     if(!keyEvents.length) keyEvents = tsdbFallbackKeyEvents(raw, event);
+    if(!keyEvents.length){
+      try { keyEvents = await egyAltKeyEvents(raw, event); } catch(e) { keyEvents = []; }
+    }
     let rosters = tsdbLineupRosters(tsdbArray(val(2), ["lineup", "events"]), raw, event);
     if(!rosters.length) rosters = tsdbEmbeddedRosters(raw, event);
     const boxscore = tsdbStatsBoxscore(tsdbArray(val(3), ["eventstats", "stats", "events"]), raw, event);
