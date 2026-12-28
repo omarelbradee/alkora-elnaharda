@@ -7493,7 +7493,16 @@ const QUIZ_TOPICS = ["الأهلي","الزمالك","ريال مدريد","بر
 function quizTopicsOf(item){
   if(item._topics) return item._topics;
   const t = item.q + " " + item.opts[item.correct];
-  return QUIZ_TOPICS.filter(k => t.includes(k));
+  item._topics = QUIZ_TOPICS.filter(k => t.includes(k));
+  return item._topics;
+}
+const QUIZ_Q_TOPICS = [];
+function quizTopicsIdx(qi){
+  if(!QUIZ_Q_TOPICS[qi]){
+    const q = QUIZ_QUESTIONS[qi];
+    QUIZ_Q_TOPICS[qi] = quizTopicsOf({q: q[0], opts: q[1], correct: q[2]});
+  }
+  return QUIZ_Q_TOPICS[qi];
 }
 function quizClash(a, b){
   if(!a || !b) return false;
@@ -7550,9 +7559,11 @@ function quizBuildMatch(playerCount, perPlayer, rng){
   for(let p = 0; p < playerCount; p++){
     for(const lvl of ["e", "m", "h"]){
       for(let n = 0; n < split[lvl]; n++){
+        const prevAnswer = prev ? prev.opts[prev.correct] : null;
+        const prevTopics = prev ? quizTopicsOf(prev) : [];
         let cands = pools[lvl].filter(qi => !used.has(qi) &&
-          !quizClash(prev, {q: QUIZ_QUESTIONS[qi][0],
-            opts: QUIZ_QUESTIONS[qi][1], correct: QUIZ_QUESTIONS[qi][2]}));
+          QUIZ_QUESTIONS[qi][1][QUIZ_QUESTIONS[qi][2]] !== prevAnswer &&
+          !quizTopicsIdx(qi).some(k => prevTopics.includes(k)));
         if(!cands.length) cands = pools[lvl].filter(qi => !used.has(qi));
         if(!cands.length) break;
         const qi = cands[0];
@@ -10839,9 +10850,16 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
     $("drNext").onclick = e => {
       if(drMoved) return;
       drMoved = true;
-      e.currentTarget.disabled = true;
-      if(last) drFinal();
-      else { D.round++; drStartRound(); }
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = last ? "⏳ بنحسب النتيجة…" : "⏳ بنجهز الجولة الجاية…";
+      const go = () => {
+        if(last) drFinal();
+        else { D.round++; drStartRound(); }
+      };
+      if(window.requestAnimationFrame)
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0)));
+      else setTimeout(go, 30);
     };
     drBindSquadsToggle(drRevealRender);
   }
@@ -12070,8 +12088,9 @@ const TEAM_FILTER_OPTIONS = {
     ["latam","🌎 أمريكا اللاتينية"]]
 };
 function teamNormalizeFilters(f){
-  const out = {era: "all", region: "all"};
-  if(f) Object.keys(out).forEach(k => {
+  if(f && f._norm) return f;
+  const out = {era: "all", region: "all", _norm: true};
+  if(f) ["era", "region"].forEach(k => {
     if(TEAM_FILTER_OPTIONS[k].some(o => o[0] === f[k])) out[k] = f[k];
   });
   return out;
@@ -12082,7 +12101,7 @@ function teamFilterKey(f){
 }
 function teamFilterLabel(f){
   const n = teamNormalizeFilters(f);
-  const parts = Object.keys(n).filter(k => n[k] !== "all").map(k =>
+  const parts = ["era", "region"].filter(k => n[k] !== "all").map(k =>
     TEAM_FILTER_OPTIONS[k].find(o => o[0] === n[k])[1].replace(/^\S+\s/, ""));
   return parts.length ? parts.join(" • ") : "كل اللاعيبة";
 }
@@ -12091,8 +12110,7 @@ function teamPlayerInFilters(player, f){
   if(n.era === "current" && player.retired) return false;
   if(n.era === "retired" && !player.retired) return false;
   if(n.region === "big5" && teamClubLeagues(player).size === 0) return false;
-  if(n.region === "egySau" && !player.clubs.some(c =>
-    TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS).indexOf(c) >= 0)) return false;
+  if(n.region === "egySau" && !teamDerived(player).egySau) return false;
   if(n.region === "europe" && player.continent !== "أوروبا") return false;
   if(n.region === "africa" && player.continent !== "أفريقيا") return false;
   if(n.region === "latam" && player.continent !== "أمريكا اللاتينية") return false;
@@ -25193,12 +25211,63 @@ function teamMatchScore(q, p){
   return best;
 }
 
+/* خرائط عكسية + بيانات مشتقة لكل لاعب بتتحسب مرة واحدة وتتخزن عليه:
+   قبل كده اختبار كل شرط كان بيعيد لف على الأندية والبلاد والقوائم من
+   الأول (حوالي 1000 شرط × مئات اللاعيبة مع كل مركز جديد)، وده اللي
+   كان بيهنّج دوسة «المركز اللي بعده» على الموبايل. النتائج نفسها. */
+let TEAM_REV_MAPS = null;
+function teamRevMaps(){
+  if(TEAM_REV_MAPS) return TEAM_REV_MAPS;
+  const clubLeague = {}, clubCountry = {};
+  Object.keys(TEAM_CLUB_LEAGUE).forEach(lg =>
+    TEAM_CLUB_LEAGUE[lg].forEach(c => {
+      (clubLeague[c] = clubLeague[c] || []).push(lg);
+    }));
+  Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).forEach(k =>
+    TEAM_BIG_CLUBS_BY_COUNTRY[k].forEach(c => {
+      const a = clubCountry[c] = clubCountry[c] || [];
+      if(a.indexOf(k) < 0) a.push(k);
+    }));
+  TEAM_REV_MAPS = {clubLeague: clubLeague, clubCountry: clubCountry,
+    egy: new Set(TEAM_EGY_CLUBS), sau: new Set(TEAM_SAU_CLUBS),
+    arab: new Set(TEAM_ARAB_NATS)};
+  return TEAM_REV_MAPS;
+}
+function teamDerived(player){
+  if(player._der) return player._der;
+  const rev = teamRevMaps();
+  const d = {clubSet: new Set(player.clubs), famous: 0, egy: false,
+    sau: false, egySau: false, bigCountries: new Set(),
+    sameCountry2: false, famousLeagues: new Set(),
+    arab: rev.arab.has(player.nationality)};
+  const perCountry = {};
+  for(const c of player.clubs){
+    if(TEAM_FAMOUS_CLUBS[c] != null){
+      d.famous++;
+      const lgs = rev.clubLeague[c];
+      if(lgs) lgs.forEach(lg => d.famousLeagues.add(lg));
+    }
+    if(rev.egy.has(c)) d.egy = true;
+    if(rev.sau.has(c)) d.sau = true;
+    const ks = rev.clubCountry[c];
+    if(ks) ks.forEach(k => {
+      d.bigCountries.add(k);
+      perCountry[k] = (perCountry[k] || 0) + 1;
+      if(perCountry[k] >= 2) d.sameCountry2 = true;
+    });
+  }
+  d.egySau = d.egy || d.sau;
+  player._der = d;
+  return d;
+}
 function teamClubLeagues(player){
   if(player._clubLeagues) return player._clubLeagues;
+  const rev = teamRevMaps();
   const out = new Set();
-  Object.keys(TEAM_CLUB_LEAGUE).forEach(lg => {
-    if(player.clubs.some(c => TEAM_CLUB_LEAGUE[lg].indexOf(c) >= 0)) out.add(lg);
-  });
+  for(const c of player.clubs){
+    const lgs = rev.clubLeague[c];
+    if(lgs) lgs.forEach(lg => out.add(lg));
+  }
   player._clubLeagues = out;
   return out;
 }
@@ -25207,13 +25276,13 @@ function teamCondTest(player, cond){
   const v = cond.value;
   switch(cond.kind){
     case "league":
-      if(v === "egy") return player.clubs.some(c => TEAM_EGY_CLUBS.indexOf(c) >= 0);
-      if(v === "sau") return player.clubs.some(c => TEAM_SAU_CLUBS.indexOf(c) >= 0);
+      if(v === "egy") return teamDerived(player).egy;
+      if(v === "sau") return teamDerived(player).sau;
       return teamClubLeagues(player).has(v);
     case "playedBig5": return teamClubLeagues(player).size >= 1;
     case "twoClubs": return player.clubs.length >= 2;
     case "uclOrWc": return player.ucl || player.wc;
-    case "club": return player.clubs.indexOf(v) >= 0;
+    case "club": return teamDerived(player).clubSet.has(v);
     case "nat": return player.nationality === v;
     case "retired": return player.retired;
     case "current": return !player.retired;
@@ -25222,11 +25291,8 @@ function teamCondTest(player, cond){
     case "left": return player.foot === "L";
     case "right": return player.foot === "R";
     case "continent": return player.continent === v;
-    case "arab": return TEAM_ARAB_NATS.indexOf(player.nationality) >= 0;
-    case "egyptSaudi": {
-      if(!TEAM_EGY_SAU_CLUBS) TEAM_EGY_SAU_CLUBS = TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS);
-      return player.clubs.some(c => TEAM_EGY_SAU_CLUBS.indexOf(c) >= 0);
-    }
+    case "arab": return teamDerived(player).arab;
+    case "egyptSaudi": return teamDerived(player).egySau;
     case "tall": return player.heightKnown && player.attrs.height >= 185;
     case "short": return player.heightKnown && player.attrs.height <= 175;
     case "young": return !player.retired && player.birthKnown && player.age <= 23;
@@ -25243,50 +25309,50 @@ function teamCondTest(player, cond){
     case "contrib15": return !player.retired && player.attrs.contribLast != null && player.attrs.contribLast >= 15;
     case "twoBigLeagues": return teamClubLeagues(player).size >= 2;
     case "threeBigLeagues": return teamClubLeagues(player).size >= 3;
-    case "leaguePair": { const ls = teamClubLeagues(player); const ab = v.split("-"); return ls.has(ab[0]) && ls.has(ab[1]); }
-    case "bigClubCountry": return player.clubs.some(c => (TEAM_BIG_CLUBS_BY_COUNTRY[v] || []).indexOf(c) >= 0);
-    case "clubPair": { const ab = v.split("|"); return player.clubs.indexOf(ab[0]) >= 0 || player.clubs.indexOf(ab[1]) >= 0; }
-    case "twoFamousClubs": return player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
-    case "threeFamousClubs": return player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 3;
-    case "champBigClub": return player.flags.leagueChamp && player.clubs.some(c => TEAM_FAMOUS_CLUBS[c] != null);
-    case "champBigCountry": return player.flags.leagueChamp && player.clubs.some(c => (TEAM_BIG_CLUBS_BY_COUNTRY[v] || []).indexOf(c) >= 0);
-    case "leagueOr": { const ls = teamClubLeagues(player); const ab = v.split("-"); return ls.has(ab[0]) || ls.has(ab[1]); }
+    case "leaguePair": { const ls = teamClubLeagues(player); const ab = cond._p || (cond._p = v.split("-")); return ls.has(ab[0]) && ls.has(ab[1]); }
+    case "bigClubCountry": return teamDerived(player).bigCountries.has(v);
+    case "clubPair": { const ab = cond._p || (cond._p = v.split("|")); const cs = teamDerived(player).clubSet; return cs.has(ab[0]) || cs.has(ab[1]); }
+    case "twoFamousClubs": return teamDerived(player).famous >= 2;
+    case "threeFamousClubs": return teamDerived(player).famous >= 3;
+    case "champBigClub": return player.flags.leagueChamp && teamDerived(player).famous >= 1;
+    case "champBigCountry": return player.flags.leagueChamp && teamDerived(player).bigCountries.has(v);
+    case "leagueOr": { const ls = teamClubLeagues(player); const ab = cond._p || (cond._p = v.split("-")); return ls.has(ab[0]) || ls.has(ab[1]); }
     case "uclBig5": return player.ucl && teamClubLeagues(player).size >= 1;
-    case "champTwoBigSameCountry": return player.flags.leagueChamp && Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).some(k => player.clubs.filter(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0).length >= 2);
-    case "natPair": { const ab = v.split("|"); return player.nationality === ab[0] || player.nationality === ab[1]; }
-    case "natLeague": { const ab = v.split("|"); return player.nationality === ab[0] && teamClubLeagues(player).has(ab[1]); }
-    case "twoBigSameCountry": return Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).some(k => player.clubs.filter(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0).length >= 2);
+    case "champTwoBigSameCountry": return player.flags.leagueChamp && teamDerived(player).sameCountry2;
+    case "natPair": { const ab = cond._p || (cond._p = v.split("|")); return player.nationality === ab[0] || player.nationality === ab[1]; }
+    case "natLeague": { const ab = cond._p || (cond._p = v.split("|")); return player.nationality === ab[0] && teamClubLeagues(player).has(ab[1]); }
+    case "twoBigSameCountry": return teamDerived(player).sameCountry2;
     case "fourBigLeagues": return teamClubLeagues(player).size >= 4;
-    case "champTwoBig": return player.flags.leagueChamp && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
-    case "bigTwoCountries": return Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).filter(k => player.clubs.some(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0)).length >= 2;
+    case "champTwoBig": return player.flags.leagueChamp && teamDerived(player).famous >= 2;
+    case "bigTwoCountries": return teamDerived(player).bigCountries.size >= 2;
     case "champTwoLeagues": return player.flags.leagueChamp && teamClubLeagues(player).size >= 2;
-    case "uclBigClub": return player.ucl && player.clubs.some(c => TEAM_FAMOUS_CLUBS[c] != null);
-    case "champThreeBig": return player.flags.leagueChamp && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 3;
-    case "uclTwoBig": return player.ucl && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
-    case "champUclBig": return player.flags.leagueChamp && player.ucl && player.clubs.some(c => TEAM_FAMOUS_CLUBS[c] != null);
-    case "bigTwoLeaguesClubs": { const big = player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null); let n = 0; Object.keys(TEAM_CLUB_LEAGUE).forEach(lg => { if(big.some(c => TEAM_CLUB_LEAGUE[lg].indexOf(c) >= 0)) n++; }); return n >= 2; }
-    case "wcBigClub": return player.wc && player.clubs.some(c => TEAM_FAMOUS_CLUBS[c] != null);
+    case "uclBigClub": return player.ucl && teamDerived(player).famous >= 1;
+    case "champThreeBig": return player.flags.leagueChamp && teamDerived(player).famous >= 3;
+    case "uclTwoBig": return player.ucl && teamDerived(player).famous >= 2;
+    case "champUclBig": return player.flags.leagueChamp && player.ucl && teamDerived(player).famous >= 1;
+    case "bigTwoLeaguesClubs": return teamDerived(player).famousLeagues.size >= 2;
+    case "wcBigClub": return player.wc && teamDerived(player).famous >= 1;
     case "champWc": return player.flags.leagueChamp && player.wc;
-    case "uclWcBig": return player.ucl && player.wc && player.clubs.some(c => TEAM_FAMOUS_CLUBS[c] != null);
+    case "uclWcBig": return player.ucl && player.wc && teamDerived(player).famous >= 1;
     case "champBig5": return player.flags.leagueChamp && teamClubLeagues(player).size >= 1;
     case "uclTwoLeagues": return player.ucl && teamClubLeagues(player).size >= 2;
-    case "champBigTwoCountries": return player.flags.leagueChamp && Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).filter(k => player.clubs.some(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0)).length >= 2;
-    case "uclThreeBig": return player.ucl && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 3;
-    case "wcTwoBig": return player.wc && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
-    case "champThreeBig": return player.flags.leagueChamp && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 3;
+    case "champBigTwoCountries": return player.flags.leagueChamp && teamDerived(player).bigCountries.size >= 2;
+    case "uclThreeBig": return player.ucl && teamDerived(player).famous >= 3;
+    case "wcTwoBig": return player.wc && teamDerived(player).famous >= 2;
+    case "champThreeBig": return player.flags.leagueChamp && teamDerived(player).famous >= 3;
     case "wcTwoLeagues": return player.wc && teamClubLeagues(player).size >= 2;
-    case "champUclTwoBig": return player.flags.leagueChamp && player.ucl && player.clubs.filter(c => TEAM_FAMOUS_CLUBS[c] != null).length >= 2;
+    case "champUclTwoBig": return player.flags.leagueChamp && player.ucl && teamDerived(player).famous >= 2;
     case "wcChampTwoLeagues": return player.wc && player.flags.leagueChamp && teamClubLeagues(player).size >= 2;
     case "champUclThreeLeagues": return player.flags.leagueChamp && player.ucl && teamClubLeagues(player).size >= 3;
-    case "wcUclBigTwoCountries": return player.wc && player.ucl && Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).filter(k => player.clubs.some(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0)).length >= 2;
-    case "bigThreeCountries": return Object.keys(TEAM_BIG_CLUBS_BY_COUNTRY).filter(k => player.clubs.some(c => TEAM_BIG_CLUBS_BY_COUNTRY[k].indexOf(c) >= 0)).length >= 3;
-    case "bigClubEngEsp": return player.clubs.some(c => TEAM_BIG_CLUBS_BY_COUNTRY.eng.indexOf(c) >= 0) && player.clubs.some(c => TEAM_BIG_CLUBS_BY_COUNTRY.esp.indexOf(c) >= 0);
-    case "egySauBigFour": return player.clubs.some(c => ["الأهلي","الزمالك","الهلال","النصر"].indexOf(c) >= 0);
-    case "big5AndArab": return teamClubLeagues(player).size >= 1 && player.clubs.some(c => TEAM_EGY_CLUBS.indexOf(c) >= 0 || TEAM_SAU_CLUBS.indexOf(c) >= 0);
-    case "realBarca": return player.clubs.indexOf("ريال مدريد") >= 0 || player.clubs.indexOf("برشلونة") >= 0;
-    case "ahlyZamalek": return player.clubs.indexOf("الأهلي") >= 0 || player.clubs.indexOf("الزمالك") >= 0;
-    case "hilalNassr": return player.clubs.indexOf("الهلال") >= 0 || player.clubs.indexOf("النصر") >= 0;
-    case "egyAndSau": return player.clubs.some(c => TEAM_EGY_CLUBS.indexOf(c) >= 0) && player.clubs.some(c => TEAM_SAU_CLUBS.indexOf(c) >= 0);
+    case "wcUclBigTwoCountries": return player.wc && player.ucl && teamDerived(player).bigCountries.size >= 2;
+    case "bigThreeCountries": return teamDerived(player).bigCountries.size >= 3;
+    case "bigClubEngEsp": { const bc = teamDerived(player).bigCountries; return bc.has("eng") && bc.has("esp"); }
+    case "egySauBigFour": { const cs = teamDerived(player).clubSet; return cs.has("الأهلي") || cs.has("الزمالك") || cs.has("الهلال") || cs.has("النصر"); }
+    case "big5AndArab": return teamClubLeagues(player).size >= 1 && teamDerived(player).egySau;
+    case "realBarca": { const cs = teamDerived(player).clubSet; return cs.has("ريال مدريد") || cs.has("برشلونة"); }
+    case "ahlyZamalek": { const cs = teamDerived(player).clubSet; return cs.has("الأهلي") || cs.has("الزمالك"); }
+    case "hilalNassr": { const cs = teamDerived(player).clubSet; return cs.has("الهلال") || cs.has("النصر"); }
+    case "egyAndSau": { const d = teamDerived(player); return d.egy && d.sau; }
     case "wcFinal": return player.wc || player.flags.wcFinal;
     case "continentalNT": return player.flags.continentalNT;
     case "caps100": return player.flags.caps100;
@@ -25299,8 +25365,8 @@ function teamCondTest(player, cond){
     case "ballonOrWc": return player.flags.ballon || player.wc;
     case "africanNT": return player.continent === "أفريقيا";
     case "europeanNT": return player.continent === "أوروبا";
-    case "champLeagueOr": { const ls = teamClubLeagues(player); const ab = v.split("-"); return player.flags.leagueChamp && (ls.has(ab[0]) || ls.has(ab[1])); }
-    case "clubTrio": { const abc = v.split("|"); return abc.some(c => player.clubs.indexOf(c) >= 0); }
+    case "champLeagueOr": { const ls = teamClubLeagues(player); const ab = cond._p || (cond._p = v.split("-")); return player.flags.leagueChamp && (ls.has(ab[0]) || ls.has(ab[1])); }
+    case "clubTrio": { const abc = cond._p || (cond._p = v.split("|")); const cs = teamDerived(player).clubSet; return abc.some(c => cs.has(c)); }
     default: return true;
   }
 }
@@ -25315,15 +25381,10 @@ function teamFits(player, posKey, cond, taken, attrKey, filters){
 function teamFitting(posKey, cond, taken, attrKey, filters){
   return TEAM_PLAYERS.filter(p => teamFits(p, posKey, cond, taken, attrKey, filters));
 }
-function teamConditionPool(posKey, taken, attrKey, filters){
+function teamCondDescriptors(posKey, attrKey, filters){
   const season = teamIsSeasonAttr(attrKey);
   const flt = teamNormalizeFilters(filters);
-  const pool = [];
-  const eligible = TEAM_PLAYERS.filter(p =>
-    p.positions.indexOf(posKey) >= 0 && !(taken && taken.has(p.id)) &&
-    teamPlayerInFilters(p, flt) &&
-    (!season || (!p.retired && p.attrs[attrKey] != null)) &&
-    (!teamIsDocumentedAttr(attrKey) || p.attrs[attrKey] != null));
+  const pending = [];
   const add = (kind, value, label, icon) => {
     if(season && (kind === "retired" || kind === "retiredAfter2015")) return;
     /* شرط مكرر مع الفلتر نفسه ملوش معنى: الفلتر بيقوله خلاص */
@@ -25336,18 +25397,8 @@ function teamConditionPool(posKey, taken, attrKey, filters){
     if(flt.region === "africa" && (kind === "africanNT" ||
       (kind === "continent" && value === "أفريقيا"))) return;
     if(flt.region === "latam" && kind === "continent" && value === "أمريكا اللاتينية") return;
-    const cond = {key: kind + ":" + value, kind: kind, value: value, label: label, icon: icon};
-    /* العد بيقف عند 60: الرقم الدقيق فوق كده ما بيغيّرش أي قرار
-       (الحد 10 واللي اتاخدوا أقصاهم 44)، والوقوف بدري بيخلي بناء
-       مجموعة الشروط أسرع بكتير على الموبايل. */
-    cond.fits = 0;
-    for(const p of eligible){
-      if(teamCondTest(p, cond) && ++cond.fits >= 60) break;
-    }
-    /* جنسية مشهورة بس وباختيارات كتير: 10 على الأقل في المركز ده */
-    if(kind === "nat" && cond.fits < TEAM_NAT_MIN_FITS) return;
-    /* قاعدة عمر: الثابت + المتغير مع بعض 10 لاعيبة على الأقل */
-    if(cond.fits >= TEAM_COND_MIN_FITS) pool.push(cond);
+    pending.push({key: kind + ":" + value, kind: kind, value: value,
+      label: label, icon: icon, fits: 0});
   };
   /* قاعدة عمر 2026-12-22: الشرط المتغير 70% فرق كبيرة ودوريات،
      و30% بس شروط خاصة كل فين وفين (كابتن، هداف، كأس عالم...).
@@ -26214,19 +26265,210 @@ function teamConditionPool(posKey, taken, attrKey, filters){
   add("ballonOrWc", "1", "كسب الكرة الذهبية أو كأس العالم", "🌕");
   add("africanNT", "1", "منتخبه أفريقي", "🌍");
   add("europeanNT", "1", "منتخبه أوروبي", "🌍");
-  return pool;
+  return pending;
+}
+/* عدّ اللي بيحققوا كل شرط بفهرس مقلوب: بدل ما كل شرط يمسح كل اللاعيبة
+   (حوالي 770 ألف اختبار لمركز المدافع لوحده)، بنلف على اللاعيبة مرة
+   واحدة ونزوّد عدّادات الشروط اللي اللاعب مرشح ليها من ناديه وجنسيته
+   وبلاد أنديته الكبيرة ودورياته. الشروط العامة الباقية بتتعد بالمسح
+   العادي مع الوقوف عند 60. النتيجة (المجموعة وfits) نفسها بالظبط،
+   والبناء مولّد بيقف كل شوية عشان التجهيز المسبق يشتغل على شرائح
+   صغيرة في وقت الفراغ من غير ما يجمّد الشاشة. */
+function* teamConditionPoolGen(posKey, taken, attrKey, filters){
+  const season = teamIsSeasonAttr(attrKey);
+  const flt = teamNormalizeFilters(filters);
+  const eligible = TEAM_PLAYERS.filter(p =>
+    p.positions.indexOf(posKey) >= 0 && !(taken && taken.has(p.id)) &&
+    teamPlayerInFilters(p, flt) &&
+    (!season || (!p.retired && p.attrs[attrKey] != null)) &&
+    (!teamIsDocumentedAttr(attrKey) || p.attrs[attrKey] != null));
+  const list = teamCondDescriptors(posKey, attrKey, filters);
+  const byClub = new Map(), byNat = new Map(),
+        byCountry = new Map(), byLeague = new Map(), generic = [];
+  const pushIdx = (map, key, i) => {
+    const a = map.get(key);
+    if(a) a.push(i); else map.set(key, [i]);
+  };
+  list.forEach((cond, i) => {
+    const v = cond.value;
+    switch(cond.kind){
+      case "club": pushIdx(byClub, v, i); break;
+      case "clubPair": case "clubTrio":
+        (cond._p || (cond._p = v.split("|"))).forEach(c => pushIdx(byClub, c, i));
+        break;
+      case "realBarca":
+        pushIdx(byClub, "ريال مدريد", i); pushIdx(byClub, "برشلونة", i); break;
+      case "ahlyZamalek":
+        pushIdx(byClub, "الأهلي", i); pushIdx(byClub, "الزمالك", i); break;
+      case "hilalNassr":
+        pushIdx(byClub, "الهلال", i); pushIdx(byClub, "النصر", i); break;
+      case "egySauBigFour":
+        ["الأهلي","الزمالك","الهلال","النصر"].forEach(c => pushIdx(byClub, c, i));
+        break;
+      case "nat": pushIdx(byNat, v, i); break;
+      case "natPair":
+        (cond._p || (cond._p = v.split("|"))).forEach(n => pushIdx(byNat, n, i));
+        break;
+      case "natLeague":
+        pushIdx(byNat, (cond._p || (cond._p = v.split("|")))[0], i); break;
+      case "bigClubCountry": case "champBigCountry":
+        pushIdx(byCountry, v, i); break;
+      case "league":
+        if(v === "egy" || v === "sau") generic.push(i);
+        else pushIdx(byLeague, v, i);
+        break;
+      case "leaguePair": case "leagueOr": case "champLeagueOr":
+        (cond._p || (cond._p = v.split("-"))).forEach(lg => pushIdx(byLeague, lg, i));
+        break;
+      default: generic.push(i);
+    }
+  });
+  yield;
+  const stamp = new Int32Array(list.length);
+  let mark = 0, seen = 0;
+  for(const p of eligible){
+    mark++;
+    const cand = [];
+    const gather = a => { if(a) for(const i of a) cand.push(i); };
+    for(const c of p.clubs) gather(byClub.get(c));
+    gather(byNat.get(p.nationality));
+    teamDerived(p).bigCountries.forEach(k => gather(byCountry.get(k)));
+    teamClubLeagues(p).forEach(lg => gather(byLeague.get(lg)));
+    for(const i of cand){
+      if(stamp[i] === mark) continue;
+      stamp[i] = mark;
+      const cond = list[i];
+      if(cond.fits < 60 && teamCondTest(p, cond)) cond.fits++;
+    }
+    if(++seen % 40 === 0) yield;
+  }
+  for(const i of generic){
+    const cond = list[i];
+    /* العد بيقف عند 60: الرقم الدقيق فوق كده ما بيغيّرش أي قرار
+       (الحد 10 واللي اتاخدوا أقصاهم 44). */
+    for(const p of eligible){
+      if(teamCondTest(p, cond) && ++cond.fits >= 60) break;
+    }
+    yield;
+  }
+  return list.filter(cond =>
+    cond.fits >= TEAM_COND_MIN_FITS &&
+    !(cond.kind === "nat" && cond.fits < TEAM_NAT_MIN_FITS));
+}
+function teamConditionPool(posKey, taken, attrKey, filters){
+  const gen = teamConditionPoolGen(posKey, taken, attrKey, filters);
+  let r;
+  while(!(r = gen.next()).done){}
+  return r.value;
 }
 const teamPoolCache = {};
-function teamPrefetchPools(attrKey, filters){
+/* كاش محفوظ على الجهاز لعدّادات الشروط: أول مرة بس البناء الكامل،
+   وبعدها المجموعة بتتجمع من الوصف + العدّادات المحفوظة. البصمة فيها
+   تاريخ تعديل الملف وعدد اللاعيبة وحجم كاش اللاعيبة الحية، فأي نشر
+   جديد أو تغيير بيانات يبطل الكاش ويتبني من الأول. */
+const TEAM_POOL_STORE_PREFIX = "grinta-entish-pool-v1|";
+function teamPoolFingerprint(){
+  let live = 0;
+  try { live = (localStorage.getItem(TEAM_LIVE_CACHE_KEY) || "").length; } catch(e){}
+  return (document.lastModified || "") + "|" + TEAM_PLAYERS.length + "|" + live;
+}
+function teamPoolFromStore(cacheKey, posKey, attrKey, filters){
+  try {
+    const raw = localStorage.getItem(TEAM_POOL_STORE_PREFIX + cacheKey);
+    if(!raw) return null;
+    const saved = JSON.parse(raw);
+    if(!saved || saved.fp !== teamPoolFingerprint() ||
+       !Array.isArray(saved.fits)) return null;
+    const list = teamCondDescriptors(posKey, attrKey, filters);
+    if(list.length !== saved.fits.length ||
+       !list.length || list[0].key !== saved.first ||
+       list[list.length - 1].key !== saved.last) return null;
+    list.forEach((cond, i) => { cond.fits = saved.fits[i] | 0; });
+    return list.filter(cond =>
+      cond.fits >= TEAM_COND_MIN_FITS &&
+      !(cond.kind === "nat" && cond.fits < TEAM_NAT_MIN_FITS));
+  } catch(e){ return null; }
+}
+function teamPoolSaveStore(cacheKey, posKey, attrKey, filters, pool){
+  const save = () => {
+    try {
+      const list = teamCondDescriptors(posKey, attrKey, filters);
+      const byKey = {};
+      pool.forEach(cond => { byKey[cond.key] = cond.fits; });
+      /* العدّادات للشروط اللي ما عدتش الحد مش محفوظة في المجموعة:
+         قيمتها الدقيقة تحت 10 ما بتغيّرش أي قرار، فبنحفظها صفر
+         وبتتفلتر بره زي ما هي بالظبط. */
+      const fits = list.map(cond =>
+        byKey[cond.key] != null ? byKey[cond.key] : 0);
+      localStorage.setItem(TEAM_POOL_STORE_PREFIX + cacheKey, JSON.stringify({
+        fp: teamPoolFingerprint(), at: Date.now(), fits: fits,
+        first: list.length ? list[0].key : "",
+        last: list.length ? list[list.length - 1].key : ""}));
+      const keys = Object.keys(localStorage)
+        .filter(k => k.indexOf(TEAM_POOL_STORE_PREFIX) === 0);
+      if(keys.length > 12){
+        keys.map(k => {
+          let at = 0;
+          try { at = JSON.parse(localStorage.getItem(k) || "{}").at || 0; } catch(e){}
+          return [at, k];
+        }).sort((a, b) => a[0] - b[0]).slice(0, keys.length - 12)
+          .forEach(pair => localStorage.removeItem(pair[1]));
+      }
+    } catch(e){}
+  };
+  if(window.requestIdleCallback) requestIdleCallback(save, {timeout: 2000});
+  else setTimeout(save, 50);
+}
+/* التجهيز المسبق على شرائح صغيرة في وقت الفراغ: قبل كده كل مركز كان
+   بيتبني مرة واحدة متزامنة (ثانية تقريبًا على الموبايل) فالشاشة تجمّد
+   أثناء اللعب أو مع دوسة «المركز اللي بعده». دلوقتي الشريحة حوالي
+   6 مللي ثانية وبينها فرصة للرسم واللمس. */
+let teamPoolQueue = [], teamPoolBuilding = null, teamPoolGen = null;
+function teamPoolIdle(cb){
+  if(window.requestIdleCallback) requestIdleCallback(cb, {timeout: 400});
+  else setTimeout(cb, 16);
+}
+function teamPoolPump(){
+  if(teamPoolBuilding || !teamPoolQueue.length) return;
+  const job = teamPoolQueue.shift();
+  if(teamPoolCache[job.key]){ teamPoolPump(); return; }
+  const stored = teamPoolFromStore(job.key, job.pos, job.attrKey, job.filters);
+  if(stored){
+    teamPoolCache[job.key] = stored;
+    teamPoolIdle(teamPoolPump);
+    return;
+  }
+  teamPoolBuilding = job.key;
+  teamPoolGen = teamConditionPoolGen(job.pos, new Set(), job.attrKey, job.filters);
+  const slice = () => {
+    if(teamPoolBuilding !== job.key) return;
+    const t0 = performance.now();
+    let r;
+    do { r = teamPoolGen.next(); }
+    while(!r.done && performance.now() - t0 < 6);
+    if(r.done){
+      teamPoolCache[job.key] = r.value;
+      teamPoolBuilding = null; teamPoolGen = null;
+      teamPoolSaveStore(job.key, job.pos, job.attrKey, job.filters, r.value);
+      teamPoolIdle(teamPoolPump);
+    } else teamPoolIdle(slice);
+  };
+  teamPoolIdle(slice);
+}
+function teamPrefetchPools(attrKey, filters, order){
   if(!attrKey || attrKey === "random") return;
-  ["gk","def","mid","fwd"].forEach((pos, i) => {
-    const key = pos + "|" + attrKey + "|" + teamFilterKey(filters);
-    if(teamPoolCache[key]) return;
-    setTimeout(() => {
-      if(!teamPoolCache[key])
-        teamPoolCache[key] = teamConditionPool(pos, new Set(), attrKey, filters);
-    }, 250 + i * 400);
+  const positions = [];
+  (order && order.length ? order : ["gk","def","mid","fwd"]).forEach(pos => {
+    if(positions.indexOf(pos) < 0) positions.push(pos);
   });
+  ["gk","def","mid","fwd"].forEach(pos => {
+    if(positions.indexOf(pos) < 0) positions.push(pos);
+  });
+  teamPoolQueue = positions.map(pos => ({
+    key: pos + "|" + attrKey + "|" + teamFilterKey(filters),
+    pos: pos, attrKey: attrKey, filters: filters
+  })).filter(job => !teamPoolCache[job.key] && job.key !== teamPoolBuilding);
+  teamPoolPump();
 }
 const TEAM_RECENT_CONDS_KEY = "grinta-entish-recent-conds-v1";
 let teamRecentCondsCache = null;
@@ -26247,8 +26489,23 @@ function teamRememberCond(key){
 }
 function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filters){
   const cacheKey = posKey + "|" + (attrKey || "") + "|" + teamFilterKey(filters);
-  if(!teamPoolCache[cacheKey])
-    teamPoolCache[cacheKey] = teamConditionPool(posKey, new Set(), attrKey, filters);
+  if(!teamPoolCache[cacheKey]){
+    if(teamPoolBuilding === cacheKey && teamPoolGen){
+      /* البناء شغال على شرائح: كمّل اللي فاضل بس بدل ما تبدأ من الأول */
+      let r;
+      while(!(r = teamPoolGen.next()).done){}
+      teamPoolCache[cacheKey] = r.value;
+      teamPoolBuilding = null; teamPoolGen = null;
+      teamPoolSaveStore(cacheKey, posKey, attrKey, filters, r.value);
+      teamPoolIdle(teamPoolPump);
+    } else {
+      teamPoolQueue = teamPoolQueue.filter(job => job.key !== cacheKey);
+      teamPoolCache[cacheKey] =
+        teamPoolFromStore(cacheKey, posKey, attrKey, filters) ||
+        teamConditionPool(posKey, new Set(), attrKey, filters);
+      teamPoolSaveStore(cacheKey, posKey, attrKey, filters, teamPoolCache[cacheKey]);
+    }
+  }
   /* الاختيارات بتتحسب بعد استبعاد اللي اتاخدوا: اللي فاضل فعلًا
      لازم يكون 10 على الأقل بيحققوا الثابت والمتغير مع بعض. */
   /* ما نعيدش مسح كل اللاعيبة لكل شرط مع كل دوسة «المركز اللي بعده»:
@@ -26408,6 +26665,8 @@ function teamLiveAdd(d, fromCache){
       existing.age = 2026 - d.birthYear;
     }
     if(d.ar && existing.ar === existing.latin) existing.ar = d.ar;
+    /* الأندية/الجنسية ممكن تكون اتملت دلوقتي: الكاش المشتق يتعاد حسابه */
+    existing._der = null; existing._clubLeagues = null;
     const out = teamLiveApplySeason(existing, d.season);
     if(!fromCache) teamLiveSaveCache();
     return out;
@@ -27108,7 +27367,8 @@ function teamOnlineStartMatch(S, rng){
   S.attr = S.attrKey === "random"
     ? teamRandomAttr(S.filters, rand, S.size, 2)
     : TEAM_ATTRS.find(a => a.key === S.attrKey);
-  teamPrefetchPools(S.attr && S.attr.key, S.filters);
+  teamPrefetchPools(S.attr && S.attr.key, S.filters,
+    S.formation.map(s => s.key));
   S.round = 0; S.usedConds = []; S.lastKind = ""; S.taken = [];
   S.players.forEach(p => { p.points = 0; p.attrSum = 0;
     p.team = new Array(S.size).fill(null); });
@@ -27436,7 +27696,8 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     /* الصفة اتحددت خلاص (حتى لو كانت عشوائية): جهّز شروط باقي المراكز
        في الخلفية أثناء أول مركز، عشان دوسة «المركز اللي بعده» ما تدفعش
        تمن بناء مجموعة شروط مركز جديد وهي واقفة. */
-    teamPrefetchPools(T.attr && T.attr.key, T.matchFilters);
+    teamPrefetchPools(T.attr && T.attr.key, T.matchFilters,
+      T.formation.map(s => s.key));
     T.taken = new Set(); T.usedConds = new Set(); T.lastKind = "";
     T.recorded = new Set();
     T.round = 0;
@@ -27776,8 +28037,14 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
           btn.textContent = label;
         }
       }, 4000);
-      /* نأجل الشغل لحظة عشان رد فعل الدوسة يترسم الأول */
-      setTimeout(() => {
+      /* نأجل الشغل لحد ما رد فعل الدوسة يترسم فعلًا (فريمين)،
+         عشان «بنجهز» تبان قبل أي حساب تقيل مش بعده */
+      const afterPaint = fn => {
+        if(window.requestAnimationFrame)
+          requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(fn, 0)));
+        else setTimeout(fn, 30);
+      };
+      afterPaint(() => {
         try {
           if(last) tmFinal();
           else { T.round++; tmStartRound(); }
@@ -27790,7 +28057,7 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
             btn.textContent = "🔁 حصلت مشكلة — دوس تاني";
           }
         }
-      }, 30);
+      });
     };
   }
   function tmFinal(){
@@ -28766,10 +29033,18 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmOnNextIntent(){
     if(TO.role === "host"){
-      try {
-        if(teamOnlineNext(TO.engine)) tmOnBroadcast();
-        else if(TO.view) tmOnRender(TO.view);
-      } catch(err){ if(TO.view) tmOnRender(TO.view); }
+      const b = $("tmOnNext");
+      if(b && b.disabled) return;
+      if(b){ b.disabled = true; b.textContent = "⏳ بنجهز المركز اللي بعده…"; }
+      const go = () => {
+        try {
+          if(teamOnlineNext(TO.engine)) tmOnBroadcast();
+          else if(TO.view) tmOnRender(TO.view);
+        } catch(err){ if(TO.view) tmOnRender(TO.view); }
+      };
+      if(window.requestAnimationFrame)
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go, 0)));
+      else setTimeout(go, 30);
     } else {
       tmOnSend({type: "next", qid: TO.view ? TO.view.qid : -1});
       const b = $("tmOnNext");
@@ -29034,12 +29309,17 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     }
     return pool;
   }
+  let poolCache=null;
+  function getPool(){
+    if(!poolCache)poolCache=buildPool();
+    return poolCache;
+  }
   function pickQuestions(count){
     /* أسئلة متدرجة بنفس النسبة مهما العدد كبر (عمر 2026-12-23: 5/10/15/20/30):
        40% سهل + 40% متوسط + 20% صعب، من غير تكرار نفس العمل،
        وبحد أقصى ~30% من نفس النوع، ولازم أسئلة مكتوبة (أوسكار/شخصيات) تدخل */
     const total=QCOUNTS.indexOf(count)>=0?count:10;
-    const pool=buildPool();
+    const pool=getPool();
     const quota={5:{e:2,m:2,h:1},10:{e:4,m:4,h:2},15:{e:6,m:6,h:3},
                  20:{e:8,m:8,h:4},30:{e:12,m:12,h:6}}[total];
     const typeCap=Math.max(3,Math.ceil(total*0.3));
@@ -29115,6 +29395,13 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function setup(){
     clearTimers();M=null;
+    /* تجهيز بنك الأسئلة في وقت الفراغ أثناء الإعداد عشان دوسة
+       «ابدأ» ما تدفعش تمن بنائه كله مرة واحدة */
+    if(!poolCache){
+      const warm=()=>{try{getPool();}catch(e){}};
+      if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1500});
+      else setTimeout(warm,50);
+    }
     $("movieBody").innerHTML=
     '<div class="gq-card"><div class="gq-screenhead"><div class="gq-kicker">🎬 لو ملكش في الكورة تعالى</div><h3>🎥 أسئلة أفلام وممثلين</h3><p>أسئلة اختيار من متعدد عن الأفلام الأجنبي والعربي والمصري والمسلسلات الأجنبي والمصري والممثلين: فيلم كذا بطولة مين؟ مين أخد أوسكار سنة كذا؟ مين لعب الشخصية دي؟ وفي النص أسئلة «خمّن الفيلم من الإيموجي» 🎭 اختار عدد الأسئلة لحد 30، وقت السؤال من اختيارك (10/15/20/30 ثانية أو بدون وقت)، والصعوبة بتزيد على آخر الماتش، والإجابة السريعة بتزود نقطك.</p></div>'+
     '<div class="gq-step"><span class="gq-stepno">1</span><h3>هتلعبوا كام واحد؟</h3></div>'+
