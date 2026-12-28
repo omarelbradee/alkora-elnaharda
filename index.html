@@ -785,6 +785,12 @@ footer .fb-btn{margin:0 0 14px}
 .rank-up{color:var(--green2);font-size:.75rem;font-weight:900}.rank-down{color:#ff7070;font-size:.75rem;font-weight:900}
 tr[data-team-open]{cursor:pointer} tr[data-team-open]:hover{background:rgba(0,200,83,.08)}
 .scorer-face{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#e8f3ec;vertical-align:middle;margin-inline-end:8px}
+.scorer-face-wrap{position:relative;display:inline-flex;width:34px;height:34px;border-radius:50%;background:#0b2745;color:#fff;font-weight:900;font-size:.72rem;align-items:center;justify-content:center;vertical-align:middle;margin-inline-end:8px;overflow:hidden;flex:0 0 auto}
+.scorer-face-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e8f3ec}
+.img-ph{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--navy2,#12294d);color:var(--gold,#f2c14e);font-size:.8rem;vertical-align:middle;flex:0 0 auto}
+.gq-errmsg{min-height:1.4em;color:var(--red,#e5484d);font-weight:800;margin-top:10px}
+@keyframes grShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gr-shake{animation:grShake .3s ease 2;border-color:var(--red,#e5484d)!important}
 .sg-row{display:flex;align-items:stretch;border-bottom:1px solid var(--border)}
 .sg-row:last-child{border-bottom:0}
 .suggest .sg-row>button:first-child{flex:1;border-bottom:0}
@@ -2590,9 +2596,9 @@ function teamEventRow(league, e, teamId){
     : `<span class="tp-score score-line">${hs != null && as != null ? esc(hs) + " - " + esc(as) : "—"}</span>${scoreVal(home.shootoutScore) != null && scoreVal(away.shootoutScore) != null ? ` <small class="score-line">🎯 ${esc(scoreVal(home.shootoutScore))} - ${esc(scoreVal(away.shootoutScore))}</small>` : ""}${state === "in" ? ` 🔴 <span class="clock">${esc(/HALFTIME|STATUS_HALF|^HT$/.test(stName) ? "بين الشوطين" : /SHOOTOUT|PENALT|^P$|^PEN$/.test(stName) ? "ضربات ترجيح" : /^ET$/.test(stName) ? "وقت إضافي" : /^BT$/.test(stName) ? "استراحة الوقت الإضافي" : displayClockOf(e))}</span>` : ""}`; /* ساعة كائن في سطر صفحة الفريق ما تتعرضش [object Object] */
   const stage = stageAr(comp.altGameNote);
   return `<button type="button" class="tp-match" data-open-match="${esc(league.slug)}|${esc(e.id != null && e.id !== "" ? e.id : eventKeyOf(league.slug, e))}">
-    <span class="tp-side">${logoOf(home.team) ? `<img src="${esc(logoOf(home.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(home.team || {}))}</span>
+    <span class="tp-side">${logoOf(home.team) ? `<img src="${esc(logoOf(home.team))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}${esc(teamName(home.team || {}))}</span>
     ${center}
-    <span class="tp-side end">${esc(teamName(away.team || {}))}${logoOf(away.team) ? `<img src="${esc(logoOf(away.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}</span>
+    <span class="tp-side end">${esc(teamName(away.team || {}))}${logoOf(away.team) ? `<img src="${esc(logoOf(away.team))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}</span>
     ${stage || e._round ? `<span class="tp-stage">${esc(stage || ("الجولة " + e._round))}</span>` : ""}
   </button>`;
 }
@@ -2626,7 +2632,7 @@ function rosterHTML(athletes){
     const nums = [apps ? arCount(apps, "ماتش واحد", "ماتشين", "ماتشات", "ماتش") : "", goals ? "⚽ " + goals : "",
       assists ? "🎯 " + assists : "", saves ? "🧤 " + arCount(saves, "تصدي واحد", "تصديين", "تصديات", "تصدي") : ""].filter(Boolean).join(" • ");
     return `<div class="bench-row">
-      <div class="bench-face">${esc(initials({athlete:p}))}${p.id ? `<img src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(p.id)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}</div>
+      <div class="bench-face">${esc(initials({athlete:p}))}${p.id ? `<img src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(p.id)}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</div>
       <span class="bench-name"><bdi>${esc(athleteNameOf(p))}</bdi><span class="tp-player-sub">${esc(bits)}</span></span>
       <span class="bench-pos">${esc(nums)}</span></div>`;
   };
@@ -2649,7 +2655,7 @@ function rosterHTML(athletes){
 function teamHeaderHTML(league, name, logo, extra){
   const fav = isFav(name);
   return `<div class="tp-head">
-    ${logo ? `<img src="${esc(logo)}" alt="" onerror="this.style.display='none'">` : ""}
+    ${logo ? `<img src="${esc(logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}
     <div class="tp-head-main"><div class="tp-name">${esc(TEAM_AR[name] || name)}</div>
     <div class="tp-sub">${league.flag} ${esc(league.name)}${extra ? " • " + extra : ""}</div></div>
     <button type="button" class="mc-btn ${fav ? "on" : ""}" data-team-fav="${esc(name)}">${fav ? "⭐ بتتابعه" : "☆ تابع الفريق"}</button>
@@ -3490,7 +3496,7 @@ function matchCard(league, e){
   const teamHTML = (c, side) => `
     <div class="team">
       <button type="button" class="team-open" data-team-open="${esc(league.slug)}|${esc(c.team && c.team.id)}|${esc(teamDisplayName(c.team))}|${esc(logoOf(c.team))}" title="افتح صفحة الفريق">
-      ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
+      ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}
       <div class="name${winnerSide === side ? " winner" : ""}">${esc(teamName(c.team||{}))}${boolOf(c.advance) && state === "post" && !/ABANDONED|ABD|CANCELED|CANCELLED|CANC|POSTPONED|PST/.test(stName) ? " ✅" : ""}</div>
       </button>
       ${c.form ? formDotsHTML(c.form) : ""}
@@ -4094,7 +4100,7 @@ function faceHTML(p, cls){
   const a = p.athlete || {};
   const src = (typeof a.headshot === "string" ? a.headshot : ((arrOf(a.headshot)[0]||{}).href || (arrOf(a.headshot)[0]||{}).url)) || (a.id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png` : ""); /* صورة لاعب بصيغة url ما تضيعش من البدلاء */
   return `<div class="${cls}">${esc(initials(p))}` +
-    (src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : "") +
+    (src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : "") +
     (p.jersey ? `<span class="pp-no">${esc(scoreVal(p.jersey) ?? p.jersey)}</span>` : "") + `</div>`; /* رقم قميص ككائن ما يتعرضش [object Object] */
 }
 function pitchPlayerHTML(p, marks){
@@ -4104,7 +4110,7 @@ function pitchPlayerHTML(p, marks){
   return `<div class="pp">
     <div class="pp-face">${esc(initials(p))}` +
     (() => { const a = p.athlete||{}; const src = (typeof a.headshot === "string" ? a.headshot : ((arrOf(a.headshot)[0]||{}).href || (arrOf(a.headshot)[0]||{}).url)) || (a.id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${a.id}.png` : ""); /* صورة لاعب بصيغة url ما تضيعش من الملعب */
-      return src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : ""; })() +
+      return src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""; })() +
     (p.jersey ? `<span class="pp-no">${esc(scoreVal(p.jersey) ?? p.jersey)}</span>` : "") +
     (ico ? `<span class="pp-ico">${ico}</span>` : "") +
     (rate ? `<span class="pp-rate">${rate}</span>` : "") +
@@ -4209,7 +4215,7 @@ function lineupsHTML(rosters, summary, eventId){
     const team = r.team || {};
     const logo = logoOf(team); /* شعار تبويب التشكيلة ككائن واحد/نص ما يضيعش */
     return `<button type="button" class="lu-tab ${i === lineupSel ? "on" : ""}" onclick="setLineupTeam(${i})">` +
-      (logo ? `<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : "") +
+      (logo ? `<img src="${esc(logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : "") +
       `${esc(teamName(team))}</button>`; /* تبويب تشكيلة فريق بصيغة name ما يبقاش فاضي */
   }).join("");
   const panels = rosters.map((r,i) =>
@@ -4273,7 +4279,7 @@ function lastFiveHTML(summary, homeId, homeName){
         res = Number(ms) > Number(os) ? "W" : Number(ms) === Number(os) ? "D" : "L";
       const gd = new Date(ev.gameDate);
       return `<div class="mc-row">${formDotsHTML(res)}
-        <span class="mc-opp">${logoOf(opp) ? `<img src="${esc(logoOf(opp))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(opp))}</span>
+        <span class="mc-opp">${logoOf(opp) ? `<img src="${esc(logoOf(opp))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}${esc(teamName(opp))}</span>
         <b class="score-line">${ms != null && os != null && ms !== "" && os !== "" ? esc(ms) + " - " + esc(os) : "—"}</b>
         <span class="mc-date">${isFinite(gd) ? esc(cairo(gd, {day:"numeric", month:"short"})) : ""}</span></div>`;
     }).join("");
@@ -4367,7 +4373,7 @@ function matchOverviewHTML(league, event, summary){
     const rec = recRaw && typeof recRaw === "object" ? (recRaw.displayValue || recRaw.summary || recRaw.value || "") : recRaw; /* سجل موسم ككائن ما يتعرضش [object Object] */
     return `<div class="mc-team">
       <button type="button" class="mc-team-btn" data-team-open="${esc(league.slug)}|${esc(c.team && c.team.id)}|${esc(teamDisplayName(c.team))}|${esc(logoOf(c.team))}">
-      ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
+      ${logoOf(c.team) ? `<img src="${esc(logoOf(c.team))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}
       <span>${esc(teamName(c.team || {}))}</span></button>
       ${c.form ? formDotsHTML(c.form) : ""}
       ${rec ? `<span class="mc-note">سجل الموسم: <span class="num">${esc(rec)}</span> (فوز-تعادل-خسارة)</span>` : ""}
@@ -5152,7 +5158,7 @@ function egyStandingsRowsHTML(list){
     ["p","w","d","l","gf","ga","pts"].forEach(k => { const n = scoreVal(t[k]); t[k] = n != null && isFinite(Number(n)) ? Number(n) : 0; }); /* أرقام ترتيب مصري ككائنات ما تبقاش صفر */
     return `<tr data-team-open="egy.1|${esc(t.n)}|${esc(t.n)}|${esc(t.badge || "")}" title="افتح صفحة الفريق">
     <td><span class="num">${i+1}</span></td>
-    <td class="team-cell">${t.badge?`<img src="${esc(t.badge)}" alt="" loading="lazy" onerror="this.style.display='none'">`:""}${esc(TEAM_AR[t.n]||t.n)} <button class="fav-star" data-favteam="${esc(t.n)}" title="تابع الفريق">${isFav(t.n)?"⭐":"☆"}</button></td>
+    <td class="team-cell">${t.badge?`<img src="${esc(t.badge)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">`:""}${esc(TEAM_AR[t.n]||t.n)} <button class="fav-star" data-favteam="${esc(t.n)}" title="تابع الفريق">${isFav(t.n)?"⭐":"☆"}</button></td>
     <td><span class="num">${t.p}</span></td><td><span class="num">${t.w}</span></td>
     <td><span class="num">${t.d}</span></td><td><span class="num">${t.l}</span></td>
     <td><span class="num">${t.gf}</span></td><td><span class="num">${t.ga}</span></td>
@@ -5166,7 +5172,7 @@ function tsdbTableRowsHTML(table){
     Object.entries(r0 || {}).forEach(([k,v]) => { const n = scoreVal(v); r[k] = v === "" ? null : (v && typeof v === "object" && n != null ? n : v); }); /* أرقام ترتيب بديل ككائنات ما تتعرضش [object Object] */
     return `<tr data-team-open="egy.1|${esc(r.strTeam)}|${esc(r.strTeam)}|${esc(r.strBadge || "")}" title="افتح صفحة الفريق">
     <td><span class="num">${esc(parseInt(r.intRank,10) > 0 ? r.intRank : "-")}</span></td>
-    <td class="team-cell">${r.strBadge ? `<img src="${esc(r.strBadge)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(TEAM_AR[r.strTeam] || r.strTeam)} <button class="fav-star" data-favteam="${esc(r.strTeam)}" title="تابع الفريق">${isFav(r.strTeam)?"⭐":"☆"}</button></td>
+    <td class="team-cell">${r.strBadge ? `<img src="${esc(r.strBadge)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}${esc(TEAM_AR[r.strTeam] || r.strTeam)} <button class="fav-star" data-favteam="${esc(r.strTeam)}" title="تابع الفريق">${isFav(r.strTeam)?"⭐":"☆"}</button></td>
     <td><span class="num">${esc(r.intPlayed ?? "-")}</span></td><td><span class="num">${esc(r.intWin ?? "-")}</span></td>
     <td><span class="num">${esc(r.intDraw ?? "-")}</span></td><td><span class="num">${esc(r.intLoss ?? "-")}</span></td>
     <td><span class="num">${esc(r.intGoalsFor ?? "-")}</span></td><td><span class="num">${esc(r.intGoalsAgainst ?? "-")}</span></td>
@@ -5392,7 +5398,7 @@ async function loadStandings(seq, force){
         const gd = isFinite(gdNum) && gdNum > 0 && !String(gdRaw).startsWith("+") ? "+" + gdRaw : gdRaw;
         return `<tr data-team-open="${esc(slug)}|${esc(e.team.id)}|${esc(teamDisplayName(e.team))}|${esc(logoOf(e.team))}" title="افتح صفحة الفريق">
         <td>${zc ? `<span class="zone-bar" style="background:${esc(zc)}"></span>` : ""}<span class="num">${esc(rank)}</span>${rcHTML}</td>
-        <td class="team-cell">${logoOf(e.team) ? `<img src="${esc(logoOf(e.team))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(teamDisplayName(e.team))}" title="تابع الفريق">${isFav(teamDisplayName(e.team))?"⭐":"☆"}</button>${isFinite(ded) && ded > 0 ? ` <span class="rank-down" title="خصم نقاط">(-${ded})</span>` : ""}</td>
+        <td class="team-cell">${logoOf(e.team) ? `<img src="${esc(logoOf(e.team))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}${esc(teamName(e.team))} <button class="fav-star" data-favteam="${esc(teamDisplayName(e.team))}" title="تابع الفريق">${isFav(teamDisplayName(e.team))?"⭐":"☆"}</button>${isFinite(ded) && ded > 0 ? ` <span class="rank-down" title="خصم نقاط">(-${ded})</span>` : ""}</td>
         <td><span class="num">${esc(stat(e,"gamesPlayed"))}</span></td>
         <td><span class="num">${esc(stat(e,"wins"))}</span></td>
         <td><span class="num">${esc(stat(e,"ties"))}</span></td>
@@ -5462,7 +5468,7 @@ function renderScorers(){
       const aid = l.athlete && l.athlete.id;
       const scorerTeam = teamDisplayName(l.athlete && l.athlete.team) || teamDisplayName(l.team) || ""; /* فريق هداف بصيغة name/نص ما يضيعش */
       return `<tr><td><span class="num">${rank}</span></td>
-      <td class="team-cell">${aid ? `<img class="scorer-face" src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" onerror="this.remove()">` : ""}<bdi>${esc(athleteNameOf(l.athlete))}</bdi>${scorerTeam ? ` <span class="mc-date">${esc(TEAM_AR[scorerTeam] || scorerTeam)}</span>` : ""}${apps ? ` <span class="mc-date">${arCount(Number(apps), "ماتش واحد", "ماتشين", "ماتشات", "ماتش")}</span>` : ""}</td>
+      <td class="team-cell"><span class="scorer-face-wrap">${esc(initials({athlete:l.athlete}))}${aid ? `<img src="https://a.espncdn.com/i/headshots/soccer/players/full/${esc(aid)}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span><bdi>${esc(athleteNameOf(l.athlete))}</bdi>${scorerTeam ? ` <span class="mc-date">${esc(TEAM_AR[scorerTeam] || scorerTeam)}</span>` : ""}${apps ? ` <span class="mc-date">${arCount(Number(apps), "ماتش واحد", "ماتشين", "ماتشات", "ماتش")}</span>` : ""}</td>
       <td class="pts"><span class="num">${arCount(leaderVal(l), unit + " واحد", unit === "جول" ? "جولين" : "أسيستين", unit === "جول" ? "أجوال" : "أسيستات", unit)}</span></td></tr>`;}).join("");
     return `<div><div class="league-title">${title}</div><table><tbody>${rows}</tbody></table></div>`;
   }).join("") + `</div>` +
@@ -5668,7 +5674,7 @@ function renderNews(){
   }
   const card = (x, featured) => `
     <article class="news-card${featured ? " featured" : ""}" data-news="${x.i}" tabindex="0" role="button" aria-label="${esc(x.a.headline)}">
-      ${x.a.img ? `<img src="${esc(upgradeImg(x.a.img, featured ? 1600 : 1000))}" data-orig="${esc(x.a.img)}" data-w="${featured ? 1600 : 1000}" alt="" loading="lazy" decoding="async" onerror="newsImgError(this)">` : `<div class="news-noimg" aria-hidden="true">⚽<span>GRINTA FEED</span></div>`}
+      ${x.a.img ? `<img src="${esc(upgradeImg(x.a.img, featured ? 1600 : 1000))}" data-orig="${esc(x.a.img)}" data-w="${featured ? 1600 : 1000}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="newsImgError(this)">` : `<div class="news-noimg" aria-hidden="true">⚽<span>GRINTA FEED</span></div>`}
       <div class="news-body">
       ${featured ? `<span class="news-cat">⭐ الخبر الرئيسي</span>` : ""}
       ${x.a.pagePost ? `<span class="news-cat news-page-badge">📌 من صفحة الكورة النهاردة</span>` : ""}
@@ -5801,6 +5807,31 @@ function upgradeImg(url, width){
   if(/[?&](w|width)=\d+/.test(u)) return u.replace(/([?&](?:w|width)=)\d+/, "$1" + w);
   return u;
 }
+function imgPh(img){
+  if(!img || img.dataset.phDone) return;
+  img.dataset.phDone = "1";
+  const w = img.offsetWidth || 24, h = img.offsetHeight || 24;
+  const ph = document.createElement("span");
+  ph.className = "img-ph"; ph.setAttribute("aria-hidden", "true");
+  ph.textContent = "⚽";
+  ph.style.width = w + "px"; ph.style.height = h + "px";
+  ph.style.fontSize = Math.max(10, Math.min(w, h) * 0.55) + "px";
+  if(img.parentNode) img.parentNode.replaceChild(ph, img);
+}
+function emptyAnswerFeedback(input, msgEl, text){
+  if(msgEl) msgEl.textContent = text;
+  if(input){
+    input.classList.remove("gr-shake"); void input.offsetWidth;
+    input.classList.add("gr-shake");
+    input.style.borderColor = "var(--red)";
+    input.focus();
+    input.addEventListener("input", () => {
+      input.classList.remove("gr-shake"); input.style.borderColor = "";
+      if(msgEl) msgEl.textContent = "";
+    }, {once:true});
+  }
+  if(navigator.vibrate) navigator.vibrate(60);
+}
 function newsImgError(img){
   const orig = img.dataset.orig || "";
   const cur = parseInt(img.dataset.w || "0", 10);
@@ -5814,7 +5845,12 @@ function newsImgError(img){
     }
   }
   if(orig && img.src !== orig){ img.dataset.w = "0"; img.src = orig; }
-  else img.remove();
+  else {
+    const ph = document.createElement("div");
+    ph.className = "news-noimg"; ph.setAttribute("aria-hidden", "true");
+    ph.innerHTML = "⚽<span>GRINTA FEED</span>";
+    if(img.parentNode) img.parentNode.replaceChild(ph, img);
+  }
 }
 function pickImg(cands){
   const list = (cands || []).map(x => String(x || "").trim()).filter(x => /^https?:\/\//.test(x));
@@ -6004,7 +6040,7 @@ function openNews(i){
     {weekday:"long",day:"numeric",month:"long",timeZone:"Africa/Cairo"}); }catch(e){ return ""; } })();
   const related = newsArticles.map((x,i)=>({x,i})).filter(y=>y.i!==i && y.x.cat===a.cat && !newsHidden.has(newsKeyOf(y.x))).slice(0,3);
   $("newsModalBody").innerHTML =
-    (a.img ? `<img class="news-modal-img" src="${esc(upgradeImg(a.img, 1600))}" data-orig="${esc(a.img)}" data-w="1600" alt="" decoding="async" onerror="newsImgError(this)">` : "") +
+    (a.img ? `<img class="news-modal-img" src="${esc(upgradeImg(a.img, 1600))}" data-orig="${esc(a.img)}" data-w="1600" alt="" decoding="async" referrerpolicy="no-referrer" onerror="newsImgError(this)">` : "") +
     `<div class="news-meta" style="margin:0 0 12px"><span class="news-cat">${esc(NEWS_CATS[a.cat]||"")}</span>${timeAgo(a.published) ? " 🕐 " + esc(timeAgo(a.published)) : ""}${newsClock(a.published)?(timeAgo(a.published)?" • ":" 🕐 ")+esc(newsClock(a.published))+" بتوقيت القاهرة":""}${dateTxt?" • "+esc(dateTxt):""}</div>` +
     (keyPoints.length>1 ? `<div class="news-keypoints"><strong>📌 أهم النقط</strong><ul>${keyPoints.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>` : "") +
     `<div class="news-full">${paras.length
@@ -6144,7 +6180,7 @@ function showGoalToast(title, scoreLine, sub, leagueSlug, eventId, opts){
     <div class="gt-score">${esc(scoreLine)}</div>
     ${sub ? `<div class="gt-sub">${esc(sub)}</div>` : ""}`;
   el.innerHTML = `<button class="gt-close" aria-label="إغلاق">✕</button>
-    ${opts.logo ? `<img class="gt-logo" src="${esc(opts.logo)}" alt="" onerror="this.remove()">` : ""}
+    ${opts.logo ? `<img class="gt-logo" src="${esc(opts.logo)}" alt="" referrerpolicy="no-referrer" onerror="imgPh(this)">` : ""}
     ${opts.avatar ? `<div class="gt-row"><span class="gt-ava" style="background:${esc(opts.avatarBg || "linear-gradient(140deg,#00c853,#009688)")}">${esc(opts.avatar)}</span><div class="gt-main">${inner}</div></div>` : inner}`;
   el.querySelector(".gt-close").onclick = e => { e.stopPropagation(); el.remove(); };
   el.onclick = () => { el.remove(); if(opts.onClick) opts.onClick(); else if(leagueSlug && eventId){ openMatchDetails(leagueSlug, eventId); const mm = $("matchModal"); if(mm) mm.style.zIndex = 290; } }; /* تنبيه فوق لعبة/درج: مركز الماتش يفتح فوقهم مش وراهم */
@@ -10615,7 +10651,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
              placeholder="؟" autocomplete="off">
            <span class="dr-unit">${esc(q.u)}</span>
          </div>
-         <button class="gq-main" id="drConfirm">✅ أكّد</button>`
+         <button class="gq-main" id="drConfirm">✅ أكّد</button>
+         <div class="gq-errmsg" id="drGuessErr" role="alert"></div>`
       : `<div class="gq-opts">${D.flow.options.map((o, i) =>
            `<button class="gq-opt" data-opt="${i}">${esc(o.text)}</button>`).join("")}</div>`;
     drBody().innerHTML = `
@@ -10651,7 +10688,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
       input.focus();
       const confirm = () => {
         const v = parseFloat(String(input.value).replace(",", "."));
-        if(!isFinite(v)){ input.focus(); input.style.borderColor = "var(--red)"; return; }
+        if(!isFinite(v)){ emptyAnswerFeedback(input, $("drGuessErr"), "✍️ اكتب رقم الأول"); return; }
         submit(v);
       };
       $("drConfirm").onclick = confirm;
@@ -11752,7 +11789,8 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
                placeholder="؟" autocomplete="off">
              <span class="dr-unit">${esc(q.u)}</span>
            </div>
-           <button class="gq-main" id="onConfirm">✅ أكّد</button>`
+           <button class="gq-main" id="onConfirm">✅ أكّد</button>
+           <div class="gq-errmsg" id="onGuessErr" role="alert"></div>`
         : `<div class="gq-opts">${q.options.map((text, i) =>
              `<button class="gq-opt" data-opt="${i}">${esc(text)}</button>`).join("")}</div>`;
     drBody().innerHTML = `
@@ -11778,7 +11816,7 @@ if(typeof document !== "undefined" && document.getElementById("draftBtn")){
         input.focus();
         const confirm = () => {
           const v = parseFloat(String(input.value).replace(",", "."));
-          if(!isFinite(v)){ input.focus(); input.style.borderColor = "var(--red)"; return; }
+          if(!isFinite(v)){ emptyAnswerFeedback(input, $("onGuessErr"), "✍️ اكتب رقم الأول"); return; }
           onSubmitAnswer(view, v);
         };
         $("onConfirm").onclick = confirm;
@@ -27909,6 +27947,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmConfirm(idx, retried){
     const input = $("tmInput");
+    if(T.selectedId === null && !String(input.value || "").trim()){
+      emptyAnswerFeedback(input, $("tmErr"), "✍️ اكتب اسم لاعب الأول"); return;
+    }
     let player = T.selectedId !== null ? teamPlayerById(T.selectedId) : null;
     if(!player) player = teamResolve(input.value).player;
     const attrKey = T.attr && T.attr.key;
@@ -28947,6 +28988,9 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
         });
       };
       const confirm = retried => {
+        if(TO.selectedId === null && !String(input.value || "").trim()){
+          emptyAnswerFeedback(input, $("tmOnErr"), "✍️ اكتب اسم لاعب الأول"); return;
+        }
         let player = TO.selectedId !== null ? teamPlayerById(TO.selectedId) : null;
         if(!player) player = teamResolve(input.value).player;
         const attrKeyOn = view.attr && view.attr.key;
