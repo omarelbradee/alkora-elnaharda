@@ -3114,6 +3114,13 @@ let matchLoadSeq = 0;
    والشبكة تحدّث فوقها في الخلفية (cache-first) ---------- */
 let allEventsDate = "";
 let matchesStaleNote = "";
+let matchesDataAt = 0; /* وقت آخر نتايج حقيقية وصلتنا (مش وقت المحاولة) عشان البانر يقول عمر المعروض */
+function staleResultsNote(){
+  const t = matchesDataAt ? " الساعة " + cairo(new Date(matchesDataAt), {hour:"numeric", minute:"2-digit"}) : "";
+  return navigator.onLine === false
+    ? "⚠️ النت مقطوع عندك دلوقتي — دي آخر نتايج وصلتنا" + t + "، وهنحدّثها أول ما النت يرجع."
+    : "⚠️ مش عارفين نحدّث النتايج دلوقتي — دي آخر نتايج وصلتنا" + t + "، وبنحاول تاني.";
+}
 let lastSnapSaveAt = 0;
 const MATCH_SNAP_KEY = "grintaMatchesSnapV1";
 function slimEventForSnap(e){
@@ -3183,6 +3190,7 @@ function restoreMatchesSnapshot(){
     if(!items.length) return false;
     allEvents = items;
     allEventsDate = selectedDate;
+    matchesDataAt = snap.at || 0;
     matchesStaleNote = snap.at && Date.now() - snap.at > 15*60e3
       ? "⚠️ دي آخر نتايج محفوظة على جهازك، وبنحدّثها دلوقتي." : "";
     items.forEach(x => registerEventTeams(x.league, x.event));
@@ -3289,15 +3297,25 @@ async function loadMatches(seq, force){
     if(cur) results[i] = {league:r.league, event:fresherEvent(cur.event, r.event)};
   });
   const failedCount = settled.filter(r => r.status === "rejected").length;
-  if(!results.length && failedCount){
-    /* مصدر وقع والباقي فاضي: ما نمسحش آخر نتايج معروضة ونقول إنها قديمة */
+  /* بانر النت بس لما أغلب المصادر تقع فعلًا: دوري واحد يعثر في يوم هادي
+     (الباقي رد فاضي عشان مفيش ماتشات) مش معناه النت مهنج عند المستخدم */
+  const mostlyFailed = failedCount * 2 > settled.length;
+  if(!results.length && failedCount && mostlyFailed){
+    /* أغلب المصادر وقعت: ما نمسحش آخر نتايج معروضة ونقول إنها قديمة */
     if(allEvents.length && allEventsDate === iso){
-      matchesStaleNote = "⚠️ النت مهنج عندنا دلوقتي — دي آخر نتايج وصلتنا، وبنحاول نحدّثها.";
+      matchesStaleNote = staleResultsNote();
       renderMatches(); return;
     }
     throw new Error("all failed");
   }
-  matchesStaleNote = failedCount
+  if(!results.length && failedCount && allEvents.length && allEventsDate === iso){
+    /* أغلب المصادر ردت (فاضية = مفيش ماتشات عندها انهاردة) بس الدوري اللي
+       ماتشاته معروضة عثر: المعروض كاش قديم فعلًا، فنقول كده بصراحة وبهدوء
+       وبوقت آخر تحديث، من غير ما نتهم نت المستخدم */
+    matchesStaleNote = staleResultsNote();
+    renderMatches(); return;
+  }
+  matchesStaleNote = mostlyFailed
     ? "⚠️ جزء من البطولات ما اتحمّلش دلوقتي — اللي شايفه هو اللي وصلنا، وبنحاول نكمّل الباقي." : "";
   if(allEventsDate === iso){
     const missing = new Set(leagues.filter((l,i) => settled[i].status === "rejected" ||
@@ -3311,6 +3329,7 @@ async function loadMatches(seq, force){
   allEvents = results;
   allEventsDate = iso;
   lastMatchesOkAt = Date.now();
+  matchesDataAt = lastMatchesOkAt;
   renderMatches();
   saveMatchesSnapshot();
   if(iso === cairoISODate()) checkGoalAlerts(results);
@@ -3326,11 +3345,13 @@ async function refreshMatches(showLoading){
   }catch(e){
     if(seq !== matchLoadSeq) return;
     if(allEvents.length && allEventsDate === selectedDate){
-      matchesStaleNote = "⚠️ مش عارفين نحدّث النتايج دلوقتي — دي آخر نتايج وصلتنا.";
+      matchesStaleNote = staleResultsNote();
       renderMatches();
     } else if(showLoading || !allEvents.length){
       $("liveSection").hidden = true;
-      errorBox($("matches"), "مش عارفين نجيب ماتشات التاريخ ده دلوقتي، شكله النت مهنج.", () => refreshMatches(true));
+      errorBox($("matches"), navigator.onLine === false
+        ? "النت مقطوع عندك دلوقتي، مش عارفين نجيب ماتشات التاريخ ده."
+        : "مش عارفين نجيب ماتشات التاريخ ده دلوقتي.", () => refreshMatches(true));
     }
   }
 }
