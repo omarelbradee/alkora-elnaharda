@@ -21172,6 +21172,7 @@ TEAM_CLUB_LEAGUE.ita = TEAM_CLUB_LEAGUE.ita.concat(["سامبدوريا", "لي�
 TEAM_CLUB_LEAGUE.ger = TEAM_CLUB_LEAGUE.ger.concat(["كولن", "هيرتا برلين", "فورتونا دوسلدورف", "بوخوم", "نورنبرغ", "هانوفر", "سانت باولي", "هولشتاين كيل", "ميونخ 1860", "أرمينيا بيليفيلد", "غرويتر فورت", "دينامو دريسدن", "دارمشتات", "ساربروكن", "إنجولشتات", "دويسبورغ", "أليمانيا آخن", "آينتراخت براونشفايغ", "هانزا روستوك", "أولم", "إنيرجي كوتبوس", "شتوتغارتر كيكرز", "روت فايس إيسن", "كيكرز أوفنباخ", "برويسن مونستر", "فالدهوف مانهايم", "باير أوردينغن"]);
 TEAM_CLUB_LEAGUE.fra = TEAM_CLUB_LEAGUE.fra.concat(["لوريان", "أوكسير", "باريس إف سي", "باستيا", "كان", "سوشو", "فالنسيان", "تروا", "أجاكسيو", "غانغان", "أميان", "ديجون", "كليرمون", "نيم", "غرونوبل", "لافال", "نانسي", "شاتورو", "لو مان", "تور", "بولون", "راسينغ باريس", "ريد ستار", "طولون", "تولون", "نيور", "إيفيان", "مارتيغ", "دونكيرك", "روان", "سيت", "أليس"]);
 TEAM_EGY_CLUBS.push(...["المقاصة", "طنطا", "أسوان", "النجوم", "بلدية المحلة", "السكة الحديد", "الإنتاج الحربي"]);
+let TEAM_EGY_SAU_CLUBS = null;
 const TEAM_SAU_CLUBS = ["الهلال","النصر","الاتحاد","الاتحاد","الأهلي السعودي","القادسية","الشباب","التعاون","الاتفاق","نيوم","الفتح","الخليج","الفيحاء","الرياض","ضمك","الخلود","الحزم","الأخدود","النجمة","الوحدة","الرائد","العروبة","أبها","الطائي","العدالة","الباطن","الفيصلي"];
 /* كروت FIFA/EA FC موثقة — القيم [OVR,PAC,SHO,PAS,DRI,DEF,PHY] من كارت
    EA FC 26 الأساسي (Gold Rare/Non-Rare، والأساطير Icon أساسي وHazard
@@ -25222,8 +25223,10 @@ function teamCondTest(player, cond){
     case "right": return player.foot === "R";
     case "continent": return player.continent === v;
     case "arab": return TEAM_ARAB_NATS.indexOf(player.nationality) >= 0;
-    case "egyptSaudi": return player.clubs.some(c =>
-      TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS).indexOf(c) >= 0);
+    case "egyptSaudi": {
+      if(!TEAM_EGY_SAU_CLUBS) TEAM_EGY_SAU_CLUBS = TEAM_EGY_CLUBS.concat(TEAM_SAU_CLUBS);
+      return player.clubs.some(c => TEAM_EGY_SAU_CLUBS.indexOf(c) >= 0);
+    }
     case "tall": return player.heightKnown && player.attrs.height >= 185;
     case "short": return player.heightKnown && player.attrs.height <= 175;
     case "young": return !player.retired && player.birthKnown && player.age <= 23;
@@ -25334,7 +25337,13 @@ function teamConditionPool(posKey, taken, attrKey, filters){
       (kind === "continent" && value === "أفريقيا"))) return;
     if(flt.region === "latam" && kind === "continent" && value === "أمريكا اللاتينية") return;
     const cond = {key: kind + ":" + value, kind: kind, value: value, label: label, icon: icon};
-    cond.fits = eligible.reduce((n, p) => n + (teamCondTest(p, cond) ? 1 : 0), 0);
+    /* العد بيقف عند 60: الرقم الدقيق فوق كده ما بيغيّرش أي قرار
+       (الحد 10 واللي اتاخدوا أقصاهم 44)، والوقوف بدري بيخلي بناء
+       مجموعة الشروط أسرع بكتير على الموبايل. */
+    cond.fits = 0;
+    for(const p of eligible){
+      if(teamCondTest(p, cond) && ++cond.fits >= 60) break;
+    }
     /* جنسية مشهورة بس وباختيارات كتير: 10 على الأقل في المركز ده */
     if(kind === "nat" && cond.fits < TEAM_NAT_MIN_FITS) return;
     /* قاعدة عمر: الثابت + المتغير مع بعض 10 لاعيبة على الأقل */
@@ -26216,7 +26225,7 @@ function teamPrefetchPools(attrKey, filters){
     setTimeout(() => {
       if(!teamPoolCache[key])
         teamPoolCache[key] = teamConditionPool(pos, new Set(), attrKey, filters);
-    }, i * 30);
+    }, 250 + i * 400);
   });
 }
 const TEAM_RECENT_CONDS_KEY = "grinta-entish-recent-conds-v1";
@@ -26242,8 +26251,23 @@ function teamPickCondition(posKey, taken, usedKeys, lastKind, rng, attrKey, filt
     teamPoolCache[cacheKey] = teamConditionPool(posKey, new Set(), attrKey, filters);
   /* الاختيارات بتتحسب بعد استبعاد اللي اتاخدوا: اللي فاضل فعلًا
      لازم يكون 10 على الأقل بيحققوا الثابت والمتغير مع بعض. */
-  let pool = teamPoolCache[cacheKey].filter(c =>
-    teamFitting(posKey, c, taken, attrKey, filters).length >= TEAM_COND_MIN_FITS);
+  /* ما نعيدش مسح كل اللاعيبة لكل شرط مع كل دوسة «المركز اللي بعده»:
+     ده كان بيعلّق اللعبة ثواني على الموبايل (حوالي 1000 شرط × 3466
+     لاعب). fits محسوبة جاهزة من بناء المجموعة، فنطرح بس اللي اتاخدوا
+     وبيحققوا الشرط، والشرط اللي fits بتاعته فوق الحد + عدد المتاخدين
+     بيعدي من غير أي فحص. النتيجة نفسها بالظبط. */
+  const takenPlayers = taken && taken.size
+    ? TEAM_PLAYERS.filter(p => taken.has(p.id)) : [];
+  let pool = teamPoolCache[cacheKey].filter(c => {
+    if(c.fits == null)
+      return teamFitting(posKey, c, taken, attrKey, filters).length >= TEAM_COND_MIN_FITS;
+    if(c.fits >= TEAM_COND_MIN_FITS + takenPlayers.length) return true;
+    let left = c.fits;
+    for(const p of takenPlayers)
+      if(teamFits(p, posKey, c, null, attrKey, filters) && --left < TEAM_COND_MIN_FITS)
+        return false;
+    return left >= TEAM_COND_MIN_FITS;
+  });
   if(!pool.length){
     /* مفيش شرط متغير بيجمع 10: الشرط الأوسع (أي لاعب ضمن الفلاتر)
        هو البديل، وبوابة قابلية اللعب بتضمن إنه هو كمان >= 10. */
@@ -27084,6 +27108,7 @@ function teamOnlineStartMatch(S, rng){
   S.attr = S.attrKey === "random"
     ? teamRandomAttr(S.filters, rand, S.size, 2)
     : TEAM_ATTRS.find(a => a.key === S.attrKey);
+  teamPrefetchPools(S.attr && S.attr.key, S.filters);
   S.round = 0; S.usedConds = []; S.lastKind = ""; S.taken = [];
   S.players.forEach(p => { p.points = 0; p.attrSum = 0;
     p.team = new Array(S.size).fill(null); });
@@ -27408,6 +27433,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
       : Array.from({length: T.setupCount}, (_, i) =>
           mk((T.names[i] || "").trim() || ("لاعب " + (i + 1))));
     teamLiveLoadCache();
+    /* الصفة اتحددت خلاص (حتى لو كانت عشوائية): جهّز شروط باقي المراكز
+       في الخلفية أثناء أول مركز، عشان دوسة «المركز اللي بعده» ما تدفعش
+       تمن بناء مجموعة شروط مركز جديد وهي واقفة. */
+    teamPrefetchPools(T.attr && T.attr.key, T.matchFilters);
     T.taken = new Set(); T.usedConds = new Set(); T.lastKind = "";
     T.recorded = new Set();
     T.round = 0;
@@ -27735,9 +27764,33 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
     $("tmNext").onclick = e => {
       if(tmMoved) return;
       tmMoved = true;
-      e.currentTarget.disabled = true;
-      if(last) tmFinal();
-      else { T.round++; tmStartRound(); }
+      const btn = e.currentTarget, label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = last ? "⏳ بنحسب النتيجة…" : "⏳ بنجهز المركز اللي بعده…";
+      /* شبكة أمان: لو الانتقال ما كملش لأي سبب، الزرار يرجع يشتغل
+         بدل ما اللعبة تعلّق على زرار ميت. */
+      const watchdog = setTimeout(() => {
+        if(btn.isConnected && btn.disabled){
+          tmMoved = false;
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      }, 4000);
+      /* نأجل الشغل لحظة عشان رد فعل الدوسة يترسم الأول */
+      setTimeout(() => {
+        try {
+          if(last) tmFinal();
+          else { T.round++; tmStartRound(); }
+          clearTimeout(watchdog);
+        } catch(err){
+          clearTimeout(watchdog);
+          if(btn.isConnected){
+            tmMoved = false;
+            btn.disabled = false;
+            btn.textContent = "🔁 حصلت مشكلة — دوس تاني";
+          }
+        }
+      }, 30);
     };
   }
   function tmFinal(){
@@ -28713,8 +28766,10 @@ if(typeof document !== "undefined" && document.getElementById("teamBtn")){
   }
   function tmOnNextIntent(){
     if(TO.role === "host"){
-      if(teamOnlineNext(TO.engine)) tmOnBroadcast();
-      else if(TO.view) tmOnRender(TO.view);
+      try {
+        if(teamOnlineNext(TO.engine)) tmOnBroadcast();
+        else if(TO.view) tmOnRender(TO.view);
+      } catch(err){ if(TO.view) tmOnRender(TO.view); }
     } else {
       tmOnSend({type: "next", qid: TO.view ? TO.view.qid : -1});
       const b = $("tmOnNext");
